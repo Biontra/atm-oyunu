@@ -1,6 +1,7 @@
 // Makinenin içi. Kuralları bilmez: durumu okur (guncelle) ve olayları canlandırır (olay).
 import * as T from "three";
 import * as P from "./parca.js";
+import { istenen } from "./kurallar.js";
 const { koy, kutu, kure, kapsul, silindir, sekil, cubuk, kablo, tuval } = P;
 const Z_DUVAR = -3, Z_ADAM = .7, Z_YUVA = -1.75;
 const KISILER = [
@@ -30,7 +31,14 @@ export function sahneKur(canvas, E, dokunuldu) {
   // Dışarısı
   const gok = tuval(256, 256, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, "#8fc9dc"); l.addColorStop(1, "#dff0e6"); g.fillStyle = l; g.fillRect(0, 0, w, h);
     [["#a9c7c4", 8, 118, 60], ["#c4b8a2", 66, 96, 52], ["#a7bfc9", 120, 130, 48], ["#cfae8f", 170, 104, 74]].forEach(([q, x, y, en]) => { g.fillStyle = q; g.fillRect(x, y, en, h); g.fillStyle = "rgba(255,255,255,.55)"; for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) g.fillRect(x + 7 + i * en / 3.3, y + 10 + j * 18, 8, 10); }); });
-  s.add(koy(new T.Mesh(new T.PlaneGeometry(22, 22), new T.MeshBasicMaterial({ map: gok })), 0, 5, -13));
+  const pist = tuval(1024, 1024, (g, w, h) => { // camdan görünen kısım: x 280-745, y 450-690
+    const l = g.createLinearGradient(0, 430, 0, 610); l.addColorStop(0, "#69b1de"); l.addColorStop(1, "#fbe3bd"); g.fillStyle = l; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#8f9a94"; g.fillRect(0, 606, w, h); g.fillStyle = "#f6efd9"; for (let i = 0; i < 12; i++) g.fillRect(20 + i * 86, 648, 50, 8);
+    g.fillStyle = "#eef0ea"; g.fillRect(322, 508, 22, 100); g.beginPath(); g.moveTo(300, 476); g.lineTo(366, 476); g.lineTo(352, 512); g.lineTo(314, 512); g.fill(); g.fillStyle = "#3f5f70"; g.fillRect(306, 482, 54, 16); g.fillStyle = "#c4473a"; g.fillRect(329, 456, 8, 20); // kule
+    g.fillStyle = "#f7f5ee"; g.beginPath(); g.ellipse(650, 586, 120, 20, 0, 0, 7); g.fill(); g.fillStyle = "#c4473a"; g.beginPath(); g.moveTo(712, 578); g.lineTo(748, 510); g.lineTo(772, 510); g.lineTo(762, 580); g.fill(); g.fillRect(540, 590, 218, 5); g.fillStyle = "#3f5f70"; for (let i = 0; i < 9; i++) g.fillRect(562 + i * 17, 576, 8, 8); // park etmiş uçak
+  });
+  const arka = koy(new T.Mesh(new T.PlaneGeometry(22, 22), new T.MeshBasicMaterial({ map: gok })), 0, 5, -13); s.add(arka);
+  const ucak = new T.Group(), ak = new T.MeshBasicMaterial({ color: "#fbf8f0" }), kirmizi = new T.MeshBasicMaterial({ color: "#c4473a" }); ucak.add(koy(kapsul(.34, 2.4, ak), 0, 0, 0, 0, 0, Math.PI / 2), koy(kutu(.7, .08, 3, ak, .03), .1, -.05, 0), koy(kutu(.5, .85, .09, kirmizi, .04), 1.35, .5, 0, 0, 0, -.3), koy(kutu(.4, .06, 1.1, kirmizi, .03), 1.4, .1, 0)); ucak.scale.setScalar(.5); ucak.visible = false; s.add(ucak);
 
   // Duvarlar
   s.add(koy(kutu(9, .4, 16, MT("#6a645c", .6)), 0, -.2, 3)); for (let i = 0; i < 9; i++) s.add(koy(kutu(8.6, .03, .05, M("#23201d"), .01), 0, .01, -2.6 + i * 1.2));
@@ -47,11 +55,19 @@ export function sahneKur(canvas, E, dokunuldu) {
   // Ekran
   const ek = document.createElement("canvas"); ek.width = 768; ek.height = 320; const ekDoku = new T.CanvasTexture(ek); ekDoku.colorSpace = T.SRGBColorSpace; let ekSon = "";
   s.add(koy(kutu(3.7, 1.62, .22, MT("#2c3436"), .08), 0, 7.62, -2.2, .1)); s.add(koy(new T.Mesh(new T.PlaneGeometry(3.42, 1.42), new T.MeshBasicMaterial({ map: ekDoku, toneMapped: false })), 0, 7.63, -2.07, .1)); for (const x of [-1.3, 1.3]) s.add(cubuk([x, 8.4, -2.3], [x, 13, -2.3], .04, M("#1b1a19")));
-  function ekranCiz(buyuk, kucuk, sabir) {
-    const n = Math.ceil(sabir * 24), a = buyuk + kucuk + n; if (a === ekSon) return; ekSon = a; const g = ek.getContext("2d"), w = 768, h = 320;
+  function ekranCiz(buyuk, kucuk, sabir, renk) {
+    const n = Math.ceil(sabir * 24), a = buyuk + kucuk + n + renk; if (a === ekSon) return; ekSon = a; const g = ek.getContext("2d"), w = 768, h = 320;
     g.fillStyle = "#0d1c18"; g.fillRect(0, 0, w, h); g.fillStyle = "#15291f"; for (let y = 0; y < h; y += 8) g.fillRect(0, y, w, 2);
-    const q = sabir > .5 ? "#8ff0b0" : sabir > .22 ? "#ffc861" : "#ff7a5c"; g.fillStyle = q; g.textAlign = "center"; g.font = "800 208px 'Barlow Condensed',Helvetica,Arial"; g.fillText(buyuk, w / 2, 186); g.font = "600 46px 'Barlow Condensed',Helvetica,Arial"; g.fillText(kucuk, w / 2, 244);
+    const q = sabir > .5 ? "#8ff0b0" : sabir > .22 ? "#ffc861" : "#ff7a5c"; g.fillStyle = renk && sabir > .5 ? renk : q; g.textAlign = "center"; g.font = "800 208px 'Barlow Condensed',Helvetica,Arial"; g.fillText(buyuk, w / 2, 186); g.font = "600 46px 'Barlow Condensed',Helvetica,Arial"; g.fillText(kucuk, w / 2, 244);
     for (let i = 0; i < 24; i++) { g.fillStyle = i < n ? q : "#23392f"; g.fillRect(36 + i * 29.2, 272, 23, 20); } ekDoku.needsUpdate = true;
+  }
+
+  // Kur tabelası: yalnız havalimanında, pencereyle yuva arasında
+  const kt = document.createElement("canvas"); kt.width = 1024; kt.height = 150; const ktDoku = new T.CanvasTexture(kt); ktDoku.colorSpace = T.SRGBColorSpace; let ktSon = "", ktYan = 0;
+  const kurTabela = new T.Group(); kurTabela.add(kutu(4.7, .72, .12, MT("#2c3436"), .05), koy(new T.Mesh(new T.PlaneGeometry(4.56, .62), new T.MeshBasicMaterial({ map: ktDoku, toneMapped: false })), 0, 0, .07)); koy(kurTabela, 0, 2.34, -2.55, -.1); kurTabela.visible = false; s.add(kurTabela);
+  function kurCiz(kur, parlak) {
+    const a = kur + "/" + parlak; if (a === ktSon) return; ktSon = a; const g = kt.getContext("2d"); g.fillStyle = parlak ? "#ffc861" : "#0d1418"; g.fillRect(0, 0, 1024, 150); g.fillStyle = parlak ? "#1d1408" : "#ffc861"; g.textAlign = "center"; g.font = "800 82px 'Barlow Condensed',Helvetica,Arial";
+    E.doviz.paralar.forEach((p, j) => g.fillText(`1 ${p.ad.toLocaleUpperCase("tr")} = ${kur[j]} L`, 262 + j * 500, 104)); ktDoku.needsUpdate = true;
   }
 
   // Kasetler: önde, parmağın altında
@@ -88,6 +104,13 @@ export function sahneKur(canvas, E, dokunuldu) {
   // Eldeki ve uçan banknotlar: her biri hedefini kovalar
   const ucan = []; function banknotAt(i, yer) { const m = new T.Mesh(nGeo, notMat[i]); m.castShadow = true; m.scale.set(.6, .02, .6); m.position.copy(yer); m.rotation.set(.42, 0, 0); s.add(m); const b = { m, i, tur: "el", t: 0, hiz: new T.Vector3(0, 5, 0) }; ucan.push(b); return b; }
   const tepe = i => masa.localToWorld(new T.Vector3(desteler[i].g.position.x, desteler[i].tepe, -.1));
+  // Yatırılan banknotlar: incelensin diye büyük kartlar halinde dizilir
+  const kartlar = [], kartGeo = new T.BoxGeometry(1.36, .68, .03), kartMat = {}, damga = tuval(256, 128, (g) => { g.strokeStyle = g.fillStyle = "#c2261a"; g.lineWidth = 9; g.strokeRect(10, 18, 236, 92); g.font = "800 84px 'Barlow Condensed',Helvetica,Arial"; g.textAlign = "center"; g.fillText("SAHTE", 128, 93); });
+  const damgaMat = new T.MeshBasicMaterial({ map: damga, transparent: true, depthTest: false, toneMapped: false }); let kartNo = null;
+  function kartDiz(m) { kartNo = m.no; const n = m.deste.length, en = n > 4 ? 3 : 2;
+    m.deste.forEach((x, j) => { const yuzey = kartMat[x.i + "/" + x.sahte] ??= new T.MeshBasicMaterial({ map: P.banknotDoku(E.banknotlar[x.i], x.sahte), color: "#f2ece0" }), k = new T.Mesh(kartGeo, [krem, krem, krem, krem, yuzey, krem]), d = new T.Mesh(new T.PlaneGeometry(1.15, .56), damgaMat); d.position.z = .03; d.rotation.z = .16; d.renderOrder = 5; d.visible = false; k.add(d); k.userData.kart = j; k.position.set(0, 1.42, -3.6); k.scale.setScalar(.4); s.add(k);
+      const satir = Math.floor(j / en), sutun = j - satir * en, satirda = Math.min(en, n - satir * en); kartlar.push({ m: k, d, j, i: x.i, tur: "dur", t: -j * .07, olc: en === 2 ? 1.38 : 1, x: (sutun - (satirda - 1) / 2) * (en === 2 ? 1.97 : 1.44), y: en === 2 ? 3.8 - satir * 1.03 : 3.7 - satir * .77 }); }); }
+  const kartDagit = m => { kartlar.forEach(k => { if (k.tur !== "dur") return; k.tur = m && !m.deste[k.j]?.ayrildi ? "kasa" : "yuva"; k.t = 0; }); kartNo = null; };
   // Altınlar ve sevinç konfetisi
   const ALTIN = 60, altin = new T.InstancedMesh(new T.CylinderGeometry(.13, .13, .04, 18), MT("#f2c14e", .25), ALTIN), al = Array.from({ length: ALTIN }, () => ({ t: 9, p: new T.Vector3(0, -9, 0), v: new T.Vector3(), d: 0 })); altin.frustumCulled = false; altin.castShadow = true; s.add(altin); let alSira = 0;
   function altinSac(n, x, y, zz) { for (let k = 0; k < n; k++) { const a = al[alSira = (alSira + 1) % ALTIN]; a.t = 0; a.p.set(x + (Math.random() - .5) * .8, y, zz + Math.random() * .4); a.v.set((Math.random() - .5) * 3.4, 2 + Math.random() * 4, 1.2 + Math.random() * 2.6); a.d = Math.random() * 6; } }
@@ -102,40 +125,51 @@ export function sahneKur(canvas, E, dokunuldu) {
     cam.aspect = w / h; cam.fov = 2 * Math.atan(h / 2 / k) * 180 / Math.PI; cam.setViewOffset(w, h, 0, -Math.round(orta - h / 2 + k * (a + b) / 2), w, h); cam.updateProjectionMatrix();
   }
   const isin = new T.Raycaster(), n2 = new T.Vector2();
-  canvas.addEventListener("pointerdown", e => { const k = canvas.getBoundingClientRect(); n2.set((e.clientX - k.left) / k.width * 2 - 1, -(e.clientY - k.top) / k.height * 2 + 1); isin.setFromCamera(n2, cam); const v = isin.intersectObjects(isinHedef)[0]; if (v) dokunuldu(v.object.userData.i); });
+  canvas.addEventListener("pointerdown", e => { const k = canvas.getBoundingClientRect(); n2.set((e.clientX - k.left) / k.width * 2 - 1, -(e.clientY - k.top) / k.height * 2 + 1); isin.setFromCamera(n2, cam); const c = isin.intersectObjects(kartlar.filter(k => k.tur === "dur").map(k => k.m), false)[0]; if (c) return dokunuldu(c.object.userData.kart, true); const v = isin.intersectObjects(isinHedef)[0]; if (v) dokunuldu(v.object.userData.i); });
   canvas.addEventListener("pointermove", e => { if (e.pointerType === "mouse") fareX = e.clientX / innerWidth - .5; });
 
-  const SOL = new T.Vector3(-1.95, -1.55, .9), gecici = new T.Vector3(); let ms = 0, kareSay = -60, zaman = 0, sevinc = 0, stSevinc = 0, elAt = 0;
+  const CAM_ICI = new T.Vector3(0, 2.3, -3), SOL = new T.Vector3(-1.95, -1.55, .9), gecici = new T.Vector3(); let ms = 0, kareSay = -60, zaman = 0, sevinc = 0, stSevinc = 0, elAt = 0, bolum = 1;
   const api = {
     // ekrandaki yer (px): arayüz uçan yazıları buraya koyar
-    yer(ad) { gecici.copy(ad === "adam" ? adam.position : ad === "stajyer" ? stajyer.position : ad === "sol" ? SOL : tepe(+ad)); if (isNaN(+ad)) gecici.y += 2.9; gecici.project(cam); return [(gecici.x + 1) / 2 * gen, (1 - gecici.y) / 2 * yuk]; },
+    yer(ad) { gecici.copy(ad === "adam" ? adam.position : ad === "stajyer" ? stajyer.position : ad === "sol" ? SOL : ad === "pencere" ? CAM_ICI : tepe(+ad)); if (isNaN(+ad)) gecici.y += 2.9; gecici.project(cam); return [(gecici.x + 1) / 2 * gen, (1 - gecici.y) / 2 * yuk]; },
     olay(o) {
       if (o.tur === "banknot") { banknotAt(o.i, tepe(o.i)); desteler[o.i].zipla = 1; }
       else if (o.tur === "bos") desteler[o.i].zipla = -1;
       else if (o.tur === "geri") { const b = ucan.findLast(x => x.tur === "el" && x.i === o.i); if (b) { b.tur = "kasa"; b.t = 0; } }
-      else if (o.tur === "ikmal" || o.tur === "kacti") { ucan.forEach(b => { if (b.tur === "el") { b.tur = "kasa"; b.t = 0; } }); if (o.tur === "kacti") sars = 1; }
+      else if (o.tur === "kur") ktYan = 1.6;
+      else if (o.tur === "ikmal" || o.tur === "kacti") { ucan.forEach(b => { if (b.tur === "el") { b.tur = "kasa"; b.t = 0; } }); if (o.tur === "kacti") { sars = 1; kartDagit(); } }
       else if (o.tur === "doldu") desteler.forEach(d => d.zipla = 1);
       else if (o.tur === "stajyer_bitti") { stSevinc = 1; altinSac(4, 2.3, 2.2, -.8); }
       else if (o.tur === "hedef") altinSac(ALTIN, 0, 6, 1);
-      else if (o.tur === "islem") { ucan.forEach(b => { if (b.tur === "el") { b.tur = "yuva"; b.t = 0; } }); elAt = 1; const k = havuz.find(x => x.no === o.no); if (k) k.memnun = o.sonuc !== "eksik";
-        if (o.sonuc === "tam") { sevinc = 1; altinSac(o.bahsis ? 30 : 7, 0, 1.7, -2.4); for (let i = 0; i < (o.bahsis ? 14 : 6); i++) { const b = banknotAt(Math.floor(Math.random() * 5), gecici.set((Math.random() - .5) * 2.4, 1.5, -2.6)); b.tur = "firla"; b.hiz.set((Math.random() - .5) * 7, 6 + Math.random() * 5, 2 + Math.random() * 4); } } else sars = o.sonuc === "eksik" ? 1 : .35; }
+      else if (o.tur === "islem") { ucan.forEach(b => { if (b.tur === "el") { b.tur = "yuva"; b.t = 0; } }); elAt = 1; const k = havuz.find(x => x.no === o.no); if (k) k.memnun = o.sonuc !== "eksik" && o.sonuc !== "haksiz";
+        if (o.sonuc === "tam") { sevinc = 1; altinSac(o.bahsis ? 30 : 7, 0, 1.7, -2.4); for (let i = 0; i < (o.bahsis ? 14 : 6); i++) { const b = banknotAt(Math.floor(Math.random() * 5), gecici.set((Math.random() - .5) * 2.4, 1.5, -2.6)); b.tur = "firla"; b.hiz.set((Math.random() - .5) * 7, 6 + Math.random() * 5, 2 + Math.random() * 4); } } else sars = o.sonuc === "eksik" || o.sonuc === "haksiz" ? 1 : .35; }
     },
     guncelle(d, dt, sim) {
       boyut(); zaman += dt; const { deger } = sim, t = zaman;
       // Yavaş cihazda (saniyede 25 kareden az) çözünürlüğü, gerekirse gölgeyi düşür
       if (++kareSay > 0) ms += dt; if (kareSay === 90) { if (ms / 90 > .04) { if (oran > 1) { oran = Math.max(1, oran - .5); gen = 0; } else if (r.shadowMap.enabled) { r.shadowMap.enabled = false; lamba.castShadow = false; s.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); } } ms = kareSay = 0; }
+      // Bölüm: mahalle ya da havalimanı
+      if (bolum !== d.bolum) { bolum = d.bolum; arka.material.map = bolum === 2 ? pist : gok; ucak.visible = kurTabela.visible = bolum === 2; W.color.set(bolum === 2 ? "#6d7896" : "#64757a"); W2.color.set(bolum === 2 ? "#5b6582" : "#56666b"); }
+      if (bolum === 2) { ktYan = Math.max(0, ktYan - dt); kurCiz(d.kur, ktYan > 0 && Math.floor(ktYan * 5) % 2 === 0); const u = (t % 16) / 16; ucak.position.set(8 - u * 16, 4.7 + u * 1.1, -11.6); ucak.rotation.z = -.09; }
+      // Yatırılan kartlar
+      const on = d.kuyruk[0], yatir = on?.tur === "yatir"; if (yatir && d.asama !== "gidis" && kartNo !== on.no) { kartDagit(); kartDiz(on); } else if (kartNo !== null && (!yatir || d.asama === "gidis")) kartDagit(yatir ? on : null);
+      for (let i = kartlar.length - 1; i >= 0; i--) { const k = kartlar[i], p = k.m.position; k.t += dt; if (k.t < 0) continue; const ayri = k.tur === "dur" && !!on?.deste?.[k.j]?.ayrildi; k.d.visible = ayri || k.tur === "yuva" && k.d.visible;
+        if (k.tur === "dur") gecici.set(k.x, k.y + (ayri ? -.04 : 0), 1.1 - k.y * .22 + (ayri ? -.1 : 0)); else if (k.tur === "kasa") gecici.copy(tepe(k.i)); else gecici.set(0, 1.42, -4.4);
+        p.lerp(gecici, 1 - Math.exp(-(k.tur === "dur" ? 11 : 9) * dt)); k.m.scale.setScalar(yaklas(k.m.scale.x, k.tur === "dur" ? k.olc * (ayri ? .92 : 1) : .42, 10, dt)); k.m.rotation.x = yaklas(k.m.rotation.x, k.tur === "kasa" ? -1.1 : -.22, 10, dt); k.m.rotation.z = yaklas(k.m.rotation.z, ayri ? -.07 : 0, 12, dt);
+        if (k.tur !== "dur" && k.t > .55) { s.remove(k.m); kartlar.splice(i, 1); } }
+      const elinde = d.el.length || yatir && d.asama !== "gidis";
       // Adam
       const sure = deger(E, d, "paten") / 2, yol = d.asama === "gidis" ? 1 - d.kalan / sure : d.asama === "donus" ? d.kalan / sure : 0, e = yol * yol * (3 - 2 * yol), yuru = d.asama !== "hazir";
       adam.position.z = Z_ADAM + (Z_YUVA - Z_ADAM) * e; adam.position.x = yaklas(adam.position.x, yuru ? Math.sin(t * 9) * .07 : Math.sin(t * .8) * .16, 9, dt); adam.position.y = sevinc > 0 ? Math.abs(Math.sin(sevinc * 9)) * .3 * sevinc : 0; sevinc = Math.max(0, sevinc - dt * 1.1);
-      adam.rotation.y = yaklas(adam.rotation.y, d.asama === "gidis" ? Math.PI : d.el.length && !yuru ? Math.PI * .82 : .12, 11, dt); adam.rotation.x = yaklas(adam.rotation.x, d.asama === "gidis" ? .16 : 0, 8, dt); adam.rotation.z = yuru ? Math.sin(t * 9) * .07 : 0;
-      adam.kollar.forEach((k, i) => { k.rotation.x = yaklas(k.rotation.x, d.el.length || sevinc > 0 ? -2.95 : yuru ? -.5 + Math.sin(t * 9 + i * 3) * .5 : -.45, 14, dt); k.rotation.z = (i ? 1 : -1) * (d.el.length ? .1 : .16); }); adam.bas.rotation.x = d.el.length ? -.2 : 0;
+      adam.rotation.y = yaklas(adam.rotation.y, d.asama === "gidis" ? Math.PI : elinde && !yuru ? Math.PI * .82 : .12, 11, dt); adam.rotation.x = yaklas(adam.rotation.x, d.asama === "gidis" ? .16 : 0, 8, dt); adam.rotation.z = yuru ? Math.sin(t * 9) * .07 : 0;
+      adam.kollar.forEach((k, i) => { k.rotation.x = yaklas(k.rotation.x, elinde || sevinc > 0 ? -2.95 : yuru ? -.5 + Math.sin(t * 9 + i * 3) * .5 : -.45, 14, dt); k.rotation.z = (i ? 1 : -1) * (elinde ? .1 : .16); }); adam.bas.rotation.x = elinde ? -.2 : 0;
       adam.paten.emissive.set(d.seviye.paten ? "#ff7a1a" : "#000000"); adam.paten.emissiveIntensity = Math.min(1, d.seviye.paten * .18);
       // Stajyer
       stajyer.visible = d.seviye.stajyer > 0; stSevinc = Math.max(0, stSevinc - dt); stNot.visible = !!d.stajyer; stajyer.position.y = d.stajyer ? Math.abs(Math.sin(t * 7)) * .07 : stSevinc * Math.abs(Math.sin(stSevinc * 10)) * .4; stajyer.rotation.y = d.stajyer ? -.5 + Math.sin(t * 3.2) * .5 : -.35;
       stajyer.kollar.forEach((k, i) => k.rotation.x = d.stajyer ? -1.25 + Math.sin(t * 7 + i * 3) * .18 : stSevinc > 0 ? -2.9 : -.3);
       // Kasetler
       const tavan = deger(E, d, "kaset"); desteler.forEach((k, i) => { desteCiz(k, d.ikmal ? 0 : d.kasa[i], tavan); k.zipla = Math.sign(k.zipla) * Math.max(0, Math.abs(k.zipla) - dt * 5); k.g.position.y = k.zipla > 0 ? -.09 * k.zipla : 0; k.g.rotation.z = k.zipla < 0 ? Math.sin(t * 60) * .06 * -k.zipla : 0; });
-      tabela.forEach((a, i) => a.material = i < d.seviye.tabela * 2 && (Math.floor(t * 3) + i) % 4 ? yanik : sonuk);
+      tabela.forEach((a, i) => a.material = d.maas > 0 ? ((Math.floor(t * 7) + i) % 2 ? yanik : sonuk) : i < d.seviye.tabela * 2 && (Math.floor(t * 3) + i) % 4 ? yanik : sonuk);
       // Müşteriler
       d.kuyruk.forEach((m, i) => { let k = havuz.find(x => x.no === m.no); if (!k) { k = havuz.find(x => x.durum === "bos" && !x.m.visible) ?? havuz.find(x => x.durum === "bos"); if (!k) return; Object.assign(k, { no: m.no, durum: "kuyruk", ruh: 0, memnun: false, t: 0 }); k.m.position.set(9, 0, -9); k.m.visible = true; }
         k.sira = i; k.hedefRuh = i || m.ogretici ? 0 : 1 - m.sabir / E.musteri_sabri_sn; });
@@ -159,12 +193,13 @@ export function sahneKur(canvas, E, dokunuldu) {
         if (bitti) { s.remove(b.m); ucan.splice(i, 1); } }
       al.forEach((a, i) => { if (a.t < 1.6) { a.t += dt; a.v.y -= 13 * dt; a.p.addScaledVector(a.v, dt); if (a.p.y < .06 && a.v.y < 0) { a.p.y = .06; a.v.y *= -.42; a.v.x *= .7; a.v.z *= .7; } } const o = a.t < 1.3 ? 1 : Math.max(0, 1 - (a.t - 1.3) / .3); altin.setMatrixAt(i, Mx.compose(a.p, Qx.setFromEuler(new T.Euler(a.d + a.t * 9, a.d, a.t * 6)), Sx.setScalar(o))); }); altin.instanceMatrix.needsUpdate = true;
       // Ekran ve kamera
-      const m = d.kuyruk[0]; if (d.ikmal) ekranCiz(Math.ceil(d.ikmal), "KASETLER DOLUYOR", 1 - d.ikmal / E.ikmal_sn); else if (m && d.asama !== "gidis") ekranCiz(String(m.tutar), "LOPA İSTİYOR", m.ogretici ? 1 : m.sabir / E.musteri_sabri_sn); else if (m) ekranCiz(String(m.tutar), "PARA YOLDA", 1); else ekranCiz("...", "MÜŞTERİ BEKLENİYOR", 0);
+      const m = d.kuyruk[0], sabir = m && (m.ogretici ? 1 : m.sabir / E.musteri_sabri_sn), birim = m?.doviz === undefined ? "LOPA" : E.doviz.paralar[m.doviz].ad.toLocaleUpperCase("tr"), sayi = m && String(yatir ? m.deste.reduce((a, x) => a + E.banknotlar[x.i], 0) : m.miktar ?? m.tutar), renk = yatir ? "#8fd0ff" : m?.doviz === undefined ? undefined : "#ffc861"; if (d.ikmal) ekranCiz(Math.ceil(d.ikmal), "KASETLER DOLUYOR", 1 - d.ikmal / E.ikmal_sn); else if (m && d.asama !== "gidis") ekranCiz(sayi, yatir ? "LOPA YATIRIYOR" : m.doviz !== undefined && d.seviye.cevirici ? `${birim} = ${istenen(E, d, m)} LOPA` : birim + (m.doviz === undefined ? " İSTİYOR" : " BOZDURUYOR"), sabir, renk); else if (m) ekranCiz(sayi, yatir ? "SAYILIYOR" : "PARA YOLDA", 1, renk); else ekranCiz("...", "MÜŞTERİ BEKLENİYOR", 0);
       sars = Math.max(0, sars - dt * 2.2); ampul.intensity = 42 + Math.sin(t * 9) * 1.5 - (sars > 0 && Math.sin(t * 50) > 0 ? 22 : 0); cam.position.set(CAM.x + fareX * 1.1 + Math.sin(t * 47) * .09 * sars, CAM.y + Math.sin(t * 53) * .09 * sars, CAM.z); cam.lookAt(BAK); r.render(s, cam);
     },
     // Tek banknotun ekrandaki yeri: öğretici işaret ve testler için
     kasetYeri: i => { gecici.copy(tepe(i)).project(cam); return [(gecici.x + 1) / 2 * gen, (1 - gecici.y) / 2 * yuk]; },
     kenar(u, a) { ust = u; alt = a; gen = 0; },
+    kartYeri: j => { const k = kartlar.find(x => x.tur === "dur" && x.j === j); if (!k) return null; gecici.copy(k.m.position); gecici.y += .3; gecici.project(cam); return [(gecici.x + 1) / 2 * gen, (1 - gecici.y) / 2 * yuk]; },
     ekranAlti: () => { gecici.set(0, 6.72, -2.1).project(cam); return (1 - gecici.y) / 2 * yuk; },
     bilgi: () => ({ oran, golge: r.shadowMap.enabled, cizim: r.info.render.calls, ucgen: r.info.render.triangles }),
   };

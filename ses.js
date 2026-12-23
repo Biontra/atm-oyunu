@@ -12,6 +12,8 @@ const S = {
   fazla: () => [520, 390].forEach((f, i) => ton(f, .16, { tur: "triangle", guc: .2, bas: i * .13 })), eksik: () => [0, .16, .32].forEach(b => { ton(95, .13, { guc: .7, son: 45, bas: b }); hisirti(.08, 300, .5, b); }),
   stajyer: () => ton(1175, .12, { tur: "triangle", guc: .07, son: 1568 }), yukseltme: () => [523, 659, 784, 1047].forEach((f, i) => ton(f, .16, { tur: "square", guc: .06, bas: i * .06 })),
   ikmal: () => { ton(70, .5, { tur: "sawtooth", guc: .16, son: 55 }); hisirti(.5, 500, .25); }, doldu: () => { for (let i = 0; i < 5; i++) hisirti(.06, 1500 + i * 200, .5, i * .06); },
+  ayrildi: () => { hisirti(.08, 2400, .5); ton(300, .09, { tur: "square", guc: .07, son: 210 }); }, birakildi: () => hisirti(.08, 2900, .4), sahte: () => [330, 247, 185].forEach((f, i) => ton(f, .2, { tur: "sawtooth", guc: .1, bas: i * .14 })), haksiz: () => S.eksik(),
+  maas_basladi: () => [659, 659, 880, 659, 880, 1047].forEach((f, i) => ton(f, .14, { tur: "square", guc: .09, bas: i * .1 })), maas_bitti: () => [880, 659].forEach((f, i) => ton(f, .2, { tur: "triangle", guc: .16, bas: i * .14 })), kur: () => [1319, 1760].forEach((f, i) => ton(f, .22, { guc: .16, bas: i * .1 })),
   hedef: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => ton(f, .32, { tur: "triangle", guc: .25, bas: i * .13 })),
 };
 export function cal(ad, x) { if (c && acik && c.state === "running") S[ad]?.(x); }

@@ -7,13 +7,14 @@ export function tuval(w, h, ciz) {
   const c = document.createElement("canvas"); c.width = w; c.height = h; ciz(c.getContext("2d"), w, h);
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-const notDoku = {};
-export const banknotDoku = d => notDoku[d] ??= tuval(512, 256, (g, w, h) => {
-  g.fillStyle = "#f6efd9"; g.fillRect(0, 0, w, h); g.fillStyle = RENK[d]; g.fillRect(14, 14, w - 28, h - 28);
-  g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 3; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(150, 128, 24 + i * 11, 0, 7); g.stroke(); }
-  g.fillStyle = "#f6efd9"; g.fillRect(112, 78, 76, 100); g.fillStyle = RENK[d]; g.fillRect(122, 90, 56, 26); g.fillRect(128, 140, 44, 8);
-  g.beginPath(); g.fillStyle = "#26323a"; g.arc(139, 103, 4, 0, 7); g.arc(161, 103, 4, 0, 7); g.fill();
-  g.font = "900 128px 'Barlow Condensed',Helvetica,Arial"; g.textAlign = "center"; g.fillText(d, 350, 160); g.font = "700 30px 'Barlow Condensed',Helvetica,Arial"; g.fillText("LOPA", 350, 208);
+const notDoku = {}, YOK = { 200: 220, 100: 110, 50: 60, 20: 30, 10: 15 }, BASKA = { 200: 20, 100: 50, 50: 10, 20: 200, 10: 100 };
+// kusur yoksa gerçek para. 0: rengi yanlış, 1: LAPO yazıyor, 2: ATM'nin tek gözü var, 3: öyle bir para yok
+export const banknotDoku = (d, kusur) => notDoku[d + "/" + kusur] ??= tuval(512, 256, (g, w, h) => {
+  const renk = RENK[kusur === 0 ? BASKA[d] : d]; g.fillStyle = "#f6efd9"; g.fillRect(0, 0, w, h); g.fillStyle = renk; g.fillRect(14, 14, w - 28, h - 28);
+  g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 3; for (let i = 0; i < 8; i++) { g.beginPath(); g.arc(136, 128, 34 + i * 11, 0, 7); g.stroke(); }
+  g.fillStyle = "#f6efd9"; g.fillRect(82, 56, 108, 144); g.fillStyle = renk; g.fillRect(94, 70, 84, 48); g.fillRect(104, 150, 64, 14);
+  g.fillStyle = "#26323a"; for (const x of kusur === 2 ? [118] : [118, 154]) { g.beginPath(); g.arc(x, 94, 10, 0, 7); g.fill(); }
+  g.textAlign = "center"; g.font = "900 132px 'Barlow Condensed',Helvetica,Arial"; g.fillText(kusur === 3 ? YOK[d] : d, 350, 142); g.font = "800 62px 'Barlow Condensed',Helvetica,Arial"; g.fillText(kusur === 1 ? "LAPO" : "LOPA", 350, 212);
 });
 export const kutu = (w, h, d, m, r = .06) => { const x = new T.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1)), m); x.castShadow = x.receiveShadow = true; return x; };
 export const sekil = (g, m) => { const x = new T.Mesh(g, m); x.castShadow = x.receiveShadow = true; return x; };

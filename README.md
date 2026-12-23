@@ -6,7 +6,7 @@ ATM kendi kendine çalışmıyor. İçindeki adam sensin.
 
 <img src="docs/oyun-ekrani.jpg" width="300" alt="Makinenin içinden görünüş: dev müşteriler camdan bakıyor, önde banknot kasetleri var">
 
-Müşteri tutarı yazar, sen banknotları elle denkleştirip yuvadan itersin. Tam tutturursan prim, fazla verirsen kesinti, geç kalırsan kızgın müşteri. Banka da para birimi (Lopa) da uydurmadır.
+Müşteri tutarı yazar, sen banknotları elle denkleştirip yuvadan itersin. Tam tutturursan prim, fazla verirsen kesinti, geç kalırsan kızgın müşteri. Para yatıranların sahte banknotunu ayırırsın, havalimanına tayin olunca döviz bozarsın. Banka da para birimi (Lopa) da uydurmadır.
 
 ## Bilgisayarında çalıştır
 

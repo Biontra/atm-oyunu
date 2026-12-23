@@ -24,7 +24,18 @@
     "kaset": { "taban": 60, "carpan": 2, "etki": 1.5, "en_fazla": 5 },
     "tabela": { "taban": 70, "carpan": 2, "etki": 0.75, "en_fazla": 6 },
     "limit": { "taban": 80, "carpan": 2, "etki": 1.5, "en_fazla": 5 },
-    "stajyer": { "taban": 120, "carpan": 2, "etki": 0.7, "en_fazla": 5 }
+    "stajyer": { "taban": 120, "carpan": 2, "etki": 0.7, "en_fazla": 5 },
+    "cevirici": { "taban": 600, "carpan": 1, "etki": 1, "en_fazla": 1, "bolum": 2 }
   },
-  "ilk_hedef": 2000
+  "yatirma": { "ilk_musteri": 2, "kuyrukta_en_fazla": 2, "prim_orani": 0.04, "olasilik": 0.4, "deste": [3, 6], "yakalama_odulu": 5, "sahte_ceza_tavani": 50 },
+  "maas_gunu": { "aralik_sn": 150, "sure_sn": 25, "gelis_carpani": 0.35, "prim_carpani": 1.5 },
+  "doviz": {
+    "olasilik": 0.6, "gun_sn": 45, "prim_carpani": 1.5,
+    "paralar": [
+      { "ad": "Dinka", "kurlar": [2, 4, 5, 6, 8], "adim": 10 },
+      { "ad": "Yenko", "kurlar": [10, 20, 30, 40, 50], "adim": 1 }
+    ]
+  },
+  "ilk_hedef": 2200,
+  "ikinci_hedef": 5000
 }

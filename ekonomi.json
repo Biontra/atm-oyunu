@@ -1,0 +1,30 @@
+{
+  "para_adi": "Lopa",
+  "mesai_dk": 20,
+  "prim_orani": 0.1,
+  "ceza_tavani": 20,
+  "seri_adedi": 5,
+  "seri_bahsisi": 10,
+  "musteri_araligi_sn": 6,
+  "musteri_sabri_sn": 25,
+  "kuyruk_en_fazla": 5,
+  "ilk_tutarlar": [50, 130],
+  "yurume_sn": 4,
+  "limit_baslangic": 200,
+  "banknotlar": [200, 100, 50, 20, 10],
+  "kaset_adedi": 8,
+  "ikmal_ucreti": 15,
+  "ikmal_sn": 6,
+  "stajyer_islem_sn": 12,
+  "stajyer_prim_payi": 0.5,
+  "cevrimdisi_verim": 0.05,
+  "cevrimdisi_tavan_saat": 2,
+  "yukseltmeler": {
+    "paten": { "taban": 40, "carpan": 2, "etki": 0.75, "en_fazla": 6 },
+    "kaset": { "taban": 60, "carpan": 2, "etki": 1.5, "en_fazla": 5 },
+    "tabela": { "taban": 70, "carpan": 2, "etki": 0.75, "en_fazla": 6 },
+    "limit": { "taban": 80, "carpan": 2, "etki": 1.5, "en_fazla": 5 },
+    "stajyer": { "taban": 120, "carpan": 2, "etki": 0.7, "en_fazla": 5 }
+  },
+  "ilk_hedef": 2000
+}

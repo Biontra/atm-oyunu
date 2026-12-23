@@ -1,0 +1,1 @@
+{ "name": "atm-oyunu", "private": true, "type": "module", "scripts": { "test": "node --test \"test/*.test.js\"", "hesap": "node araclar/hesap.js" } }

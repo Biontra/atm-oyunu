@@ -1,0 +1,33 @@
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(lib/barlow-condensed-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(lib/barlow-condensed-latin-ext-600-normal.woff2);unicode-range:U+0100-02FF}
+@font-face{font-family:"Barlow Condensed";font-weight:800;src:url(lib/barlow-condensed-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Barlow Condensed";font-weight:800;src:url(lib/barlow-condensed-latin-ext-800-normal.woff2);unicode-range:U+0100-02FF}
+:root{--demir:#14191b;--demir2:#232b2e;--pirinc:#d9a04a;--krem:#f6efd9;--yesil:#8ff0b0;--kirmizi:#ff7a5c}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html,body{height:100%;background:#0b0e0f;color:var(--krem);font:600 18px/1.25 "Barlow Condensed",Helvetica,Arial,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--yesil);outline-offset:2px}
+#oyun{position:relative;height:100dvh;max-width:calc(100dvh*.6);margin:auto;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+header{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(#0d1012e6,#0d101200)}
+.para{font-size:19px;white-space:nowrap}.para b{font-weight:800;font-size:30px;font-variant-numeric:tabular-nums;margin-right:2px}
+.hedef{flex:1;font-size:15px;text-align:right;min-width:0}.hedef i{display:block;height:7px;margin-top:4px;background:#000a;border-radius:4px;overflow:hidden}.hedef u{display:block;height:100%;width:0;background:var(--pirinc)}
+#ses{width:44px;height:44px;margin:-6px;flex:none}#ses svg{width:26px;fill:var(--krem);stroke:var(--krem);stroke-width:1.8;stroke-linecap:round;display:block;margin:auto}#ses .dalga,#ses .carpi{fill:none}#ses .carpi,#ses[aria-pressed=false] .dalga{display:none}#ses[aria-pressed=false] .carpi{display:inline}
+footer{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:8px;padding:10px 10px calc(12px + env(safe-area-inset-bottom))}
+footer button{position:relative;min-height:62px;border-radius:12px;background:var(--demir2);box-shadow:inset 0 0 0 2px #46545a,0 4px 0 #0008;font-size:20px}footer button:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px #46545a,0 1px 0 #0008}
+#ver{background:var(--pirinc);color:#1d1408;box-shadow:inset 0 0 0 2px #f1c67c,0 4px 0 #7c5317;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center;gap:12px}#ver b{font-size:36px;font-variant-numeric:tabular-nums}
+#ver:disabled{background:#4a4032;color:#a99a80;box-shadow:inset 0 0 0 2px #5d5140,0 4px 0 #0008;cursor:default}#ver.tam{background:var(--yesil);box-shadow:inset 0 0 0 2px #d3ffe0,0 4px 0 #2f7d5b}#geri:disabled{opacity:.45}
+#rozet{position:absolute;top:-7px;right:-3px;min-width:26px;height:26px;border-radius:13px;background:var(--yesil);color:#0f2419;font:800 17px/26px "Barlow Condensed",sans-serif;padding:0 6px}
+#doldur{position:absolute;transform:translate(-50%,-50%);min-height:54px;padding:4px 14px;line-height:1.05;white-space:pre-line;border-radius:12px;background:var(--kirmizi);color:#2b0d05;font-weight:800;font-size:19px;box-shadow:0 4px 0 #8d2f19}
+#ipucu{position:absolute;left:50%;top:0;transform:translateX(-50%);width:max-content;max-width:86%;padding:10px 18px;background:var(--krem);color:#1c1f1d;border-radius:10px;font-size:21px;text-align:center;text-wrap:balance;box-shadow:0 6px 18px #0007;pointer-events:none}
+#ok{position:absolute;width:0;height:0;border:16px solid transparent;border-top:24px solid var(--yesil);border-bottom:0;margin:-24px 0 0 -16px;filter:drop-shadow(0 2px 3px #000a);animation:zip .7s infinite alternate ease-in-out;pointer-events:none}@keyframes zip{to{transform:translateY(-14px)}}
+#ucanlar span{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:32px;white-space:nowrap;text-shadow:0 2px 0 #000b,0 0 10px #0008;animation:uc 1.15s forwards cubic-bezier(.2,.8,.4,1);pointer-events:none}#ucanlar .iyi{color:var(--yesil)}#ucanlar .kotu{color:var(--kirmizi)}#ucanlar .kucuk{font-size:23px;color:var(--pirinc)}#ucanlar .buyuk{font-size:46px;color:var(--yesil)}
+@keyframes uc{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}18%{opacity:1;transform:translate(-50%,-70%) scale(1.12)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-190%)}}
+#panel{position:absolute;inset:auto 0 0;background:var(--demir);border-top:3px solid var(--pirinc);border-radius:18px 18px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));animation:kalk .18s ease-out}@keyframes kalk{from{transform:translateY(40%)}}
+.baslik{display:flex;justify-content:space-between;align-items:center}.baslik h2{font-size:24px;font-weight:800}#kapat{min-height:44px;padding:0 14px;color:var(--pirinc);font-size:19px}
+#liste{list-style:none;padding:0}#liste li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:8px 0;border-top:1px solid #333e42}#liste h3{font-size:20px;font-weight:800}#liste h3 small{font-size:15px;font-weight:600;color:#a7b1af;margin-left:6px}#liste p{font-size:16px;color:#c3cbc8}
+#liste button{grid-row:1/3;grid-column:2;min-width:92px;min-height:48px;border-radius:10px;background:var(--pirinc);color:#1d1408;font-weight:800;font-size:21px}#liste button:disabled{background:#30393c;color:#8b9795;cursor:default}
+#perde{position:absolute;inset:0;display:flex;align-items:flex-end;background:linear-gradient(#0d101200 28%,#0d1012f2 72%);padding:24px 20px calc(28px + env(safe-area-inset-bottom))}#perde div{width:100%;text-align:center}
+h1{font-size:clamp(40px,12.5vw,58px);font-weight:800;line-height:.95;text-wrap:balance}@media(min-aspect-ratio:3/5){h1{font-size:clamp(34px,7.2vh,58px)}}#perdeYazi{font-size:21px;margin:12px auto 20px;max-width:26ch;white-space:pre-line}
+#basla{width:100%;min-height:64px;border-radius:14px;background:var(--pirinc);color:#1d1408;font-weight:800;font-size:27px;box-shadow:inset 0 0 0 2px #f1c67c,0 5px 0 #7c5317}.sade{min-height:48px;margin-top:12px;padding:0 20px;color:#c3cbc8;font-size:18px}
+@media(prefers-reduced-motion:reduce){#ok,#panel{animation:none}}
+@media(orientation:landscape) and (max-height:480px){body::after{content:"Telefonu dik tut";position:fixed;inset:0;display:grid;place-items:center;background:var(--demir);font-size:30px;font-weight:800;z-index:9}}

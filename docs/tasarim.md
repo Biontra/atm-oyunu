@@ -28,6 +28,8 @@ Beş müşteriden ikisi kadarı para yatırıyor. Yatırılan banknotlar kasete 
 
 **Döviz:** İki uydurma para var, Dinka ve Yenko. Kur 45 saniyede bir değişir. "Kur çevirici" alana kadar hesabı oyuncu yapar.
 
+**Kontrol:** Oyuncu yalnız dokunur, adam kendi yürür. Parayı parmakla sürüklemek konuşuldu, dokunmalı kalması seçildi (23 Aralık).
+
 ## İlk 5 dakika
 
 | Süre | Ne oluyor | Oyuncu ne öğreniyor |

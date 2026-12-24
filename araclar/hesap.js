@@ -30,7 +30,7 @@ export function oyna(o, tohum, enCokGun = 120, E = E0) {
       if (s.canta) { K.yolBasla(E, s); while (s.yol) { t += .05; K.yolIlerle(E, s, .05); for (const k of s.yol?.kisiler ?? []) if (!k.bakti && k.kalan < k.sure * .5) { k.bakti = true; if (z() < (k.tur === "hirsiz" ? o.yol : .05)) K.yolDokun(E, s, k.no); } } }
       if (o.giyim) { const [ad, x] = Object.entries(E.kisisel.esyalar).filter(([a, x]) => x.fiyat && !s.dolap[a] && x[o.giyim] > (E.kisisel.esyalar[s.giyili[x.yer]]?.[o.giyim] ?? 0)).sort((a, b) => a[1].fiyat - b[1].fiyat)[0] ?? []; if (ad && x.fiyat < s.para * .5) { K.esyaAl(E, s, ad); t += 3; } }
       if (o.reklam) { K.reklamAl(E, s); t += 6; }
-      gunler.push({ sube: s.sube, net: Math.round(s.hesap.net), calinan: Math.round(s.hesap.calinan), ihtar: s.hesap.ihtar, cep: Math.round(s.hesap.cep), alis: 0 });
+      gunler.push({ sube: s.sube, net: Math.round(s.hesap.net), calinan: Math.round(s.hesap.calinan), ihtar: s.hesap.ihtar, cep: Math.round(s.hesap.cep), alis: 0, kalem: Object.fromEntries(["prim", "odul", "bahsis", "ekip", "sube", "mesai", "reklam"].map(k => [k, s.hesap[k] || 0])) });
       // Akşam: kiralar kapı kapı, enerji düşükse yemek
       for (const k of Y.kiralar(E, s)) if (Y.kiraOde(E, s, k.i)[0]?.tur === "kira") { c.kira = (c.kira ?? 0) + k.borc; t += 3; }
       if (s.enerji < 60) { const y = Y.yemekler(E, s, "sofra")[0] ?? Y.yemekler(E, s, "azik")[0]; if (y && s.para > y.fiyat * 2) { Y.yemekAl(E, s, y.ad); t += 4; } }

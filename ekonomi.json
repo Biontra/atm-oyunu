@@ -103,7 +103,7 @@
   },
   "yatirma": { "ilk_musteri": 2, "kuyrukta_en_fazla": 2, "prim_orani": 0.04, "yakalama_odulu": 5, "gizli_odulu": 20, "gizli_en_az": 100, "bakarken_sabir": 0.5, "ara_sn": 0.35 },
   "ekip": { "islem_sn": 7, "prim_payi": 0.75, "musteri_carpani": 0.45 },
-  "oto": { "prim_payi": 0.5, "devral_sn": 0.5, "bas_sn": 0.6 },
+  "oto": { "prim_payi": 0.3, "devral_sn": 0.5, "bas_sn": 0.6 },
   "makine": { "banknot_sn": 0.18, "bekleme_sn": 6 },
   "dedektor": { "banknot_sn": 0.4 },
   "okuyucu": { "sn": 1.2 },

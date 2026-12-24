@@ -1,0 +1,16 @@
+// İnsan onayı: öneriyi gösterir, BAŞKA tohumlarla yeniden ölçer, "evet" yazılmadan ekonomi.json'a dokunmaz. Ajanın bu dosyayı çalıştırma yolu yok.
+// Kullanım: node ajan/onayla.js 01 [yol=sayı]   (ikinci kısım: öneriyi kendi sayınla düzelterek onayla)
+import { readFileSync, writeFileSync } from "node:fs"; import { createInterface } from "node:readline"; import { fileURLToPath } from "node:url";
+import { yolBul } from "./araclar.js"; import { olc, STRATEJI, tablo } from "../araclar/strateji.js";
+const yer = u => fileURLToPath(new URL(u, import.meta.url)), dosya = yer(`./oneriler/${process.argv[2]}.json`), O = JSON.parse(readFileSync(dosya)), yol = yer("../ekonomi.json"), ham = readFileSync(yol, "utf8"), E = JSON.parse(ham);
+if (O.durum !== "onay bekliyor") { console.log(`Bu öneri zaten "${O.durum}".`); process.exit(1); }
+for (const x of process.argv.slice(3)) { const [y, v] = x.split("="), d = O.degisiklikler.find(k => k.yol === y); if (!d || !(+v >= 0)) { console.log(`Düzeltme anlaşılmadı: ${x}. Örnek: ${O.degisiklikler[0].yol}=${O.degisiklikler[0].yeni}`); process.exit(1); } d.ajanin_sayisi = d.yeni; d.yeni = +v; }
+const Y = structuredClone(E); for (const d of O.degisiklikler) { const b = yolBul(Y, d.yol); if (b.deger !== d.eski) { console.log(`${d.yol} artık ${b.deger}, öneri yazılırken ${d.eski} idi. Ajan yeniden çalışmalı.`); process.exit(1); } b.ust[b.anahtar] = d.yeni; }
+console.log(`ÖNERİ ${O.no}: ${O.baslik}\n\nSorun: ${O.sorun}\n\nGerekçe: ${O.gerekce}\n\nRisk: ${O.risk}\n\n${O.degisiklikler.map(d => `  ${d.yol}: ${d.eski} -> ${d.yeni}${d.ajanin_sayisi === undefined ? "" : ` (ajan ${d.ajanin_sayisi} demişti)`}`).join("\n")}\n\nBağımsız ölçüm (24 oyun):\nŞİMDİ\n${tablo(E, olc(E, { N: 24, kim: Object.keys(STRATEJI) }))}\n\nÖNERİ\n${tablo(Y, olc(Y, { N: 24, kim: Object.keys(STRATEJI) }))}\n`);
+const s = createInterface({ input: process.stdin }), satirlar = s[Symbol.asyncIterator](), sor = async soru => { process.stdout.write(soru); return ((await satirlar.next()).value ?? "").trim(); };
+const cevap = await sor('Uygulansın mı? ("evet" ya da reddetme nedeni) '), kim = await sor("Karar veren: "); s.close(); if (!cevap || !kim) { console.log("Karar yazılmadı, hiçbir şey değişmedi."); process.exit(1); }
+O.karar = { cevap, kim }; O.durum = cevap === "evet" ? "uygulandı" : "reddedildi";
+if (cevap === "evet") { // dosyanın düzeni bozulmasın diye yalnız sayının kendisi değişir
+  const bul = (metin, d) => { const p = d.yol.split("."), son = p.at(-1); let i = 0; for (const x of p.slice(0, -1)) { const j = [`"${x}":`, `"kod": "${x}"`, `"ad": "${x}"`].map(k => metin.indexOf(k, i)).filter(k => k >= 0).sort((a, b) => a - b)[0]; if (j === undefined) return null; i = j; } const m = new RegExp(`("${son}":\\s*)${String(d.eski).replace(".", "\\.")}(?![\\d.])`), k = metin.slice(i).search(m); return k < 0 ? null : metin.slice(0, i + k) + metin.slice(i + k).replace(m, `$1${d.yeni}`); };
+  let y = ham; for (const d of O.degisiklikler) y = (y && bul(y, d)) ?? null; const tamam = y && JSON.stringify(JSON.parse(y)) === JSON.stringify(Y); writeFileSync(yol, tamam ? y : JSON.stringify(Y, null, 2) + "\n"); }
+writeFileSync(dosya, JSON.stringify(O, null, 2) + "\n"); console.log(O.durum === "uygulandı" ? "ekonomi.json güncellendi." : "Reddedildi, oyun aynı kaldı.");

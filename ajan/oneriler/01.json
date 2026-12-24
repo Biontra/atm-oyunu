@@ -1,0 +1,125 @@
+{
+  "no": "01",
+  "baslik": "OTO'nun müşteriyi devralması 0,5 sn yerine 6 sn olsun",
+  "durum": "reddedildi",
+  "sorun": "OTO'ya bırakan, makul oynayanla başa baş ya da önde: Havalimanı 57,7'ye karşı 60,6 dk, Köy 86,2'ye karşı 88,6 dk; Sahil 35,7'ye karşı 35,2 dk, Mahalle 8,2'ye karşı 7,9 dk. Emek karşılığını bulmuyor (1. hedef).",
+  "gerekce": "devral_sn=6 ile OTO'ya bırakan: Meydan 19,3, Sahil 39,0, Havalimanı 63,3, Köy 94,2 dk; makul oynayan (17,1 / 35,2 / 60,6 / 88,6) değişmeden öne geçiyor. OTO hiç dokunmayandan (Köy 173,6 dk) hâlâ çok hızlı. Denenip bırakılanlar: oto.prim_payi 0,4 / 0,25 / 0 tek başına farkı açmıyor (0'da bile Köy 89,1'e karşı 88,6); devral_sn 1,5 ve 3, bas_sn 1,2 ve 2,5 zayıf kalıyor; makine yavaşlatma makul oyuncuyu da etkiliyor; seri_bahsisi ve prim_orani herkesi hızlandırıp sırayı düzeltmiyor. devral_sn=10 Köy'de farkı daha çok açıyor (97,3) ama bekleme çok uzun. İki değişiklikli seçenekler (prim_payi 0 + devral_sn 6: Köy 96,5) az ek fayda veriyor.",
+  "risk": "OTO her müşteride 6 sn beklediği için oyunda ağır ya da bozuk görünebilir; bu ölçümle değil oynayarak denenmeli. Mahalle'de fark kapanmıyor (8,1'e karşı 7,9 dk, gürültü düzeyinde). Meydan farkı yalnız 2,2 dk. Oyuncu hızları varsayım; OTO ile elle oynamayı karıştıran oyuncu ölçülmedi.",
+  "degisiklikler": [
+    {
+      "yol": "oto.devral_sn",
+      "eski": 0.5,
+      "yeni": 6
+    }
+  ],
+  "olcum": {
+    "Hiç dokunmayan": {
+      "simdi": {
+        "ilkHedef": 1.5,
+        "ucuncu": 7.4,
+        "bolge": [
+          21.3,
+          47.2,
+          83,
+          131.3,
+          173.6
+        ],
+        "gunlukNet": 57
+      },
+      "oneri": {
+        "ilkHedef": 1.5,
+        "ucuncu": 7.4,
+        "bolge": [
+          21.3,
+          47.2,
+          83,
+          131.3,
+          173.6
+        ],
+        "gunlukNet": 57
+      }
+    },
+    "OTO'ya bırakan": {
+      "simdi": {
+        "ilkHedef": 1.3,
+        "ucuncu": 1.3,
+        "bolge": [
+          8.2,
+          19.2,
+          35.7,
+          57.7,
+          86.2
+        ],
+        "gunlukNet": 290
+      },
+      "oneri": {
+        "ilkHedef": 1.3,
+        "ucuncu": 1.3,
+        "bolge": [
+          8.1,
+          19.3,
+          39,
+          63.3,
+          94.2
+        ],
+        "gunlukNet": 284
+      }
+    },
+    "Makul oynayan": {
+      "simdi": {
+        "ilkHedef": 1.3,
+        "ucuncu": 1.3,
+        "bolge": [
+          7.9,
+          17.1,
+          35.2,
+          60.6,
+          88.6
+        ],
+        "gunlukNet": 326
+      },
+      "oneri": {
+        "ilkHedef": 1.3,
+        "ucuncu": 1.3,
+        "bolge": [
+          7.9,
+          17.1,
+          35.2,
+          60.6,
+          88.6
+        ],
+        "gunlukNet": 326
+      }
+    },
+    "Optimum oynayan": {
+      "simdi": {
+        "ilkHedef": 1.1,
+        "ucuncu": 1.1,
+        "bolge": [
+          5.5,
+          14,
+          25.8,
+          44.1,
+          69.2
+        ],
+        "gunlukNet": 446
+      },
+      "oneri": {
+        "ilkHedef": 1.1,
+        "ucuncu": 1.1,
+        "bolge": [
+          5.5,
+          14,
+          25.8,
+          44.1,
+          69.2
+        ],
+        "gunlukNet": 446
+      }
+    }
+  },
+  "karar": {
+    "cevap": "Reddedildi: OTO'nun her müşteride 6 saniye beklemesi oyunu bozuk gösterir. Asıl neden kural hatasıydı (makinenin yaptığı iş tam prim alıyordu), kurallar.js'te düzeltildi.",
+    "kim": "Proje sahibinin yetki verdiği Claude Code oturumu"
+  }
+}

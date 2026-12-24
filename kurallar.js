@@ -100,11 +100,12 @@ function mufettisCagir(E, s, o) { if (s.suphe < E.hile.lamba || s.kuyruk.some(m 
 function lambaYak(E, s, o) { s.suphe = Math.min(E.hile.lamba, s.suphe + 1); o.push({ tur: "lamba", n: s.suphe }); mufettisCagir(E, s, o); }
 
 // ---- Para yuvaya ulaştı
-const kat = (E, s, m) => (s.maas > 0 ? E.maas_gunu.prim_carpani : 1) * (m.doviz === undefined ? 1 : E.doviz.prim_carpani);
+const otoIsi = (s, m) => !m.is && !m.ogretici && (!!m.otoda || otoAcik(s) && !m.benim); // sen dokunmadan makineler yaptı: payı az, bahşiş serisi ilerlemez
+const kat = (E, s, m) => (s.maas > 0 ? E.maas_gunu.prim_carpani : 1) * (m.doviz === undefined ? 1 : E.doviz.prim_carpani) * (otoIsi(s, m) ? E.oto.prim_payi : 1);
 function yatirmaBitir(E, s, m, o) {
   const kacan = m.deste.filter(x => ayrilmali(s, x) && !x.ayrildi), haksiz = m.deste.filter(x => !ayrilmali(s, x) && x.ayrildi), sahteler = m.deste.filter(x => x.sahte !== undefined && x.ayrildi), giren = m.deste.filter(x => !ayrilmali(s, x) && !x.ayrildi).map(x => x.i);
   const odullu = sahteler.filter(x => !x.zulaya && !x.goruldu); if (m.deste.some(x => x.zulaya)) { s.hesap.hile++; const z = sahteler.filter(x => x.zulaya).slice(0, E.hile.zula_en_fazla - s.zula.length); if (z.length) { s.zula.push(...z.map(x => ({ i: x.i, k: x.sahte }))); o.push({ tur: "zula", n: s.zula.length }); } }
-  const sonuc = haksiz.length ? "haksiz" : kacan.length ? "sahte" : "tam", prim = haksiz.length ? 0 : topla(E, giren) * E.yatirma.prim_orani * kat(E, s, m), odul = haksiz.length ? 0 : odullu.reduce((t, x) => t + (gizliMi(E, x.sahte) ? E.yatirma.gizli_odulu : E.yatirma.yakalama_odulu), 0);
+  const sonuc = haksiz.length ? "haksiz" : kacan.length ? "sahte" : "tam", prim = haksiz.length ? 0 : topla(E, giren) * E.yatirma.prim_orani * kat(E, s, m), odul = haksiz.length ? 0 : odullu.reduce((t, x) => t + (gizliMi(E, x.sahte) ? E.yatirma.gizli_odulu : E.yatirma.yakalama_odulu), 0) * (otoIsi(s, m) ? E.oto.prim_payi : 1);
   gelir(s, "prim", prim); gelir(s, "odul", odul); const once = s.hesap.kesinti, tavan = deger(E, s, "kaset_adedi"); giren.forEach(i => s.kasa[i] = Math.max(s.kasa[i], Math.min(tavan, s.kasa[i] + 1)));
   const x = haksiz[0] ?? kacan[0]; if (x) ihtar(E, s, o, haksiz.length ? "gercek" : x.sahte !== undefined ? "sahte" : "yasak", haksiz.length ? E.kural_cezasi : topla(E, kacan.map(y => y.i)), { i: x.i, ...(x.sahte !== undefined && { k: x.sahte }), ...(x.zulaya && { zulaya: true }) });
   return { sonuc, prim: prim + odul, kesinti: s.hesap.kesinti - once, yatir: true, yakalanan: odullu.length, ...(m.goruldu || m.deste.some(x => x.zulaya) ? { zulali: true } : {}) };
@@ -114,7 +115,7 @@ const isPrimi = (E, m, tutar) => m.tur === "evrak" ? m.evrak.is === "havale" ? t
 // Kartı ya da evrakı geri verdin: gerçekten sorunluysa doğru iş, değilse haksızlık
 function retBitir(E, s, m, o) {
   if (sorun(m) && !m.evrak.satirlar[m.isaret].sorun) { o.push({ tur: "yanlisSatir", satir: sorun(m) }); return { sonuc: "yanlisSatir", ret: true, prim: 0, kesinti: 0 }; }
-  if (sorun(m)) { gelir(s, "odul", E.isler.ret_odulu); return { sonuc: "tam", ret: true, prim: E.isler.ret_odulu, kesinti: 0 }; }
+  if (sorun(m)) { const odul = E.isler.ret_odulu * (otoIsi(s, m) ? E.oto.prim_payi : 1); gelir(s, "odul", odul); return { sonuc: "tam", ret: true, prim: odul, kesinti: 0 }; }
   const once = s.hesap.kesinti; ihtar(E, s, o, "haksizRet", E.kural_cezasi, { satir: m.evrak.satirlar[m.isaret] }); return { sonuc: "haksiz", ret: true, prim: 0, kesinti: s.hesap.kesinti - once };
 }
 function sorunluGecti(E, s, m, o, ek) { s.el = []; const once = s.hesap.kesinti; ihtar(E, s, o, "evrak", E.kural_cezasi, { satir: sorun(m) }); return { sonuc: "kural", prim: 0, kesinti: s.hesap.kesinti - once, ...ek }; }
@@ -142,7 +143,7 @@ function islemiBitir(E, s, o) {
   const m = s.kuyruk[0];
   if (m.tur === "cek" && m.isaret === undefined && !s.yolHile && topla(E, s.el) < istenen(E, s, m)) { s.seri = 0; m.sabir -= E.eksik_sabir_cezasi_sn; o.push({ tur: "itti", no: m.no }); return; } // para elinde kalır, eklersin
   s.kuyruk.shift(); const r = m.is ? B.bitir(E, s, m, o, { gelir, gider, ihtar, lambaYak, kat }) : m.tur === "cocuk" ? cocukBitir(E, s, m, o) : m.isaret !== undefined ? retBitir(E, s, m, o) : m.tur === "yatir" ? yatirmaBitir(E, s, m, o) : m.tur === "evrak" ? evrakBitir(E, s, m, o) : cekmeBitir(E, s, m, o); if (s.takili.pano) gelir(s, "reklam", E.reklam.pano); if (s.cift > 0 && r.prim > 0 && !r.cocuk && r.sonuc === "tam") { gelir(s, "prim", r.prim); r.prim *= 2; r.cift = true; s.cift--; } s.yolHile = null; s.islem++; s.hesap.islem++;
-  let bahsis = 0; if (r.sonuc === "tam") { s.seri++; s.enUzunSeri = Math.max(s.enUzunSeri, s.seri); if (s.seri % deger(E, s, "seri_adedi") === 0) gelir(s, "bahsis", bahsis = deger(E, s, "seri_bahsisi")); } else if (!["hile", "insanca", "veresiye"].includes(r.sonuc)) s.seri = 0;
+  let bahsis = 0; if (r.sonuc === "tam" && otoIsi(s, m)) r.oto = true; else if (r.sonuc === "tam") { s.seri++; s.enUzunSeri = Math.max(s.enUzunSeri, s.seri); if (s.seri % deger(E, s, "seri_adedi") === 0) gelir(s, "bahsis", bahsis = deger(E, s, "seri_bahsisi")); } else if (!["hile", "insanca", "veresiye"].includes(r.sonuc)) s.seri = 0;
   const sans = ozellik(E, s).sans; if (sans && r.sonuc === "tam" && !r.ret && rastgele(s) < sans * E.kisisel.sans_olasilik) { gelir(s, "bahsis", E.kisisel.sans_tutar); o.push({ tur: "sans", tutar: E.kisisel.sans_tutar }); }
   o.push({ tur: "islem", no: m.no, bahsis, ...(m.doviz !== undefined && { doviz: true }), ...r });
 }
@@ -170,7 +171,7 @@ export const otoYapar = (E, s, m) => otoAcik(s) && !!m && (bilir(s, m) || makine
 // Çalışan başka işteyken öndekini makineler yürütür: okur, sayar, düğmeye basar
 function makineYurut(E, s, m, o) {
   if (m.benim && !m.otoda || m.ogretici || yakacak(E, s) || m.tur === "yatir" || s.asama !== "hazir" || s.makine || !makineYapar(s, m) || m.onde < E.oto.devral_sn + E.oto.bas_sn || m.evrak && (!m.okundu || m.onde < E.okuyucu.sn + E.oto.bas_sn)) return;
-  if (m.isaret !== undefined || m.tur === "evrak" || s.el.length && verTam(E, s)) o.push(...ver(E, s)); else if (!s.el.length && !s.makineBekle) { const r = makineBas(E, s); if (s.makine) m.otoda = true; o.push(...r.filter(x => x.tur === "makine")); }
+  if (m.isaret !== undefined || m.tur === "evrak" || s.el.length && verTam(E, s)) { m.otoda = true; o.push(...ver(E, s)); } else if (!s.el.length && !s.makineBekle) { const r = makineBas(E, s); if (s.makine) m.otoda = true; o.push(...r.filter(x => x.tur === "makine")); }
 }
 
 // ---- Çalışan senin yerine çalışır, kendi çekmecesinden verir

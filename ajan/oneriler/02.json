@@ -1,0 +1,502 @@
+{
+  "no": "02",
+  "baslik": "Elle oynamak OTO'dan hissedilir hızlı olsun: OTO prim payı 0,5 → 0,2",
+  "durum": "uygulandı",
+  "sorun": "Makul oynayan beş bölgeyi 88,6 dk'da, OTO'ya bırakan 93,8 dk'da bitiriyor: fark yalnız 5,2 dk (yaklaşık %6). Mahalle'de 7,9'a 8,2, Meydan'da 17,1'e 19,3. Emek karşılığını bulmuyor (hedef 1). Günlük gelirde OTO, payı 0,5 olduğu hâlde primin büyük kısmını alıyor (Meydan 91'e 108, Havalimanı 123'e 163) ve Köy'de makulü geçiyor (116'ya 110). Ekip gelirinde de OTO'ya bırakan önde (Köy 120'ye 106).",
+  "gerekce": "oto.prim_payi yalnız OTO'ya bırakanı yavaşlatıyor; diğer üç oyuncunun süreleri aynı kalıyor. 0,2 ile OTO 100,4 dk oluyor, makulle fark 11,8 dk'ya çıkıyor, hiç dokunmayandan (173,6 dk) hâlâ 73 dk hızlı. Denenenler: 0,3 (OTO 98,2; fark 9,6), 0,25 ile oto.bas_sn 1,2 birlikte (98,0; iki değişiklik, daha az etki), 0 (105,1; OTO primi tümüyle anlamsızlaşır). Yalnız oto.bas_sn 1,2 etkisiz (93,2). seri_bahsisi 20 OTO'yu da hızlandırdı (89,1'e 84,5; fark daralıyor). prim_orani 0,13 farkı yalnız 5,6 dk yaptı (90,1'e 84,5).",
+  "risk": "Mahalle'de fark kapanmıyor (OTO 8,2, makul 7,9). OTO'ya bırakan Meydan'ı 19,3 yerine 21,2 dk'da bitirir; oyuncu bunu ceza gibi algılayabilir. Oyuncu hızları varsayım, gerçek oyuncuyla sınanmadı. Payın düşmesine rağmen OTO priminin neden az azaldığını koddan doğrulayamadım. Bölge uzunlukları (Mahalle yaklaşık 8 dk, Köy yaklaşık 28 dk) bu öneriyle düzelmez.",
+  "degisiklikler": [
+    {
+      "yol": "oto.prim_payi",
+      "eski": 0.5,
+      "yeni": 0.3,
+      "ajanin_sayisi": 0.2
+    }
+  ],
+  "olcum": {
+    "Hiç dokunmayan": {
+      "simdi": {
+        "ilkHedef": 1.5,
+        "ucuncu": 7.4,
+        "bolge": [
+          21.3,
+          47.2,
+          83,
+          131.3,
+          173.6
+        ],
+        "gunlukNet": 57,
+        "kalem": [
+          {
+            "prim": 4,
+            "odul": 6,
+            "bahsis": 0,
+            "ekip": 13,
+            "sube": 24,
+            "mesai": 26,
+            "reklam": 0
+          },
+          {
+            "prim": 1,
+            "odul": 0,
+            "bahsis": 0,
+            "ekip": 40,
+            "sube": 96,
+            "mesai": 33,
+            "reklam": 0
+          },
+          {
+            "prim": 0,
+            "odul": 1,
+            "bahsis": 0,
+            "ekip": 43,
+            "sube": 186,
+            "mesai": 35,
+            "reklam": 9
+          },
+          {
+            "prim": 1,
+            "odul": 1,
+            "bahsis": 0,
+            "ekip": 33,
+            "sube": 310,
+            "mesai": 34,
+            "reklam": 0
+          },
+          {
+            "prim": 1,
+            "odul": 0,
+            "bahsis": 0,
+            "ekip": 75,
+            "sube": 486,
+            "mesai": 36,
+            "reklam": 0
+          }
+        ]
+      },
+      "oneri": {
+        "ilkHedef": 1.5,
+        "ucuncu": 7.4,
+        "bolge": [
+          21.3,
+          47.2,
+          83,
+          131.3,
+          173.6
+        ],
+        "gunlukNet": 57,
+        "kalem": [
+          {
+            "prim": 4,
+            "odul": 6,
+            "bahsis": 0,
+            "ekip": 13,
+            "sube": 24,
+            "mesai": 26,
+            "reklam": 0
+          },
+          {
+            "prim": 1,
+            "odul": 0,
+            "bahsis": 0,
+            "ekip": 40,
+            "sube": 96,
+            "mesai": 33,
+            "reklam": 0
+          },
+          {
+            "prim": 0,
+            "odul": 1,
+            "bahsis": 0,
+            "ekip": 43,
+            "sube": 186,
+            "mesai": 35,
+            "reklam": 9
+          },
+          {
+            "prim": 1,
+            "odul": 1,
+            "bahsis": 0,
+            "ekip": 33,
+            "sube": 310,
+            "mesai": 34,
+            "reklam": 0
+          },
+          {
+            "prim": 1,
+            "odul": 0,
+            "bahsis": 0,
+            "ekip": 75,
+            "sube": 486,
+            "mesai": 36,
+            "reklam": 0
+          }
+        ]
+      }
+    },
+    "OTO'ya bırakan": {
+      "simdi": {
+        "ilkHedef": 1.3,
+        "ucuncu": 1.3,
+        "bolge": [
+          8.2,
+          19.3,
+          37.6,
+          63.4,
+          93.8
+        ],
+        "gunlukNet": 283,
+        "kalem": [
+          {
+            "prim": 74,
+            "odul": 34,
+            "bahsis": 11,
+            "ekip": 33,
+            "sube": 24,
+            "mesai": 24,
+            "reklam": 0
+          },
+          {
+            "prim": 91,
+            "odul": 26,
+            "bahsis": 35,
+            "ekip": 60,
+            "sube": 98,
+            "mesai": 29,
+            "reklam": 0
+          },
+          {
+            "prim": 51,
+            "odul": 73,
+            "bahsis": 15,
+            "ekip": 65,
+            "sube": 187,
+            "mesai": 32,
+            "reklam": 32
+          },
+          {
+            "prim": 123,
+            "odul": 96,
+            "bahsis": 11,
+            "ekip": 81,
+            "sube": 314,
+            "mesai": 32,
+            "reklam": 0
+          },
+          {
+            "prim": 116,
+            "odul": 15,
+            "bahsis": 22,
+            "ekip": 120,
+            "sube": 488,
+            "mesai": 32,
+            "reklam": 0
+          }
+        ]
+      },
+      "oneri": {
+        "ilkHedef": 1.3,
+        "ucuncu": 1.3,
+        "bolge": [
+          8.2,
+          21.2,
+          40.1,
+          66.9,
+          100.4
+        ],
+        "gunlukNet": 250,
+        "kalem": [
+          {
+            "prim": 72,
+            "odul": 33,
+            "bahsis": 11,
+            "ekip": 28,
+            "sube": 25,
+            "mesai": 24,
+            "reklam": 0
+          },
+          {
+            "prim": 86,
+            "odul": 28,
+            "bahsis": 34,
+            "ekip": 53,
+            "sube": 97,
+            "mesai": 28,
+            "reklam": 0
+          },
+          {
+            "prim": 43,
+            "odul": 71,
+            "bahsis": 14,
+            "ekip": 50,
+            "sube": 189,
+            "mesai": 32,
+            "reklam": 32
+          },
+          {
+            "prim": 90,
+            "odul": 90,
+            "bahsis": 10,
+            "ekip": 76,
+            "sube": 317,
+            "mesai": 32,
+            "reklam": 0
+          },
+          {
+            "prim": 100,
+            "odul": 6,
+            "bahsis": 23,
+            "ekip": 104,
+            "sube": 488,
+            "mesai": 32,
+            "reklam": 0
+          }
+        ]
+      }
+    },
+    "Makul oynayan": {
+      "simdi": {
+        "ilkHedef": 1.3,
+        "ucuncu": 1.3,
+        "bolge": [
+          7.9,
+          17.1,
+          35.2,
+          60.6,
+          88.6
+        ],
+        "gunlukNet": 326,
+        "kalem": [
+          {
+            "prim": 91,
+            "odul": 38,
+            "bahsis": 15,
+            "ekip": 34,
+            "sube": 23,
+            "mesai": 24,
+            "reklam": 0
+          },
+          {
+            "prim": 108,
+            "odul": 30,
+            "bahsis": 50,
+            "ekip": 60,
+            "sube": 97,
+            "mesai": 29,
+            "reklam": 0
+          },
+          {
+            "prim": 86,
+            "odul": 81,
+            "bahsis": 23,
+            "ekip": 66,
+            "sube": 186,
+            "mesai": 31,
+            "reklam": 33
+          },
+          {
+            "prim": 163,
+            "odul": 88,
+            "bahsis": 20,
+            "ekip": 57,
+            "sube": 317,
+            "mesai": 32,
+            "reklam": 0
+          },
+          {
+            "prim": 110,
+            "odul": 28,
+            "bahsis": 44,
+            "ekip": 106,
+            "sube": 488,
+            "mesai": 32,
+            "reklam": 0
+          }
+        ]
+      },
+      "oneri": {
+        "ilkHedef": 1.3,
+        "ucuncu": 1.3,
+        "bolge": [
+          7.9,
+          17.1,
+          35.2,
+          60.6,
+          88.6
+        ],
+        "gunlukNet": 326,
+        "kalem": [
+          {
+            "prim": 91,
+            "odul": 38,
+            "bahsis": 15,
+            "ekip": 34,
+            "sube": 23,
+            "mesai": 24,
+            "reklam": 0
+          },
+          {
+            "prim": 108,
+            "odul": 30,
+            "bahsis": 50,
+            "ekip": 60,
+            "sube": 97,
+            "mesai": 29,
+            "reklam": 0
+          },
+          {
+            "prim": 86,
+            "odul": 81,
+            "bahsis": 23,
+            "ekip": 66,
+            "sube": 186,
+            "mesai": 31,
+            "reklam": 33
+          },
+          {
+            "prim": 163,
+            "odul": 88,
+            "bahsis": 20,
+            "ekip": 57,
+            "sube": 317,
+            "mesai": 32,
+            "reklam": 0
+          },
+          {
+            "prim": 110,
+            "odul": 28,
+            "bahsis": 44,
+            "ekip": 106,
+            "sube": 488,
+            "mesai": 32,
+            "reklam": 0
+          }
+        ]
+      }
+    },
+    "Optimum oynayan": {
+      "simdi": {
+        "ilkHedef": 1.1,
+        "ucuncu": 1.1,
+        "bolge": [
+          5.5,
+          14,
+          25.8,
+          44.1,
+          69.2
+        ],
+        "gunlukNet": 446,
+        "kalem": [
+          {
+            "prim": 104,
+            "odul": 50,
+            "bahsis": 28,
+            "ekip": 21,
+            "sube": 25,
+            "mesai": 23,
+            "reklam": 0
+          },
+          {
+            "prim": 158,
+            "odul": 43,
+            "bahsis": 83,
+            "ekip": 51,
+            "sube": 95,
+            "mesai": 28,
+            "reklam": 0
+          },
+          {
+            "prim": 128,
+            "odul": 141,
+            "bahsis": 45,
+            "ekip": 51,
+            "sube": 186,
+            "mesai": 31,
+            "reklam": 41
+          },
+          {
+            "prim": 225,
+            "odul": 164,
+            "bahsis": 38,
+            "ekip": 62,
+            "sube": 314,
+            "mesai": 31,
+            "reklam": 0
+          },
+          {
+            "prim": 185,
+            "odul": 51,
+            "bahsis": 90,
+            "ekip": 94,
+            "sube": 488,
+            "mesai": 31,
+            "reklam": 0
+          }
+        ]
+      },
+      "oneri": {
+        "ilkHedef": 1.1,
+        "ucuncu": 1.1,
+        "bolge": [
+          5.5,
+          14,
+          25.8,
+          44.1,
+          69.2
+        ],
+        "gunlukNet": 446,
+        "kalem": [
+          {
+            "prim": 104,
+            "odul": 50,
+            "bahsis": 28,
+            "ekip": 21,
+            "sube": 25,
+            "mesai": 23,
+            "reklam": 0
+          },
+          {
+            "prim": 158,
+            "odul": 43,
+            "bahsis": 83,
+            "ekip": 51,
+            "sube": 95,
+            "mesai": 28,
+            "reklam": 0
+          },
+          {
+            "prim": 128,
+            "odul": 141,
+            "bahsis": 45,
+            "ekip": 51,
+            "sube": 186,
+            "mesai": 31,
+            "reklam": 41
+          },
+          {
+            "prim": 225,
+            "odul": 164,
+            "bahsis": 38,
+            "ekip": 62,
+            "sube": 314,
+            "mesai": 31,
+            "reklam": 0
+          },
+          {
+            "prim": 185,
+            "odul": 51,
+            "bahsis": 90,
+            "ekip": 94,
+            "sube": 488,
+            "mesai": 31,
+            "reklam": 0
+          }
+        ]
+      }
+    }
+  },
+  "karar": {
+    "cevap": "evet",
+    "kim": "Proje sahibinin yetki verdiği Claude Code oturumu"
+  }
+}

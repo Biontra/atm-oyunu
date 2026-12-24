@@ -32,3 +32,11 @@ test("müfettiş sıradayken cep doluysa OTO durur, önce cebi boşaltman için 
 test("OTO'ya basınca kasaya dönen her banknot için ekrana haber gider, elde asılı kalmaz", () => { const s = basla({ takili: { ekip: true }, kuyruk: [cek(130)] }); K.banknotEkle(E, s, I(100)); K.banknotEkle(E, s, I(20)); des(K.otoBas(E, s).filter(o => o.tur === "geri").map(o => o.i), [I(100), I(20)]); });
 test("bozuk kayıttaki olmayan satır işareti ve huyu ekranı çökertmez, atılır", () => { const s = basla({ kuyruk: [evrak(true, { isaret: 9 }), { ...yatir(100), no: 2, hal: "zıpır" }] }), y = K.ac(E, K.paketle(s, 0), 0).s; es(y.kuyruk[0].isaret, undefined); es(y.kuyruk[1].hal, ""); const t = basla({ kuyruk: [evrak(true, { isaret: 1 })] }); es(K.ac(E, K.paketle(t, 0), 0).s.kuyruk[0].isaret, 1); });
 test("yanlış işaretlediğin satır OTO'ya geçmez: makine kendi okur, sağlam müşteriyi geri çevirmez", () => { const s = basla({ takili: { okuyucu: true }, kuyruk: [evrak(false)] }); gec(s, .2); K.isaretle(E, s, 0); es(s.kuyruk[0].isaret, 0); K.otoBas(E, s); const r = bul(gec(s, 8), "islem"); es(r.sonuc, "tam"); ok(!r.ret); });
+test("makinenin yaptığı iş de senin yaptığından az getirir: pay yarıya iner, bahşiş serisi ilerlemez ama bozulmaz", () => {
+  const T = { dedektor: true, okuyucu: true, makine: true }, bir = (oto, m, el) => { const s = basla({ oto, seri: 4, takili: T, kuyruk: [m] }); el?.(s); const r = bul(gec(s, 14), "islem"); return [r.sonuc, +(r.prim).toFixed(3), r.bahsis, s.seri]; }, tam = 100 * E.prim_orani;
+  des(bir(false, cek(100), s => { K.banknotEkle(E, s, I(100)); K.ver(E, s); }), ["tam", tam, E.seri_bahsisi, 5]);
+  des(bir(true, cek(100)), ["tam", tam * E.oto.prim_payi, 0, 4]);
+  const el = bir(false, evrak(false), s => K.ver(E, s)), oto = bir(true, evrak(false)); ok(Math.abs(oto[1] - el[1] * E.oto.prim_payi) < .01, [el, oto]); des(oto.slice(2), [0, 4]);
+  const y = bir(true, yatir(100, 50)); ok(Math.abs(y[1] - 150 * E.yatirma.prim_orani * E.oto.prim_payi) < .01, y); des(y.slice(2), [0, 4]);
+});
+test("OTO açıkken kendi elinle yaptığın müşteri tam pay ve bahşiş getirir", () => { const s = basla({ oto: true, seri: 4, takili: { makine: true, dedektor: true }, kuyruk: [cek(100)] }); K.banknotEkle(E, s, I(100)); K.ver(E, s); const r = bul(gec(s, 6), "islem"); des([r.prim, r.bahsis], [100 * E.prim_orani, E.seri_bahsisi]); });

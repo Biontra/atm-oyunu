@@ -13,7 +13,8 @@ export const orta = a => { const b = a.map(x => x ?? Infinity).sort((x, y) => x 
 export function olc(E, { N = 12, kim = Object.keys(STRATEJI), gun = 160 } = {}) {
   return Object.fromEntries(kim.map(ad => {
     const r = Array.from({ length: N }, (_, k) => oyna(STRATEJI[ad] ?? OYUNCU[ad], k + 1, gun, E)), dk = f => { const x = orta(r.map(f)); return Number.isFinite(x) ? +x.toFixed(1) : null; };
-    return [ad, { ilkHedef: dk(x => x.alis[0]), ucuncu: dk(x => x.alis[2]), bolge: E.subeler.map((_, i) => dk(x => x.bolge[i]?.[1])), gunlukNet: Math.round(orta(r.map(x => orta(x.gunler.slice(0, 10).map(g => g.net))))) }];
+    return [ad, { ilkHedef: dk(x => x.alis[0]), ucuncu: dk(x => x.alis[2]), bolge: E.subeler.map((_, i) => dk(x => x.bolge[i]?.[1])), gunlukNet: Math.round(orta(r.map(x => orta(x.gunler.slice(0, 10).map(g => g.net))))),
+      kalem: E.subeler.map((_, b) => { const G = r.flatMap(x => x.gunler.filter(g => g.sube === b)); return G.length ? Object.fromEntries(Object.keys(G[0].kalem).map(k => [k, Math.round(G.reduce((a, g) => a + g.kalem[k], 0) / G.length)])) : null; }) }];
   }));
 }
 export const tablo = (E, S) => `| Strateji | İlk hedef (dk) | 3. yükseltme (dk) | ${E.subeler.map(x => x.ad + " biter").join(" | ")} |\n|---|---|---|${E.subeler.map(() => "---|").join("")}\n` + Object.entries(S).map(([ad, x]) => `| ${ad} | ${[x.ilkHedef, x.ucuncu, ...x.bolge].map(v => v === null ? "varamadı" : v.toFixed(1).replace(".", ",")).join(" | ")} |`).join("\n");

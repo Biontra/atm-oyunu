@@ -52,6 +52,7 @@ export function yolKur(r, M, veznedar) {
   // Tencereli hırsız: ilk dokunuşta tencere uçar, ikincide kendisi kaçar
   const tencereYap = () => { const g = new T.Group(), c = M("#8f9aa0", { metalness: .55, roughness: .32, side: T.DoubleSide }), k = M("#26323a"); g.add(sekil(new T.LatheGeometry([[0, .3], [.3, .3], [.345, .27], [.36, .2], [.365, -.06], [.4, -.075], [.4, -.1], [.35, -.1]].map(([r, y]) => new T.Vector2(r, y)), 40), c), koy(kapsul(.045, .34, k), .62, .1, 0, 0, 0, Math.PI / 2), koy(kapsul(.03, .12, k), -.42, .1, 0, 0, 0, Math.PI / 2)); return g; }, ucanT = [];
   const havuz = new Map(), al = (tip, h) => { const ad = (h ? "h" + tip % 3 : "y" + tip), v = havuz.get(ad) ?? havuz.set(ad, []).get(ad), g = v.pop() ?? yayan(M, tip, h); g.havuz = v; g.rotation.set(0, 0, 0); g.bas.rotation.set(0, 0, 0); g.uzan = false; s.add(g); return g; }, birak = g => { if (g.tencere) g.tencere.visible = false; s.remove(g); g.havuz.push(g); };
+  s.userData.depo = () => [...havuz.values()].flat();
   function ayril(no, tur) { const g = kisiler.get(no); if (!g) return; kisiler.delete(no); kacan.push({ g, tur, t: 0, yan: Math.sign(g.position.x) || 1 }); if (g.gazete) g.gazete.visible = false; g.uzan = false; }
   return {
     temizle() { kisiler.forEach(birak); kisiler.clear(); kacan.splice(0).forEach(k => birak(k.g)); notlar.splice(0).forEach(n => s.remove(n.m)); t = 0; },

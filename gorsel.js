@@ -1,6 +1,6 @@
 // Görüntü katmanı: bütün sahneler aynı yerden geçer. Ortam yansıması, köşe gölgesi, ışık taşması, renk ayarı ve yüzey dokusu.
 // Kullanan yalnız r.render(sahne, kamera) der; yavaş cihazda gorsel.dus() pahalı parçaları sırayla kapatır.
-import * as T from "three";
+import * as T from "three"; import { uykuKur } from "./bellek.js";
 
 // Renkli yüzeylere işlenen ince doku. Nesnenin kendi ölçüsünde durur, nesne yürürken kaymaz
 export const GURULTU = `
@@ -60,7 +60,7 @@ void main(){
 }`;
 
 export function gorselKur(r) {
-  const asil = r.render.bind(r), boy = new T.Vector2(), ger = new T.Scene(), kam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), levha = new T.Mesh(new T.PlaneGeometry(2, 2)); levha.frustumCulled = false; ger.add(levha);
+  const cizildi = uykuKur(), asil = r.render.bind(r), boy = new T.Vector2(), ger = new T.Scene(), kam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), levha = new T.Mesh(new T.PlaneGeometry(2, 2)); levha.frustumCulled = false; ger.add(levha);
   const g = (fragmentShader, uniforms) => new T.ShaderMaterial({ vertexShader: TAM, fragmentShader, uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, x]) => [k, { value: x }])), depthTest: false, depthWrite: false, toneMapped: false });
   const v2 = () => new T.Vector2(), aoM = g(AO, { der: null, px: v2(), yak: .1, uz: 80, fov: 1, oran: 1 }), parlakM = g(PARLAK, { map: null, px: v2() }), yayM = g(YAY, { map: null, yon: v2() }), sonM = g(SON, { map: null, ao: null, isi: null, px: v2(), aoGuc: .72, isiGuc: .30, canli: 1, zaman: 0, kenar: .16 });
   let kat = null, ortam, duzey = 2, w = 0, h = 0; // duzey 2: hepsi, 1: köşe gölgesi yok, 0: doğrudan ekrana
@@ -72,6 +72,7 @@ export function gorselKur(r) {
   const gec = (m, nereye) => { levha.material = m; r.setRenderTarget(nereye); asil(ger, kam); };
   r.render = (s, cam) => {
     if (s.environment === null && !s.userData.ortamsiz) { s.environment = ortam ??= (() => { const e = r.getRenderTarget(), t = ortamKur({ __proto__: r, render: asil }); r.setRenderTarget(e); return t; })(); s.environmentIntensity = s.userData.ortam ?? .30; }
+    if (!r.getRenderTarget()) cizildi(s, performance.now());
     if (!duzey || r.getRenderTarget() || !r.autoClear) return asil(s, cam); // üstüne çizilen ikinci katman doğrudan ekrana gider
     r.getDrawingBufferSize(boy); if (!kat || boy.x !== w || boy.y !== h) { w = boy.x; h = boy.y; kur(); }
     const bilgi = r.info.autoReset, golge = r.shadowMap.autoUpdate; r.setRenderTarget(kat.ana); r.clear(); asil(s, cam); const { calls, triangles } = r.info.render; r.info.autoReset = false; r.shadowMap.autoUpdate = false;

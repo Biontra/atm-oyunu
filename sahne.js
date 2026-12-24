@@ -24,7 +24,7 @@ const yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt));
 export function sahneKur(canvas, E, dokunuldu) {
   const r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); let oran = Math.min(devicePixelRatio, 2);
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.12; const gorsel = gorselKur(r);
-  const s = new T.Scene(), cam = new T.PerspectiveCamera(46, 1, .1, 80); s.background = new T.Color("#0d1012");
+  const s = new T.Scene(), cam = new T.PerspectiveCamera(46, 1, .1, 80); s.background = new T.Color("#0d1012"); s.userData.sicak = true;
   const onbellek = {}, M = (renk, o) => o ? new T.MeshStandardMaterial({ color: renk, roughness: .72, ...o }) : onbellek[renk] ??= dokula(new T.MeshStandardMaterial({ color: renk, roughness: .72 }), dokuTuru(renk));
   const MT = (renk, p = .42) => onbellek["m" + renk + p] ??= dokula(new T.MeshStandardMaterial({ color: renk, roughness: p, metalness: renk === "#c98f3c" || renk === "#f2c14e" ? .8 : .25 }), "metal");
   const duz = renk => new T.MeshBasicMaterial({ color: renk });
@@ -346,6 +346,7 @@ export function sahneKur(canvas, E, dokunuldu) {
     ekranAlti: () => { gecici.set(0, 6.72, -2.1).project(cam); return (1 - gecici.y) / 2 * yuk; },
     bilgi: () => ({ oran, golge: r.shadowMap.enabled, cizim: r.info.render.calls, ucgen: r.info.render.triangles, geo: r.info.memory.geometries, doku: r.info.memory.textures, prog: r.info.programs?.length }),
     // Ağırlık dökümü: hangi grup kaç çizim, kaç üçgen (gölge dahil)
+    get cizici() { return r; }, // yalnız ölçüm için
     dokum() { const L = s.children.map(c => { let n = 0, u = 0; c.traverseVisible(x => { if (!x.isMesh) return; const g = x.geometry, a = (g.index?.count ?? g.attributes.position.count) / 3 * (x.isInstancedMesh ? x.count : 1), k = x.castShadow ? 2 : 1; n += k; u += a * k; }); return [Math.round(u), n, c.name || c.type, c.position.toArray().map(q => +q.toFixed(1)).join(",")]; }); return L.filter(x => x[1]).sort((a, b) => b[0] - a[0]).slice(0, 16); },
   };
   return api;

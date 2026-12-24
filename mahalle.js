@@ -16,7 +16,7 @@ const GUNDUZ = ["#dcebf7", "#8a6a55", 1.05, 3.5, MASA], AKSAM = ["#b7b0f0", "#a0
 const SELAM = ["Kolay gelsin!", "Param tam geldi!", "Sen kimsin?", "Bu ATM çok hızlı!", "Selam komşu!", "Makine öksürdü!", "Yine mi zam?", "Kuyruk uzun mu?"];
 const GOLGE_ARA = .04; // gölge saniyede en çok 25 kez yenilenir: sahnenin en ağır işi budur, insanlar yürürken fark edilmez
 export function mahalleKur(r, M, veznedar) {
-  const s = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 1, 200), v = new T.Vector3(); s.background = new T.Color(MASA); const yagis = yagisKur(); s.add(yagis.m);
+  const s = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 1, 200), v = new T.Vector3(); s.background = new T.Color(MASA); s.userData.sicak = true; const yagis = yagisKur(); s.add(yagis.m);
   const hemi = new T.HemisphereLight("#dcebf7", "#8a6a55", 1.05), gunes = new T.DirectionalLight(GUNES[0], 3.5); gunes.position.set(-8, 15, 7); gunes.castShadow = true; gunes.shadow.mapSize.set(2048, 2048); Object.assign(gunes.shadow.camera, { left: -11, right: 11, top: 14, bottom: -15, near: 1, far: 46 }); gunes.shadow.bias = -.0012; gunes.shadow.normalBias = .025; gunes.shadow.autoUpdate = false; let golgeSn = 1; s.add(hemi, gunes, gunes.target);
   // Adamın yanındaki sıcak ışık: gündüz sönük, gece onu ve çevresini gösterir. Işık sayısı değişmesin diye hep sahnede
   const fenerI = new T.PointLight("#ffcf8a", 0, 5, 1.5); s.add(fenerI); const renk = c => new T.Color(c), LH = GUNDUZ.map((x, i) => [x, AKSAM[i], GECE[i]].map(y => typeof y === "string" ? renk(y) : y)), ay = renk(AY), batim = renk(GUN_BATIMI), gunRenk = renk(GUNES[0]); let gece = 0, karart = 0, isikAd = "";

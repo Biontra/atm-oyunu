@@ -1,11 +1,11 @@
-import * as B from "../bolge-is.js"; import * as Y from "../yasam.js"; import * as H from "../hikaye.js"; import * as N from "../banka.js";
+import * as B from "../bolge-is.js"; import * as Y from "../yasam.js"; import * as H from "../hikaye.js"; import * as N from "../banka.js"; import * as I from "../icat-kural.js"; import { FIKIRLER } from "../icat-veri.js"; import { surprizGoz } from "../surpriz-kural.js";
 // Tarayıcıda ?dene ile açıkken düğmelere basarak oyunu baştan sona oynar. Konsola yapıştırılır ya da import edilir.
 export async function oyna({ sn = 40, hiz = .5, cep = .15 } = {}) {
   const { E, K, sahne, isle, s: ilk } = window.atm, $ = x => document.getElementById(x), acik = x => { const e = $(x); return e && !e.hidden && !e.disabled; }, w = ms => new Promise(r => setTimeout(r, ms)), S = () => window.atm.s, son = Date.now() + sn * 1000, gunluk = window.oynaGunluk ??= [];
   const iz = x => { gunluk.push(x); }, rasgele = L => L[Math.floor(Math.random() * L.length)];
   while (Date.now() < son && !(window.oynaDur ? window.oynaDur(S()) : S().sonlar.length)) {
     const s = S();
-    if (acik("perde")) { $("basla").click(); await w(300); continue; }
+    if (acik("perde")) { $("basla").click(); await w(1500); continue; }
     if (acik("reklam")) { if (acik("reklamKapat")) $("reklamKapat").click(); await w(150); continue; }
     if (acik("ders")) { [...document.querySelectorAll("#ders button")].at(-1)?.click(); await w(120); continue; }
     if (acik("dolap")) { $("dolapKapat").click(); await w(60); continue; }
@@ -16,6 +16,11 @@ export async function oyna({ sn = 40, hiz = .5, cep = .15 } = {}) {
     if (acik("bankam")) { const lv = document.querySelectorAll("#bankamGovde .levha"), uc = [...document.querySelectorAll("#bankamGovde .cevaplar.uc .cevap")], son = [...document.querySelectorAll(".urun.son:not(:disabled)")]; if (lv.length) rasgele([...lv]).click(); else if (uc.length) { const k = N.masadakiler(s)[0], b = uc[["olmaz", "az", "ver"].indexOf(N.dogru(k))]; (b.disabled ? uc[0] : b).click(); } else if (son.length) { iz(["son", $("bankamGovde").innerText]); rasgele(son).click(); } else [...document.querySelectorAll("#bankamGovde .ana")].at(-1).click(); await w(120); continue; }
     if (window.atm.ana.evim.uyuyor()) { await w(500); if (window.atm.ana.evim.uyuyor()) window.atm.ana.evim.atla(); await w(300); continue; }
     if (acik("evim")) { const b = [...document.querySelectorAll("#evEsya button:not(:disabled):not(.secili)")]; if (b.length && Math.random() < .5) rasgele(b).click(); await w(300); $("evCik").click(); await w(700); continue; }
+    // İcat defteri: fikir ve kişi seç, emeği dağıt; hazırsa komşuları çağır
+    if (acik("icat")) {
+      const g = $("icatGovde"), ana = [...g.querySelectorAll("button.ana:not([hidden])")]; if (g.classList.contains("yapim")) { const p = s.icat.proje; (I.dolu(p) >= p.hedef || p.gun > 1 ? ana[0] : ana.at(-1)).click(); }
+      else if (g.classList.contains("fikir")) { const L = [...g.querySelectorAll(".icSerit button")]; rasgele(L).click(); rasgele([...g.querySelectorAll(".icKime button")]).click(); for (let i = 0; i < 2; i++) { const eksi = [...g.querySelectorAll('[aria-label$="azalt"]:not(:disabled)')]; if (Math.random() < .5 && eksi.length) { rasgele(eksi).click(); rasgele([...g.querySelectorAll('[aria-label$="artır"]:not(:disabled)')])?.click(); } } const b = g.querySelector("button.ana"); iz(["icat", b.textContent]); (b.disabled ? g.querySelector("button.sade") : b).click(); }
+      else { iz(["icat sonuc", g.innerText.slice(0, 60)]); ana.at(-1).click(); } await w(200); continue; }
     if (acik("gorevKart")) { if (acik("gorevBasla") && !window.oynaBitti) { $("gorevBasla").click(); await w(1200); const kazandi = Math.random() < .8; iz(["gorev", kazandi, s.gorevler.length]); window.atm.ana.gorev.olay([{ tur: "bitti", kazandi, derece: 2 }]); window.oynaBitti = !kazandi; await w(1100); } else { window.oynaBitti = false; $("gorevCik").click(); await w(700); } continue; }
     if (acik("esnaf")) { const b = [...document.querySelectorAll("#esnafSatir .urun:not(:disabled)")], kira = b.find(x => x.classList.contains("kira")), yemek = s.enerji < 60 && b.find(x => x.classList.contains("yemek")), is = b.find(x => x.classList.contains("gorev")); if (kira) { kira.click(); await w(80); continue; } if (yemek) { yemek.click(); await w(80); continue; } if (is && window.isGun !== s.gun) { window.isGun = s.gun; is.click(); await w(500); continue; } document.querySelector("#esnaf .kapat").click(); await w(80); continue; }
     if (acik("oyunKart")) { if (window.oynaOyun) { window.oynaOyun = false; $("oyunBasla").click(); } else $("oyunCik").click(); await w(500); continue; }
@@ -25,11 +30,12 @@ export async function oyna({ sn = 40, hiz = .5, cep = .15 } = {}) {
     if (acik("salon")) { const l = document.querySelectorAll(".oyunluk"); window.oynaOyun = true; l[s.gun % 3].click(); await w(400); continue; }
     if (acik("hocam")) { document.querySelector("#hocam .kapat").click(); await w(100); continue; }
     if (acik("ana")) {
-      const git = async ad => { window.atm.ana.yer(ad); await w(150); }, I = H.isaretler(E, s), kapi = Object.keys(I).find(y => I[y] === "hikaye"), kira = Y.kiralar(E, s).find(k => s.para >= k.borc);
+      const git = async ad => { window.atm.ana.yer(ad); await w(150); }, IS = H.isaretler(E, s), kapi = Object.keys(IS).find(y => IS[y] === "hikaye"), kira = Y.kiralar(E, s).find(k => s.para >= k.borc);
       if (window.gizliGun !== s.gun) { window.gizliGun = s.gun; const kod = `gizli-${E.subeler[s.sube].kod}-${s.gun % 2}`; if (!s.gizli.includes(kod)) { await git(kod); continue; } if (s.gun % 4 === 0) { $("hoca").click(); await w(100); continue; } }
       if (kira) { await git(kira.sahip); continue; } if (kapi && window.kapiSon !== s.gun + kapi) { window.kapiSon = s.gun + kapi; await git(kapi); continue; }
       if (window.atm.ana.bankam.etiket()?.[1] && s.sube === E.subeler.length - 1) { await git("banka"); continue; }
-      const is = Object.keys(I).find(y => I[y] === "gorev"); if (is && s.geceGun !== s.gun && s.enerji >= E.yasam.enerji.gece && window.isDene !== s.gun) { window.isDene = s.gun; await git(is); continue; }
+      const ic = [...document.querySelectorAll(".etiket")].find(b => /icat|İcat|İcadı/.test(b.textContent)); if (ic && window.icatGun !== s.gun) { window.icatGun = s.gun; ic.click(); await w(400); continue; }
+      const is = Object.keys(IS).find(y => IS[y] === "gorev"); if (is && s.geceGun !== s.gun && s.enerji >= E.yasam.enerji.gece && window.isDene !== s.gun) { window.isDene = s.gun; await git(is); continue; }
       if (s.enerji < 45 && window.acGun !== s.gun) { window.acGun = s.gun; const h = E.yasam.hizmet[E.subeler[s.sube].kod], y = Object.keys(h).find(y => h[y].includes("sofra")); if (y) { await git(y); continue; } }
       if (window.evGun !== s.gun && s.gun % 5 === 0) { window.evGun = s.gun; await git("ev"); await w(600); continue; }
       if (window.gezGun !== s.gun && sahne.mahalle) { window.gezGun = s.gun; const c = document.querySelector("canvas"), k = c.getBoundingClientRect(); for (const [x, y] of [[.5, .55], [.62, .5], [.3, .62]]) { c.dispatchEvent(new PointerEvent("pointerdown", { clientX: k.left + k.width * x, clientY: k.top + k.height * y, pointerId: 1, bubbles: true })); c.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, bubbles: true })); await w(700); } window.oynaGezi = (window.oynaGezi ?? 0) + 1; continue; }
@@ -42,6 +48,7 @@ export async function oyna({ sn = 40, hiz = .5, cep = .15 } = {}) {
     }
     if (s.evre !== "gun") { await w(100); continue; }
     if (acik("oto") && !!s.oto !== (s.gun % 3 === 0)) $("oto").click(); // her üç günde bir işi OTO'ya bırakır
+    const sk = s.surpriz.k; if (sk) { const g = t => isle(K.surprizGirdi(E, s, { tur: t })); if (window.surprizAd !== sk.ad) { window.surprizAd = sk.ad; iz(["surpriz", sk.ad, s.gun]); } if (sk.ad === "sikisma") g("vur"); else if (sk.ad === "hapsirik") { const goz = surprizGoz(s.surpriz); if (!sk.basili && goz === "bakiyor") g("bas"); else if (sk.basili && goz !== "bakiyor" && goz !== "uyari") g("birak"); } else if (sk.ad === "robot" && sk.faz === "vur") g("bip"); } else window.surprizAd = "";
     const m = s.kuyruk[0];
     if (m && !(K.otoYapar(E, s, m) && !m.benim) && s.asama === "hazir" && !s.ikmal && !s.makine) {
       const kusur = m.evrak?.satirlar.findIndex(x => x.sorun) ?? -1;

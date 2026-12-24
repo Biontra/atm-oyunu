@@ -9,7 +9,7 @@ import * as B from "./bolge-is.js"; import { dogrula as bankaDogrula, gunBitti, 
 
 const topla = (E, el) => el.reduce((t, i) => t + E.banknotlar[i], 0);
 const kasayaKoy = s => { s.el.forEach(i => s.kasa[i]++); s.el = []; };
-const bosHesap = () => ({ prim: 0, odul: 0, bahsis: 0, mesai: 0, ekip: 0, sube: 0, temiz: 0, cep: 0, reklam: 0, icat: 0, kesinti: 0, dolum: 0, kira: 0, ihtar: 0, hile: 0, islem: 0, kacan: 0, calinan: 0, net: 0 });
+const bosHesap = () => ({ neden: [], giden: [], prim: 0, odul: 0, bahsis: 0, mesai: 0, ekip: 0, sube: 0, temiz: 0, cep: 0, reklam: 0, icat: 0, kesinti: 0, dolum: 0, kira: 0, ihtar: 0, hile: 0, islem: 0, kacan: 0, calinan: 0, net: 0 });
 
 // Şubenin tabanı ile takılı kartların etkisi
 export function deger(E, s, ad) {
@@ -40,7 +40,7 @@ export const digerGelir = (E, s) => E.subeler.reduce((t, S, i) => t + S.atmler.s
 
 function gelir(s, tur, x) { s.para += x; s.hesap[tur] += x; }
 function gider(s, tur, x) { const o = Math.min(x, s.para); s.para -= o; s.hesap[tur] += o; return o; }
-function ihtar(E, s, o, neden, x, ek) { const n = ++s.hesap.ihtar, kesinti = n <= E.ihtar_bedava ? 0 : gider(s, "kesinti", Math.min(x, E.ihtar_tavani) * cezaPayi(E, s)); o.push({ tur: "ihtar", neden, n, kesinti, ...ek }); }
+function ihtar(E, s, o, neden, x, ek) { if (s.hesap.neden.length < 6) s.hesap.neden.push(neden); const n = ++s.hesap.ihtar, kesinti = n <= E.ihtar_bedava ? 0 : gider(s, "kesinti", Math.min(x, E.ihtar_tavani) * cezaPayi(E, s)); o.push({ tur: "ihtar", neden, n, kesinti, ...ek }); }
 
 export function yeniOyun(E, tohum = 1) {
   return { tohum, para: 0, altin: 0, sahip: {}, dolap: {}, giyili: {}, sube: 0, acikBolge: 0, yerler: {}, atm: E.subeler.map((_, i) => i ? 0 : 1), isler: [], isGoster: null, canta: 0, yol: null, reklamGun: 0, gun: 1, subeGun: 1, evre: "gun", gunKalan: E.ilk_gun_sn, gunBoy: E.ilk_gun_sn, sonMusteri: false, genelge: {}, turler: [E.sahte_sirasi[0]], hesap: bosHesap(), rekor: 0, mudur: false, eskiMudur: false, boru: 0,
@@ -222,7 +222,7 @@ export function ilerle(E, s, dt) {
   } else if (on?.tur === "mufettis") {
     if (s.asama !== "gidis" && (on.sayim = (on.sayim ?? E.hile.denetim_sn) - dt) <= 0) { const alinan = s.cep, bulundu = alinan > 0 || s.zula.length > 0; s.cep = 0; s.zula = []; s.suphe = 0; const ceza = gider(s, "kesinti", Math.min(alinan, E.hile.ceza_tavani) * cezaPayi(E, s)); s.kuyruk.shift(); o.push({ tur: "denetim", alinan, ceza, bulundu, no: on.no }); if (bulundu) ihtar(E, s, o, "mufettis", 0, { alinan, ceza }); }
   } else if (on && s.asama !== "gidis" && !s.ikmal) {
-    on.onde += dt; if (!on.ogretici && !SP.surprizMesgul(s.surpriz) && (on.sabir -= dt * E.kisisel.karizma_sabir ** ozellik(E, s).karizma * (on.tur === "yatir" || on.kumbara && !on.kumbara.dizildi ? E.yatirma.bakarken_sabir : 1)) <= 0) if (on.tur === "cocuk") { s.kuyruk.shift(); kasayaKoy(s); o.push({ tur: "cocuk_gitti", no: on.no }); } else { s.kuyruk.shift(); s.kacan++; s.hesap.kacan++; s.seri = 0; s.makine = null; kasayaKoy(s); o.push({ tur: "kacti", no: on.no }); }
+    on.onde += dt; if (!on.ogretici && !SP.surprizMesgul(s.surpriz) && (on.sabir -= dt * E.kisisel.karizma_sabir ** ozellik(E, s).karizma * (on.tur === "yatir" || on.kumbara && !on.kumbara.dizildi ? E.yatirma.bakarken_sabir : 1)) <= 0) if (on.tur === "cocuk") { s.kuyruk.shift(); kasayaKoy(s); o.push({ tur: "cocuk_gitti", no: on.no }); } else { s.kuyruk.shift(); s.kacan++; s.hesap.kacan++; if (s.hesap.giden.length < 6) s.hesap.giden.push(on.is ?? on.tur); s.seri = 0; s.makine = null; kasayaKoy(s); o.push({ tur: "kacti", no: on.no }); }
     else if ((on.hal === "uykulu" || on.hal === "telefon") && on.sabir < E.musteri_sabri_sn / 2) { on.hal = ""; o.push({ tur: "uyandi", no: on.no }); }
     if (on === s.kuyruk[0]) { if (on.tur === "yatir") desteIlerle(E, s, on, dt, o); else if (s.takili.okuyucu && otoAcik(s) && !on.benim && on.evrak && !on.ogretici && !on.okundu && on.onde >= E.okuyucu.sn) { on.okundu = true; const j = on.evrak.satirlar.findIndex(x => x.sorun); if (j >= 0) on.isaret = j; o.push({ tur: "okundu", sorun: j >= 0, no: on.no }); } }
   }
@@ -455,7 +455,7 @@ export function ac(E, yazi, simdi) {
   const tavan = deger(E, s, "kaset_adedi"); s.kasa = E.banknotlar.map((_, i) => Math.min(tavan, Math.floor(sayi(k.s.kasa[i]) ? k.s.kasa[i] : 0))); s.el = s.el.filter(banknotMu);
   s.turler = dizi(s.turler) ? s.turler.filter(x => E.sahte_sirasi.includes(x) || aletSahteleri(E, s.takili).includes(x)) : []; if (!s.turler.length) s.turler = [...ornek.turler];
   s.zula = dizi(s.zula) ? s.zula.filter(z => banknotMu(z?.i) && sahteMi(z.k)).slice(0, E.hile.zula_en_fazla) : []; s.genelge = nesne(s.genelge) ? s.genelge : {}; if (!banknotMu(s.genelge.yasak)) delete s.genelge.yasak;
-  s.hesap = { ...bosHesap(), ...(nesne(s.hesap) ? s.hesap : {}) }; for (const a in s.hesap) if (typeof s.hesap[a] === "number" && !Number.isFinite(s.hesap[a])) s.hesap[a] = 0;
+  s.hesap = { ...bosHesap(), ...(nesne(s.hesap) ? s.hesap : {}) }; for (const a in s.hesap) if (typeof s.hesap[a] === "number" && !Number.isFinite(s.hesap[a])) s.hesap[a] = 0; for (const a of ["neden", "giden"]) s.hesap[a] = (Array.isArray(s.hesap[a]) ? s.hesap[a] : []).filter(x => typeof x === "string").slice(0, 6);
   s.kur = E.doviz.paralar.map((p, j) => p.kurlar.includes(s.kur?.[j]) ? s.kur[j] : ornek.kur[j]);
   const y = s.stajyer; if (!nesne(y) || !["say", "gidis", "donus"].includes(y.asama) || ![y.el, y.plan].every(d => dizi(d) && d.every(banknotMu)) || ![y.kalan, y.prim, y.T, y.adim].every(sayi)) s.stajyer = null;
   if (!nesne(s.makine) || !dizi(s.makine.plan) || !s.makine.plan.length || !s.makine.plan.every(banknotMu) || !sayi(s.makine.kalan)) s.makine = null;

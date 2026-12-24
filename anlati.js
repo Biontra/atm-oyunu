@@ -34,7 +34,7 @@ export function anlatiKur(V) {
     yeter: (s, c) => !(c.etki?.para < 0) || s.para >= -c.etki.para,
     sec(E, s, x, i) { const c = x.secim?.[i]; if (!c || !M.yeter(s, c)) return []; etkile(E, s, c.etki); return [{ tur: "secim", etki: c.etki ?? {} }]; },
     // O kapıda bekleyen gece işi. Bu akşam bir işe gidildiyse yok
-    gorev: (E, s, kapi) => s.geceGun === s.gun ? null : V.GOREVLER.find(g => g.kapi === kapi && bolgede(E, s, g) && !s.gorevler.includes(g.kod) && sart(E, s, g.kosul, false)) ?? null,
+    gorev: (E, s, kapi) => s.geceGun === s.gun || s.gun < E.yasam.enerji.gece_ilk_gun ? null : V.GOREVLER.find(g => g.kapi === kapi && bolgede(E, s, g) && !s.gorevler.includes(g.kod) && sart(E, s, g.kosul, false)) ?? null,
     isaretler(E, s) { const o = {}; for (const g of V.GOREVLER) if (!o[g.kapi] && M.gorev(E, s, g.kapi)) o[g.kapi] = "gorev"; const b = M.bekleyen(E, s); if (b) o[b.yer] = "hikaye"; return o; },
     gizli(E, s, ad) { const x = V.GIZLILER?.find(x => x.ad === ad); if (!x || s.gizli.includes(ad)) return null; s.gizli.push(ad); etkile(E, s, x.odul); return x; },
     gorevBasla: (E, s, g) => Y.geceCik(E, s).map(o => ({ ...o, g })),

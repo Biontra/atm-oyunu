@@ -51,4 +51,4 @@ export function ilerle(o, dt) {
   return ol;
 }
 // Dokunuş bir adım ilerletir. Kartta önce kart iner ve damgalanır, ikinci dokunuş sahneyi kapatır. Süre dolduysa (sure) kart oyuncuyu bekler
-export function atla(o) { const ol = []; if (o.bitti) { if (o.bekler) { o.bekler = false; ol.push({ tur: "bitti" }); } return ol; } if (adim(o).ad === "kart" && o.t < MUHUR) { o.saat += MUHUR - o.t; o.t = MUHUR; olaylar(o, ol); } else { sonraki(o, ol); if (!o.bitti) olaylar(o, ol); } return ol; }
+export function atla(o) { const ol = []; if (o.bitti) { if (o.bekler) { o.bekler = false; ol.push({ tur: "bitti" }); } return ol; } if (adim(o).ad === "kart" && o.t < MUHUR) { o.saat += MUHUR - o.t; o.t = MUHUR; olaylar(o, ol); } else if (adim(o).ad === "kart" && o.t < MUHUR + .75) return ol; /* Devam düğmesi gelmeden ikinci dokunuş kartı yutmasın */ else { sonraki(o, ol); if (!o.bitti) olaylar(o, ol); } return ol; }

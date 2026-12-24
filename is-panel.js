@@ -40,7 +40,7 @@ export function isPanelKur({ $, E, al, isle, oynanir, yuz }) {
   }
   const dugme = (yazi, alt, i, kapali) => { const b = el("button", "cevap", yazi); if (alt) b.append(el("small", "", alt)); b.disabled = !!kapali; b.onclick = () => oynanir() && isle(B.cevapla(E, al(), i)); return b; };
   function kur(m) {
-    if (m.is === "boz") { kutu_.replaceChildren(soz(m.soz), (() => { const d = el("div", "sartlar"); for (const y of B.bozYazi(m.boz.sart)) d.append(el("b", "", y)); return d; })()); return; }
+    if (m.is === "boz") { const d = el("div", "sartlar"); for (const y of B.bozYazi(m.boz.sart)) d.append(el("b", "", y)); kutu_.replaceChildren(d, soz(m.soz)); return; }
     if (m.is === "kumbara") { const c = tepsiKur(m, tepsi); kutu_.replaceChildren(...m.kumbara.dizildi ? [] : [soz(m.soz)], c); return; }
     if (m.is === "kart") return kartKur(m);
     if (m.is === "not") { const d = el("div", "fisler"); m.secenek.forEach((x, i) => d.append(dugme(x, "", i))); kutu_.replaceChildren(soz(`${m.ad}: ${m.soz}`), el("p", "fisBas", "Fişin altına ne yazalım?"), d); return; }

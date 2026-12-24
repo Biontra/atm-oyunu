@@ -11,7 +11,7 @@ import * as B from "./bolge-is.js"; import { dogrula as bankaDogrula, gunBitti, 
 export const hava = (s, sonra = 0) => havaSec(s.havaTohum, s.gun + sonra, s.sube);
 const topla = (E, el) => el.reduce((t, i) => t + E.banknotlar[i], 0);
 const kasayaKoy = s => { s.el.forEach(i => s.kasa[i]++); s.el = []; };
-const bosHesap = () => ({ neden: [], giden: [], prim: 0, odul: 0, bahsis: 0, mesai: 0, ekip: 0, sube: 0, temiz: 0, cep: 0, reklam: 0, icat: 0, kesinti: 0, dolum: 0, kira: 0, ihtar: 0, hile: 0, islem: 0, kacan: 0, sahte: 0, calinan: 0, net: 0 });
+const bosHesap = () => ({ neden: [], giden: [], prim: 0, odul: 0, bahsis: 0, mesai: 0, ekip: 0, sube: 0, temiz: 0, cep: 0, reklam: 0, icat: 0, kesinti: 0, fazla: 0, dolum: 0, kira: 0, ihtar: 0, hile: 0, islem: 0, kacan: 0, sahte: 0, calinan: 0, net: 0 });
 
 // Şubenin tabanı ile takılı kartların etkisi
 export function deger(E, s, ad) {
@@ -108,7 +108,7 @@ const kat = (E, s, m) => (s.maas > 0 ? E.maas_gunu.prim_carpani : 1) * (m.doviz 
 function yatirmaBitir(E, s, m, o) {
   const kacan = m.deste.filter(x => ayrilmali(s, x) && !x.ayrildi), haksiz = m.deste.filter(x => !ayrilmali(s, x) && x.ayrildi), sahteler = m.deste.filter(x => x.sahte !== undefined && x.ayrildi), giren = m.deste.filter(x => !ayrilmali(s, x) && !x.ayrildi).map(x => x.i);
   const odullu = sahteler.filter(x => !x.zulaya && !x.goruldu); if (m.deste.some(x => x.zulaya)) { s.hesap.hile++; const z = sahteler.filter(x => x.zulaya).slice(0, E.hile.zula_en_fazla - s.zula.length); if (z.length) { s.zula.push(...z.map(x => ({ i: x.i, k: x.sahte }))); o.push({ tur: "zula", n: s.zula.length }); } }
-  const sonuc = haksiz.length ? "haksiz" : kacan.length ? "sahte" : "tam", prim = haksiz.length ? 0 : topla(E, giren) * E.yatirma.prim_orani * kat(E, s, m), odul = haksiz.length ? 0 : odullu.reduce((t, x) => t + (gizliMi(E, x.sahte) ? E.yatirma.gizli_odulu : E.yatirma.yakalama_odulu), 0) * (otoIsi(s, m) ? E.oto.prim_payi : 1);
+  const sonuc = haksiz.length ? "haksiz" : kacan.length ? "sahte" : "tam", prim = haksiz.length || kacan.length ? 0 : topla(E, giren) * E.yatirma.prim_orani * kat(E, s, m), odul = haksiz.length ? 0 : odullu.reduce((t, x) => t + (gizliMi(E, x.sahte) ? E.yatirma.gizli_odulu : E.yatirma.yakalama_odulu), 0) * (otoIsi(s, m) ? E.oto.prim_payi : 1);
   s.hesap.sahte += haksiz.length ? 0 : odullu.length; gelir(s, "prim", prim); gelir(s, "odul", odul); const once = s.hesap.kesinti, tavan = deger(E, s, "kaset_adedi"); giren.forEach(i => s.kasa[i] = Math.max(s.kasa[i], Math.min(tavan, s.kasa[i] + 1)));
   const x = haksiz[0] ?? kacan[0]; if (x) ihtar(E, s, o, haksiz.length ? "gercek" : x.sahte !== undefined ? "sahte" : "yasak", haksiz.length ? E.kural_cezasi : topla(E, kacan.map(y => y.i)), { i: x.i, ...(x.sahte !== undefined && { k: x.sahte }), ...(x.zulaya && { zulaya: true }) });
   return { sonuc, prim: prim + odul, kesinti: s.hesap.kesinti - once, yatir: true, yakalanan: odullu.length, ...(m.goruldu || m.deste.some(x => x.zulaya) ? { zulali: true } : {}) };
@@ -133,7 +133,7 @@ function cekmeBitir(E, s, m, o) {
     gelir(s, "prim", prim); return { kesinti: kuralda(), sonuc: "hile", prim, tutar, verilen };
   }
   gelir(s, "prim", prim);
-  if (verilen > tutar) { sonuc = "fazla"; kesinti = gider(s, "kesinti", verilen - tutar); }
+  if (verilen > tutar) { sonuc = "fazla"; kesinti = gider(s, "kesinti", verilen - tutar); s.hesap.fazla = (s.hesap.fazla ?? 0) + kesinti; }
   else kesinti = kuralda();
   return { sonuc, prim, kesinti, tutar, verilen };
 }
@@ -157,7 +157,7 @@ export function denklestir(E, kasa, kalan, az = 0, i = 0) {
   for (let n = Math.min(kasa[i], Math.floor(kalan / E.banknotlar[i])); n >= 0; n--) { const r = denklestir(E, kasa, kalan - n * E.banknotlar[i], az - n, i + 1); if (r) return [...Array(n).fill(i), ...r]; }
   return null;
 }
-const yasaksiz = (s, kasa) => kasa.map((n, i) => i === s.genelge.yasak ? 0 : n);
+const yasaksiz = (s, kasa) => kasa.map((n, i) => i === s.genelge.yasak || i === SP.sikisan(s.surpriz) ? 0 : n); // yasak ve sıkışmış kasetten para alınmaz
 
 // ---- OTO düğmesi: kapalıyken öndeki müşteri senindir, açıkken çalışan ve makineler onu da alır
 export const otoVar = s => !!(s.takili.ekip || s.takili.dedektor || s.takili.okuyucu);
@@ -253,8 +253,8 @@ function sabahKur(E, s) {
   if (s.gun >= E.cocuk.ilk_gun && !s.cocuk) g.cocuk = true; if (h.maas) g.maas = true; if (h.enAz) g.enAz = h.enAz; if (h.yasak) g.yasak = E.banknotlar.indexOf(h.yasak);
   if (h.cep) s.cepBekler = true; if (h.mufettis) { g.mufettis = true; s.suphe = Math.max(s.suphe, E.hile.lamba - 1); }
   if (S.gunler[0].kur) { g.kur = true; s.kur = s.subeGun === 1 ? [...E.doviz.ilk_kur] : s.kur.map((k, j) => sec(s, E.doviz.paralar[j].kurlar.filter(x => x !== k))); }
-  B.sabah(E, s, g); const yeniSay = () => [g.yeniIs, g.alet ?? g.yeniTur, g.bolgeIsi, g.cep].filter(x => x !== undefined && x !== false).length; // bir sabaha en çok üç yenilik, sığmayan ertesi sabaha kalır
-  if (s.cepBekler && !s.hileAcik && yeniSay() < 3) { g.cep = true; s.hileAcik = true; s.hileGun = s.gun; } if (yeniSay() < 3) I.sabah(E, s, g); Object.assign(s, { evre: "sabah", genelge: g, yeniGosterildi: false, hesap: bosHesap(), gunKalan: S.gun_sn ?? E.gun_sn, gunBoy: S.gun_sn ?? E.gun_sn, sonMusteri: false, gelecek: 0, kasa: E.banknotlar.map(() => deger(E, s, "kaset_adedi")), makineBekle: 0, boru: digerGelir(E, s) ? E.boru.gunde : 0 });
+  B.sabah(E, s, g); const yeniSay = () => [g.yeniIs, g.alet ?? g.yeniTur, s.subeGun === (E.bolge_isi[S.kod].ilk_gun ?? 1) && g.bolgeIsi, g.cep, !s.sube && s.gun === E.cocuk.ilk_gun && g.cocuk].filter(x => x !== undefined && x !== false).length, enCok = !s.sube && s.gun < 5 ? 2 : 3; // bir sabaha en çok üç yenilik, ilk günlerde iki; sığmayan ertesi sabaha kalır
+  if (s.cepBekler && !s.hileAcik && yeniSay() < enCok) { g.cep = true; s.hileAcik = true; s.hileGun = s.gun; } if (yeniSay() < enCok) I.sabah(E, s, g); Object.assign(s, { evre: "sabah", genelge: g, yeniGosterildi: false, hesap: bosHesap(), gunKalan: S.gun_sn ?? E.gun_sn, gunBoy: S.gun_sn ?? E.gun_sn, sonMusteri: false, gelecek: 0, kasa: E.banknotlar.map(() => deger(E, s, "kaset_adedi")), makineBekle: 0, boru: digerGelir(E, s) ? E.boru.gunde : 0 });
   return [{ tur: "sabah" }];
 }
 export function gunBasla(E, s) { if (s.evre !== "sabah") return []; s.evre = "gun"; return [{ tur: "gun" }]; }
@@ -366,8 +366,9 @@ export const gidilebilir = (E, s) => E.subeler.map((_, i) => i).filter(i => i !=
 export function git(E, s, i) { if (s.evre !== "aksam" || s.canta || !gidilebilir(E, s).includes(i)) return []; bolgeSakla(E, s); bolgeAc(E, s, i); return [{ tur: "yolculuk", i }]; }
 // Ekranda hep yakın bir hedef dursun: parası henüz yetmeyen en ucuz şey
 export function siradaki(E, s) {
-  const k = kartlar(E, s), a = atmSirada(E, s), h = []; if (k?.secenek.length) h.push({ tur: "kart", var: s.para, gerek: k.fiyat, secenek: k.secenek }); if (a) h.push({ tur: "atm", var: s.para, gerek: a.fiyat, ad: a.ad });
-  return h.filter(x => x.var < x.gerek).sort((x, y) => x.gerek - y.gerek)[0] ?? null;
+  // Bölgenin alınacakları ucuzdan pahalıya dizilir. Paran bir kısmına yetiyorsa kalan para sıradakine sayılır: çubuk hiç boş durmaz, alışveriş yapınca da geri düşmez
+  const S = E.subeler[s.sube], K = S.basamaklar.slice(s.basamak).map(([f, ...x]) => ({ tur: "kart", gerek: ucuz(E, s, f), secenek: x.filter(k => !s.takili[k]) })).filter(x => x.secenek.length), A = S.atmler.slice(s.atm[s.sube]).map(a => ({ tur: "atm", gerek: ucuz(E, s, a.fiyat), ad: a.ad }));
+  let kalan = s.para, hazir = 0; while (K.length || A.length) { const x = !K.length || A.length && A[0].gerek <= K[0].gerek ? A.shift() : K.shift(); if (kalan < x.gerek) return { ...x, var: kalan, hazir }; kalan -= x.gerek; hazir++; } return null;
 }
 export function terfi(E, s) {
   if (s.evre !== "aksam" || s.canta || terfiDurumu(E, s) !== "hazir") return []; s.altin += E.altin.bolge; if (s.sube === E.subeler.length - 1) { s.mudur = true; return [{ tur: "terfi", mudur: true }]; }

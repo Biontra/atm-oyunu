@@ -33,7 +33,7 @@
   },
   "yasam": {
     "gecikme": 0.1, "cirak": 1, "torba": 3,
-    "enerji": { "gun": 45, "gece": 25, "uyku": 42, "rahat": 5, "yorgun": 25 },
+    "enerji": { "gun": 45, "gece": 25, "gece_ilk_gun": 3, "uyku": 42, "rahat": 5, "yorgun": 25 },
     "yemekler": [
       { "ad": "Simit", "tur": "azik", "fiyat": 5, "enerji": 14, "yer": ["mahalle", "meydan", "sahil"] },
       { "ad": "Tost", "tur": "azik", "fiyat": 11, "enerji": 28, "yer": ["mahalle", "meydan", "sahil"] },
@@ -149,12 +149,12 @@
   },
   "kedi": { "para": 0.12 },
   "surpriz": { "odul": 0.3 },
-  "icat": { "ilk_gun": 2, "malzeme": [16, 60, 150, 300, 450], "gunler": [0.36, 0.25, 0.18, 0.13, 0.08], "merakli_tam": 400, "unvan_altin": 2, "moda_gun": 4, "fis_merakli": 3 },
+  "icat": { "ilk_gun": 3, "malzeme": [16, 60, 150, 300, 450], "gunler": [0.36, 0.25, 0.18, 0.13, 0.08], "merakli_tam": 400, "unvan_altin": 2, "moda_gun": 4, "fis_merakli": 3 },
   "subeler": [
     { "kod": "mahalle", "ad": "Mahalle", "calisan": "Tolga", "deste": [3, 4], "taban": {},
       "atmler": [{ "ad": "Bakkal önü", "fiyat": 0, "gelir": 24, "kira": 5, "sahip": "bakkal" }, { "ad": "Okul yanı", "fiyat": 30, "gelir": 14, "kira": 3, "sahip": "okul" }, { "ad": "Fırın köşesi", "fiyat": 45, "gelir": 14, "kira": 4, "sahip": "firin" }, { "ad": "Park girişi", "fiyat": 60, "gelir": 16, "kira": 4, "sahip": "park" }, { "ad": "Metro çıkışı", "fiyat": 80, "gelir": 18, "kira": 5, "sahip": "berber" }],
       "basamaklar": [[35, "roket", "eldiven"], [55, "ekip"], [45, "buyutec"], [70, "tabela", "kaset"], [60, "morlamba"], [85, "makine"]],
-      "gunler": [{}, { "yeniIs": true, "yeniSahte": true }, { "yeniIs": true, "cep": true }, { "yeniIs": true, "maas": true }, { "yasak": 100, "yeniSahte": true }] },
+      "gunler": [{}, { "yeniIs": true }, { "yeniSahte": true }, { "yeniIs": true, "cep": true }, { "maas": true, "yeniSahte": true }, { "yasak": 100, "yeniIs": true }] },
     { "kod": "meydan", "ad": "Meydan", "calisan": "Selim", "deste": [3, 5], "gun_sn": 80, "ikmal": 20, "alet": 4, "taban": { "limit": 220 },
       "atmler": [{ "ad": "Saat kulesi", "fiyat": 0, "gelir": 32, "kira": 7, "sahip": "saatci" }, { "ad": "Çiçekçi", "fiyat": 90, "gelir": 18, "kira": 5, "sahip": "cicekci" }, { "ad": "Lokanta", "fiyat": 130, "gelir": 19, "kira": 5, "sahip": "lokanta" }, { "ad": "Belediye", "fiyat": 180, "gelir": 21, "kira": 6, "sahip": "belediye" }, { "ad": "Çarşı", "fiyat": 240, "gelir": 24, "kira": 7, "sahip": "terzi" }],
       "basamaklar": [[80, "ekip"], [120, "kavanoz", "tabela"], [170, "cay"], [230, "kurs", "kaset"], [300, "evrak", "pano"]],

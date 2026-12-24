@@ -14,7 +14,7 @@ test("kare hızı olayları değiştirmez; tek dev adımda da hepsi bir kez geli
 });
 test("dokunuş bir adım ilerletir; kart inmeden dokununca iner ve damgalanır, sonraki dokunuş kapatır", () => {
   const o = K.kur(V), ol = []; ol.push(...K.atla(o)); es(K.adim(o).ad, "yol"); ol.push(...K.atla(o)); es(K.adim(o).ad, "kart"); ok(!turler(ol).length);
-  ol.push(...K.atla(o)); des(turler(ol), ["kart"]); ok(!o.bitti && o.t >= K.MUHUR); ol.push(...K.atla(o)); des(turler(ol), ["kart", "bitti"]); des(K.atla(o), []); des(K.ilerle(o, 5), []);
+  ol.push(...K.atla(o)); des(turler(ol), ["kart"]); ok(!o.bitti && o.t >= K.MUHUR); des(K.atla(o), []); ok(!o.bitti, "Devam düğmesi gelmeden ikinci dokunuş kartı kapatmaz"); K.ilerle(o, .8); ol.push(...K.atla(o)); des(turler(ol), ["kart", "bitti"]); des(K.atla(o), []); des(K.ilerle(o, 5), []);
 });
 test("yol hiç geri gitmez, atlansa da kart inerken yeni bölgeye varır", () => {
   for (const atlanan of [null, 0, .4, 2]) { const o = K.kur(V); let once = 0; if (atlanan !== null) { K.atla(o); K.ilerle(o, atlanan); K.atla(o); } for (let i = 0; i < 720; i++) { K.ilerle(o, 1 / 60); const y = K.yolPay(o); ok(y >= once - 1e-9 && y <= 1 + 1e-9, `${once} -> ${y}`); once = y; } es(once, 1); }

@@ -17,11 +17,11 @@
     <div class="para"><b id="para">0</b> <span id="paraBirim">Lopa</span><span id="altinSay" hidden><i class="altin"></i><b id="altinYazi"></b></span></div>
     <div class="hedef"><span id="gunYazi"></span><i><u id="gunCubuk"></u></i></div>
     <button id="ses" aria-label="Sesi kapat" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="dalga" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="carpi" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
-    <div class="sira"><span id="siraYazi"></span><b id="siraSayi"></b><i><u id="siraCubuk"></u></i></div>
+    <div class="sira"><em id="siraHazir" hidden></em><span id="siraYazi"></span><b id="siraSayi"></b><i><u id="siraCubuk"></u></i></div>
   </header>
   <div id="ucanlar" aria-hidden="true"></div>
   <div id="evrak" hidden><p><span id="evrakBaslik"></span><span>Bankada</span><span>Müşteri</span></p><div id="evrakSatir"></div><p id="evrakHal" hidden></p></div>
-  <div id="is" hidden></div><p id="laf" role="status" hidden></p>
+  <div id="istemez"></div><div id="is" hidden></div><p id="laf" role="status" hidden></p>
   <p id="ipucu" role="status" hidden><img alt=""><span></span></p>
   <div id="ok" aria-hidden="true" hidden></div>
   <div id="fis" aria-live="polite" hidden><small>LOPA BANK</small><p></p></div>
@@ -38,11 +38,11 @@
     <button id="say" hidden><b>SAY</b><small id="sayAlt"></small></button>
   </footer>
   <div id="surpriz"></div>
-  <section id="ana" hidden><p id="haber" hidden></p><div id="etiketler"></div><div class="altlik"><button id="hoca" aria-label="Hasan'a sor, şimdi ne yapayım"><img alt=""><b>Hasan'a sor</b></button><p id="geziIpucu" hidden>Sokağa bas, dışarı çık</p><button id="yarin" class="ana">Uyu</button></div></section>
+  <section id="ana" hidden><p id="haber" hidden></p><div id="etiketler"></div><div class="altlik"><button id="hoca" aria-label="Hasan'a sor, şimdi ne yapayım"><img alt=""><b>Hasan'a sor</b></button><p id="geziIpucu" hidden>Sokağa dokun, yürü</p><button id="yarin" class="ana">Uyu</button></div></section>
   <section id="ders" hidden><div><h2 id="dersBaslik"></h2><div id="dersSatir" hidden></div><div class="ikili"><figure><canvas id="dersSahte" width="512" height="256"></canvas><figcaption id="dersNeden"></figcaption></figure><figure><canvas id="dersGercek" width="512" height="256"></canvas><figcaption>Gerçeği böyle</figcaption></figure></div><p id="dersNot" hidden></p><p id="dersCeza"></p><p class="dokunGec">Dokun, devam et</p></div></section>
   <section id="sabah" class="masaustu" hidden><div class="kagit genelge"><p class="ust"><span id="sabahSube"></span><span id="sabahGun"></span></p><h2>Genelge</h2><div id="maddeler"></div><button id="gisedeAc" class="ana">Gişeyi aç</button></div></section>
   <section id="aksam" class="masaustu" hidden><div class="aksam">
-    <div id="hesapSayfa"><h2 id="aksamBaslik"></h2><ul id="notlar"></ul><div id="fisNotu" hidden><img alt=""><div><b></b><p></p></div></div><div class="kagit hesap"><p id="gunPuani"></p><dl id="satirlar"></dl></div><p id="kiraYazi" hidden></p><div id="hocaYorum"><img alt=""><p></p></div><p id="cantaYazi"></p><button id="bankaya" class="ana">Bankaya götür</button></div>
+    <div id="hesapSayfa"><ul id="notlar"></ul><div id="fisNotu" hidden><img alt=""><div><b></b><p></p></div></div><div class="kagit hesap"><div class="gunBas"><h2 id="aksamBaslik"></h2><p id="gunPuani"></p></div><dl id="satirlar"></dl></div><p id="kiraYazi" hidden></p><div id="hocaYorum"><img alt=""><p></p></div><p id="cantaYazi"></p><button id="bankaya" class="ana">Bankaya götür</button></div>
   </div></section>
   <section id="dolap" class="masaustu" hidden><div class="dolap">
     <div class="ayna"><canvas id="ayna" width="480" height="480"></canvas><div class="kunye"><h2 id="dolapAd">Dolabın</h2><p><b id="dolapPara"></b> Lopa<span id="dolapAltin"></span></p><dl id="puanlar"></dl></div></div>
@@ -53,7 +53,7 @@
   <section id="esnaf" class="masaustu panel" hidden><div class="tezgah"><div class="esnafBas"><img id="esnafYuz" alt=""><div><h2 id="esnafAd"></h2><p id="esnafDost"></p></div></div><p id="esnafSoz"></p><div id="esnafSatir"></div><div id="koltuk" hidden></div><button class="ana sade2 kapat">Çık</button></div></section>
   <section id="yolculuk" class="masaustu panel" hidden><div class="tezgah"><div class="bas"><h2>Nereye?</h2></div><div id="bolgeler"></div><button class="ana sade2 kapat">Burada kal</button></div></section>
   <section id="karne" class="masaustu panel" hidden><div class="kagit"><h2>Banka defterin</h2><dl id="karneSatir"></dl><button class="ana sade2 kapat">Çık</button></div></section>
-  <section id="hocam" class="masaustu panel" hidden><div class="tezgah"><div class="esnafBas"><img id="hocamYuz" alt=""><div><h2>Çaycı Hasan</h2><p>Şimdi ne yapayım?</p></div></div><p id="hocamSoz"></p><h3>Şimdiye kadar</h3><div id="hocamOzet"></div><button id="hocamGoster" class="ana">Yerini göster</button><button class="ana sade2 kapat">Tamam</button></div></section>
+  <section id="hocam" class="masaustu panel" hidden><div class="tezgah"><div class="esnafBas"><img id="hocamYuz" alt=""><div><h2>Çaycı Hasan</h2><p>Şimdi ne yapayım?</p></div></div><p id="hocamSoz"></p><button id="hocamCirak" hidden><b></b><span></span></button><h3>Şimdiye kadar</h3><div id="hocamOzet"></div><button id="hocamGoster" class="ana">Yerini göster</button><button class="ana sade2 kapat">Tamam</button></div></section>
   <section id="bankam" class="masaustu panel" hidden><div class="tezgah"><div class="bas"><h2 id="bankamBaslik"></h2></div><div id="bankamGovde"></div></div></section>
   <section id="evim" hidden><div class="evBas"><h2 id="evAd"></h2><p id="evRahat"></p></div><div id="evYerler"></div><div id="evEsya"></div><div id="evListe" hidden></div><button id="evUyu" class="ana"></button><div class="evAlt"><button id="evGec" class="sade"></button><button id="evCik" class="sade">Dışarı çık</button></div></section>
   <section id="icat" class="masaustu panel" hidden><div class="kareli" id="icatGovde"></div></section>

@@ -7,4 +7,4 @@ test("ikinci günde Meydan'a geçen hızlı oyuncuya bir sabahta en çok üç ye
 test("ertelenen moda ve cep birkaç sabah içinde gelir", () => {
   const s = hizli(); let cep = 0, moda = 0; for (let i = 0; i < 6; i++) { assert.ok(say(s.genelge) <= 3); cep += !!s.genelge.cep; moda += !!s.genelge.moda; s.evre = "aksam"; K.sabahGec(E, s); } assert.equal(cep, 1); assert.ok(moda >= 1); assert.equal(s.hileAcik, true);
 });
-test("Mahalle'nin üçüncü sabahı eskisi gibi: yeni iş ve cep birlikte gelir", () => { const s = K.yeniOyun(E, 3); Object.assign(s, { evre: "aksam", gun: 2, subeGun: 2, isler: ["kart"], cocuk: true }); K.sabahGec(E, s); assert.equal(s.genelge.cep, true); assert.ok(s.genelge.yeniIs); });
+test("Mahalle'nin dördüncü sabahı yeni iş ve cep birlikte gelir", () => { const s = K.yeniOyun(E, 3); Object.assign(s, { evre: "aksam", gun: 3, subeGun: 3, isler: ["kart"], cocuk: true }); K.sabahGec(E, s); assert.equal(s.genelge.cep, true); assert.ok(s.genelge.yeniIs); });

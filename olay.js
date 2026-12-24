@@ -50,9 +50,9 @@ function uygula(E, s, e = {}) {
 }
 // Bu akşam anlatılacak: önce günü gelen sonuç, sonra yeni olay
 export function siradaki(E, s) {
-  if (!I.acikMi(E, s) || s.mudur) return null; const b = s.olay.bekleyen.find(x => s.gun >= x.gun); if (b) { const c = bul(b.kod).secim[b.i].sonra; return { sonuc: b, satirlar: c.satirlar }; }
-  if (s.gun < 4 || s.gun - s.olay.gun < ARA) return null; const x = OLAYLAR.find(x => !s.olay.gordu.includes(x.kod) && x.sart(s)); return x && x.secim.some(c => !(c.etki.para < 0) || s.para >= -c.etki.para * M(E, s)) ? { yeni: x.kod, satirlar: x.satirlar, secim: x.secim.map(c => ({ yazi: c.yazi + (c.etki.para < 0 ? ` (-${Math.round(-c.etki.para * M(E, s))})` : ""), kapali: c.etki.para < 0 && s.para < -c.etki.para * M(E, s) })) } : null;
+  if (!I.acikMi(E, s)) return null; const b = s.olay.bekleyen.find(x => s.gun >= x.gun); if (b) { const c = bul(b.kod).secim[b.i].sonra; return { sonuc: b, satirlar: c.satirlar }; }
+  if (s.mudur || s.gun < 4 || s.gun - s.olay.gun < ARA) return null; const bedel = c => c.etki.para < 0 ? Math.round(-c.etki.para * M(E, s)) : 0, x = OLAYLAR.find(x => !s.olay.gordu.includes(x.kod) && x.sart(s) && x.secim.some(c => s.para >= bedel(c))); return x ? { yeni: x.kod, satirlar: x.satirlar, secim: x.secim.map(c => ({ yazi: c.yazi + (bedel(c) ? ` (-${bedel(c)})` : ""), kapali: s.para < bedel(c) })) } : null;
 }
 export function sec(E, s, kod, i) { const c = bul(kod)?.secim[i]; if (!c || s.olay.gordu.includes(kod)) return null; const r = uygula(E, s, c.etki); s.olay.gordu.push(kod); s.olay.gun = s.gun; s.olay.bekleyen.push({ kod, i, gun: s.gun + c.sonra.gun }); return { ...r, satirlar: c.cevap }; }
-export function sonuc(E, s, b) { const i = s.olay.bekleyen.indexOf(b); if (i < 0) return null; s.olay.bekleyen.splice(i, 1); return uygula(E, s, bul(b.kod).secim[b.i].sonra.etki); }
+export function sonuc(E, s, b) { const i = s.olay.bekleyen.findIndex(x => x.kod === b?.kod && x.i === b.i); /* arada kayıt yeniden yüklenmiş olabilir: nesneye değil içeriğe bakılır */ if (i < 0) return null; s.olay.bekleyen.splice(i, 1); return uygula(E, s, bul(b.kod).secim[b.i].sonra.etki); }
 export function dogrula(x) { const y = yeni(); if (!x || typeof x !== "object") return y; y.gun = Number.isFinite(x.gun) && x.gun >= 0 ? x.gun : 0; y.gordu = (Array.isArray(x.gordu) ? x.gordu : []).filter(k => bul(k)); y.bekleyen = (Array.isArray(x.bekleyen) ? x.bekleyen : []).filter(b => b && bul(b.kod) && (b.i === 0 || b.i === 1) && Number.isFinite(b.gun)).map(b => ({ kod: b.kod, i: b.i, gun: b.gun })); return y; }

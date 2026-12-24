@@ -19,7 +19,7 @@ export function kiraOde(E, s, i) {
 // Kira almayan dükkânda günün ilk ziyareti dostluk getirir. kim: kapıyı açan kişi
 export function ziyaret(E, s, yer, kim) { const k = "z-" + kim; if (E.subeler[s.sube].atmler.some(a => a.sahip === yer) || s.gorduGun[k] === s.gun) return; s.gorduGun[k] = s.gun; dostluk(s, kim); }
 // Çırak hepsini dolaşır: parası yetenleri öder, elden vermediğin için dostluk artmaz
-export const cirakVar = s => s.acikBolge > 0;
+export const cirakVar = s => s.acikBolge > 0 || s.atm[0] > 2; // üç kapıyı her akşam dolaşmak angarya olmasın
 export function cirakGonder(E, s) {
   if (!serbest(s) || !cirakVar(s)) return []; let n = 0, tutar = 0;
   for (const k of kiralar(E, s)) { const x = k.borc + E.yasam.cirak; if (s.para < x) continue; s.para -= x; tutar += x; n++; sil(s, k); } return n ? [{ tur: "cirak", n, tutar, kalan: kiralar(E, s).length }] : [];
@@ -39,7 +39,7 @@ export function yemekAl(E, s, kod) {
 export function azikYe(E, s, i) { const y = s.evre === "gun" && E.yasam.yemekler.find(x => x.ad === s.azik[i]); if (!y || s.enerji >= 99) return []; s.azik.splice(i, 1); enerji(s, y.enerji); return [{ tur: "yedi", y }]; }
 
 // ---- Gece: ya bir iş ya uyku
-export const geceCikabilir = (E, s) => serbest(s) && s.geceGun !== s.gun && s.enerji >= E.yasam.enerji.gece;
+export const geceCikabilir = (E, s) => serbest(s) && s.gun >= E.yasam.enerji.gece_ilk_gun && s.geceGun !== s.gun && s.enerji >= E.yasam.enerji.gece;
 export function geceCik(E, s) { if (!geceCikabilir(E, s)) return []; s.geceGun = s.gun; enerji(s, -E.yasam.enerji.gece); return [{ tur: "gece" }]; }
 export const geceBitti = s => s.evre === "aksam" && s.geceGun === s.gun; // işten döndü: dükkânlar kapalı, geriye uyku kaldı
 export const uykuKazanci = (E, s) => E.yasam.enerji.uyku + E.yasam.enerji.rahat * rahat(E, s);

@@ -4,7 +4,7 @@ import { kiralar } from "./yasam.js";
 import { hal } from "./anlati.js"; import * as I from "./icat-kural.js"; import { KIME } from "./icat-veri.js";
 import { bekleyen as hikayede } from "./hikaye.js";
 import { BOLUMLER, GOREVLER, KAPIDA, KISILER, SONLAR, TEMEL } from "./hikaye-veri.js";
-const yaz = x => Math.round(x).toLocaleString("tr-TR"), kucuk = (a, b) => Math.min(a, b);
+const yaz = x => Math.floor(x + 1e-6).toLocaleString("tr-TR"), kucuk = (a, b) => Math.min(a, b);
 // Kapıdaki kişinin adı: gece işini veren, hikâyede konuşacak olan ya da binanın sahibi
 function kisi(E, s, yer, gorev) { const kod = E.subeler[s.sube].kod, g = gorev && GOREVLER.find(g => g.bolge === kod && g.kapi === yer && !s.gorevler.includes(g.kod)), h = gorev ? null : hikayede(E, s); return KISILER[g?.veren ?? (h?.yer === yer ? h.kim : null) ?? KAPIDA[kod]?.[yer] ?? yer] ?? "Biri"; }
 const yemekYeri = (E, s) => { const h = E.yasam.hizmet[E.subeler[s.sube].kod]; return Object.keys(h).find(y => h[y].includes("sofra")) ?? Object.keys(h).find(y => h[y].includes("azik")) ?? null; };
@@ -17,7 +17,7 @@ export function ogut(E, s, i = {}, b = null) {
   if (I.yeterli(s.icat.proje)) return ver("icat_hazir", "atm0", I.dolu(s.icat.proje) >= s.icat.proje.hedef ? "İcadın bitti. ATM'ye git, örtüyü çek." : "İcadın yarıdan fazla oldu. Açabilirsin, ama biraz daha emek iyi gelir.", "Jüri sabırsız, ben de öyle.");
   const a = K.atmSirada(E, s), k = K.kartlar(E, s); if (a && s.para >= a.fiyat) return ver("atm", "atm" + s.atm[s.sube], `Paran yetiyor. ${a.ad} boş duruyor, oraya ATM kur.`, "Her ATM sen uyurken de çalışır.");
   if (k?.secenek.length && s.para >= k.fiyat) return ver("alet", "dukkan", "Dükkânda işine yarayacak bir alet var, paran da yetiyor.", "Al, yarın elin hızlansın.");
-  if (L.length) return ver("kira", L[0].sahip, `Yatmadan kiraları ver. ${L[0].ad} ${yaz(L[0].borc)} Lopa.`, "Elden verirsen dost olursunuz.");
+  if (L.length) return ver("kira", L[0].sahip, `Yatmadan kiraları ver. ${L[0].ad} ${yaz(L[0].borc)} Lopa.`, s.acikBolge > 0 || s.atm[0] > 2 ? "Üşenirsen bana sor, çırak dağıtsın." : "Elden verirsen dost olursunuz.");
   if (s.enerji < 55) return ver("ac", yemekYeri(E, s), "Çok yorulmuşsun. Otur, sıcak bir şey ye.", "Yorgun olursan yarın elin yavaşlar.");
   if (bekleyen.length) return ver("hikaye", bekleyen[0], benMi(bekleyen[0]) ? "Kahveye uğra, sana anlatacaklarım var." : `${kisi(E, s, bekleyen[0])} seninle konuşmak istiyor. Bir uğra.`);
   const g = s.geceGun !== s.gun && s.enerji >= E.yasam.enerji.gece && Object.keys(i).find(y => i[y] === "gorev"); if (g) return ver("gorev", g, `${kisi(E, s, g, true)} bu gece yardım arıyor.`, "Biraz yorulursun ama para kazanırsın.");

@@ -15,14 +15,14 @@ export function denemeEkranKur({ $, E, sahne, cal, gorunus, al, kaydet, goster, 
     kart("Bu akşam müşteri sensin", `${ad()} gişede, sen kuyruktasın. İstediğin para doğru mu geldi, say. ${D.TUR} seferin ${D.GECER} tanesini bilirsen ${ad()} öğrenir, gündüz daha hızlı çalışır.`, "Kuyruğa gir", "Bu akşam olmaz", v); return true;
   }
   async function basla() {
-    const s = al(); D.basladi(s); kaydet(); $("denemeKart").hidden = true; try { await sahne.gorevHazirla("deneme"); } catch (e) { console.warn("deneme", e); kapat(); return cikti(); } if (hal !== "davet") return; perde(() => sahneAc(s));
+    const s = al(); D.basladi(s); kaydet(); $("denemeKart").hidden = true; hal = "hazir"; goster(false); /* sahne gelene kadar harita dokunuş almasın */ try { await sahne.gorevHazirla("deneme"); } catch (e) { console.warn("deneme", e); kapat(); return cikti(); } if (hal !== "hazir") return; perde(() => sahneAc(s));
   }
   function sahneAc(s) {
     hal = "oyna"; o = D.kur(E, { tohum: s.tohum + s.gun * 31, sube: s.sube, seviye: D.seviye(s) }); cizilen = ""; secilen = null; goster(false); $("oyun").classList.add("denemede"); $("denemeAd").textContent = ad(); $("deneme").hidden = false; sahne.gorevBasla("deneme", { o, sube: s.sube }, 0, gorunus(s)); sahne.gorevPanel($("deneme").offsetHeight); cal("gun");
   }
   $("denemeBasla").onclick = () => { cal("dokun"); if ($("denemeBasla").dataset.is === "basla") basla(); else { kapat(); cikti(); } };
   $("denemeCik").onclick = () => { cal("dokun"); D.basladi(al()); kaydet(); kapat(); cikti(); };
-  for (const b of $("denemeTus").children) b.onclick = () => { if (hal === "oyna" && o.evre === "sor") { secilen = b.dataset.c; olay(sahne.gorevYap("deneme", "cevap", secilen)); } };
+  $("denemeTus").onclick = e => { const b = e.target.closest?.("[data-c]"); if (b && hal === "oyna" && o.evre === "sor") { secilen = b.dataset.c; olay(sahne.gorevYap("deneme", "cevap", secilen)); } };
   function olay(ol) {
     for (const x of ol ?? []) { if (x.tur === "not") cal("banknot", x.j); else if (x.tur === "cevap") { cal(x.dogru ? "tam" : "eksik", x.no); if (x.durum === "sahte" && x.dogru) cal("parcalandi"); } else if (x.tur === "istek") secilen = null; else if (x.tur === "bitti") bitti(x.dogru); }
   }

@@ -20,7 +20,7 @@ function model(M) {
 
 // malzeme(map, mor, serit): incele.js'nin para malzemesi, kes çizgisinin üstünü ya da altını çizer
 export function kiyiciKur(s, M, malzeme) {
-  const g = model(M), gecici = new T.Vector3(); g.visible = false; s.add(g); let acik = 0, bekle = 0, isler = [], yutma = 0; const yigin = [];
+  const g = model(M), gecici = new T.Vector3(); g.visible = false; s.add(g); let acik = 0, bekle = 0, isler = [], yutma = 0, bakis = null, agiz = 0; const yigin = [];
   const temizle = m => { g.ic.remove(m); m.geometry.dispose(); };
   return {
     // Para nerede duruyorsa oradan makineye uçar
@@ -30,10 +30,12 @@ export function kiyiciKur(s, M, malzeme) {
       isler.push(k); bekle = 1.05; while (yigin.length > 34) temizle(yigin.shift());
     },
     calisiyor: () => isler.length > 0,
+    // Para sürüklenirken tezgâhın arkasından çıkar, gelen paraya bakar. yer: paranın yeri, ustunde: bırakılırsa yutacak
+    davet(yer, ustunde) { bekle = Math.max(bekle, .22); bakis = yer ? { yer, ustunde } : null; },
     guncelle(x, y, z, dt, t) {
       bekle -= dt; const once = acik; acik = Math.max(0, Math.min(1, acik + dt * (bekle > 0 ? 6 : -5))); g.visible = acik > 0; if (!acik) { if (once) while (yigin.length) temizle(yigin.pop()); return; }
-      const ceken = isler.some(k => k.t > .2 && k.t < .74); yutma = Math.max(0, yutma - dt * 3); g.position.set(x, y - (1 - (bekle > 0 ? yay(acik) : ease(acik))) * 2.3, z); g.ic.position.x = ceken ? Math.sin(t * 83) * .014 : 0; g.ic.scale.set(1 + yutma * .035, 1 - yutma * .05, 1); g.merdane.forEach((m, i) => m.rotation.x += ceken ? dt * 15 * (i ? -1 : 1) : 0);
-      const mutlu = !ceken && yutma > 0 || !isler.length && bekle > 0; g.gozler.forEach((q, i) => { q.visible = !mutlu; q.mutlu.visible = mutlu; q.bebek.position.set(ceken ? Math.sin(t * 20 + i) * .012 : 0, ceken ? -.035 : .05, 0); });
+      const ceken = isler.some(k => k.t > .2 && k.t < .74); yutma = Math.max(0, yutma - dt * 3); g.position.set(x, y - (1 - (bekle > 0 ? yay(acik) : ease(acik))) * 2.3, z); g.ic.position.x = ceken ? Math.sin(t * 83) * .014 : 0; agiz += ((bakis?.ustunde ? 1 : 0) - agiz) * (1 - Math.exp(-16 * dt)); g.ic.scale.set(1 + yutma * .035 + agiz * .05, 1 - yutma * .05 + agiz * (.05 + Math.sin(t * 15) * .02), 1); g.merdane.forEach((m, i) => m.rotation.x += ceken ? dt * 15 * (i ? -1 : 1) : agiz > .3 ? dt * 6 * (i ? -1 : 1) : 0);
+      const mutlu = !ceken && yutma > 0 || !isler.length && bekle > 0 && !bakis; g.gozler.forEach((q, i) => { q.visible = !mutlu; q.mutlu.visible = mutlu; if (bakis?.yer && !ceken) q.bebek.position.set(T.MathUtils.clamp((bakis.yer.x - g.position.x) * .05, -.05, .05), T.MathUtils.clamp((bakis.yer.y - g.position.y - 1.5) * .05, -.05, .055), 0); else q.bebek.position.set(ceken ? Math.sin(t * 20 + i) * .012 : 0, ceken ? -.035 : .05, 0); }); if (bekle < .1) bakis = null;
       isler = isler.filter(k => { k.t += dt; const a = ease(k.t / .2), u = Math.min(1, Math.max(0, (k.t - .2) / .5)); if (u < 1) { gecici.set(g.position.x + g.ic.position.x, g.position.y + AGIZ + BOY / 2 - u * BOY + (1 - a) * .25, g.position.z); k.m.position.lerpVectors(k.p0, gecici, a); k.m.rotation.set(k.r0.x * (1 - a), 0, k.r0.z * (1 - a)); k.m.scale.setScalar(k.e0 + (EN - k.e0) * a); } k.m.material.uniforms.kes.value = u; k.m.visible = u < 1; if (u === 1 && !k.bitti) { k.bitti = true; yutma = 1; }
         k.sm.uniforms.kes.value = u; k.serit.forEach((m, i) => { m.visible = u > 0; const d = ease((k.t - .7 - m.gec) / .3), y0 = KESIM + BOY / 2 - u * BOY; m.position.set(m.x0 + Math.sin(t * 24 + i) * .012 * (1 - d) + (m.x1 - m.x0) * d, y0 + (m.y1 - y0) * d * d, .06 + (m.z1 - .06) * d); m.rotation.set(-.3 * d, 0, Math.sin(k.t * 14 + i * 2) * .05 * u * (1 - d) + m.r1 * d); });
         if (k.t < 1.12) return true; s.remove(k.m); k.m.geometry.dispose(); k.m.material.dispose(); yigin.push(...k.serit); return false; });

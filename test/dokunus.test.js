@@ -1,0 +1,12 @@
+import test from "node:test"; import assert from "node:assert/strict"; import * as D from "../dokunus.js"; const { equal: es, ok, deepEqual: des } = assert;
+// 390x844 telefonda gişenin gerçek ölçüleri: para 14-380 x 270-460, parçalayıcı 97-290 x 455-585, kasetler 579'dan aşağı, düğmeler 752'den aşağı
+const Y = { para: [14, 270, 366, 190], kiyici: [97, 462, 193, 124], kasetUst: 580, alt: 752, dugme: { parcala: [11, 765, 180, 66], ver: [201, 765, 178, 66] } };
+test("çift dokunuş: kısa arayla aynı yere iki dokunuş; uzak ya da geç olan sayılmaz", () => { const c = D.ciftKur(); es(c(100, 500, 0), false); es(c(108, 506, 200), true); es(c(108, 506, 300), false, "üçüncü dokunuş yeni bir çiftin ilkidir"); es(c(108, 506, 900), false); es(c(200, 506, 1000), false); es(c(202, 506, 1150), true); });
+test("bozulan çift yeniden sayılır: araya kaset dokunuşu girerse iki dokunuş vermez", () => { const c = D.ciftKur(); c(100, 500, 0); c.unut(); es(c(100, 500, 150), false); });
+test("bırakılan yer: parçalayıcının üstü parçalar, kasetler kasaya koyar, düğmenin üstü o düğmedir", () => { es(D.birakilan(Y, 190, 520), "parcala"); es(D.birakilan(Y, 100, 640), "kasa"); es(D.birakilan(Y, 330, 700), "kasa"); es(D.birakilan(Y, 60, 790), "parcala"); es(D.birakilan(Y, 300, 790), "kasa"); });
+test("paranın üstünde, yukarıda ya da boşlukta bırakılırsa hiçbir şey olmaz", () => { for (const [x, y] of [[190, 360], [30, 300], [200, 120], [370, 520], [20, 500], [195, 455]]) es(D.birakilan(Y, x, y), null, `${x} ${y}`); });
+test("200'lük en soldaki kasete gider: parçalayıcının altından geçse de kasaya sayılır", () => { es(D.birakilan(Y, 50, 600), "kasa"); es(D.birakilan(Y, 190, 584), "kasa"); });
+test("düğme gizliyse üstüne bırakmak bir şey yapmaz, kasetler yine çalışır", () => { es(D.birakilan({ ...Y, dugme: {} }, 60, 790), null); es(D.birakilan({ ...Y, dugme: {} }, 60, 650), "kasa"); });
+test("sürüklenen para parmağın üstünde durur ve küçülür, hedefler görünür kalır", () => { const a = D.tasima(0), b = D.tasima(1); es(a.olcek, 1); ok(b.olcek > .35 && b.olcek < .6); ok(b.yukari > 20 && b.yukari < 70); });
+test("dokunup hemen kaldırmak sürüklemek değildir, parmak kayınca sürükleme başlar", () => { ok(!D.basladi(100, 100, 106, 105)); ok(D.basladi(100, 100, 100, 114)); });
+test("büyütecin üstünden de para çekilir: ancak parmak kâğıdın altına iyice inince", () => { ok(!D.kagittanCikti(Y, 250, 500, 40)); ok(!D.kagittanCikti(Y, 250, 470, 0)); ok(D.kagittanCikti(Y, 250, 560, 20)); });

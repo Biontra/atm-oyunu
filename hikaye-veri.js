@@ -86,7 +86,7 @@ const SN = (ad, bolge, yer, kosul, satirlar, ek) => ({ ad, bolge, yer, kosul, sa
 const KARAR = (kim, ...x) => ({ sonra: x, yok: ["yardim_" + kim, "zarar_" + kim] });
 export const SAHNELER = [
   // 1. Kutudaki adam: Çaycı Hasan
-  SN("ilk", "mahalle", "acilis", {}, [["faks", "İşe hoş geldin. ATM'nin içinde oturup parayı elinle vereceksin."], ["faks", "Yapay zekâ pahalı geldi, yerine seni oturttuk. Müşteri bilmesin."], ["sen", "Yani beni makine sanacaklar. Sesimi çıkarmayayım."]]),
+  SN("ilk", "mahalle", "acilis", {}, [["faks", "İlk vardiyan başladı. Müşteri tutarı yazar, parayı sen verirsin."], ["faks", "Bir de şu var: içeride biri olduğunu müşteri anlamasın."], ["sen", "Anlaşıldı. Yani, bip."]]),
   SN("cayci", "mahalle", "harita", {}, [["cayci", "Ben Hasan, karşıdaki çaycıyım. Korkma, içeride olduğunu biliyorum."], ["cayci", "Senden önce bu ATM'nin içinde on bir yıl ben oturdum."], ["cayci", "Banka bu sokakta beş ATM istiyor. Her birine bir insan oturtacak."], ["cayci", "Paran yettikçe yenisini kur, kazancından pay al. Takılırsan bana sor."]], { etki: { sir: 1 } }),
   SN("m_karar", "mahalle", "harita", { atm: 2, ...KARAR("cayci", "cayci") }, [["cayci", "Ben ATM'deyken parası olmayanların borcunu sildim."], ["cayci", "Banka öğrenince beni kovdu. Listeyi taburenin altına sakladım."], ["faks", "Hasan'ın sildiği borçların listesini bul, bize yolla."], ["cayci", "Yollarsan bu insanlardan o parayı zorla geri alırlar."]], { kapi: "kahve", secim: [
     { yazi: "Listeyi yolla (+60)", satirlar: [["faks", "Liste geldi. Hesabına 60 Lopa yatırdık."], ["cayci", "Onlara ne diyeceğim şimdi? Yarın hepsinin kapısını çalacaklar."]], etki: { para: 60, kir: 1, bayrak: "zarar_cayci" } },

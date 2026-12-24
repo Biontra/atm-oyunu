@@ -1,7 +1,7 @@
 // Deneme linki (?deneme=ekip2 ya da ?deneme=disari): ne kadar oynandı, nerede bırakıldı, ilk yükseltme ne zaman geldi. Normal linkte hiçbir şey sayılmaz, hiçbir yere bağlanılmaz.
 // İsim, IP, telefon bilgisi yok; oturum numarası rastgele. Oyuncu "İstemiyorum" derse kapanır.
 import { GRUPLAR } from "./olcum/dogrula.js";
-export const ADRES = "https://atm-olcum.kaanyunusemre.com", ANAHTAR = "atm-deneme", SURUM = 1; // oyunda denenen şey değişince bir artar: önce ve sonra ayrı okunur
+export const ADRES = "https://atm-olcum.kaanyunusemre.com", ANAHTAR = "atm-deneme", SURUM = 2; // oyunda denenen şey değişince bir artar: önce ve sonra ayrı okunur
 const rastNo = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, "0")).join("");
 export const yukseltti = s => Object.keys(s.takili ?? {}).length > 0 || (s.atm ?? []).reduce((a, b) => a + b, 0) > 1;
 // soru: URLSearchParams, depo: localStorage gibi. Dönen: grup adı ya da "" (ölçüm yok)

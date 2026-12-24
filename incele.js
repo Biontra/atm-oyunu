@@ -2,7 +2,7 @@
 import * as T from "three";
 import * as P from "./parca.js";
 import { kiyiciKur } from "./kiyici.js"; import { BUKUM, golgeDoku, kivrim } from "./banknot.js";
-import { KAP, BUYUTME, gorur, sonrakiYer, tutulan } from "./mercek.js";
+import { KAP, BUYUTME, gorur, sonrakiYer, tutulan } from "./mercek.js"; import { tasima } from "./dokunus.js";
 const { koy } = P, KART_EN = 1.36, ELSIZ = -1.15, yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt));
 // Büyütecin camı ayrı bir yüzeydir (CAM), böylece paranın kenarında da tam kalır. alet 2: mor ışık. kap: camın yarıçapı (paranın boyuna oranla). kes: parçalayıcının yuttuğu pay
 const KOD = {
@@ -47,26 +47,29 @@ export function inceleKur(s, M, cam) {
   const ALET = ["buyutec", "morlamba"], aletler = ALET.map((k, i) => { const g = P.alet(M, k); g.visible = false; s.add(g); g.asili = [-2.42 + i * .86, 1.72, -2.66]; g.t = 9; return g; });
   const cam_ = new T.Mesh(new T.CircleGeometry(1, 48), new T.ShaderMaterial({ ...CAM, uniforms: { map: { value: hicbiri }, yer: { value: new T.Vector2() }, kap: { value: KAP } } })); cam_.position.z = .03; cam_.visible = false; aletler[0].add(cam_);
   let acik = null, secili = null, gordu = 0, okundu = [], eldeki = -1; /* okundu: bu parada hangi aletle görüldü, eldeki: şu an tutulan alet */ const birakilan = []; /* her aleti bıraktığın yer */ const hedef = new T.Vector2(.5, .4), a = new T.Vector3(), b = new T.Vector3(), isin = new T.Raycaster(), duzlem = new T.Plane();
-  const kiyici = kiyiciKur(s, M, malzeme), KIYICI = [1.35, 1.5];
+  const kiyici = kiyiciKur(s, M, malzeme), KIYICI = [1.35, 1.5]; let tasinan = null, tasimaPay = 0, cagri = false; /* parmakla taşınan para: { yer: sahnede gideceği nokta, ustunde } */ const YAKIN = .56; /* taşınan para kameraya yaklaşır ki destelerin arkasında kalmasın; ekrandaki yeri ve boyu değişmez */ const elYeri = new T.Vector3(), uzakYer = new T.Vector3(), onceki = new T.Vector3();
   const egim = x => T.MathUtils.clamp((x - .5) * 2.6, -1, 1) * .8;
   const olcu = () => { const uzak = cam.position.z - 2, w = 2 * uzak * Math.tan(cam.fov * Math.PI / 360) * cam.aspect * .93; return Math.min(4.7, w); };
   const api = {
+    // Sürükleme: ekrandaki nokta (-1..1). ne: bırakılırsa ne olur; kiyiciVar: bu para parçalanabilir mi (yasak para geri verilir)
+    tasi(nx, ny, ne, kiyiciVar) { if (!acik) return; isin.setFromCamera({ x: nx, y: ny }, cam); duzlem.setFromNormalAndCoplanarPoint(a.set(0, 0, 1), b.set(0, 0, 2.3)); if (isin.ray.intersectPlane(duzlem, uzakYer)) { elYeri.copy(uzakYer).sub(cam.position).multiplyScalar(YAKIN).add(cam.position); tasinan = { ne, kiyiciVar }; } }, birak() { tasinan = null; }, davet(v) { cagri = v; }, tasiniyor: () => !!tasinan, hangisi: () => acik ? acik.no + "/" + acik.j : "",
+    kiyiciYeri: () => [KIYICI[0], KIYICI[1]],
     acikMi: () => !!acik, alet: k => { secili = k; }, gordu: () => !!okundu[eldeki],
-    ac(no, j, kart, deger, kusur) { const d = P.banknotBuyuk(deger, kusur); acik = { no, j, kart, d }; kagitM.uniforms.map.value = d.map; kagitM.uniforms.mor.value = d.mor; kagit.position.copy(kart.m.position); kagit.rotation.copy(kart.m.rotation); kagit.scale.setScalar(KART_EN * kart.m.scale.x); kagit.visible = true; kart.m.visible = false; eldeki = -1; gordu = 0; okundu = []; },
+    ac(no, j, kart, deger, kusur) { const d = P.banknotBuyuk(deger, kusur); acik = { no, j, kart, d }; kagitM.uniforms.map.value = d.map; kagitM.uniforms.mor.value = d.mor; kagit.position.copy(kart.m.position); kagit.rotation.copy(kart.m.rotation); kagit.scale.setScalar(KART_EN * kart.m.scale.x); kagit.visible = true; kart.m.visible = false; eldeki = -1; gordu = 0; okundu = []; tasinan = null; tasimaPay = 0; },
     // Küçük kart büyüğün yerini alır, gideceği yere oradan uçar
-    kapat() { if (!acik) return; const { kart } = acik; kart.m.position.copy(kagit.position); kart.m.rotation.copy(kagit.rotation); kart.m.scale.setScalar(kagit.scale.x / KART_EN); kart.m.visible = true; kagit.visible = false; acik = null; },
+    kapat() { if (!acik) return; const { kart } = acik; kart.m.position.copy(kagit.position); kart.m.rotation.copy(kagit.rotation); kart.m.scale.setScalar(kagit.scale.x / KART_EN); kart.m.visible = true; kagit.visible = false; acik = null; tasinan = null; },
     // Ekrandaki nokta (-1..1) paranın üstündeki yere çevrilir
     izdusum(nx, ny) { isin.setFromCamera({ x: nx, y: ny }, cam); a.set(0, 0, 1).applyEuler(kagit.rotation); duzlem.setFromNormalAndCoplanarPoint(a, kagit.position); if (!isin.ray.intersectPlane(duzlem, b)) return null; kagit.worldToLocal(b); return [b.x + .5, b.y * 2 + .5]; },
     tut(nx, ny) { const p = acik && api.izdusum(nx, ny); return p ? tutulan(eldeki, kagitM.uniforms.yer.value, ...p) : null; },
     surukle(nx, ny, du = 0, dv = 0) { const p = acik && api.izdusum(nx, ny); if (!p) return; hedef.set(T.MathUtils.clamp(p[0] + du, .06, .94), T.MathUtils.clamp(p[1] + dv, .08, .92)); if (eldeki >= 0) birakilan[eldeki] = { x: hedef.x, y: hedef.y }; },
     notYeri(u, v, v3) { v3.set(u - .5, (v - .5) / 2, kivrim(u - .5, EGRI)); return kagit.localToWorld(v3); },
-    kiy(kart) { const buyuk = acik?.kart === kart, p = buyuk ? kagit : kart.m; kiyici.ver({ map: buyuk ? acik.d.map : kart.m.material[4].map, yer: p.position, donus: p.rotation, en: buyuk ? kagit.scale.x : KART_EN * kart.m.scale.x }); if (buyuk) { kagit.visible = false; acik = null; } },
+    kiy(kart) { const buyuk = acik?.kart === kart, p = buyuk ? kagit : kart.m; kiyici.ver({ map: buyuk ? acik.d.map : kart.m.material[4].map, yer: p.position, donus: p.rotation, en: buyuk ? kagit.scale.x : KART_EN * kart.m.scale.x }); if (buyuk) { kagit.visible = false; acik = null; tasinan = null; } },
     guncelle(d, t, dt, adam, { belli, tarama }) {
       const sahip = ALET.map(k => !!d.takili[k]), k0 = ALET.indexOf(secili), k = k0 >= 0 && sahip[k0] ? k0 : sahip.indexOf(true), W = olcu(); let yer = null;
       karart.material.opacity = yaklas(karart.material.opacity, acik ? .5 : 0, 9, dt); karart.visible = karart.material.opacity > .01;
       if (acik) {
-        a.set(0, 3.42 + W / 4, 2); kagit.position.lerp(a, 1 - Math.exp(-13 * dt)); kagit.scale.setScalar(yaklas(kagit.scale.x, W, 13, dt)); kagit.rotation.x = yaklas(kagit.rotation.x, -.34, 12, dt); kagit.rotation.y = yaklas(kagit.rotation.y, -.16 + Math.sin(t * .9) * .02, 9, dt); kagitM.uniforms.dalga.value = yaklas(kagitM.uniforms.dalga.value, Math.sin(t * 1.7) * .5, 6, dt); kagit.rotation.z = yaklas(kagit.rotation.z, belli ? Math.sin(t * 17) * .045 : 0, 14, dt); kagitM.uniforms.tara.value = tarama;
-        const u = kagitM.uniforms; if (eldeki !== k) { eldeki = k; gordu = 0; if (k >= 0) u.yer.value.copy(hedef.copy(sonrakiYer(k, birakilan[k]))); } /* yeni para ya da alet değişti */ u.yer.value.lerp(hedef, 1 - Math.exp(-18 * dt)); u.alet.value = k < 0 || tarama >= 0 || kagit.scale.x < W * .8 ? 0 : k + 1; u.kap.value = k === 1 ? .4 : KAP;
+        tasimaPay = yaklas(tasimaPay, tasinan ? 1 : 0, 16, dt); if (tasinan) a.copy(elYeri); else a.set(0, 3.42 + W / 4, 2); onceki.copy(kagit.position); kagit.position.lerp(a, 1 - Math.exp(-(tasinan ? 26 : 13) * dt)); kagit.scale.setScalar(yaklas(kagit.scale.x, W * tasima(tasimaPay).olcek * (1 - (1 - YAKIN) * tasimaPay), tasimaPay > .02 ? 24 : 13, dt)); if ((tasinan?.kiyiciVar || cagri) && !kiyici.calisiyor()) kiyici.davet(tasinan ? uzakYer : kagit.position, tasinan?.ne === "parcala"); kagit.rotation.x = yaklas(kagit.rotation.x, -.34, 12, dt); kagit.rotation.y = yaklas(kagit.rotation.y, -.16 + Math.sin(t * .9) * .02, 9, dt); kagitM.uniforms.dalga.value = yaklas(kagitM.uniforms.dalga.value, Math.sin(t * 1.7) * .5, 6, dt); kagit.rotation.z = yaklas(kagit.rotation.z, tasinan ? T.MathUtils.clamp((onceki.x - kagit.position.x) / Math.max(dt, .004) * .05, -.32, .32) + (tasinan.ne === "parcala" ? Math.sin(t * 34) * .035 : 0) : belli ? Math.sin(t * 17) * .045 : 0, 14, dt); kagitM.uniforms.tara.value = tarama;
+        const u = kagitM.uniforms; if (eldeki !== k) { eldeki = k; gordu = 0; if (k >= 0) u.yer.value.copy(hedef.copy(sonrakiYer(k, birakilan[k]))); } /* yeni para ya da alet değişti */ u.yer.value.lerp(hedef, 1 - Math.exp(-18 * dt)); u.alet.value = k < 0 || tarama >= 0 || tasinan || kagit.scale.x < W * .8 ? 0 : k + 1; u.kap.value = k === 1 ? .4 : KAP;
         const v = u.yer.value; gordu = u.alet.value && gorur(k, v.x, v.y) ? gordu + dt : 0; if (gordu > (k ? .3 : .1)) okundu[k] = true; // bir kez okunan, alet çekilince ya da değişince unutulmaz
         yer = { x: ELSIZ, z: 2.42 };
       }

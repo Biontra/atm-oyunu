@@ -1,7 +1,7 @@
 // Bankaya yol: veznedar sırtında çantayla yürür, yanaşanlara dokunulur. Kuralları bilmez, s.yol'u çizer.
 import * as T from "three";
 import * as P from "./parca.js"; import * as V from "./evler.js"; import { BLOK, BOLGELER, KOSU, sadelestir } from "./sokak.js"; import { pisirHepsi } from "./pisir.js"; import { ikiYuz } from "./gorsel.js";
-import { insan, adimAt } from "./insan.js";
+import { adimAt, golgeSec, insan } from "./insan.js";
 import { TIP, HIRSIZ } from "./kisiler.js"; import { ACILIR } from "./kurallar.js";
 const TENCERE = { y: .3, b: .92 };
 const { koy, kutu, kure, kapsul, silindir, sekil, tuval } = P, yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt));
@@ -49,7 +49,7 @@ export function yolKur(r, M, veznedar) {
   const banka = new T.Group(); banka.add(koy(kutu(8.4, 5.6, 2, M("#efe6d2"), .05), 0, 2.8, 0), koy(kutu(9.2, .5, 3, M("#d8cbb0"), .06), 0, .25, .6)); for (const x of [-3.2, -1.7, 1.7, 3.2]) banka.add(koy(silindir(.3, .34, 3.6, M("#fffaf0")), x, 2.3, 1.5)); const cati = sekil(new T.CylinderGeometry(.1, 5.1, 1.7, 3, 1), M("#c98f3c")); cati.scale.z = .22; banka.add(koy(cati, 0, 5.5, 1.3, 0, Math.PI), koy(kutu(1.9, 2.7, .2, M("#5e3823"), .05), 0, 1.8, 1.0));
   const bt = tuval(512, 110, c => { c.fillStyle = "#2f7d5b"; c.fillRect(0, 0, 512, 110); c.fillStyle = "#fffaf0"; c.textAlign = "center"; c.font = "800 96px 'Barlow Condensed',Helvetica,Arial"; c.fillText("BANKA", 256, 90); }); banka.add(koy(new T.Mesh(new T.PlaneGeometry(4.6, .95), new T.MeshBasicMaterial({ map: bt })), 0, 4.25, 1.72)); s.add(banka);
   // veznedar ve çanta
-  const adam = veznedar(); adam.scale.setScalar(1.35); koy(adam, 0, 0, .6, 0, Math.PI); s.add(adam); const canta = keseYap(M); koy(canta, .3, 1.4, 1.02); s.add(canta);
+  const adam = golgeSec(veznedar()); adam.scale.setScalar(1.35); koy(adam, 0, 0, .6, 0, Math.PI); s.add(adam); const canta = keseYap(M); koy(canta, .3, 1.4, 1.02); s.add(canta);
   const kisiler = new Map(), kacan = [], notlar = [], nm = [100, 50, 20].map(d => ikiYuz(new T.MeshBasicMaterial({ map: P.banknotDoku(d) }))), v = new T.Vector3(), isin = new T.Raycaster(), n2 = new T.Vector2(); let t = 0, sars = 0, gen = 0, yuk = 0; const agiz = new T.Vector3();
   const yurut = (g, hiz, tur) => { g.t = (g.t ?? Math.random() * 6) + hiz; const h = adimAt(g, g.t, tur, !(g.gazete?.visible || g.uzan)); if (g.gazete?.visible) g.kol.forEach((k, i) => { k.rotation.set(-1.15, 0, (i ? 1 : -1) * .16); k.on.rotation.x = -.62; }); else g.kol.forEach((k, i) => { if (g.uzan) { k.rotation.x = -1.5 + Math.sin(g.t * 1.6 + i) * .16; k.on.rotation.x = -.35; } k.rotation.z = (i ? 1 : -1) * (g.uzan ? -.12 : .1); }); g.position.y = h * g.boy; };
   // Tencereli hırsız: ilk dokunuşta tencere uçar, ikincide kendisi kaçar

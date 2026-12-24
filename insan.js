@@ -4,6 +4,11 @@ import { basYap, serit } from "./yuz.js"; import { kumasla, tenle } from "./ten.
 import { koy, kutu, kure, kapsul, silindir, sekil, cubuk, tuval, giysi, GIYSI } from "./parca.js";
 const PI = Math.PI, ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 
+// Göz, düğme, toka gibi parçanın gölgesi görünmez ama her biri ekran kartına ayrı iş açar: her uzuvda yalnız iri parçalar gölge düşürür
+export function golgeSec(g, pay = .3) {
+  const uzuv = new Map(), k = new T.Vector3(); g.traverse(x => { if (!x.isMesh || !x.castShadow) return; const G = x.geometry; if (!G.boundingBox) G.computeBoundingBox(); G.boundingBox.getSize(k).multiply(x.scale); const h = Math.abs((k.x + .01) * (k.y + .01) * (k.z + .01)); (uzuv.get(x.parent) ?? uzuv.set(x.parent, []).get(x.parent)).push([x, h]); });
+  uzuv.forEach(L => { const en = Math.max(...L.map(q => q[1])); for (const [x, h] of L) if (h < en * pay) x.castShadow = false; }); return g;
+}
 // Aynı malzemeli parçaları tek parçada toplar: kalabalık sokak telefonda da akıcı kalsın. derin: içteki grupları da katar
 export function birles(g, derin) {
   const grup = new Map(), mx = new T.Matrix4(), topla = (k, ust) => { for (const m of [...k.children]) { m.updateMatrix(); const q = ust.clone().multiply(m.matrix); if (m.isMesh && m.visible && !Array.isArray(m.material)) grup.set(m.material, [...(grup.get(m.material) ?? []), [m, q]]); else if (derin && m.visible) topla(m, q); } }; topla(g, mx);
@@ -44,7 +49,7 @@ export function insan(M, o, hirsiz) {
   g.kol = [-1, 1].map(x => { const k = new T.Group(), on = new T.Group(); k.add(bogum(.08, .066, .2, ust)); on.add(bogum(.066, .056, .17, ust), koy(sekil(new T.TorusGeometry(.055, .016, 8, 20), hirsiz ? eldiven : ust), 0, -.2, 0, PI / 2)); birles(on); const e = koy(avuc(eldiven, .068, x, hirsiz ? .75 : .45), 0, -.215, 0); on.add(e); koy(on, 0, -.225, 0); k.add(on); k.on = on; k.el = e; koy(k, x * (.24 * en), .455, 0, 0, 0, x * .13); v.add(k); return k; });
   if (o.canta) { const c = M(o.canta), q = new T.Group(); q.add(kutu(.2, .17, .09, c, .03), koy(kutu(.2, .07, .1, M("#3a2a22"), .02), 0, .05, 0), koy(sekil(new T.TorusGeometry(.075, .012, 8, 20, PI), c), 0, .085, 0)); koy(q, 0, -.17, 0); g.kol[1].el.add(q); }
   // baş
-  const b = basTak(M, hirsiz ? { ...o, maske: 1, bere: o.bere ?? "#7a2a26", kenar: o.kenar ?? "#5e1f1c", kas: "#8a8f96" } : o, .272); koy(b, 0, .935, .01); v.add(b); g.bas = b; birles(v); return g;
+  const b = basTak(M, hirsiz ? { ...o, maske: 1, bere: o.bere ?? "#7a2a26", kenar: o.kenar ?? "#5e1f1c", kas: "#8a8f96" } : o, .272); koy(b, 0, .935, .01); v.add(b); g.bas = b; birles(v); return golgeSec(g);
 }
 let kumas; const hirsizKumas = () => kumas ??= new T.MeshStandardMaterial({ roughness: .85, map: tuval(8, 256, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#292c31" : "#f0eadc"; c.fillRect(0, i * h / 8, w, h / 8 + 1); } }) });
 

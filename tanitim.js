@@ -13,7 +13,7 @@ export function tanitimKur({ M, s, adam, ON, KAT, UST, ORTA, EN }) {
   const tepsi = new T.Group(), cam = M("#b5441f"), gumus = M("#c9d2d6", { metalness: .6, roughness: .3 }); tepsi.add(koy(silindir(.3, .26, .035, gumus, 28), 0, 0, 0)); for (const [x, z] of [[-.11, .05], [.11, .08], [0, -.12]]) tepsi.add(koy(silindir(.085, .085, .012, M("#fbf3e2"), 18), x, .025, z), koy(silindir(.052, .036, .13, cam, 16), x, .095, z), koy(kure(.014, M("#fbf3e2")), x + .06, .04, z + .02)); g.add(tepsi);
   const v = new T.Vector3(), eski = {}; let faz = 0;
   return {
-    ilerle(dt) { return K.ilerle(o, dt); }, durum: () => ({ ...o }), atla: () => K.atla(o), bitir: () => [], poz: () => K.poz(K.adimi(o), o.t), baska: () => false, kutu: () => K.poz(K.adimi(o), o.t).kutu,
+    ilerle(dt) { return K.ilerle(o, dt); }, durum: () => ({ ...o }), atla: () => K.atla(o), git: i => { o.i = i; o.t = 0; }, bitir: () => [], poz: () => K.poz(K.adimi(o), o.t), baska: () => false, kutu: () => K.poz(K.adimi(o), o.t).kutu,
     kapat() { s.remove(g); kapak.birak(); sen.birak(); g.traverse(x => x.geometry?.dispose()); },
     adam(a, dt) {
       const z = o.t; faz += dt; kapak.g.visible = a.kapak < 1 || K.adimi(o) !== "ev"; kapak.guncelle(a.kapak, faz, a.kapak < .02 && K.adimi(o) === "icerde" ? Math.sin(z * 70) * .012 : 0, a.kapak < .1); sen.guncelle(a.sen, z, adam.position.x, KAT, ON);

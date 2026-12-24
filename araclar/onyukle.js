@@ -1,8 +1,13 @@
-// index.html'e modulepreload satırlarını yazar: tarayıcı 60 küçük dosyayı zincirleme değil, baştan hep birlikte indirir.
-// Kullanım: node araclar/onyukle.js  (test/onyukle.test.js listenin güncel olduğunu denetler)
-import { readFileSync, writeFileSync, existsSync } from "node:fs"; import { fileURLToPath } from "node:url";
+// index.html'e iki şey yazar: modulepreload satırları (tarayıcı küçük dosyaları zincirleme değil, baştan hep birlikte indirir) ve her dosyanın içeriğinden çıkan sürüm (?v=...).
+// Sürüm sayesinde yayından sonra tarayıcı önbellekteki eski dosyayı yenisiyle karıştırmaz: değişen dosyanın adresi de değişir (GitHub Pages dosyaları 10 dakika önbellekte tutar).
+// Kullanım: node araclar/onyukle.js  (test/onyukle.test.js listenin ve sürümlerin güncel olduğunu denetler). Bir .js ya da stil.css değişince yeniden çalıştır.
+import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs"; import { fileURLToPath } from "node:url"; import { createHash } from "node:crypto";
 const KOK = new URL("../", import.meta.url), oku = f => readFileSync(new URL(f, KOK), "utf8");
 export function moduller(bas = "oyun.js") { const L = new Set(["lib/three.min.js"]), q = [bas]; while (q.length) { const f = q.shift(); if (L.has(f) || !existsSync(new URL(f, KOK))) continue; L.add(f); for (const [, x] of oku(f).matchAll(/^\s*(?:import|export)[^;]*?from\s*"\.\/([\w./-]+\.js)"/gm)) q.push(x); for (const [, x] of oku(f).matchAll(/;\s*import[^;"]*from\s*"\.\/([\w./-]+\.js)"/g)) q.push(x); } return [...L]; }
-export const satir = L => `<!--onyukle-->${L.map(f => `<link rel="modulepreload" href="${f}">`).join("")}<!--/onyukle-->`;
-export const mevcut = () => oku("index.html").match(/<!--onyukle-->.*?<!--\/onyukle-->/s)?.[0];
-if (process.argv[1] === fileURLToPath(import.meta.url)) { const s = oku("index.html"), yeni = satir(moduller()), t = mevcut() ? s.replace(mevcut(), yeni) : s.replace("</head>", yeni + "\n</head>"); writeFileSync(new URL("index.html", KOK), t); console.log(moduller().length, "dosya"); }
+export const surum = f => `${f}?v=${createHash("sha1").update(readFileSync(new URL(f, KOK))).digest("hex").slice(0, 8)}`;
+export const satir = L => `<!--onyukle-->${L.map(f => `<link rel="modulepreload" href="${surum(f)}">`).join("")}<!--/onyukle-->`;
+// import haritası: kök klasördeki her modül sürümlü adresine gider; sonradan yüklenenler (import("./x.js")) de buradan geçer
+export const harita = () => { const y = f => "./" + surum(f), m = { three: y("lib/three.min.js"), "three/addons/geometries/RoundedBoxGeometry.js": y("yuvarlak.js") }; for (const f of [...readdirSync(KOK).filter(f => f.endsWith(".js")).sort(), "lib/three.min.js"]) m["./" + f] = y(f); return `<script type="importmap">${JSON.stringify({ imports: m })}</script>`; };
+export const yaz = s => { const degis = (a, b) => { if (!a.test(s)) throw new Error("index.html'de yok: " + a); s = s.replace(a, () => b); }; degis(/<script type="importmap">.*?<\/script>/s, harita()); degis(/<!--onyukle-->.*?<!--\/onyukle-->/s, satir(moduller())); degis(/href="stil\.css[^"]*"/, `href="${surum("stil.css")}"`); degis(/src="oyun\.js[^"]*"/, `src="${surum("oyun.js")}"`); return s; };
+export const sayfa = () => oku("index.html");
+if (process.argv[1] === fileURLToPath(import.meta.url)) { writeFileSync(new URL("index.html", KOK), yaz(sayfa())); console.log(moduller().length, "dosya önden,", readdirSync(KOK).filter(f => f.endsWith(".js")).length, "modül sürümlü"); }

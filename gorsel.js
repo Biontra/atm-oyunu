@@ -50,14 +50,14 @@ void main(){ vec3 c = vec3(0.); for (int i = 0; i < 4; i++) c += texture2D(map, 
 const YAY = `uniform sampler2D map; uniform vec2 yon; varying vec2 v; void main(){ vec3 c = texture2D(map, v).rgb * .2270; c += (texture2D(map, v + yon * 1.3846).rgb + texture2D(map, v - yon * 1.3846).rgb) * .3162; c += (texture2D(map, v + yon * 3.2307).rgb + texture2D(map, v - yon * 3.2307).rgb) * .0703; gl_FragColor = vec4(c, 1.); }`;
 // Son renk: gölge koyulaşır, renk doyar, kenar hafif kararır, ince film grenı
 // Mürekkep kontur: derinliğin tersi düz yüzeyde doğrusaldır, kırıldığı yer kenardır. Siluet kalın, içteki kıvrım ince çizilir
-const SON = `uniform sampler2D map, ao, isi, der; uniform vec2 px, cp; uniform float aoGuc, isiGuc, canli, zaman, kenar, yak, uz, cizgi; varying vec2 v;
+const SON = `uniform sampler2D map, ao, isi, der; uniform vec2 px, cp; uniform float aoGuc, isiGuc, canli, zaman, kenar, yak, uz, cizgi, esik; varying vec2 v;
 float iz(vec2 p){ float d = texture2D(der, p).r; return (uz - d * (uz - yak)) / (yak * uz); }
 float kir(vec2 e){ float m = iz(v); return (abs(iz(v + vec2(e.x, 0.)) + iz(v - vec2(e.x, 0.)) - 2. * m) + abs(iz(v + vec2(0., e.y)) + iz(v - vec2(0., e.y)) - 2. * m)) / m; }
 void main(){
   vec3 c = texture2D(map, v).rgb;
   if (aoGuc > 0.) { float a = 0.; for (int i = 0; i < 9; i++) a += texture2D(ao, v + px * (vec2(mod(float(i), 3.), float(i / 3)) - 1.) * 1.7).r; a /= 9.; vec3 k = mix(vec3(.10, .05, .11), vec3(1.), a); c *= mix(vec3(1.), k, aoGuc); }
   if (isiGuc > 0.) c += texture2D(isi, v).rgb * isiGuc;
-  if (cizgi > 0.) { float k = max(smoothstep(.018, .05, kir(cp)), .62 * smoothstep(.0045, .012, kir(cp * .6))); c = mix(c, c * vec3(.10, .07, .13) + vec3(.030, .016, .034), k * cizgi); }
+  if (cizgi > 0.) { float k = max(smoothstep(.018, .05, kir(cp) / esik), .62 * smoothstep(.0045, .012, kir(cp * .6) / esik)); c = mix(c, c * vec3(.10, .07, .13) + vec3(.030, .016, .034), k * cizgi); }
   float l = dot(c, vec3(.299, .587, .114)); c = mix(vec3(l), c, 1. + .20 * canli); c = clamp(c, 0., 1.); c = mix(c, c * c * (3. - 2. * c), .34 * canli); c = mix(c, c * vec3(1.012, 1.0, .985), canli);
   vec2 q = v - .5; c *= 1. - kenar * smoothstep(.22, .86, dot(q, q) * 1.9); c += (fract(sin(dot(v * 913. + zaman, vec2(12.9898, 78.233))) * 43758.5453) - .5) * .014;
   gl_FragColor = vec4(c, 1.);
@@ -66,7 +66,7 @@ void main(){
 export function gorselKur(r) {
   const cizildi = uykuKur(), asil = r.render.bind(r), boy = new T.Vector2(), ger = new T.Scene(), kam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), levha = new T.Mesh(new T.PlaneGeometry(2, 2)); levha.frustumCulled = false; ger.add(levha);
   const g = (fragmentShader, uniforms) => new T.ShaderMaterial({ vertexShader: TAM, fragmentShader, uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, x]) => [k, { value: x }])), depthTest: false, depthWrite: false, toneMapped: false });
-  const v2 = () => new T.Vector2(), aoM = g(AO, { der: null, px: v2(), yak: .1, uz: 80, fov: 1, oran: 1 }), parlakM = g(PARLAK, { map: null, px: v2() }), yayM = g(YAY, { map: null, yon: v2() }), sonM = g(SON, { map: null, ao: null, isi: null, px: v2(), aoGuc: .72, isiGuc: .30, canli: 1, zaman: 0, kenar: .16, der: null, cp: v2(), yak: .1, uz: 80, cizgi: .92 });
+  const v2 = () => new T.Vector2(), aoM = g(AO, { der: null, px: v2(), yak: .1, uz: 80, fov: 1, oran: 1 }), parlakM = g(PARLAK, { map: null, px: v2() }), yayM = g(YAY, { map: null, yon: v2() }), sonM = g(SON, { map: null, ao: null, isi: null, px: v2(), aoGuc: .72, isiGuc: .30, canli: 1, zaman: 0, kenar: .16, der: null, cp: v2(), yak: .1, uz: 80, cizgi: .92, esik: 1 });
   let kat = null, ortam, duzey = 2, w = 0, h = 0; // duzey 2: hepsi, 1: köşe gölgesi yok, 0: doğrudan ekrana
   const hedef = (a, b, o) => new T.WebGLRenderTarget(Math.max(2, a | 0), Math.max(2, b | 0), { depthBuffer: false, ...o }), sil = () => { if (kat) for (const k of Object.values(kat)) { k.depthTexture?.dispose(); k.dispose(); } kat = null; };
   function kur() {
@@ -85,7 +85,8 @@ export function gorselKur(r) {
     if (duzey > 1 && cam.isPerspectiveCamera) { const u = aoM.uniforms; u.der.value = kat.ana.depthTexture; u.px.value.set(1 / w, 1 / h); u.yak.value = cam.near; u.uz.value = cam.far; u.fov.value = Math.tan(cam.fov * Math.PI / 360); u.oran.value = w / h; gec(aoM, kat.ao); }
     parlakM.uniforms.map.value = kat.ana.texture; parlakM.uniforms.px.value.set(1 / w, 1 / h); gec(parlakM, kat.isi1);
     for (let i = 0; i < 2; i++) { const k = 1.2 + i * 1.6; yayM.uniforms.map.value = kat.isi1.texture; yayM.uniforms.yon.value.set(4 * k / w, 0); gec(yayM, kat.isi2); yayM.uniforms.map.value = kat.isi2.texture; yayM.uniforms.yon.value.set(0, 4 * k / h); gec(yayM, kat.isi1); }
-    const u = sonM.uniforms; u.map.value = kat.ana.texture; u.ao.value = kat.ao.texture; u.isi.value = kat.isi1.texture; u.px.value.set(2 / w, 2 / h); u.aoGuc.value = duzey > 1 && cam.isPerspectiveCamera ? s.userData.kose ?? .72 : 0; u.zaman.value = performance.now() % 1000 / 1000; u.der.value = kat.ana.depthTexture; u.yak.value = cam.near; u.uz.value = cam.far; u.cizgi.value = cam.isPerspectiveCamera ? s.userData.cizgi ?? .92 : 0; { const k = (s.userData.kalin ?? 1.15) * r.getPixelRatio(); u.cp.value.set(k / w, k / h); } gec(sonM, null);
+    const u = sonM.uniforms; u.map.value = kat.ana.texture; u.ao.value = kat.ao.texture; u.isi.value = kat.isi1.texture; u.px.value.set(2 / w, 2 / h); u.aoGuc.value = duzey > 1 && cam.isPerspectiveCamera ? s.userData.kose ?? .72 : 0; u.zaman.value = performance.now() % 1000 / 1000; u.der.value = kat.ana.depthTexture; u.yak.value = cam.near; u.uz.value = cam.far; u.cizgi.value = cam.isPerspectiveCamera ? s.userData.cizgi ?? .92 : 0; u.esik.value = s.userData.esik ?? 1; // uzaktan bakan kamerada derinlik farkı küçülür, eşik de küçülmeli
+    { const k = (s.userData.kalin ?? 1.15) * r.getPixelRatio(); u.cp.value.set(k / w, k / h); } gec(sonM, null);
     r.info.autoReset = bilgi; r.shadowMap.autoUpdate = golge; r.info.render.calls = calls; r.info.render.triangles = triangles;
   };
   return { golgeKapat() { golgesiz = true; r.shadowMap.enabled = false; }, duzey: () => duzey, dus() { duzey = Math.max(0, duzey - 1); if (!duzey) sil(); return duzey; }, ayar: sonM.uniforms, koy(n) { duzey = n; if (!n) sil(); } };

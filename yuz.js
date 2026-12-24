@@ -8,7 +8,7 @@ const can = (x, s) => Math.exp(-((x / s) ** 2)), yum = (x, a, b) => ease((x - a)
 // ---- Kafanın biçimi: birim küreyi şakağı, elmacığı, çenesi olan başa çevirir
 // kose: çenenin köşeliliği, cene: aşağı daralma, yanak: elmacık/avurt genişliği, sakak: şakak girintisi
 export const YUZ = {
-  oval: { en: .92, boy: 1.22, kose: .9, cene: .2, yanak: .03, sakak: .07 }, yuvarlak: { en: 1.16, boy: .98, kose: 1.1, cene: -.02, yanak: .14, sakak: .05 },
+  oval: { en: .92, boy: 1.22, kose: .9, cene: .2, yanak: .03, sakak: .07 }, yuvarlak: { en: 1.09, boy: 1.03, kose: 1.0, cene: .02, yanak: .11, sakak: .04 },
   kose: { en: 1.06, boy: 1.12, kose: 4.2, cene: -.1, yanak: -.02, sakak: .1 }, uzun: { en: .8, boy: 1.4, kose: 1.8, cene: .12, yanak: -.03, sakak: .06 },
   armut: { en: 1.0, boy: 1.12, kose: 2.2, cene: -.2, yanak: .2, sakak: .2 }, kalp: { en: 1.02, boy: 1.18, kose: .1, cene: .42, yanak: .07, sakak: -.03 },
 };

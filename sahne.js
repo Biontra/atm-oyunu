@@ -335,7 +335,7 @@ export function sahneKur(canvas, E, dokunuldu) {
     elKur: el => el.forEach(i => banknotAt(i, tepe(i))), // kayıttan dönünce eldeki banknotlar
     incele: { alet: inc.alet, gordu: inc.gordu, yer: (u, v) => { if (!inc.acikMi()) return null; inc.notYeri(u, v, gecici).project(cam); return [(gecici.x + 1) / 2 * gen, (1 - gecici.y) / 2 * yuk]; } },
     ekranAlti: () => { gecici.set(0, 6.72, -2.1).project(cam); return (1 - gecici.y) / 2 * yuk; },
-    bilgi: () => ({ oran, golge: r.shadowMap.enabled, cizim: r.info.render.calls, ucgen: r.info.render.triangles }),
+    bilgi: () => ({ oran, golge: r.shadowMap.enabled, cizim: r.info.render.calls, ucgen: r.info.render.triangles, geo: r.info.memory.geometries, doku: r.info.memory.textures, prog: r.info.programs?.length }),
     // Ağırlık dökümü: hangi grup kaç çizim, kaç üçgen (gölge dahil)
     dokum() { const L = s.children.map(c => { let n = 0, u = 0; c.traverseVisible(x => { if (!x.isMesh) return; const g = x.geometry, a = (g.index?.count ?? g.attributes.position.count) / 3 * (x.isInstancedMesh ? x.count : 1), k = x.castShadow ? 2 : 1; n += k; u += a * k; }); return [Math.round(u), n, c.name || c.type, c.position.toArray().map(q => +q.toFixed(1)).join(",")]; }); return L.filter(x => x[1]).sort((a, b) => b[0] - a[0]).slice(0, 16); },
   };

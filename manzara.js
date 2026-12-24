@@ -1,5 +1,6 @@
 // Camın dışı: bölgenin gerçek sokağı (sokak.js) bir kez üç boyutlu çizilir, resmi pencerenin arkasına konur. Her karede yeniden çizilmez.
 import * as T from "three"; import * as P from "./parca.js"; import * as V from "./evler.js"; import { BLOK, BOLGELER, KOSU, tepeler } from "./sokak.js";
+import { golgeBirak } from "./bellek.js";
 const { koy, tuval } = P, EN = 1280, BOY = 640;
 const HAVA = { sis: "#e9dcc6", gok: ["#4f9fd0", "#9fd0e2", "#f4e2c4"], tepe: ["#c9c3b4", "#b5b8a0"], ev: "#e6cba6", fener: 0 };
 // Bakış: [göz, bakılan yer]. Müşteri ortayı kapatır, iki yan ve gökyüzü görünür
@@ -12,5 +13,5 @@ export function sokakManzarasi(r, M, sube) {
   s.add(koy(new T.Mesh(new T.PlaneGeometry(165, 110), new T.MeshBasicMaterial({ map: gokResmi, fog: false })), 0, 43, -92)); const z = Y.zemin?.(R); if (z) { s.add(z.g); z.g.children.forEach(x => x.receiveShadow = true); }
   for (let i = 0; i < 5; i++) s.add(koy(Y.blok(R, i % 4).g, 0, 0, 2 - i * BLOK));
   const h = new T.WebGLRenderTarget(EN, BOY, { type: T.HalfFloatType, samples: 4 }), once = r.getRenderTarget(); r.setRenderTarget(h); r.clear(); r.render(s, cam); r.setRenderTarget(once);
-  s.traverse(x => { x.geometry?.dispose(); if (x.material?.map) { x.material.map.dispose(); x.material.dispose(); } }); g.shadow.map?.dispose(); return h.texture;
+  s.traverse(x => { x.geometry?.dispose(); if (x.material?.map) { x.material.map.dispose(); x.material.dispose(); } }); golgeBirak(g); return h.texture;
 }

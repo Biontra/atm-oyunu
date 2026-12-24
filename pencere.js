@@ -3,6 +3,7 @@
 // yeniden çekilmez, gölgelendirici bu üç resmi karıştırır; gök, sis, kar örtüsü, ıslak zemin ve yanan camlar aynı levhada hesaplanır.
 import * as T from "three"; import * as P from "./parca.js"; import * as V from "./evler.js"; import { sokakManzarasi } from "./manzara.js"; import { BOLGELER, KOSU, tepeler } from "./sokak.js"; import { insan, adimAt } from "./insan.js";
 import * as K from "./pencere-kural.js";
+import { golgeBirak, resimBirak } from "./bellek.js";
 const { koy, kutu, kure, kapsul, silindir, sekil, cubuk } = P, PI = Math.PI, EN = 1024, BOY = 512, UZ = 22, LEVHA = { en: 14, boy: 7, y: 3.6, z: -12.98 }, ATLAS = [1024, 1280], OLCEK = .5; // resimler yarı parlaklıkta saklanır: beyaz patlamaz
 const CAM = { x: 0, y: 4.5, en: 5.46, boy: 3.52, z: -3 }, GOZ = [0, 6.3, 12.6]; // camın yeri ve kabindeki kamera (sahne.js)
 
@@ -214,7 +215,7 @@ export function pencereKur(r, M, { tohum = 1 } = {}) {
   function birak() { if (!B) return; for (const k of ["gunduz", "aksam", "kapali", "veri"]) B[k]?.dispose(); B.temiz?.(); B = null; }
   function basla(no) {
     birak(); const ad = BOLGELER[no]; B = { no, ad, hucre: {}, hazir: false, sira: [] }; const b = B; let S, ham, hamV;
-    b.temiz = () => { ham?.dispose(); hamV?.dispose(); S?.g.traverse(x => { if (x.isMesh) { x.geometry.dispose(); x.material.map?.dispose(); x.material.dispose(); } }); S?.gun.shadow.map?.dispose(); ham = hamV = S = null; b.temiz = null; };
+    b.temiz = () => { ham?.dispose(); hamV?.dispose(); S?.g.traverse(x => { if (x.isMesh) { x.geometry.dispose(); x.material.map?.dispose(); x.material.dispose(); } }); golgeBirak(S?.gun); ham = hamV = S = null; b.temiz = null; };
     const cek = (nere, tur) => { r.setRenderTarget(ham); r.autoClear = true; r.clear(); r.render(S.s, S.cam); kopyala(ham.texture, hamV.texture, nere, tur, EN, BOY); };
     b.sira.push(() => { S = sokagiCek(r, M, no); const c = b.cam = S.cam, m = c.matrixWorld.elements, q = sokakM.uniforms, ac = Math.tan(c.fov * PI / 360); q.goz.value.copy(c.position); q.sag.value.set(m[0], m[1], m[2]); q.yukari.value.set(m[4], m[5], m[6]); q.ileri.value.set(-m[8], -m[9], -m[10]); q.acik.value.set(ac * c.aspect, ac); b.ufuk = .5 - m[9] * -1 / Math.hypot(m[8], m[10]) / ac / 2; sokakM.fragmentShader = SOKAK(b.ufuk); sokakM.needsUpdate = true; q.deniz.value = ad === "sahil" ? 1 : 0; },
       () => { ham = hedef(EN, BOY, { type: T.HalfFloatType, samples: 4, depthBuffer: true }); hamV = hedef(EN, BOY, { samples: 4, depthBuffer: true }); const v = veriM(), eski = []; S.g.children.forEach(x => { eski.push(x.material); if (x === S.gok || x.material.transparent) x.visible = false; x.material = v; }); r.setRenderTarget(hamV); r.autoClear = true; r.clear(); const gl = r.shadowMap.enabled; S.gun.castShadow = false; r.render(S.s, S.cam); S.gun.castShadow = gl; S.g.children.forEach((x, i) => { x.visible = true; x.material = eski[i]; }); v.dispose(); b.veri = hedef(EN, BOY); kopyala(hamV.texture, hamV.texture, b.veri, 3, EN, BOY); },
@@ -233,7 +234,7 @@ export function pencereKur(r, M, { tohum = 1 } = {}) {
       const oran = w / h / (EN / BOY); let gw = (a1 - a0) * 1.03, gh = (b1 - b0) * 1.03; const mx = (a0 + a1) / 2, my = (b0 + b1) / 2; if (gw / gh < oran) gw = gh * oran; else gh = gw / oran; o.set(goz.x, 0, goz.z - uz).project(b.cam); k.kutu = [(mx - gw / 2 - o.x) / 2, (my - gh / 2 - o.y) / 2, gw / 2, gh / 2]; // ayağın bastığı yere göre, resim eni ve boyu cinsinden
       const FW = 2000, FH = 1000; c.setViewOffset(FW, FH, (mx - gw / 2 + 1) / 2 * FW, (1 - my - gh / 2) / 2 * FH, gw / 2 * FW, gh / 2 * FH);
       for (let i = 0; i < n; i++) { m.kare(i, n); r.setRenderTarget(tmp); r.autoClear = true; r.clear(); if (m.su) r.clippingPlanes = SU; r.render(s, c); r.clippingPlanes = HIC; if (x + w > ATLAS[0]) { x = 0; y += sat; sat = 0; } if (y + h > ATLAS[1]) { console.error("Pencere: resim sayfası doldu", ad); break; } if (ilk) { ilk = false; atlas.scissorTest = false; atlas.viewport.set(0, 0, ...ATLAS); r.setRenderTarget(atlas); r.clear(); } atlas.scissorTest = true; atlas.viewport.set(x, y, w, h); atlas.scissor.set(x, y, w, h); kopyala(tmp.texture, null, atlas, 4, w * 2, h * 2); k.kare.push([(x + .5) / ATLAS[0], (y + .5) / ATLAS[1], (w - 1) / ATLAS[0], (h - 1) / ATLAS[1]]); x += w; sat = Math.max(sat, h); }
-      s.remove(m.g); m.g.traverse(q => q.isMesh && q.geometry.dispose()); tmp.dispose(); });
+      s.remove(m.g); resimBirak(m.g); tmp.dispose(); });
   }
   const isle = n => guvende(() => { while (n-- > 0 && B.sira.length) B.sira.shift()(); });
 

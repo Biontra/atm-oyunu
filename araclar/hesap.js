@@ -2,14 +2,15 @@
 // Oyuncu hızları VARSAYIM, gerçek oyuncuyla ölçülünce güncellenecek.
 // Kullanım: node araclar/hesap.js [ekonomi.json] [--parca 1/3] | N=20
 import { readFileSync } from "node:fs";
-import * as K from "../kurallar.js"; import * as B from "../bolge-is.js"; import * as Y from "../yasam.js";
+import * as K from "../kurallar.js"; import * as B from "../bolge-is.js"; import * as Y from "../yasam.js"; import * as I from "../icat-kural.js"; import { FIKIRLER, KIME } from "../icat-veri.js";
 const arg = process.argv.slice(2), E0 = JSON.parse(readFileSync(arg.find(x => x.endsWith(".json")) ?? new URL("../ekonomi.json", import.meta.url)));
-const M = { evrak: .5, evrakKacir: .12, yol: .9, oku: 2, dokunus: .5, hata: .08, incele: .9, alet: 1.6, kacir: .15, cevir: 3, unut: .1 };
+const M = { icat: .6, evrak: .5, evrakKacir: .12, yol: .9, oku: 2, dokunus: .5, hata: .08, incele: .9, alet: 1.6, kacir: .15, cevir: 3, unut: .1 };
 export const OYUNCU = {
-  "yeni başlayan": { evrak: 1, evrakKacir: .3, yol: .7, oku: 3.5, dokunus: .9, hata: .15, incele: 1.6, alet: 2.8, kacir: .3, cevir: 6, unut: .3 },
+  "yeni başlayan": { icat: .35, evrak: 1, evrakKacir: .3, yol: .7, oku: 3.5, dokunus: .9, hata: .15, incele: 1.6, alet: 2.8, kacir: .3, cevir: 6, unut: .3 },
   "makul": M,
+  "makul, icat yapmayan": { ...M, icat: 0 },
   "makul, öbür kartlar": { ...M, sag: true },
-  "usta": { evrak: .25, evrakKacir: 0, yol: 1, oku: .8, dokunus: .25, hata: 0, incele: .5, alet: .9, kacir: 0, cevir: 1, unut: 0 },
+  "usta": { icat: 1, evrak: .25, evrakKacir: 0, yol: 1, oku: .8, dokunus: .25, hata: 0, incele: .5, alet: .9, kacir: 0, cevir: 1, unut: 0 },
   "OTO'ya basan": { ...M, oto: true },
   "hiç oynamayan, OTO açık": { ...M, oto: true, birak: true },
   "reklam izleyen": { ...M, reklam: true },
@@ -23,6 +24,13 @@ export const OYUNCU = {
   "zekâsıyla hile yapan": { ...M, hile: ["uykulu", "telefon", ""], giyim: "zeka" },
   "herkese hile yapan": { ...M, hile: ["uykulu", "telefon", "", "kisik", "mercek"] },
 };
+// Akşam icadı: o.icat doğru kişiyi ve doğru emeği bulma ihtimali, gerisi rastgele seçim
+function icatYap(E, s, o, z, c) {
+  if (!o.icat || !I.acikMi(E, s) || s.canta) return; const p = s.icat.proje;
+  if (p && (I.dolu(p) >= p.hedef || p.gun > 1 && I.yeterli(p))) { const [r] = I.ac(E, s); if (r) (c.icat ??= []).push(r.toplam); }
+  if (s.icat.proje || s.para < I.malzeme(E, s) * 1.5) return; const L = I.fikirler(s), taze = L.filter(k => !s.icat.son.slice(-2).includes(k)), sec = a => a[Math.floor(z() * a.length)], fikir = sec(taze.length ? taze : L), F = FIKIRLER[fikir], kisiler = Object.keys(KIME);
+  const emek = [2, 2, 2]; if (z() < o.icat) emek.splice(0, 3, ...F.is); I.basla(E, s, { fikir, kime: z() < o.icat ? kisiler.find(k => F.uyum[k] === 3) : sec(kisiler), emek }); c.malzeme = (c.malzeme ?? 0) + 1;
+}
 export function oyna(o, tohum, enCokGun = 120, E = E0) {
   const s = K.yeniOyun(E, tohum), dt = .05, gunler = [], c = {}; let bekle = 0, bakNo = "", no = -1, plan = null, t = 0, zar = tohum * 7919; const z = () => (zar = (zar * 48271) % 2147483647) / 2147483647; 
   while (gunler.length < enCokGun) {
@@ -30,13 +38,13 @@ export function oyna(o, tohum, enCokGun = 120, E = E0) {
       if (s.canta) { K.yolBasla(E, s); while (s.yol) { t += .05; K.yolIlerle(E, s, .05); for (const k of s.yol?.kisiler ?? []) if (!k.bakti && k.kalan < k.sure * .5) { k.bakti = true; if (z() < (k.tur === "hirsiz" ? o.yol : .05)) K.yolDokun(E, s, k.no); } } }
       if (o.giyim) { const [ad, x] = Object.entries(E.kisisel.esyalar).filter(([a, x]) => x.fiyat && !s.dolap[a] && x[o.giyim] > (E.kisisel.esyalar[s.giyili[x.yer]]?.[o.giyim] ?? 0)).sort((a, b) => a[1].fiyat - b[1].fiyat)[0] ?? []; if (ad && x.fiyat < s.para * .5) { K.esyaAl(E, s, ad); t += 3; } }
       if (o.reklam) { K.reklamAl(E, s); t += 6; }
-      gunler.push({ sube: s.sube, net: Math.round(s.hesap.net), calinan: Math.round(s.hesap.calinan), ihtar: s.hesap.ihtar, cep: Math.round(s.hesap.cep), alis: 0, kalem: Object.fromEntries(["prim", "odul", "bahsis", "ekip", "sube", "mesai", "reklam"].map(k => [k, s.hesap[k] || 0])) });
+      gunler.push({ sube: s.sube, net: Math.round(s.hesap.net), calinan: Math.round(s.hesap.calinan), ihtar: s.hesap.ihtar, cep: Math.round(s.hesap.cep), alis: 0, kalem: Object.fromEntries(["prim", "odul", "bahsis", "ekip", "sube", "mesai", "reklam", "icat"].map(k => [k, s.hesap[k] || 0])) });
       // Akşam: kiralar kapı kapı, enerji düşükse yemek
       for (const k of Y.kiralar(E, s)) if (Y.kiraOde(E, s, k.i)[0]?.tur === "kira") { c.kira = (c.kira ?? 0) + k.borc; t += 3; }
       if (s.enerji < 60) { const y = Y.yemekler(E, s, "sofra")[0] ?? Y.yemekler(E, s, "azik")[0]; if (y && s.para > y.fiyat * 2) { Y.yemekAl(E, s, y.ad); t += 4; } }
       for (;;) { const a = K.atmSirada(E, s), k = K.kartlar(E, s); if (k && o.yalniz && !k.secenek.some(x => o.yalniz.includes(x))) { s.basamak++; continue; }
         const kartOnce = k && (!a || k.fiyat <= a.fiyat); if (kartOnce ? !K.kartAl(E, s, k.secenek[o.sag ? k.secenek.length - 1 : 0]).length : !a || !K.atmKur(E, s).length) break; gunler.at(-1).alis++; (c.alis ??= []).push(t / 60); }
-      if (K.kediGelir(s)) K.kediAl(s);
+      icatYap(E, s, o, z, c); if (K.kediGelir(s)) K.kediAl(s);
       if (K.terfiDurumu(E, s) === "hazir") { K.terfi(E, s); (c.bolge ??= []).push([gunler.length, t / 60]); if (s.mudur) break; } else K.sabahGec(E, s);
       no = -1; plan = null; t += 8; continue;
     }
@@ -63,7 +71,7 @@ export function oyna(o, tohum, enCokGun = 120, E = E0) {
     if (plan.length) { const r = K.banknotEkle(E, s, plan[0]); if (r[0]?.tur === "kedi_ustunde") K.kediOksa(E, s); else if (!r[0]?.tur.startsWith("surpriz")) plan.shift(); bekle = o.dokunus; continue; } if (s.asama !== "hazir") continue;
     if (!s.el.length) { plan = null; continue; } if (h && ["cebe", "sahte"].includes(h.tur) && o.hile.includes(m.hal)) K.hileYap(E, s); else { const r = K.ver(E, s); if (r[0]?.tur === "eksik") plan = null; }
   }
-  return { s, kira: c.kira ?? 0, bolge: c.bolge ?? [], alis: c.alis ?? [], gunler, t: t / 60, para: Math.round(s.para), altin: s.altin };
+  return { s, icat: c.icat ?? [], kira: c.kira ?? 0, bolge: c.bolge ?? [], alis: c.alis ?? [], gunler, t: t / 60, para: Math.round(s.para), altin: s.altin };
 }
 const orta = a => a.map(x => x ?? Infinity).sort((x, y) => x - y)[a.length >> 1], yaz = (x, n = 1) => Number.isFinite(x) ? x.toFixed(n) : "varamadı";
 if (import.meta.url.endsWith(process.argv[1]?.split("/").pop())) {

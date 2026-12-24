@@ -9,7 +9,7 @@ Ekran görüntüleri başkalarının malı olduğu için repoda değil. Her oyun
 | **Business World** | Haritaya dokun, tık başı para al, işletme ve gayrimenkule yatır | 30. saniyede altı maddelik anlatım paneli, sonra dokunma ve yatırım | İlk 18 dakikada duvar görülmedi, yorumlar prestijde yavaşladığını söylüyor. Saatlik gelir baştan akıyor | Reklam ve satın alma | 102 (63'ü 5 yıldız, 21'i 1 yıldız) |
 | **Esnaf Simulator** | Öbür oyuncularla araç, ev, mal al sat; çiftlik ve şirketle büyü | Bilinmiyor, videodaki hesap 43. seviye | Seviye ve itibar şartları. Yokken tarlayı eken günlük ücretli ırgat var, ne zaman açıldığı bilinmiyor | Reklam, para paketi, VIP | 229 (117'si 5, 88'i 1 yıldız) |
 | **Hırt Simulator** | Borçla alınan motorla mahallede iş yap, taksidi öde | Sürüş, komşular, koli işi. İlk büyük ödül (500 ₺) 245. saniyede görülüyor | 750 ₺'lik taksit, son gün 6. gün. Çalışan ya da pasif gelir görülmedi | Reklam (isteğe bağlı deniyor), satın alma | 80 (67'si 5 yıldız) |
-| **Build Mogul** | Arsa al, bina tasarla, bekle, sat ya da kirala | Bilinmiyor, videoda 81. günden sonrası var | Bekleme: inşaat 3 oyun günü. Satış danışmanı "senin yerine satsın" diye atanıyor | Reklam ve satın alma | 230 (119'u 5, 56'sı 1 yıldız) |
+| **Build Mogul** | Arsa al, bina tasarla, bekle, sat ya da kirala | Bilinmiyor. Video 1. günü 10 milyon ₺ ile gösteriyor (265. saniye), sonra 81. güne atlıyor | Bekleme: inşaat 3 oyun günü. Satış danışmanı "senin yerine satsın" diye atanıyor | Reklam ve satın alma | 230 (119'u 5, 56'sı 1 yıldız) |
 | **Supermarket Tycoon Empire** | Reyon ve kasa yükselt, para yetmeyince zar at | Maskot adım adım öğretiyor. İlk para 8. saniyede; 160. saniyede bambaşka bir araba oyunu giriyor | 384. saniyede oyun "tıkandık" deyip zara yolluyor. Kasiyer baştan çalışıyor | Zar paketi, pas | 208 (130'u 5, 48'i 1 yıldız) |
 | **Bi Çay?** | Demi ve suyu çizgide bırak, fişe dokun, gönder | DEM, SU, gönderme ve bardak yıkama ipuçlarla. İlk para yaklaşık 12. saniyede | İlk gün bitince, 228. saniyede ödeme ekranı. Çırak baştan taşıyor, çayı yine sen dolduruyorsun | Tek seferlik satın alma, reklam yok | 180 (56'sı 5, 108'i 1 yıldız) |
 | **Viral Streamer** | Yayıncıya dokun, bağış topla, odayı ve becerileri yükselt | Görev, eşya, beceri, hikâye art arda. İlk görev ödülü 88. saniyede | 360. saniyeden sonra yükseltmeler süreli, reklamla atlanıyor. Pasif gelir baştan var | Reklam ve satın alma | 78 (41'i 5, 27'si 1 yıldız) |
@@ -42,7 +42,7 @@ Borçla alınan motorla mahallede iş yapılıyor, para taksite ve motora gidiyo
 - Bakılan anlar: [ilk koli parası](https://www.youtube.com/watch?v=lMhKAZiax3g&t=245s), [taksit şartı](https://www.youtube.com/watch?v=lMhKAZiax3g&t=428s)
 
 ### Build Mogul (Müteahhit Simülasyonu)
-Arsa al, binayı tasarla, bekle, daireleri sat ya da kirala. Videodaki kişi oyunu sıfırlayıp kesmeli oynuyor, bu yüzden ilk satışın ne zaman geldiğini bilmiyoruz. Ekonomi çok sektöre yayılıyor; 20 yorum geç oyunda yapacak bir şey kalmadığını yazıyor. 31 yorum güncellemeyle gelirinin düşürülmesine kızgın, 23 yorum reklama. Bizim için ders: kazanılmış geliri sonradan kısmak, yeni özellik eklememekten daha çok kızdırıyor.
+Arsa al, binayı tasarla, bekle, daireleri sat ya da kirala. Videodaki kişi oyunu sıfırlayıp 1. günden başlatıyor, sonra kesip 81. güne geçiyor; ilk satışın ne zaman geldiğini bu yüzden bilmiyoruz. Ekonomi çok sektöre yayılıyor; 20 yorum geç oyunda yapacak bir şey kalmadığını yazıyor. 31 yorum güncellemeyle gelirinin düşürülmesine kızgın, 23 yorum reklama. Bizim için ders: kazanılmış geliri sonradan kısmak, yeni özellik eklememekten daha çok kızdırıyor.
 
 - **Kopyalamam:** Her güncellemede yeni yatırım kolu ekleyip sonra geliri sertçe kısmak.
 - **Alırım:** Karar anındaki özet: maliyet, süre, kalan kasa ve beklenen kâr tek yerde.
@@ -100,3 +100,5 @@ Dokunarak bağış topluyor, odayı ve becerileri yükseltiyor, takipçiyle rüt
 | İlk para saniyeler içinde | İlk müşteri ilk 15 saniyede |
 | Ödeme ve reklam oyunu kesmesin | Gerçek ödeme ve gerçek reklam yok. Uydurma reklam isteğe bağlı, süresi ve ödülü düğmede yazıyor |
 | Devirden sonra iş kalsın | İcat, sürprizler ve bölgelerin kendi işi elle yapılıyor |
+
+Görünüş tarafındaki karşılaştırma ayrı dosyada: [gorsel-karsilastirma.md](gorsel-karsilastirma.md).

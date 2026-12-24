@@ -23,7 +23,7 @@ const TUR = { duz: 0, ten: 1, kumas: 2, sac: 3, ak: 4, iris: 5, isik: 6, metal: 
 const turu = m => { const y = m.userData.yuzey, u = m.userData.uvRenk; return u ? (u === akRenk ? TUR.ak : TUR.iris) : m.isMeshBasicMaterial ? TUR.isik : y === "ten" ? TUR.ten : y === "sac" ? TUR.sac : y ? TUR.kumas : m.metalness > .25 ? TUR.metal : dokuTuru("#" + m.color.getHexString()) === "ahsap" ? TUR.ahsap : TUR.duz; };
 const KABART = "\nvec3 kabart(vec3 p, vec3 n, float h){ vec3 sx = dFdx(p), sy = dFdy(p), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1); vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2), k = abs(det) * n - g; return dot(k, k) > 1e-20 ? normalize(k) : n; }";
 function boyaYap() {
-  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .74 }); m.onBeforeCompile = s => {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .74 }); m.defines.TEN = ""; /* yüzler çizgisiz, yumuşak gölge */ m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute float yz; varying float vY; varying vec3 vT; varying vec2 vU;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvT = position; vY = yz; vU = uv;");
     const isik = "vec3 irradiance = dotNL * directLight.color;", parca = T.ShaderChunk.lights_physical_pars_fragment;
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vY; varying vec3 vT; varying vec2 vU;" + GURULTU + KABART + "\nfloat tr(float n){ return 1. - step(.5, abs(vY - n)); }")

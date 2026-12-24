@@ -1,5 +1,5 @@
 // Makinenin içi. Kuralları bilmez: durumu okur (guncelle) ve olayları canlandırır (olay).
-import { EKRAN, YOLDA } from "./is-panel.js";
+import { EKRAN, YOLDA } from "./is-panel.js"; import { hediyeRafi } from "./hediye.js"; import { hediyeler } from "./fis.js";
 import { eldeYer, ELDE } from "./elde.js"; import * as T from "three";
 import { kagitGeo, katYuksek, kenarMalzeme, yiginUst, yuzMalzeme } from "./banknot.js"; import * as P from "./parca.js";
 import { el as elYap } from "./el.js";
@@ -97,6 +97,7 @@ export function sahneKur(canvas, E, dokunuldu) {
   const esyalar = {}, esyaKoy = (k, x, y, zz, b, ry = 0, kap = s) => { const g = P.esya(M, k); g.scale.setScalar(b); koy(g, x, y, zz, 0, ry); g.userData.b = b; g.visible = false; kap.add(g); esyalar[k] = g; return g; };
   esyaKoy("roket", 0, .38, -.36, .62, Math.PI, adam); const ayak = (x, zz, h) => { const a = kutu(.95, h, .8, M("#5e3823"), .06); s.add(koy(a, x, h / 2, zz)); a.visible = false; return a; };
   const makineAyak = ayak(-2.62, .5, 1.0), cayAyak = ayak(2.72, -1.0, 1.25); esyaKoy("makine", -2.62, 1.0, .5, .92, .35); esyaKoy("dedektor", 1.5, 2.84, -2.5, .8, -.15); esyaKoy("okuyucu", 2.28, 1.25, 1.3, .8, -.5); esyaKoy("cay", 2.72, 1.25, -1.0, .8, -.3); esyaKoy("kavanoz", -2.25, 2.84, -2.55, .72); esyaKoy("dil", 2.28, 2.84, -2.55, .75); esyaKoy("cevirici", 2.55, .95, -2.62, .78); esyaKoy("pano", -2.42, 6.42, -2.4, .82, .2); esyaKoy("evrak", 2.72, 1.25, .35, .72, -.4); const evrakAyak = ayak(2.72, .35, 1.25);
+  const hediyeRaf = koy(hediyeRafi(M), 0, 2.15, -2.36); hediyeRaf.scale.setScalar(1.24); s.add(hediyeRaf);
   const inc = inceleKur(s, M, cam); let surer = null; // büyüyen para, aletler ve parçalayıcı
   const cerceve = new T.Group(), altinM = new T.MeshStandardMaterial({ color: "#f2c14e", metalness: .5, roughness: .3 }); for (const [w, h, x, y] of [[6.1, .34, 0, 2.75], [6.1, .34, 0, 6.3], [.34, 3.8, -2.82, 4.5], [.34, 3.8, 2.82, 4.5]]) cerceve.add(koy(kutu(w, h, .3, altinM, .1), x, y, z + .3)); for (const x of [-2.82, 2.82]) for (const y of [2.75, 6.3]) cerceve.add(koy(kure(.27, altinM), x, y, z + .36)); cerceve.visible = false; s.add(cerceve);
   const paraBorusu = kablo([[-.2, 1.1, 3.4], [-.1, 1.6, 2.2], [0, 1.55, 0], [0, 1.42, -2.7]], .24, new T.MeshStandardMaterial({ color: "#bfe6ee", transparent: true, opacity: .3, roughness: .15 })); paraBorusu.castShadow = false; paraBorusu.visible = false; s.add(paraBorusu);
@@ -220,6 +221,7 @@ export function sahneKur(canvas, E, dokunuldu) {
       // Adam
       const sure = deger(E, d, "yurume_sn") / 2; cebeAt = Math.max(0, cebeAt - dt * 1.5); sevinc = Math.max(0, sevinc - dt * 1.1); stSevinc = Math.max(0, stSevinc - dt);
       isciOynat(adam, { x: incYer?.x ?? ADAM_X, z: incYer?.z, asama: d.asama, pay: d.kalan / sure, elinde: elinde && d.asama !== "donus", cebe: cebeAt > 0, sevinc, faz: 0 }, t, dt);
+      hediyeRaf.goster(hediyeler(d), dt, t);
       // Yükseltmeler: yeni alınan büyüyerek belirir
       const var2 = { ...tk, eski: digerGelir(E, d) > 0 }; onceTakili ??= var2; for (const [k, g] of [...Object.entries(esyalar), ["cerceve", cerceve], ["boru", paraBorusu], ["eski", eskiBoru]]) { const acik = !!var2[k], b = g.userData.b ?? 1; if (acik && !g.visible) g.userData.t = 0; g.visible = acik; if (acik) { g.userData.t = (g.userData.t ?? 9) + dt; const u = Math.min(1, g.userData.t / .45); g.scale.setScalar(b * (u < 1 ? .2 + .8 * u + Math.sin(u * Math.PI) * .25 : 1)); } }
       makineAyak.visible = !!tk.makine; cayAyak.visible = !!tk.cay; evrakAyak.visible = !!tk.evrak; adam.eldivenTak(!!tk.eldiven); calisanlar.forEach(c => c.kep.visible = !!(tk.kurs || tk.dil || tk.evrak)); if (tk.makine) esyalar.makine.merdane.rotation.x += dt * (d.makine ? 40 : 0);

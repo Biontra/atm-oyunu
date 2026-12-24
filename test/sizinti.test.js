@@ -25,3 +25,8 @@ test("bir süre çizilmeyen sahne uyur, çizilen uyumaz, uyuyan bir daha uyutulm
   for (let t = UYKU + 5000; t <= UYKU * 3; t += 1000) bak(b, t); A.deepEqual(u, [a]); bak(a, UYKU * 3 + 1000); bak(b, UYKU * 9); A.deepEqual(u, [a, a], "sekme arkada beklese de o an çizilen sahne uyumaz");
 });
 test("kapıdan çıkan müşterinin resmi bırakılır, modeli ve ortak resmi durur", () => { const g = new T.Group(), k = new T.PlaneGeometry(), a = new T.Texture(), b = new T.Texture(); b.userData.ortak = true; g.add(new T.Mesh(k, new T.MeshBasicMaterial({ map: a })), new T.Mesh(k, new T.MeshBasicMaterial({ map: b })), new T.Group()); const n = [k, a, b].map(say); resimUyut(g); A.deepEqual(n.map(f => f()), [0, 1, 0]); });
+test("dört dakika açılmayan sahne programlarını da bırakır, araya dönülürse bırakmaz", async () => {
+  const { DERIN, unut } = await import("../bellek.js"), d = [], bak = uykuKur(() => {}, s => d.push(s)), a = new T.Scene(), b = new T.Scene(), c = new T.Scene(); bak(a, 0); bak(b, 0); bak(c, 0);
+  for (let t = 1000; t < DERIN + 3000; t += 1000) { bak(c, t); if (t === DERIN / 2) bak(b, t); } A.deepEqual(d, [a]); for (let t = DERIN + 3000; t < DERIN * 2; t += 1000) bak(c, t); A.deepEqual(d, [a, b]);
+  const m = new T.MeshStandardMaterial(), n = say(m), s = new T.Scene(); s.add(new T.Mesh(new T.PlaneGeometry(), m), new T.Mesh(new T.PlaneGeometry(), m)); s.userData.sicak = true; unut(s); A.equal(n(), 0); s.userData.sicak = false; unut(s); A.equal(n(), 1);
+});

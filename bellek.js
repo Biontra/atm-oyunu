@@ -15,7 +15,10 @@ export function uyut(s) {
   dokuBirak(s.background);
   for (const k of [s, ...(s.userData.depo?.() ?? [])]) k.traverse(x => { if (!x.geometry) return; x.geometry.dispose(); for (const m of [x.material].flat()) if (m) { dokuBirak(m.map); dokuBirak(m.alphaMap); dokuBirak(m.emissiveMap); } });
 }
-export function uykuKur(yap = uyut) {
-  const son = new Map(); let bakis = 0;
-  return (s, t) => { son.set(s, t); if (t - bakis < 1000) return; bakis = t; for (const [q, z] of son) if (q !== s && t - z > UYKU) { son.delete(q); yap(q); } };
+// Çok uzun süre açılmayan sahne (gece oyunu, yolculuk) çizim programlarını da bırakır; daha erken dönülürse yeniden derlenmez
+export const DERIN = 240000;
+export function unut(s) { if (s.userData.sicak) return; const L = new Set(); for (const k of [s, ...(s.userData.depo?.() ?? [])]) k.traverse(x => { for (const m of [x.material].flat()) if (m) L.add(m); }); for (const m of L) m.dispose(); }
+export function uykuKur(yap = uyut, derin = unut) {
+  const son = new Map(), uyuyan = new Map(); let bakis = 0;
+  return (s, t) => { son.set(s, t); uyuyan.delete(s); if (t - bakis < 1000) return; bakis = t; for (const [q, z] of son) if (q !== s && t - z > UYKU) { son.delete(q); uyuyan.set(q, z); yap(q); } for (const [q, z] of uyuyan) if (t - z > DERIN) { uyuyan.delete(q); derin(q); } };
 }

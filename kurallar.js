@@ -1,7 +1,7 @@
 // Oyunun bütün kuralları. Çizim, ses ve ekran bilmez; tarayıcı da hesap betiği de bunu kullanır.
 // Her işlev olan biteni [{ tur, ... }] listesi olarak döndürür, sahne buna göre canlandırır.
 // Gün döngüsü (s.evre): "sabah" genelge okunur, "gun" oynanır, "aksam" hesap görülür. Yalnız "gun" içinde zaman akar.
-import { gunNotlari, gunPuani } from "./notlar.js"; import * as Y from "./yasam.js";
+import { gunNotlari, gunPuani } from "./notlar.js"; import * as Y from "./yasam.js"; import * as I from "./icat-kural.js";
 import { YENI, dogrula as anlatiDogrula } from "./anlati.js";
 import { EN_ZOR, sonrakiSeviye } from "./oyun-kural.js";
 import { rastgele, sec } from "./rastgele.js";
@@ -9,7 +9,7 @@ import * as B from "./bolge-is.js"; import { dogrula as bankaDogrula, gunBitti, 
 
 const topla = (E, el) => el.reduce((t, i) => t + E.banknotlar[i], 0);
 const kasayaKoy = s => { s.el.forEach(i => s.kasa[i]++); s.el = []; };
-const bosHesap = () => ({ prim: 0, odul: 0, bahsis: 0, mesai: 0, ekip: 0, sube: 0, temiz: 0, cep: 0, reklam: 0, kesinti: 0, dolum: 0, kira: 0, ihtar: 0, hile: 0, islem: 0, kacan: 0, calinan: 0, net: 0 });
+const bosHesap = () => ({ prim: 0, odul: 0, bahsis: 0, mesai: 0, ekip: 0, sube: 0, temiz: 0, cep: 0, reklam: 0, icat: 0, kesinti: 0, dolum: 0, kira: 0, ihtar: 0, hile: 0, islem: 0, kacan: 0, calinan: 0, net: 0 });
 
 // Şubenin tabanı ile takılı kartların etkisi
 export function deger(E, s, ad) {
@@ -45,7 +45,7 @@ function ihtar(E, s, o, neden, x, ek) { const n = ++s.hesap.ihtar, kesinti = n <
 export function yeniOyun(E, tohum = 1) {
   return { tohum, para: 0, altin: 0, sahip: {}, dolap: {}, giyili: {}, sube: 0, acikBolge: 0, yerler: {}, atm: E.subeler.map((_, i) => i ? 0 : 1), isler: [], isGoster: null, canta: 0, yol: null, reklamGun: 0, gun: 1, subeGun: 1, evre: "gun", gunKalan: E.ilk_gun_sn, gunBoy: E.ilk_gun_sn, sonMusteri: false, genelge: {}, turler: [E.sahte_sirasi[0]], hesap: bosHesap(), rekor: 0, mudur: false, eskiMudur: false, boru: 0,
     takili: {}, basamak: 0, kasa: E.banknotlar.map(() => E.kaset_adedi), el: [], kuyruk: [], gelecek: 0, gelen: 0, turist: 0, cocuk: 0, asama: "hazir", kalan: 0, ikmal: 0, stajyer: null, oto: false, makine: null, makineBekle: 0,
-    jeton: 0, cift: 0, rekorlar: {}, seviyeler: {}, yolSeviye: 0, ...Y.yeni(E), ...structuredClone(YENI), bolgeIsi: {}, borclular: [], gordu: [], maas: 0, kur: E.doviz.paralar.map(p => p.kurlar[2]), sure: 0, islem: 0, kacan: 0, enPuan: 0, seri: 0, enUzunSeri: 0, hileAcik: false, hileGun: 0, cep: 0, zula: [], suphe: 0, temizSeri: 0, yolHile: null };
+    jeton: 0, cift: 0, rekorlar: {}, seviyeler: {}, yolSeviye: 0, icat: I.yeni(), ...Y.yeni(E), ...structuredClone(YENI), bolgeIsi: {}, borclular: [], gordu: [], maas: 0, kur: E.doviz.paralar.map(p => p.kurlar[2]), sure: 0, islem: 0, kacan: 0, enPuan: 0, seri: 0, enUzunSeri: 0, hileAcik: false, hileGun: 0, cep: 0, zula: [], suphe: 0, temizSeri: 0, yolHile: null };
 }
 
 // ---- Müşteriler
@@ -210,14 +210,14 @@ export function ilerle(E, s, dt) {
     else if ((on.hal === "uykulu" || on.hal === "telefon") && on.sabir < E.musteri_sabri_sn / 2) { on.hal = ""; o.push({ tur: "uyandi", no: on.no }); }
     if (on === s.kuyruk[0]) { if (on.tur === "yatir") desteIlerle(E, s, on, dt, o); else if (s.takili.okuyucu && otoAcik(s) && !on.benim && on.evrak && !on.ogretici && !on.okundu && on.onde >= E.okuyucu.sn) { on.okundu = true; const j = on.evrak.satirlar.findIndex(x => x.sorun); if (j >= 0) on.isaret = j; o.push({ tur: "okundu", sorun: j >= 0, no: on.no }); } }
   }
-  if (s.takili.ekip) calisan(E, s, dt, o); if (otoAcik(s) && s.kuyruk[0] && s.kuyruk[0] === on) makineYurut(E, s, on, o);
+  if (s.takili.ekip) calisan(E, s, dt, o); if (otoAcik(s) && s.kuyruk[0] && s.kuyruk[0] === on) makineYurut(E, s, on, o); I.izle(s, o);
   if (s.sonMusteri && !s.kuyruk.length && s.asama !== "gidis" && (!s.stajyer || s.stajyer.asama === "donus")) aksamOl(E, s, o);
   return o;
 }
 function aksamOl(E, s, o) {
   kasayaKoy(s); const h = s.hesap; if (s.cep) { gelir(s, "cep", s.cep); s.cep = 0; }
   if (s.hileAcik) { if (h.hile) { s.temizSeri = 0; B.sayac(E, s, "kir"); } else { s.temizSeri++; gelir(s, "temiz", (h.prim + h.odul) * Math.min(E.temiz_gun.tavan, E.temiz_gun.ilk + E.temiz_gun.artis * (s.temizSeri - 1))); } }
-  Y.kiraYaz(E, s); h.net = h.prim + h.odul + h.bahsis + h.mesai + h.ekip + h.sube + h.reklam + h.temiz + h.cep - h.kesinti - h.dolum;
+  gelir(s, "icat", I.aksamGeliri(s)); Y.kiraYaz(E, s); h.net = h.prim + h.odul + h.bahsis + h.mesai + h.ekip + h.sube + h.reklam + h.icat + h.temiz + h.cep - h.kesinti - h.dolum;
   h.rekor = s.gun > 1 && h.net > s.rekor; const puan = gunPuani(gunNotlari(E, s)); h.puanRekor = s.gun > 1 && puan > s.enPuan; s.enPuan = Math.max(s.enPuan, puan); s.rekor = Math.max(s.rekor, h.net); Object.assign(s, { evre: "aksam", asama: "hazir", kalan: 0, ikmal: 0, stajyer: null, makine: null, maas: 0, kuyruk: [], jeton: 1 }); o.push({ tur: "aksam" });
   if (s.gun > 1 && h.net >= E.yol.en_az && !s.takili.zirhli) { s.canta = Math.min(h.net, s.para); s.para -= s.canta; } // çok para birikti: bankaya sen götüreceksin
 }
@@ -234,7 +234,7 @@ function sabahKur(E, s) {
   if (s.gun >= E.cocuk.ilk_gun && !s.cocuk) g.cocuk = true; if (h.maas) g.maas = true; if (h.enAz) g.enAz = h.enAz; if (h.yasak) g.yasak = E.banknotlar.indexOf(h.yasak);
   if (h.cep && !s.hileAcik) { g.cep = true; s.hileAcik = true; s.hileGun = s.gun; } if (h.mufettis) { g.mufettis = true; s.suphe = Math.max(s.suphe, E.hile.lamba - 1); }
   if (S.gunler[0].kur) { g.kur = true; s.kur = s.subeGun === 1 ? [...E.doviz.ilk_kur] : s.kur.map((k, j) => sec(s, E.doviz.paralar[j].kurlar.filter(x => x !== k))); }
-  B.sabah(E, s, g); Object.assign(s, { evre: "sabah", genelge: g, yeniGosterildi: false, hesap: bosHesap(), gunKalan: S.gun_sn ?? E.gun_sn, gunBoy: S.gun_sn ?? E.gun_sn, sonMusteri: false, gelecek: 0, kasa: E.banknotlar.map(() => deger(E, s, "kaset_adedi")), makineBekle: 0, boru: digerGelir(E, s) ? E.boru.gunde : 0 });
+  B.sabah(E, s, g); I.sabah(E, s, g); Object.assign(s, { evre: "sabah", genelge: g, yeniGosterildi: false, hesap: bosHesap(), gunKalan: S.gun_sn ?? E.gun_sn, gunBoy: S.gun_sn ?? E.gun_sn, sonMusteri: false, gelecek: 0, kasa: E.banknotlar.map(() => deger(E, s, "kaset_adedi")), makineBekle: 0, boru: digerGelir(E, s) ? E.boru.gunde : 0 });
   return [{ tur: "sabah" }];
 }
 export function gunBasla(E, s) { if (s.evre !== "sabah") return []; s.evre = "gun"; return [{ tur: "gun" }]; }
@@ -432,7 +432,7 @@ export function ac(E, yazi, simdi) {
   s.oto = k.s.oto === true; s.isler = E.isler.sira.filter(x => dizi(s.isler) && s.isler.includes(x)); if (!s.isler.includes(s.isGoster)) s.isGoster = null; s.sahip = Object.fromEntries(Object.keys(E.magaza).filter(x => k.s.sahip?.[x] === true).map(x => [x, true]));
   s.jeton = Math.min(1, Math.floor(s.jeton)); s.cift = Math.min(9, Math.floor(s.cift)); s.gordu = dizi(s.gordu) ? s.gordu.filter(x => typeof x === "string") : []; s.rekorlar = Object.fromEntries(Object.keys(E.oyunlar).filter(x => x !== "bolge_kati" && sayi(k.s.rekorlar?.[x])).map(x => [x, k.s.rekorlar[x]])); s.seviyeler = Object.fromEntries(Object.keys(E.oyunlar).filter(x => x !== "bolge_kati" && sayi(k.s.seviyeler?.[x])).map(x => [x, Math.min(EN_ZOR, Math.floor(k.s.seviyeler[x]))]));
   s.dolap = Object.fromEntries(Object.keys(E.kisisel.esyalar).filter(x => k.s.dolap?.[x] === true).map(x => [x, true])); s.giyili = Object.fromEntries(Object.entries(nesne(k.s.giyili) ? k.s.giyili : {}).filter(([yer, x]) => s.dolap[x] && E.kisisel.esyalar[x].yer === yer));
-  Y.dogrula(E, s, k.s); anlatiDogrula(s, k.s); B.dogrula(E, s, k.s); bankaDogrula(s, k.s); if (!["sabah", "gun", "aksam"].includes(s.evre)) s.evre = "gun"; if (!["hazir", "gidis", "donus"].includes(s.asama)) s.asama = "hazir";
+  s.icat = I.dogrula(E, k.s.icat); Y.dogrula(E, s, k.s); anlatiDogrula(s, k.s); B.dogrula(E, s, k.s); bankaDogrula(s, k.s); if (!["sabah", "gun", "aksam"].includes(s.evre)) s.evre = "gun"; if (!["hazir", "gidis", "donus"].includes(s.asama)) s.asama = "hazir";
   s.takili = Object.fromEntries(Object.keys(E.kartlar).filter(x => k.s.takili?.[x] === true).map(x => [x, true])); s.basamak = Math.min(Math.floor(s.basamak), E.subeler[s.sube].basamaklar.length);
   const tavan = deger(E, s, "kaset_adedi"); s.kasa = E.banknotlar.map((_, i) => Math.min(tavan, Math.floor(sayi(k.s.kasa[i]) ? k.s.kasa[i] : 0))); s.el = s.el.filter(banknotMu);
   s.turler = dizi(s.turler) ? s.turler.filter(x => E.sahte_sirasi.includes(x) || aletSahteleri(E, s.takili).includes(x)) : []; if (!s.turler.length) s.turler = [...ornek.turler];

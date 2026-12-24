@@ -24,7 +24,7 @@ export const GORUNUS = {
   // Kredi masasına gelip başka yerde görünmeyenler
   talip: { ust: "#3f8f86", pan: "#3a4350", sac: "#8c3f22", ten: "#e3ab84", stil: "kivircik", sakal: 1 }, cetin: { ust: "#8a63a8", pan: "#3a4350", sac: "#241a17", ten: "#b97a52", stil: "dik" }, tuncer: { ust: "#5b8c4a", pan: "#4a4038", sac: "#6e3f22", ten: "#d49a70", stil: "kisa", sakal: 1, sapka: "#a08355" }, kutucu: { ust: "#26323a", pan: "#26323a", sac: "#1d1714", ten: "#efc0a0", stil: "kisa", gozluk: 1 },
   selim: { ust: "#d98a2b", pan: "#3a4350", sac: "#241a17", ten: "#b97a52", stil: "dik", sakal: 2 },
-  zeliha: { ust: "#5b8c4a", pan: "#4a4038", sac: "#6e3f22", ten: "#e3ab84", stil: "at", kirpik: 1, toka: "#d5503b" },
+  zeliha: { ust: "#5b8c4a", pan: "#4a4038", sac: "#3a2419", ten: "#c98a62", stil: "kivircik", kirpik: 1, goz: "#6b4a2c", ruj: "#a8483f", burun: "genis" },
   anne: { ust: "#a8547a", pan: "#4a4038", sac: "#8d8880", ten: "#e3ab84", stil: "topuz", kirpik: 1, gozluk: 1, etek: "#5b3b73", gobek: .5 },
   riza: { ust: "#fbf3e2", pan: "#26323a", sac: "#5b4636", ten: "#d49a70", stil: "kisa", sakal: 2, kiris: 1, sapka: "#26323a" },
   bakkal: { ust: "#2f7d5b", pan: "#4a4038", sac: "#8d8880", ten: "#e3ab84", stil: "kel", biyik: 1, gobek: 1, gozluk: 1 },

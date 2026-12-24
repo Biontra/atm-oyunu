@@ -8,7 +8,7 @@ import { mahalleKur } from "./mahalle.js";
 import { salonKur } from "./salon.js";
 import { insan, birles } from "./insan.js";
 import { COCUK, KISILER, KONUSAN, MUFETTIS } from "./kisiler.js";
-const HAVA = 3, CALISAN = [{ stajyer: true }, { stajyer: true, renk: KONUSAN.selim }, { stajyer: true, kadin: true }, { stajyer: true, kadin: true }, { stajyer: true, kadin: true, renk: KONUSAN.zeliha }]; // Tolga, Selim, Ece, Nermin, Zeliha
+const HAVA = 3, CALISAN = [{ stajyer: true }, { stajyer: true, renk: KONUSAN.selim }, { stajyer: true, kadin: true, renk: KONUSAN.derya }, { stajyer: true, kadin: true, renk: KONUSAN.nermin }, { stajyer: true, kadin: true, renk: KONUSAN.zeliha }]; // Tolga, Selim, Ece, Nermin, Zeliha
 import { inceleKur } from "./incele.js"; import { pencereKur } from "./pencere.js"; import { havayaGiydir } from "./havalik.js"; import { dokula, dokuTuru, gorselKur } from "./gorsel.js";
 import { KROKI } from "./kroki.js"; import { KIMDEN } from "./icat-veri.js";
 import { gorunus } from "./yasam.js";

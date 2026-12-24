@@ -3,7 +3,7 @@ import { DEKOR } from "./ev-kural.js";
 export const TUR = {
   kacis: { nasil: "Şerit değiştirmek için ekranın soluna, ortasına ya da sağına dokun.", birim: "" },
   saklan: { nasil: "Basılı tut, yürü. Işık gelirken parmağını çekip bir şeyin arkasında dur, geçince devam et.", birim: "" },
-  eslestir: { nasil: "Yan yana duran aynı parçalara dokun. Tek seferde ne kadar çok parça toplarsan o kadar çok puan alırsın.", birim: "" },
+  eslestir: { nasil: "Yan yana duran aynı parçalara dokun. Önce tabelada yazanları topla, hamlen sayılı.", birim: "" },
   daire: { nasil: "Tarife uyan pencereyi bul, o dairenin kapısına dokun. İçeride eşyalara dokunarak aradığın şeyi bul.", birim: "" },
 };
 // Üst şerit: solda sayı ve birim, sağda yazı, altında çubuk (oran). d: oyunun durum() cevabı

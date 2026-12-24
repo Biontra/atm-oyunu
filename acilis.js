@@ -228,9 +228,9 @@ export function acilisKur(r, M) {
     const v = o.v, im = sayi + "/" + son, B = S.tahta; if (B.im === im) return; B.im = im; const c = B.T.image.getContext("2d"), w = TW * 2, h = TH * 2, gecti = sayi >= v.cita, x0 = 300, x1 = w - 40, X = p => x0 + (x1 - x0) * p / 10, cy = 176;
     c.fillStyle = "#17463a"; c.fillRect(0, 0, w, h); c.fillStyle = "rgba(255,255,255,.05)"; for (let i = -300; i < w; i += 44) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i + 20, 0); c.lineTo(i + 20 + h, h); c.lineTo(i + h, h); c.fill(); }
     c.textAlign = "center"; const y = K.yaz(sayi); c.fillStyle = son ? K.kazandi(v) ? "#ffd36b" : "#ffb49a" : "#fffaf0"; c.font = `800 ${y.length > 3 ? 180 : 212}px ${YAZI}`; c.fillText(y, 148, 210); c.textAlign = "left";
-    c.fillStyle = "#fffaf0"; const bas = son ? v.toplam >= v.cita ? "Çıtayı geçti" : "Çıtanın altında kaldı" : "Ortalama", { boy } = sigdir(c, bas, x1 - x0, 62, 40, 1); c.fillText(bas, x0, 40 + boy * .5); if (son && v.rekor) { c.fillStyle = "#ffd36b"; c.font = `800 42px ${YAZI}`; c.fillText("Yeni rekor", x0, 120); }
+    c.fillStyle = "#fffaf0"; const bas = son ? v.toplam >= v.cita ? "Beklentiyi geçti" : "Beklentinin altında" : "Ortalama", { boy } = sigdir(c, bas, x1 - x0, 62, 40, 1); c.fillText(bas, x0, 40 + boy * .5); if (son && v.rekor) { c.fillStyle = "#ffd36b"; c.font = `800 42px ${YAZI}`; c.fillText("Yeni rekor", x0, 120); }
     c.fillStyle = "#0b241d"; c.beginPath(); c.roundRect?.(x0, cy - 21, x1 - x0, 42, 21); c.fill(); if (sayi > .2) { c.save(); c.beginPath(); c.roundRect?.(x0, cy - 21, x1 - x0, 42, 21); c.clip(); c.fillStyle = gecti ? "#58d08e" : "#ef8a4e"; c.fillRect(x0, cy - 21, X(sayi) - x0, 42); c.fillStyle = "rgba(255,255,255,.28)"; c.fillRect(x0, cy - 21, X(sayi) - x0, 14); c.restore(); }
-    const cx = X(v.cita); c.fillStyle = "#fffaf0"; c.fillRect(cx - 4, cy - 38, 8, 72); c.beginPath(); c.moveTo(cx - 14, cy - 42); c.lineTo(cx + 14, cy - 42); c.lineTo(cx, cy - 24); c.fill(); c.textAlign = "center"; c.font = `800 42px ${YAZI}`; const l = "Çıta " + K.yaz(v.cita), yari = c.measureText(l).width / 2; c.fillText(l, ara(cx, x0 + yari, x1 - yari), cy + 73); B.T.needsUpdate = true;
+    const cx = X(v.cita); c.fillStyle = "#fffaf0"; c.fillRect(cx - 4, cy - 38, 8, 72); c.beginPath(); c.moveTo(cx - 14, cy - 42); c.lineTo(cx + 14, cy - 42); c.lineTo(cx, cy - 24); c.fill(); c.textAlign = "center"; c.font = `800 42px ${YAZI}`; const l = "Beklenti " + K.yaz(v.cita), yari = c.measureText(l).width / 2; c.fillText(l, ara(cx, x0 + yari, x1 - yari), cy + 73); B.T.needsUpdate = true;
   }
   // Ekranın (px, py) noktasına, d uzaklığa koyar
   function ekrana(g, px, py, d, olcek = 1) { const k = 2 * d * Math.tan(S.cam.fov * PI / 360) / yuk; g.position.set((px - gen / 2) * k, (yuk / 2 - py) * k, -d); g.scale.setScalar(k * olcek * Math.min(yuk / 844, gen / 390)); }
@@ -333,13 +333,14 @@ export function acilisKur(r, M) {
   function ekranlar(dt, g0) {
     const a = K.adim(o), f = Math.min(yuk / 844, gen / 390), orta = yuk / 2, j = a.jur, J = j === undefined ? null : S.juri[j], gor = J && J.don > .55; S.balonA = yaklas(S.balonA, gor ? 1 : 0, gor ? 15 : 22, dt); S.tahtaA = yaklas(S.tahtaA, a.ad === "sonuc" ? 1 : 0, 8, dt);
     const B = S.balon; if (gor) { if (B.no !== j) S.balonA = Math.min(S.balonA, .1); balonYaz(o.v.juri[j], j); } B.g.visible = S.balonA > .02 && B.no >= 0; if (B.g.visible) { ekrana(B.g, gen / 2, orta + 111 * yuk / 844, 4.4, .82 + .18 * S.balonA); const J2 = S.juri[B.no]; J2.bas.getWorldPosition(v1).project(S.cam); B.kuyruk.position.x = ara(v1.x * gen / 2 / f, -BW / 2 + 34, BW / 2 - 34); B.g.scale.y *= S.balonA; }
-    const Z = S.tahta; Z.g.visible = S.tahtaA > .01; if (Z.g.visible) { const son = K.sayildi(o), sar = son ? Math.sin(ara((o.t - K.SAYIM) * 4) * PI) * .05 : 0; tahtaYaz(K.sayac(o), son); ekrana(Z.g, gen / 2, orta + (108 + (1 - S.tahtaA) * 380) * yuk / 844, 4.6, 1 + sar); Z.g.rotation.x = (1 - S.tahtaA) * -.7; }
+    // Tahta jürinin yüzüyle ATM'nin ekranı arasında durur, olduğu yerde açılır
+    const Z = S.tahta; Z.g.visible = S.tahtaA > .01; if (Z.g.visible) { const son = K.sayildi(o), sar = son ? Math.sin(ara((o.t - K.SAYIM) * 4) * PI) * .05 : 0; tahtaYaz(K.sayac(o), son); ekrana(Z.g, gen / 2, orta + 64 * yuk / 844, 4.6, .92 * (1 + sar)); Z.g.scale.y *= S.tahtaA; Z.g.rotation.x = (1 - S.tahtaA) * -.7; }
   }
   function kamera(dt, g0) {
     const { cam } = S, a = K.adim(o), ic = g0("icat"), yakin = ic >= 0 && a.jur === undefined && a.ad !== "sonuc" ? 1 : 0, j = a.jur === undefined ? 0 : (a.jur - 1.5) * .035, sar = ic > 0 ? Math.exp(-ic * 3) : 0; S.kamZ = yaklas(S.kamZ, yakin ? -.75 : a.ad === "giris" ? .15 : 0, a.ad === "giris" ? 1.4 : 3, dt); S.kamX = yaklas(S.kamX, j, 3, dt); S.kamY = yaklas(S.kamY, yakin ? .2 : 0, 3, dt);
     cam.position.set(S.kamX + Math.sin(t * .5) * .025 + Math.sin(t * 43) * .012 * sar, GOZ[1] + S.kamY + Math.sin(t * 37) * .012 * sar, GOZ[2] + S.kamZ); cam.rotation.set(-Math.atan(EGIM) + S.kamY * .12, -S.kamX * .1, 0); cam.updateMatrixWorld(true);
   }
-  function ciz(dt) { const g0 = ad => K.gecen(o, ad); kamera(dt, g0); ortuOyna(dt, g0); icatOyna(dt, g0); adamOyna(dt, g0); kalabalikOyna(g0); komsular(dt, g0); kediOyna(dt, g0); kutlama(dt); S.s.updateMatrixWorld(); ekranlar(dt, g0); if (g0("icat") >= 0) levhaYaz(o.v.ad, ""); }
+  function ciz(dt) { const g0 = ad => K.gecen(o, ad); kamera(dt, g0); ortuOyna(dt, g0); icatOyna(dt, g0); adamOyna(dt, g0); kalabalikOyna(g0); komsular(dt, g0); kediOyna(dt, g0); kutlama(dt); S.s.updateMatrixWorld(); ekranlar(dt, g0); if (g0("icat") >= 0) levhaYaz(g0("sonuc") >= 0 ? "" : o.v.ad, ""); }
 
   return {
     basla,

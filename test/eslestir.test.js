@@ -1,7 +1,7 @@
 // Kasa rafı: yan yana aynı parçalar toplanır, dördü lastikli deste, altısı çelik kasa bırakır
 import test from "node:test"; import assert from "node:assert/strict";
 import "./three-yolu.js";
-import * as K from "../eslestir-kural.js";
+import * as K from "../eslestir-kural.js"; import { GOREVLER } from "../hikaye-veri.js";
 const { equal: es, deepEqual: des, ok } = assert, { SATIR, SUTUN, EN_ZOR } = K;
 const VERI = { tur: "banknot", hedef: [{ cesit: 0, adet: 16 }, { cesit: 2, adet: 16 }], hamle: 20, kilit: 3 };
 // Harf haritasından raf: a-e parça, L lastikli deste, K çelik kasa, büyük harf A-E kilitli gözdeki parça
@@ -45,18 +45,26 @@ test("grup kalmazsa raf karışır: parçalar korunur, dokunulacak grup çıkar"
 test("hamle bitene dek raf hiç tıkanmaz", () => { for (let z = 0; z <= EN_ZOR; z += 2) for (let i = 1; i <= 25; i++) { const o = K.kur(i * 131, z, { ...VERI, hedef: [{ cesit: 1, adet: 200 }], hamle: 60, kilit: 10 }); while (!o.sonuc) { ok(hamleVar(o), `seviye ${z}`); dolu(o); const gr = K.gruplar(o); K.dokun(o, ...(gr[(i * o.hamle) % gr.length]?.[0] ?? K.enIyi(o))); K.ilerle(o, 1); } } });
 test("bütün hedefler bitince kazanılır, derece kalan hamleye göre", () => {
   const dene = (hamle, kalan) => { const o = raf(degis(DUZ, [5, 0, "a"], [5, 1, "a"]), { hedef: [{ cesit: 0, adet: 2 }], hamle }); o.hamle = kalan; K.dokun(o, 5, 1); let ol = []; for (let i = 0; i < 60; i++) ol.push(...K.ilerle(o, .05)); return bul(ol, "bitti"); };
-  const [b] = dene(20, 11); des([b.kazandi, b.derece, b.puan], [true, 3, 10]); es(dene(20, 1)[0].derece, 1); ok(dene(20, 1)[0].kazandi, "son hamlede de kazanılır"); const d = [2, 5, 11].map(k => dene(20, k)[0].derece); des(d, [...d].sort()); es(new Set(d).size, 3);
+  const [b] = dene(20, 11); des([b.kazandi, b.derece, b.puan], [true, 3, 10]); es(dene(20, 1)[0].derece, 1); ok(dene(20, 1)[0].kazandi, "son hamlede de kazanılır"); const d = [2, 4, 11].map(k => dene(20, k)[0].derece); des(d, [...d].sort()); es(new Set(d).size, 3);
 });
 test("hamle bitince kaybedilir, bitti bir kez gelir, sonra dokunmak işe yaramaz", () => {
-  const { o, ol } = oyna(5, 8, { ...VERI, hedef: [{ cesit: 0, adet: 200 }], hamle: 4 }), b = bul(ol, "bitti"); es(b.length, 1); des([b[0].kazandi, b[0].derece, b[0].puan], [false, 0, 0]);
+  const { o, ol } = oyna(5, 8, { ...VERI, hedef: [0, 1, 2].map(cesit => ({ cesit, adet: 20 })), hamle: 1 }), b = bul(ol, "bitti"); es(b.length, 1); des([b[0].kazandi, b[0].derece, b[0].puan], [false, 0, 0]);
   const once = JSON.stringify(o); for (let i = 0; i < 80; i++) { des(K.ilerle(o, .1), []); des(K.dokun(o, i % SATIR, i % SUTUN), []); } es(JSON.stringify(o), once);
 });
-test("kolay seviyede dalgın oyuncu bile kazanır, zor seviye usta için de garanti değil ama olur", () => {
-  const kolay = oran(0, VERI, 3), orta = oran(4, VERI, 0), zor = oran(EN_ZOR, VERI, 0), zorDalgin = oran(EN_ZOR, VERI, 2); ok(kolay > .93, `kolay ${kolay}`); ok(zor > .2 && zor < .95, `zor ${zor}`) /* hiç dalmayan el: usta */; ok(orta > zor, `orta ${orta}`); ok(zorDalgin < zor, `dalgın ${zorDalgin}`);
+// Görevlerin kendisi iki elle ölçülür: biri rastgele geçerli bir grup ya da özel deste seçer, öbürü hedefe en çok yarayana dokunur
+test("rastgele dokunan kazanamaz, düşünen ilk denemede kazanır, kaybedince iş kolaylaşır", () => {
+  const isler = Object.values(GOREVLER).filter(g => g.oyun === "eslestir"), rast = o => [...K.gruplar(o).map(g => g[0]), ...o.g.flatMap((x, r) => x.flatMap((h, s) => h.ne !== "parca" && !h.kilit ? [[r, s]] : []))]; ok(isler.length >= 5);
+  const kazan = (g, seviye, dusun, n = 60) => { let k = 0; for (let i = 1; i <= n; i++) { const o = K.kur(i * 7919, seviye, { ...g.veri, bolge: g.bolge }); let q = i * 7919 * 7919 + 13; while (!o.sonuc) { const l = dusun ? null : rast(o); K.dokun(o, ...(dusun ? K.enIyi(o) : l[Math.floor((q = q * 16807 % 2147483647) / 2147483647 * l.length)])); K.ilerle(o, 1); } k += o.sonuc === "kazandi"; } return k / n; };
+  for (const g of isler) { const ilk = kazan(g, g.seviye, true); ok(ilk >= .85, `${g.ad}: düşünen ${ilk}`); let once = Infinity; for (let z = g.seviye; z >= 0; z--) { const r = kazan(g, z, false), adet = K.kur(1, z, { ...g.veri, bolge: g.bolge }).hedefler.reduce((t, h) => t + h.adet, 0); ok(r <= .25, `${g.ad} seviye ${z}: rastgele ${r}`); ok(adet <= once, `${g.ad} seviye ${z}: ${adet}`); once = adet; } ok(once < K.kur(1, 8, g.veri).hedefler.reduce((t, h) => t + h.adet, 0)); }
+});
+test("zor seviye daha çok parça ister, usta için de garanti değildir ama olur", () => { const orta = oran(4, VERI, 0), zor = oran(EN_ZOR, VERI, 0), dalgin = oran(EN_ZOR, VERI, 2); ok(zor > .2 && zor < .95, `zor ${zor}`); ok(orta > zor, `orta ${orta}`); ok(dalgin < zor, `dalgın ${dalgin}`); });
+test("eşya işinin rafında o yerin eşyası durur: sahilde büfe, havalimanında kayıp eşya, öbür yerde dikiş", () => {
+  const tur = bolge => K.kur(1, 2, { tur: "esya", bolge }).tur; des(["meydan", "mahalle", undefined, "__proto__", "sahil", "hava"].map(tur), ["esya", "esya", "esya", "esya", "bufe", "dolap"]); es(K.kur(1, 2, { tur: "banknot", bolge: "sahil" }).tur, "banknot"); ok(["cay", "simit"].every(ad => K.CESIT.bufe.includes(ad)) && !K.CESIT.bufe.some(ad => K.CESIT.esya.includes(ad)));
+  for (const g of Object.values(GOREVLER).filter(g => g.oyun === "eslestir")) { const o = K.kur(1, g.seviye, { ...g.veri, bolge: g.bolge }); des(o.hedefler.map(h => K.CESIT[o.tur][h.cesit]), g.veri.hedef.map(h => h.cesit), g.ad); }
 });
 test("hedefte çeşit adıyla da numarasıyla da yazılır, en çok üç çeşit, aynı çeşit birleşir", () => {
-  des(K.kur(1, 0, { tur: "banknot", hedef: [{ cesit: 200, adet: 5 }, { cesit: "50", adet: 4 }, { cesit: 0, adet: 3 }] }).hedefler.map(h => [h.cesit, h.adet]), [[0, Math.round(8 * K.ayar(0).cok)], [2, Math.round(4 * K.ayar(0).cok)]]);
-  des(K.kur(1, 0, { tur: "esya", hedef: [{ cesit: "simit", adet: 5 }] }).hedefler.map(h => h.cesit), [K.CESIT.esya.indexOf("simit")]); es(K.kur(1, 0, { hedef: [0, 1, 2, 3, 4].map(cesit => ({ cesit, adet: 9 })) }).hedefler.length, 3);
+  des(K.kur(1, 0, { tur: "banknot", hedef: [{ cesit: 200, adet: 5 }, { cesit: "50", adet: 4 }, { cesit: 0, adet: 3 }] }).hedefler.map(h => [h.cesit, h.adet]), [[0, 43], [2, 22]]); /* 200 iki kez yazıldı: 8 e 4, oran korunur; sayıyı hamle belirler */
+  des(K.kur(1, 0, { tur: "esya", bolge: "sahil", hedef: [{ cesit: "simit", adet: 5 }] }).hedefler.map(h => h.cesit), [K.CESIT.bufe.indexOf("simit")]); es(K.kur(1, 0, { hedef: [0, 1, 2, 3, 4].map(cesit => ({ cesit, adet: 9 })) }).hedefler.length, 3);
 });
 test("kötü girdi çökertmez", () => {
   for (const veri of [undefined, null, 7, "x", [], {}, { tur: "yok", hedef: "x", hamle: "çok", kilit: -4 }, { hedef: [null, { cesit: 99, adet: 3 }, { cesit: 1, adet: NaN }, { cesit: 1, adet: -5 }], hamle: Infinity, kilit: 1e9 }, { hedef: [], hamle: 0, kilit: NaN }]) for (const [t, z] of [[1, 0], [NaN, NaN], [undefined, undefined], [-9e15, 99], ["a", "b"]]) {
@@ -67,7 +75,12 @@ test("raftaki kedi beş kez sevilince bir hamle verir, yalnız bir kez", () => {
 test("çizim: her tür açılır, dokunuş olay döndürür, bitti tek gelir, tekrar başlamak sahneyi büyütmez", async () => {
   const T = await import("three"), { eslestirKur, ORNEK } = await import("../eslestir.js"), bel = {}, M = (r, o) => o ? new T.MeshStandardMaterial({ color: r, ...o }) : bel[r] ??= new T.MeshStandardMaterial({ color: r });
   let sahne = null, kare = 0; const x = eslestirKur({ render: s => { sahne = s; kare++; } }, M), say = () => { let n = 0; sahne.traverse(() => n++); return n; }; const TUR = new Set(["bitti", "ses", "yazi"]);
-  for (const veri of [ORNEK, { ...ORNEK, tur: "esya" }]) { x.basla(veri, 0, { bas: "bere" }); x.guncelle(.016, 390, 844, true); const ilk = say(), t0 = x.o.t; for (let i = 0; i < 5; i++) { x.basla(veri, i, {}); x.guncelle(.016, 390, 844, true); } es(x.o.t, 0, "donukken ilerlemez"); ok(say() <= ilk + 2, `${ilk} -> ${say()}`); es(t0, 0);
-    const ol = [], d = x.durum(); des(Object.keys(d).sort(), ["birim", "hedef", "kalan", "puan", "toplam"]); es(d.kalan, null); es(d.birim, "hamle"); es(d.puan, x.o.hamle); for (let i = 0; i < 4000 && !x.o.bitti; i++) { const y = !x.o.sonuc && i % 20 === 0 && K.enIyi(x.o); if (y) ol.push(...x.isaret("in", ...x.goz(...y)), ...x.isaret("kalk", 0, 0)); ol.push(...x.guncelle(.033, 390, 844, false)); } for (let i = 0; i < 60; i++) ol.push(...x.guncelle(.033, 390, 844, true));
-    es(bul(ol, "bitti").length, 1); ok(ol.every(e => TUR.has(e.tur)), JSON.stringify(ol.find(e => !TUR.has(e.tur)))); ok(bul(ol, "ses").length > 5); ok(bul(ol, "yazi").every(e => e.x >= 0 && e.x <= 390 && e.y >= 0 && e.y <= 844)); } ok(kare > 100);
+  const AD = { banknot: "LASTİKLİ DESTE", esya: "MEZURA", bufe: "TEPSİ", dolap: "BAGAJ BANDI" };
+  for (const veri of [ORNEK, { ...ORNEK, tur: "esya" }, { ...ORNEK, tur: "esya", bolge: "sahil" }, { ...ORNEK, tur: "esya", bolge: "hava" }]) { x.basla(veri, 0, { bas: "bere" }); x.guncelle(.016, 390, 844, true); const ilk = say(), t0 = x.o.t; for (let i = 0; i < 5; i++) { x.basla(veri, i, {}); x.guncelle(.016, 390, 844, true); } es(x.o.t, 0, "donukken ilerlemez"); ok(say() <= ilk + 2, `${ilk} -> ${say()}`); es(t0, 0);
+    const ol = [], d = x.durum(); des(Object.keys(d).sort(), ["birim", "hedef", "kalan", "neden", "puan", "toplam"]); es(d.kalan, null); es(d.birim, "hamle"); es(d.puan, x.o.hamle); for (let i = 0; i < 4000 && !x.o.bitti; i++) { const y = !x.o.sonuc && i % 20 === 0 && K.enIyi(x.o); if (y) ol.push(...x.isaret("in", ...x.goz(...y)), ...x.isaret("kalk", 0, 0)); ol.push(...x.guncelle(.033, 390, 844, false)); } for (let i = 0; i < 60; i++) ol.push(...x.guncelle(.033, 390, 844, true));
+    es(bul(ol, "bitti").length, 1); { const b = bul(ol, "bitti")[0]; es(!b.kazandi, /parça eksik kaldı/.test(b.neden)); const y = bul(ol, "yazi").map(e => e.yazi); ok(y.includes(AD[x.o.tur]), `${x.o.tur}: ${y}`); for (const t in AD) if (t !== x.o.tur) ok(!y.includes(AD[t])); const [, alt] = x.piksel(0, 4.72 - .71); for (const e of bul(ol, "yazi")) ok(e.y > alt + 45, `${e.yazi} tabelanın altında: ${e.y}, ${alt}`); } ok(ol.every(e => TUR.has(e.tur)), JSON.stringify(ol.find(e => !TUR.has(e.tur)))); ok(bul(ol, "ses").length > 5); ok(bul(ol, "yazi").every(e => e.x >= 0 && e.x <= 390 && e.y >= 0 && e.y <= 844)); } ok(kare > 100);
+});
+test("çizim: işi veren yanda durur, türden türe geçince sahne büyümez, çizim sayısı artmaz", async () => {
+  const T = await import("three"), { eslestirKur } = await import("../eslestir.js"), { KONUSAN } = await import("../kisiler.js"), bel = {}, M = (r, o) => o ? new T.MeshStandardMaterial({ color: r, ...o }) : bel[r] ??= new T.MeshStandardMaterial({ color: r }), x = eslestirKur({ render() {} }, M);
+  const isler = Object.values(GOREVLER).filter(g => g.oyun === "eslestir"), tur = () => isler.map(g => { x.basla({ ...g.veri, bolge: g.bolge }, g.seviye, {}); x.guncelle(.016, 390, 844, true); let n = 0, c = 0, kim = null; x.sahne.traverse(q => { n++; if (q.kim) kim = q.kim; }); x.sahne.traverseVisible(q => { if (q.isMesh) c += q.castShadow ? 2 : 1; }); es(kim, g.veren, g.ad); ok(KONUSAN[kim]); return [n, c]; }); tur(); const a = tur(), b = tur(); des(a, b); ok(Math.max(...a.map(q => q[1])) <= 110, `çizim ${a.map(q => q[1])}`);
 });

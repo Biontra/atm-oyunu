@@ -21,7 +21,7 @@ export function teklif(E, s) {
   const h = karma(s.tohum, s.gun, s.sube), yer = L[h % L.length], ad = Object.keys(DILEK)[(h >>> 5) % 4], T = DILEK[ad].tutar.filter(x => sigar(E, s, ad, x));
   return { yer, kim: kod(E, s, yer), dilek: ad, tutar: T[(h >>> 9) % T.length] };
 }
-export const istek = t => `Yarın sana geleceğim, ${t.tutar} Lopa çekeceğim. Ama ${DILEK[t.dilek].soz}.`;
+export const istek = t => `Yarın geleceğim, ${t.tutar} Lopa çekeceğim ama ${DILEK[t.dilek].soz}.`;
 export const kisaca = t => `Yarın ${t.tutar} Lopa, ${DILEK[t.dilek].kisa}. Aklında tut`;
 export function sozVer(E, s) { const t = teklif(E, s); if (!t) return []; s.siparis = { ...t, sube: s.sube, gun: s.gun + 1 }; s.sozGun = s.gun; return [{ tur: "soz_verildi", kim: t.kim }]; }
 // Gündüz: günün ortasında gelir. İstediği kaset o gün yasaksa ya da sıkışmışsa ertesi güne kalır

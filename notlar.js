@@ -1,9 +1,9 @@
 // Gün bitince müşterilerin makineye yapıştırdığı notlar: hız, doğruluk, kazanç. Çizim bilmez, aynı gün hep aynı notu verir
 import { KAPIDA, KISILER } from "./hikaye-veri.js";
 const SOZ = {
-  hiz: { iyi: ["Hiç beklemedim, param hemen geldi.", "Sıra çok hızlı ilerledi.", "İki dakikada işimi bitirdim."], orta: ["Biraz bekledim ama paramı aldım.", "Sıra bugün yavaştı."], kotu: ["Çok bekledim, sonunda vazgeçtim.", "Sıra bir türlü ilerlemedi."] },
-  dogru: { iyi: ["Param tam çıktı, eksiği yok.", "Saydım, kuruşu kuruşuna doğru.", "Bu makine hiç hata yapmıyor."], orta: ["Bir yanlışlık oldu ama düzeldi.", "Makine bugün bir kere hata yaptı."], kotu: ["Makine bugün sürekli hata yaptı.", "Bu makineye güvenim kalmadı."] },
-  kasa: { rekor: ["Şubeler listesinde yükseldin.", "Raporun müdürün masasında.", "Hesaplar kuruşu kuruşuna tutuyor."], iyi: ["Bugün iyi kazandın.", "Kazancın yerinde, böyle devam et."], orta: ["Fena değil, daha iyisi olabilir."], kotu: ["Bugün az kazandın.", "Yarın daha hızlı çalışmalısın."], zarar: ["Bugün zarar ettin."] },
+  hiz: { iyi: ["Geldim, aldım, gittim.", "Sıra aktı gitti.", "Dolmuşu bile kaçırmadım."], orta: ["Biraz bekledim ama aldım paramı.", "Sıra bugün ağır yürüdü."], kotu: ["Ayaklarım uyuştu, gittim.", "Sırada kök saldık."] },
+  dogru: { iyi: ["Param tam çıktı, eksiği yok.", "İki kere saydım, tam.", "Bu makine hiç şaşmıyor."], orta: ["Bir yanlışlık oldu ama düzeldi.", "Bir kere şaştı, o kadar olur."], kotu: ["Bu makine bugün sapıttı.", "Param yastık altına dönüyor."] },
+  kasa: { rekor: ["Şubeler listesinde yükseldin.", "Raporun müdürün masasında.", "Hesaplar kuruşu kuruşuna tutuyor."], iyi: ["Kazanç iyi. Alışmayın.", "Kazanç yerinde. Zam yok."], orta: ["Orta. Daha iyisini bekliyoruz."], kotu: ["Kazanç az. Lambayı kısın.", "Yarın hızlanın. Faks kâğıdı da bitiyor."], zarar: ["Zarar var. Çay paranızdan keseriz."] },
 };
 // Hata ya da giden müşteri varsa not o gün gerçekten olanı söyler
 const HATA = { gercek: "Gerçek paramı sahte sanıp parçaladı!", sahte: "Bu makineden bana sahte para çıktı.", yasak: "Yasak denilen banknottan verdi.", enAz: "Az banknot verdi, hâlbuki kural belli.", haksizRet: "Belgem doğruydu, yine de geri çevirdi.", evrak: "Belgede yanlış vardı, hiç fark etmedi.", cocukAldi: "Çocuğun parasını almış, olacak iş mi?", cocukVerdi: "Oyun oynayan çocuğa para vermiş!", zula: "Paramın bir kısmı ortadan kayboldu.", kart: "Kartları karıştırdı, işim yarım kaldı." };

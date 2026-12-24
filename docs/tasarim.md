@@ -133,7 +133,9 @@ Seçimler üç sayaçta birikir: seni sevenler, sırrını bilenler, kirli işle
 
 **Kontrol:** Adam kendi yürür, oyuncu dokunur. Eldeki paraya bir dokunuş geri koyar, iki dokunuş verir. İncelenen banknot sürüklenip parçalayıcıya ya da kasetlere bırakılabilir. Aynı işlerin düğmeleri de durur, ikisi de çalışır.
 
-**Giriş hikâyesi:** İlk kez gelen oyuncuya 21 saniyelik film oynar: herkes ATM'yi yapay zekâ sanıyor, kapak düşüyor, içinde sen varsın. Dokununca sıradaki kareye geçer, "Geç" bitirir. Kapaktaki "Hikâyeyi izle" ile yeniden açılır.
+**İlk açılış:** Yükleniyor ekranı (ATM para verir, çubuk dolar) kapanınca çaycı Hasan ATM'nin önünde sekiz cümleyle anlatır: burası ne, sen kimsin, ekran, raf, para deliği, alt kattaki ev. Cümleler dokununca ilerler. Ardından gişede ilk üç müşteriyle dokuna dokuna eğitim başlar: yalnız gösterilen yer açıktır, sahte ve gerçek para ters yere konmaz, takılan oyuncuya başka yol gösterilir. İkisi de atlanmaz ve bir kez çıkar; "Baştan başla" ikisini de yeniden açar. Gişe, Hasan konuşurken parça parça arkada kurulur.
+
+**Giriş filmi:** Dönen oyuncu kapaktaki "Hikâyeyi izle" ile 21 saniyelik filmi açar: herkes ATM'yi yapay zekâ sanıyor, kapak düşüyor, içinde sen varsın. Dokununca sıradaki kareye geçer, "Geç" bitirir. Kapaktaki "Hikâyeyi izle" ile yeniden açılır.
 
 ## İlk 5 dakika
 

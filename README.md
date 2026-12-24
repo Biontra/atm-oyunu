@@ -2,9 +2,9 @@
 
 ATM kendi kendine çalışmıyor. İçindeki adam sensin.
 
-**[Oyna](https://biontra.github.io/atm-oyunu/)** (telefonda dik tut, kurulum yok)
+**[Oyna](https://biontra.github.io/atm-oyunu/)** (telefonda dik tut, kurulum yok) · **[60 saniyelik sessiz demo](docs/demo.mp4)**
 
-<img src="docs/oyun-ekrani.jpg" width="820" alt="Solda ATM'nin içi: dişliler, para yuvası ve camdan bakan müşteriler. Ortada akşam vakti Sahil haritası. Sağda para çantasıyla bankaya giden yol">
+<img src="docs/oyun-ekrani.jpg" width="820" alt="Soldan sağa: müşterinin istediği 130 Lopa'yı denkleştirmek, el yazısıyla yapılmış sahte 200'lük, ATM kuruldukça renklenen Mahalle haritası, kendi bankanda kredi masası">
 
 Müşteri tutarı yazar, sen banknotları elle denkleştirip yuvadan itersin. Kartın şifresini, havalenin IBAN'ını kontrol eder, sahte banknotu ayırırsın. Akşam parayı hırsızlara kaptırmadan bankaya götürür, sokağa çıkarsın: dükkânların kirası, yemek, berber, kıyafet, ev. Gece ya birinin işine koşarsın ya uyursun.
 
@@ -33,6 +33,7 @@ Süreler robot oyuncuyla ölçüldü (`node araclar/strateji.js`), insanla deği
 ## Bilinen eksikler
 
 - Gerçek telefonda henüz denenmedi. Kare hızı düşerse görüntü kalitesi kendiliğinden iner.
+- Henüz oyuncu testi yok: ölçüm hazır, ilk 10 oyuncu bekleniyor ([durum](docs/oyuncu-testi.md)).
 - Sesler ölçülerek ayarlandı, kulakla tek tek dinlenmedi.
 - Bankanın bölümleri gerçek saatle açılır, telefonun saatini ileri alan beklemeden geçer.
 - Kayıt dosyasını elle değiştiren parasını artırabilir. Tek oyunculu olduğu için böyle bırakıldı ([deneme listesi](docs/kirma-testi.md)).
@@ -68,6 +69,11 @@ Sonra tarayıcıda `http://localhost:8862` adresini aç.
 | `araclar/hesap.js` | On altı oyuncu tipiyle hedefe kaç dakikada varıldığını ölçer: `npm run hesap` |
 | `test/` | Kural testleri: `npm test` |
 
-Tasarım kararları: [docs/tasarim.md](docs/tasarim.md), ayrıntılı kurallar: [docs/tasarim-buyuk.md](docs/tasarim-buyuk.md), incelenen 8 oyun: [docs/oyun-analizi.md](docs/oyun-analizi.md), ekrandan arayüz okuma: [goruntu/](goruntu/README.md), denge ajanı: [ajan/](ajan/README.md), slop denetimi: [docs/slop-denetimi.md](docs/slop-denetimi.md)
+Belgeler:
+
+- Araştırma: [rapor okuması](docs/okuma.md), [incelenen 8 oyun](docs/oyun-analizi.md), [rakiplerle ekran ekran karşılaştırma](docs/gorsel-karsilastirma.md)
+- Tasarım: [tek sayfa ve ekonomi](docs/tasarim.md), [ayrıntılı kurallar](docs/tasarim-buyuk.md)
+- Deneme: [oyuncu testi](docs/oyuncu-testi.md), [kırma denemesi](docs/kirma-testi.md), [slop denetimi](docs/slop-denetimi.md)
+- Yapay zekâ: [denge ajanı](ajan/README.md), [ekrandan arayüz okuma](goruntu/README.md)
 
 Kullanılan hazır parçalar: [three.js](https://threejs.org) (MIT), Barlow Condensed yazı tipi (OFL). Lisansları `lib/` içinde.

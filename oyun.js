@@ -6,7 +6,7 @@ import { sesAc, sesDurumu, cal } from "./ses.js";
 import { anaEkranKur, bosHedef } from "./anaekran.js";
 import { yorum } from "./hoca.js"; import { gunNotlari, gunPuani } from "./notlar.js"; import { KISILER } from "./hikaye-veri.js"; import { ayar, bastan as bankaBastan, ornekKayit } from "./banka.js"; import * as B from "./bolge-is.js"; import { isPanelKur } from "./is-panel.js"; import { KART as KART_ISI, KUMBARA, SES_KURALLARI } from "./is-veri.js"; import { paraCiz } from "./bozukluk.js";
 import { azikYe, gorunus, halsiz, kiralar } from "./yasam.js";
-import { FIKIRLER } from "./icat-veri.js"; import { HEDIYE } from "./fis.js"; import { dolu as icatDolu } from "./icat-kural.js";
+import { FIKIRLER, KIME } from "./icat-veri.js"; import { HEDIYE } from "./fis.js"; import { dolu as icatDolu } from "./icat-kural.js";
 import { depoKur, KAYIT, YEDEK, SES } from "./depo.js";
 const $ = i => document.getElementById(i), soru = new URLSearchParams(location.search), DEMO = soru.has("demo"), PERDE2 = soru.has("perde2");
 const yaz = x => Math.floor(x + 1e-6).toLocaleString("tr-TR"), EK = { 200: "lük", 100: "lük", 50: "lik", 20: "lik", 10: "luk" }, lik = i => `${E.banknotlar[i]}'${EK[E.banknotlar[i]]}`;
@@ -108,6 +108,7 @@ function sabahCiz() {
   if (s.subeGun === 1 && S().kod === "meydan") madde("Meydan'a hoş geldin", "Mahalle'deki ATM'lerin parası her gün borudan düşecek. Burada herkes büyük para taşıyor, bozdurmaya gelecekler.");
   if (s.subeGun === 1 && S().kod === "koy") madde("Köy'e hoş geldin", "Köylü biriktirdiği bozuk parayı getiriyor, karşılığında kâğıt para istiyor.");
   if (g.bolgeIsi) madde(...YENI_BOLGE_ISI[g.bolgeIsi]);
+  if (g.moda) madde(`Bu ara moda: ${KIME[g.moda]}`, "Onlara yapacağın icat iki kat meraklı getirir. Akşam ATM'deki deftere bak.");
   if (g.veresiye) { const k = document.createElement("div"); k.className = "borclular"; for (const v of g.veresiye) { const p = document.createElement("p"), b = document.createElement("b"); p.textContent = v.yazi; b.textContent = v.gelen ? `+${yaz(v.gelen)}` : v.tutar ? `-${yaz(v.tutar)}` : ""; b.className = v.gelen ? "arti" : "eksi"; p.append(b); k.append(p); } madde("Avans hesabı", "", k); }
   if (g.kumbara) for (const q of KUMBARA.coplar.filter(q => g.kumbara.includes(q.kod))) { const c = document.createElement("canvas"); c.width = c.height = 168; c.className = "cop"; const x = c.getContext("2d"); x.scale(3, 3); paraCiz(x, q.kod, 27, 25, { r: 21, aci: .2 }); madde(q.yazi, q.neden, c).classList.add("copMadde"); }
   if (g.kart) for (const q of KART_ISI.kurallar.filter(q => g.kart.includes(q.kod))) madde(q.yazi, q.neden);

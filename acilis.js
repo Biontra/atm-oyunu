@@ -44,13 +44,13 @@ float au = gn(vT * vec3(7., 7., 1.3)), a1 = .5 + .5 * sin((vT.x * 11. + vT.y * 9
 }
 
 // ---- Dökme: bir gövdenin bütün parçaları tek ağ olur, eklemleri kemik olarak kalır. Bir insan tek çizimdir
-// ince(tür, yarıçap): yakın köşelerin birleşeceği kare, 0 ise dokunma. on: yalnız önü görünen eklem, arkası atılır. yuz: { ag, no } o ağın hangi yüz şekilleri taşınacak
+// ince(tür, yarıçap): yakın köşelerin birleşeceği kare, 0 ise dokunma, eksi ise at. on: hep bize dönük duran eklemler, sırtları atılır. yuz: { ag, no } o ağın hangi yüz şekilleri taşınacak
 function dok(kok, eklem = [], ince, yuz, on) {
-  kok.updateMatrixWorld(true); const ters = kok.matrixWorld.clone().invert(), sira = [kok, ...eklem], no = new Map(sira.map((k, i) => [k, i])), h = { p: [], n: [], c: [], u: [], y: [], k: [], ix: [], say: 0 }, mx = new T.Matrix4(), hucre = new Map(), kac = [], gor = new Set(), e = new T.Vector3(), onNo = on ? no.get(on) : -1, onZ = on ? e.setFromMatrixPosition(on.matrixWorld).applyMatrix4(ters).z - .02 : 0, arka = (a, b, c, kem) => kem === onNo && h.p[a * 3 + 2] < onZ && h.p[b * 3 + 2] < onZ && h.p[c * 3 + 2] < onZ;
+  kok.updateMatrixWorld(true); const ters = kok.matrixWorld.clone().invert(), sira = [kok, ...eklem], no = new Map(sira.map((k, i) => [k, i])), h = { p: [], n: [], c: [], u: [], y: [], k: [], ix: [], say: 0 }, mx = new T.Matrix4(), hucre = new Map(), kac = [], gor = new Set(), e = new T.Vector3(), yuzler = new Set(on?.map(x => no.get(x))), geri = i => h.n[i * 3 + 2] < -.35 * Math.hypot(h.n[i * 3], h.n[i * 3 + 1], h.n[i * 3 + 2]), arka = (a, b, c, kem) => yuzler.has(kem) && geri(a) && geri(b) && geri(c);
   const gez = (o, kem) => {
     if (!o.visible) return; kem = no.get(o) ?? kem; const m = o.material;
     if (o.isMesh && !Array.isArray(m) && !m.transparent && (!m.map || m.userData.uvRenk)) {
-      const ge = o.geometry.clone().applyMatrix4(mx.multiplyMatrices(ters, o.matrixWorld)), A = ge.attributes, t = turu(m), renk = t === TUR.iris ? m.userData.uvRenk(.3) : t === TUR.ak ? akRenk() : m.color.toArray(), V_ = m.vertexColors && A.color, yer = [], sert = /^(Box|Cylinder|Extrude)/.test(o.geometry.type); ge.computeBoundingSphere(); const kare = yuz?.ag === o || o.userData.tam ? 0 : ince?.(t, ge.boundingSphere.radius) ?? 0;
+      const ge = o.geometry.clone().applyMatrix4(mx.multiplyMatrices(ters, o.matrixWorld)), A = ge.attributes, t = turu(m), renk = t === TUR.iris ? m.userData.uvRenk(.3) : t === TUR.ak ? akRenk() : m.color.toArray(), V_ = m.vertexColors && A.color, yer = [], sert = /^(Box|Cylinder|Extrude)/.test(o.geometry.type); ge.computeBoundingSphere(); const kare = yuz?.ag === o || o.userData.tam ? 0 : ince?.(t, ge.boundingSphere.radius) ?? 0; if (kare < 0) return ge.dispose();
       for (let i = 0; i < A.position.count; i++) {
         const x = A.position.getX(i), y = A.position.getY(i), z = A.position.getZ(i), a = A.normal.getX(i), b = A.normal.getY(i), c = A.normal.getZ(i), r = V_ ? [renk[0] * V_.getX(i), renk[1] * V_.getY(i), renk[2] * V_.getZ(i)] : renk; let j, ad;
         if (kare) { ad = [kem, t, Math.round(x / kare), Math.round(y / kare), Math.round(z / kare), kare.toFixed(3), sert ? Math.round(a) * 9 + Math.round(b) * 3 + Math.round(c) : 0, m.color.getHex()].join(); j = hucre.get(ad); }
@@ -72,7 +72,7 @@ function geoYap(l) { // l: dökülmüş gövdeler; boya: [eski renk, yeni renk]
   for (const [ad, a, b] of [["position", D.p, 3], ["normal", D.n, 3], ["color", D.c, 3], ["uv", D.u, 2], ["yz", D.y, 1]]) ge.setAttribute(ad, new T.BufferAttribute(a, b)); ge.setIndex(ix); return [ge, D];
 }
 const golgeli = m => { m.castShadow = m.receiveShadow = true; return m; };
-const katiYap = (g, m) => golgeli(new T.Mesh(geoYap([{ h: dok(g) }])[0], m));
+const katiYap = (g, m) => golgeli(new T.Mesh(geoYap([{ h: dok(g, [], null, null, [g]) }])[0], m));
 function canliYap(l, m) {
   const [ge, D] = geoYap(l), ag = golgeli(new T.SkinnedMesh(ge, m)), hepsi = []; ge.setAttribute("skinIndex", new T.BufferAttribute(D.k, 4)); ge.setAttribute("skinWeight", new T.BufferAttribute(D.w, 4));
   const al = l.map(({ h }) => { const b = h.kem.map(k => { const x = new T.Bone(); k.m.decompose(x.position, x.quaternion, x.scale); x.y0 = x.position.y; x.z0 = x.rotation.z; return x; }); h.kem.forEach((k, i) => (k.ust < 0 ? ag : b[k.ust]).add(b[i])); hepsi.push(...b); const yol = new Map(h.kem.map((k, i) => [k.o, b[i]])); return o => yol.get(o); });
@@ -145,7 +145,7 @@ export function acilisKur(r, M) {
     g.add(koy(bx(.3, .03, .16, ko), -.36, .675, .76, .1), koy(bx(.2, .012, .1, M("#6fae7a")), -.36, .7, .78, .16), koy(yk(.92, .17, .08, ko, .04), -.08, .4, .6), koy(yk(.74, .035, .06, R.IS("#9be8a8"), .012), -.08, .42, .625), koy(yk(.86, .05, .2, altin, .02), -.08, .31, .68, .25), koy(yk(.22, .3, .06, kr, .03), .55, .4, .6), koy(bx(.15, .025, .03, ko), .55, .46, .63), koy(kure(.022, R.IS("#ff7a5c")), .55, .35, .632));
     { const f = koy(bx(.13, .22, .008, M("#fffaf0")), .55, .53, .65, .35); g.add(f); } for (let i = 0; i < 4; i++) for (const x of [-1, 1]) g.add(koy(bx(.03, .03, .7, ko), x * .752, .5 + i * .1, 0)); for (let i = 0; i < 11; i++) g.add(koy(kure(.032, R.IS("#ffe2a0"), 8), -.72 + i * .144, 1.955, .7)); for (const x of [-.66, .66]) for (const y of [.22, 1.2]) g.add(koy(kure(.025, altin), x, y, .6));
     adam.giydir?.(giyili && typeof giyili === "object" ? giyili : {}); const kirpan = []; { const once = new Map(); bas.traverse(x => once.set(x, x.rotation.x)); bas.kirp?.(.02); bas.traverse(x => { if (once.get(x) !== x.rotation.x) kirpan.push(x); }); bas.kirp?.(-.62); } g.add(koy(bas, 0, 1.55, .1));
-    const goz = kirpan.map(x => x.parent), h = dok(g, [kapak, bas, ...goz, ...kirpan, ...(bas.uclar?.kas ?? [])], (tur, b) => bas.parent && b < .3 && tur !== TUR.isik && tur !== TUR.metal && tur !== TUR.duz ? .03 : 0, null, bas); for (let i = 0; i < h.say; i++) if (h.k[i] > 1) { h.c[i * 3] *= 1.75; h.c[i * 3 + 1] *= 1.5; h.c[i * 3 + 2] *= 1.25; } const { ag, al: [al] } = canliYap([{ h }], boya); koy(ag, 0, SY, ATM.z, 0, -.13); ag.scale.setScalar(ATM.b); ag.castShadow = false; bas.traverse(x => x.geometry?.dispose());
+    const goz = kirpan.map(x => x.parent), h = dok(g, [kapak, bas, ...goz, ...kirpan, ...(bas.uclar?.kas ?? [])], (tur, b) => bas.parent && b < .3 && tur !== TUR.isik && tur !== TUR.metal && tur !== TUR.duz ? .03 : 0, null, [g, bas]); for (let i = 0; i < h.say; i++) if (h.k[i] > 1) { h.c[i * 3] *= 1.75; h.c[i * 3 + 1] *= 1.5; h.c[i * 3 + 2] *= 1.25; } const { ag, al: [al] } = canliYap([{ h }], boya); koy(ag, 0, SY, ATM.z, 0, -.13); ag.scale.setScalar(ATM.b); ag.castShadow = false; bas.traverse(x => x.geometry?.dispose());
     const ekranT = tuval(512, 224, () => {}), yuz = new T.Mesh(new T.PlaneGeometry(1.08, .44), new T.MeshBasicMaterial({ map: ekranT })); al(g).add(koy(yuz, 0, 1.0, .667)); return { ag, kok: al(g), kapak: al(kapak), bas: al(bas), kirpan: kirpan.map(al), kas: (bas.uclar?.kas ?? []).map(al), ekranT, yazi: "" };
   }
   function ekranYaz(y, sari) { const A = S.atm; if (A.yazi === y) return; A.yazi = y; const c = A.ekranT.image.getContext("2d"); c.fillStyle = "#0a1a16"; c.fillRect(0, 0, 512, 224); const a = c.createRadialGradient(256, 112, 20, 256, 112, 280); a.addColorStop(0, sari ? "#4a3a12" : "#17463a"); a.addColorStop(1, "#08140f"); c.fillStyle = a; c.fillRect(0, 0, 512, 224); const { boy, l } = sigdir(c, y, 460, 170, 40, 1); c.fillStyle = sari ? "#ffd36b" : "#8ff0b0"; c.textAlign = "center"; c.fillText(l[0], 256, 112 + boy * .35); c.fillStyle = "rgba(0,0,0,.16)"; for (let i = 0; i < 224; i += 6) c.fillRect(0, i, 512, 2); A.ekranT.needsUpdate = true; }
@@ -176,9 +176,9 @@ export function acilisKur(r, M) {
   }
 
   // ---- İnsanlar
-  function tabelaYap() { const g = new T.Group(), kr = M("#f3ead6"), ah = M("#8d5a34"); g.add(koy(silindir(.236, .236, .026, kr, 36), 0, 0, 0, PI / 2), sekil(new T.TorusGeometry(.236, .026, 7, 32), altin), koy(silindir(.026, .03, .32, ah, 12), 0, -.41, 0), koy(silindir(.036, .036, .05, altin, 14), 0, -.275, 0), koy(kure(.036, altin), 0, -.575, 0)); g.traverse(x => x.userData.tam = true); return g; }
+  function tabelaYap() { const g = new T.Group(), kr = M("#f3ead6"), ah = M("#8d5a34"); g.add(koy(silindir(.236, .236, .026, kr, 36), 0, 0, 0, PI / 2), sekil(new T.TorusGeometry(.236, .026, 6, 28), altin), koy(silindir(.026, .03, .32, ah, 12), 0, -.41, 0), koy(silindir(.036, .036, .05, altin, 14), 0, -.275, 0), koy(kure(.036, altin), 0, -.575, 0)); g.traverse(x => x.userData.tam = true); return g; }
   // Seyreltme kareleri: göz ve küçük parça bozulmaz, gövde ve saç seyrelir
-  const AG = [AGIZ.gulus, AGIZ.uzgun, AGIZ.ac, AGIZ.o], YAKIN = (tur, b) => tur === TUR.ak || tur === TUR.iris ? .015 : tur === TUR.ten ? Math.min(.027, b * .26) : tur === TUR.sac ? Math.min(.044, Math.max(.021, b * .32)) : Math.min(.06, b * .3), UZAK = (tur, b) => tur === TUR.ak || tur === TUR.iris ? .037 : tur === TUR.ten ? .084 : tur === TUR.sac ? b < .075 ? .03 : .095 : tur === TUR.kumas ? b > .2 ? .13 : .062 : Math.min(.1, b * .45);
+  const AG = [AGIZ.gulus, AGIZ.uzgun, AGIZ.ac, AGIZ.o], YAKIN = (tur, b) => tur === TUR.ak || tur === TUR.iris ? .017 : tur === TUR.ten ? b < .13 ? .019 : .028 : tur === TUR.sac ? Math.min(.044, Math.max(.027, b * .32)) : Math.min(.06, b * .3), UZAK = (tur, b) => tur === TUR.ak || tur === TUR.iris ? .037 : tur === TUR.ten ? .09 : tur === TUR.sac ? b < .075 ? .03 : .095 : tur === TUR.kumas ? b > .2 ? .13 : .075 : b < .025 ? -1 : Math.min(.1, b * .5);
   function komsuYap(kim, no) {
     const k = { ...(kim ?? TIP[[0, 1, 4, 5][no]]), canta: 0 }, g = insan(M, k), v = g.govde, b = basYap(M, k, true); g.bacak.forEach(x => g.remove(x)); v.remove(g.bas); b.scale.setScalar(.272); v.add(koy(b, 0, .935, .01));
     // ağız canlı kalır: ayrıntılı başın yüz şekilleri taşınır, gerisi seyrek
@@ -196,7 +196,7 @@ export function acilisKur(r, M) {
   const YERLER = [[-1.12, -3.95, 0], [1.16, -3.95, 0], [-1.72, -4.15, .02], [1.74, -4.1, .02], [-.86, -4.8, .34], [.9, -4.85, .34], [-1.42, -4.95, .36], [1.46, -4.9, .36], [-2.02, -5.0, .36], [2.04, -5.05, .36], [-1.12, -5.7, .74], [1.14, -5.75, .74]];
   const GOMLEK = ["#4f7f74", "#c9a13b", "#7d5a94", "#3f6f9c", "#c76a8a", "#5b8c4a", "#d5503b", "#d98a2b", "#5a4a7a", "#a8547a", "#2f7d8f", "#e0c890", "#8c3b46", "#6b9a50", "#31577a", "#e58a4b"];
   function kalabalikYap() {
-    const kalip = TIP.map(o => { const g = insan(M, { ...o, canta: 0, gozluk: 0, kirpik: 0 }); g.bacak.forEach(b => g.remove(b)); g.kol.forEach(k => { k.rotation.set(0, 0, 0); k.on.rotation.x = -.35; }); const h = dok(g, [g.govde, g.bas, ...g.kol], UZAK); h.g = g; h.ust = new T.Color(o.ust); return h; });
+    const kalip = TIP.map(o => { const g = insan(M, { ...o, canta: 0, gozluk: 0, kirpik: 0 }); g.bacak.forEach(b => g.remove(b)); g.kol.forEach(k => { k.rotation.set(0, 0, 0); k.on.rotation.x = -.35; }); const h = dok(g, [g.govde, g.bas, ...g.kol], UZAK, null, [g.govde, g.bas]); h.g = g; h.ust = new T.Color(o.ust); return h; });
     const l = YERLER.map((_, i) => { const h = kalip[(i * 5 + (i >> 2)) % 6]; return { h, boya: [h.ust, new T.Color(GOMLEK[i])] }; }), { ag, al } = canliYap(l, boya); ag.castShadow = false; return { ag, kisi: l.map(({ h }, i) => ({ kok: al[i](h.g), govde: al[i](h.g.govde), bas: al[i](h.g.bas), kol: h.g.kol.map(al[i]), f: i * 2.4, yer: YERLER[i], boy: .95 + (i * 7 % 5) * .025 })) };
   }
 
@@ -238,7 +238,7 @@ export function acilisKur(r, M) {
     Object.assign(S, { s, cam, puanT: tuval(1280, 256, () => {}), arkalar: {}, juri: [], kanca: [0, 0, 0] }); S.puanM = new T.MeshBasicMaterial({ map: S.puanT, toneMapped: false }); puanCiz(4);
     S.arka = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ fog: false, depthWrite: false })); S.arka.renderOrder = -3; s.add(S.arka);
     S.yer = koy(new T.Mesh(new T.PlaneGeometry(3.9, 3.4), new T.MeshStandardMaterial({ roughness: .92, color: "#e2cdc8" })), 0, .0, -2.9, -PI / 2); S.yer.receiveShadow = true; s.add(S.yer);
-    S.ortu = ortuYap(); s.add(S.ortu.ag, S.ortu.ip); S.kalabalik = kalabalikYap(); vekilYap(); S.kedi = dekont(); s.add(S.kalabalik.ag, S.kedi.ag);
+    S.ortu = ortuYap(); s.add(S.ortu.ag, S.ortu.ip); vekilYap();
     S.levhaT = tuval(768, 172, () => {}); S.levha = koy(new T.Mesh(new T.PlaneGeometry(2.02, .452), new T.MeshBasicMaterial({ map: S.levhaT })), 0, .5, -1.27); s.add(S.levha);
     S.yuva = new T.Group(); s.add(S.yuva); S.yedek = new T.Group(); S.yedek.add(P.esya(M, "cay"));
     // sahne ışığı: icadın üstüne inen huni
@@ -251,16 +251,23 @@ export function acilisKur(r, M) {
     { const map = tuval(256, 128, c => { c.font = `800 104px ${YAZI}`; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = 18; c.strokeStyle = "#7a2f38"; c.strokeText("Ooo!", 128, 98); c.fillStyle = "#ffe9b8"; c.fillText("Ooo!", 128, 98); }), m = new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }); S.ooo = [-1, 1].map(x => { const q = new T.Mesh(new T.PlaneGeometry(.92, .46), m); q.renderOrder = 6; q.visible = false; q.yan = x; s.add(q); return q; }); }
     S.balon = balonYap(); S.tahta = tahtaYap(); cam.add(S.balon.g, S.tahta.g);
   }
-  function levhaYaz(a, b) { const im = a + "/" + b; if (S.levhaIm === im) return; S.levhaIm = im; const c = S.levhaT.image.getContext("2d"); c.fillStyle = "#1c5540"; c.fillRect(0, 0, 768, 172); c.textAlign = "center"; c.fillStyle = "#ffe2a0"; const { boy, l } = sigdir(c, a, 730, b ? 104 : 124, 50, 1); c.fillText(l[0], 384, (b ? 66 : 86) + boy * .35); if (b) { c.fillStyle = "#cfe8d6"; c.font = `800 46px ${YAZI}`; c.fillText(b, 384, 152); } S.levhaT.needsUpdate = true; }
+  function levhaYaz(a, b) { const im = a + "/" + b; if (S.levhaIm === im) return; S.levhaIm = im; const c = S.levhaT.image.getContext("2d"); c.fillStyle = "#1c5540"; c.fillRect(0, 0, 768, 172); c.textAlign = "center"; c.fillStyle = "#ffe2a0"; const { boy, l } = sigdir(c, a, 730, b ? 104 : 124, 50, 1); c.fillText(l[0], 384, (b ? 66 : 80) + boy * .35); if (b) { c.fillStyle = "#cfe8d6"; c.font = `800 46px ${YAZI}`; c.fillText(b, 384, 152); } S.levhaT.needsUpdate = true; }
   function icatKoy() { const g = icat ?? S.yedek; if (S.yuva.children[0] !== g) { S.yuva.clear(); S.yuva.add(g); } koy(S.yuva, 0, 0, 0); S.yuva.scale.setScalar(1); g.position.set(0, 0, 0); S.yuva.updateMatrixWorld(true); const b = new T.Box3().setFromObject(g); if (b.isEmpty()) return; b.getSize(v1); b.getCenter(v2); const k = Math.min(.86 / v1.y, 1.12 / Math.max(v1.x, .01)); g.position.set(-v2.x, -b.min.y, -v2.z); S.icatB = k; }
 
+  // ---- Hazırlık: ağır işler parça parça. Her iş yapacak bir şeyi yoksa false döner; basla hepsini, hazirla yalnız sıradakini yapar
+  function isler(v, giyili) {
+    const { bolge } = v, im = JSON.stringify(giyili ?? {}), ekle = (ad, f) => () => !S[ad] && (S[ad] = f(), S.s.add(S[ad].ag), true);
+    return [() => !S.s && (kurSahne(), true), ekle("kalabalik", kalabalikYap), ekle("kedi", dekont), () => !ortuIlk && (ortuSer(), true),
+      () => { if (S.bolge === bolge) return false; S.arkaH?.dispose(); S.arkaH = sokakCek(bolge); const [or, tan] = S.arkaH.uzunluk, D = 30, e = Math.atan(EGIM); S.arka.material.map = S.arkaH.texture; S.arka.material.needsUpdate = true; S.arka.scale.set(2 * D * tan * or, 2 * D * tan, 1); S.arka.rotation.x = -e; S.arka.position.set(GOZ[0], GOZ[1] - D * Math.sin(e), GOZ[2] - D * Math.cos(e)); S.bolge = bolge; return true; },
+      () => { if (S.sahneB === bolge) return false; if (S.sahne) { agSil(S.sahne.ag); agSil(S.sahne.hale); } S.sahne = sahneYap(bolge); S.s.add(S.sahne.ag, S.sahne.hale); S.yer.material.map?.dispose(); const y = tuval(512, 512, KOSU[bolge].yol); y.wrapS = y.wrapT = T.RepeatWrapping; y.repeat.set(1, 3.4 / 3.9); S.yer.material.map = y; S.yer.material.needsUpdate = true; ortuBoya(PALET[bolge].ortu); S.sahneB = bolge; return true; },
+      () => { if (S.giyim === im) return false; if (S.atm) { agSil(S.atm.ag); S.atm.ekranT.dispose(); } S.atm = atmYap(giyili); S.s.add(S.atm.ag); S.giyim = im; return true; },
+      ...v.juri.map((j, i) => () => { const kim = JSON.stringify(j.kim); if (S.juri[i]?.kim === kim) return false; if (S.juri[i]) { agSil(S.juri[i].ag); S.juri[i].yuzGe.dispose(); } S.juri[i] = komsuYap(j.kim, i); S.juri[i].ag.castShadow = false; S.s.add(S.juri[i].ag); return true; }),
+      () => { if (S.isindi) return false; const h = new T.WebGLRenderTarget(16, 32, { type: T.HalfFloatType }), once = r.getRenderTarget(); icatKoy(); S.cam.updateMatrixWorld(true); r.setRenderTarget(h); r.render(S.s, S.cam); r.setRenderTarget(once); h.dispose(); return S.isindi = true; }];
+  }
   function basla(veri, seviye = 0, giyili) {
-    if (!S.s) kurSahne(); o = K.kur(veri); const { bolge } = o.v, im = JSON.stringify(giyili ?? {});
-    if (S.bolge !== bolge) { S.bolge = bolge; if (S.sahne) { agSil(S.sahne.ag); agSil(S.sahne.hale); } S.sahne = sahneYap(bolge); S.s.add(S.sahne.ag, S.sahne.hale); S.arkaH?.dispose(); S.arkaH = sokakCek(bolge); const [or, tan] = S.arkaH.uzunluk, D = 30; S.arka.material.map = S.arkaH.texture; S.arka.material.needsUpdate = true; S.arka.scale.set(2 * D * tan * or, 2 * D * tan, 1); S.arka.rotation.x = -Math.atan(EGIM); const c = Math.cos(S.arka.rotation.x), sn = Math.sin(S.arka.rotation.x); S.arka.position.set(GOZ[0], GOZ[1] + D * sn, GOZ[2] - D * c); S.yer.material.map?.dispose(); const y = tuval(512, 512, KOSU[bolge].yol); y.wrapS = y.wrapT = T.RepeatWrapping; y.repeat.set(1, 3.4 / 3.9); S.yer.material.map = y; S.yer.material.needsUpdate = true; ortuBoya(PALET[bolge].ortu); }
-    if (S.giyim !== im) { S.giyim = im; if (S.atm) { agSil(S.atm.ag); S.atm.ekranT.dispose(); } S.atm = atmYap(giyili); S.s.add(S.atm.ag); }
-    o.v.juri.forEach((j, i) => { if (S.juri[i]?.kim !== JSON.stringify(j.kim)) { if (S.juri[i]) { agSil(S.juri[i].ag); S.juri[i].yuzGe.dispose(); } S.juri[i] = komsuYap(j.kim, i); S.juri[i].ag.castShadow = false; S.s.add(S.juri[i].ag); } Object.assign(S.juri[i], { e: 0, don: 0, sayi: -1, sev: 0, bak: 0 }); puanCiz(i, 5); });
+    o = K.kur(veri); for (const is of isler(o.v, giyili)) is(); o.v.juri.forEach((_, i) => { Object.assign(S.juri[i], { e: 0, don: 0, sayi: -1, sev: 0, kaldir: 0 }); puanCiz(i, 5); });
     const n = ara(Math.round(4 + o.v.merakli / 5), 4, YERLER.length); S.kalabalik.kisi.forEach((k, i) => k.kok.scale.setScalar(i < n ? k.boy : 0));
-    S.kf.forEach(k => k.e = 0); Object.assign(S, { patladi: false, kapakA: 0, balonA: 0, tahtaA: 0, balonX: gen / 2, gerilim: 0, kamX: 0, kamY: 0, kamZ: .9, bakis: 0 }); S.balon.no = -1; S.tahta.im = ""; S.kagit.visible = false; S.ortu.ag.visible = S.ortu.ip.visible = true; ortuSer(); icatKoy(); ekranYaz("LOPA"); levhaYaz("Yeni icat", `${o.v.merakli} meraklı geldi`); return o;
+    S.kf.forEach(k => k.e = 0); Object.assign(S, { patladi: false, kapakA: 0, balonA: 0, tahtaA: 0, kamX: 0, kamY: 0, kamZ: .9, bakis: 0, kasA: 0 }); S.balon.no = -1; S.tahta.im = ""; S.kagit.visible = false; S.ortu.ag.visible = S.ortu.ip.visible = true; ortuSer(); icatKoy(); ekranYaz("LOPA"); levhaYaz("Yeni icat", `${o.v.merakli} meraklı geldi`); return o;
   }
 
   // ---- Her kare
@@ -295,7 +302,7 @@ export function acilisKur(r, M) {
   function adamOyna(dt, g0) { // yarıktaki adam: komşular sırtını dönünce bakar
     const A = S.atm, ic = g0("icat"), j0 = g0("juri0"), a = K.adim(o), J = a.jur === undefined ? null : S.juri[a.jur], p = J && J.don >= 1 ? o.v.juri[a.jur].puan : 0, son = K.sayildi(o), iyi = K.kazandi(o.v);
     const hedef = son ? iyi ? 1 : .42 : j0 > .35 ? p && p <= 3 && J.sev > .15 ? .45 : 1 : ic > .9 && ic < 1.5 && j0 < 0 ? .5 : 0; S.kapakA = yaklas(S.kapakA, hedef, 9, dt); A.kapak.position.y = 1.605 - .315 * S.kapakA; const sev = p >= 7 || son && iyi ? 1 : 0; S.bakis = yaklas(S.bakis, J ? (a.jur - 1.5) * .26 : Math.sin(t * 1.3) * .2, 6, dt); A.bas.rotation.set(.1, S.bakis + .13, Math.sin(t * 2) * .03 + (sev ? Math.sin(t * 11) * .07 : 0)); A.bas.position.y = 1.615 + (sev ? Math.abs(Math.sin(t * 9)) * .025 : 0) - (hedef === .45 ? .02 : 0);
-    const kr = sev ? -.6 : p && p <= 3 ? -.95 : Math.sin(t * 1.1 + 1) > .975 ? .15 : -.62; A.kirpan.forEach(q => q.rotation.x = kr); S.kasA = yaklas(S.kasA ?? 0, sev ? 1 : hedef === .45 || son ? -1 : 0, 10, dt); A.kas.forEach((q, n) => { q.position.y = q.y0 + .06 * S.kasA; q.rotation.z = q.z0 - (n ? 1 : -1) * .22 * Math.abs(S.kasA); });
+    const kr = sev ? -.6 : p && p <= 3 ? -.95 : Math.sin(t * 1.1 + 1) > .975 ? .15 : -.62; A.kirpan.forEach(q => q.rotation.x = kr); S.kasA = yaklas(S.kasA ?? 0, sev ? 1 : hedef === .45 || son ? -1 : 0, 10, dt); A.kas.forEach((q, n) => { q.position.y = q.y0 + .06 * S.kasA; q.rotation.z = q.z0 - (n ? 1 : -1) * .22 * Math.max(0, -S.kasA); });
     const cal = ic >= 0 ? Math.exp(-ic * 1.1) : 0; A.kok.rotation.z = Math.sin(t * 38) * .006 * cal + Math.sin(t * 9) * .012 * (son && iyi ? 1 : 0); A.kok.scale.set(1 + Math.sin(ic * 14) * .012 * cal, 1 - Math.sin(ic * 14) * .015 * cal, 1);
     ekranYaz(son ? iyi ? "SAĞ OLUN" : "OLSUN" : ic >= 0 ? j0 >= 0 && p >= 9 ? "OH BE" : "BUYURUN" : "LOPA", son && iyi);
   }
@@ -321,17 +328,20 @@ export function acilisKur(r, M) {
   }
   function ekranlar(dt, g0) {
     const a = K.adim(o), f = Math.min(yuk / 844, gen / 390), orta = yuk / 2, j = a.jur, J = j === undefined ? null : S.juri[j], gor = J && J.don > .55; S.balonA = yaklas(S.balonA, gor ? 1 : 0, gor ? 15 : 22, dt); S.tahtaA = yaklas(S.tahtaA, a.ad === "sonuc" ? 1 : 0, 8, dt);
-    const B = S.balon; if (gor) { if (B.no !== j) S.balonA = Math.min(S.balonA, .1); balonYaz(o.v.juri[j], j); } B.g.visible = S.balonA > .02 && B.no >= 0; if (B.g.visible) { ekrana(B.g, gen / 2, orta + 104 * yuk / 844, 4.4, .82 + .18 * S.balonA); const J2 = S.juri[B.no]; J2.bas.getWorldPosition(v1).project(S.cam); B.kuyruk.position.x = ara(v1.x * gen / 2 / f, -BW / 2 + 34, BW / 2 - 34); B.g.scale.y *= S.balonA; }
+    const B = S.balon; if (gor) { if (B.no !== j) S.balonA = Math.min(S.balonA, .1); balonYaz(o.v.juri[j], j); } B.g.visible = S.balonA > .02 && B.no >= 0; if (B.g.visible) { ekrana(B.g, gen / 2, orta + 111 * yuk / 844, 4.4, .82 + .18 * S.balonA); const J2 = S.juri[B.no]; J2.bas.getWorldPosition(v1).project(S.cam); B.kuyruk.position.x = ara(v1.x * gen / 2 / f, -BW / 2 + 34, BW / 2 - 34); B.g.scale.y *= S.balonA; }
     const Z = S.tahta; Z.g.visible = S.tahtaA > .01; if (Z.g.visible) { const son = K.sayildi(o), sar = son ? Math.sin(ara((o.t - K.SAYIM) * 4) * PI) * .05 : 0; tahtaYaz(K.sayac(o), son); ekrana(Z.g, gen / 2, orta + (108 + (1 - S.tahtaA) * 380) * yuk / 844, 4.6, 1 + sar); Z.g.rotation.x = (1 - S.tahtaA) * -.7; }
   }
   function kamera(dt, g0) {
     const { cam } = S, a = K.adim(o), ic = g0("icat"), yakin = ic >= 0 && a.jur === undefined && a.ad !== "sonuc" ? 1 : 0, j = a.jur === undefined ? 0 : (a.jur - 1.5) * .035, sar = ic > 0 ? Math.exp(-ic * 3) : 0; S.kamZ = yaklas(S.kamZ, yakin ? -.75 : a.ad === "giris" ? .15 : 0, a.ad === "giris" ? 1.4 : 3, dt); S.kamX = yaklas(S.kamX, j, 3, dt); S.kamY = yaklas(S.kamY, yakin ? .2 : 0, 3, dt);
     cam.position.set(S.kamX + Math.sin(t * .5) * .025 + Math.sin(t * 43) * .012 * sar, GOZ[1] + S.kamY + Math.sin(t * 37) * .012 * sar, GOZ[2] + S.kamZ); cam.rotation.set(-Math.atan(EGIM) + S.kamY * .12, -S.kamX * .1, 0); cam.updateMatrixWorld(true);
   }
-  function ciz(dt) { const g0 = ad => K.gecen(o, ad); kamera(dt, g0); ortuOyna(dt, g0); icatOyna(dt, g0); adamOyna(dt, g0); kalabalikOyna(g0); komsular(dt, g0); kediOyna(dt, g0); kutlama(dt); S.s.updateMatrixWorld(); ekranlar(dt, g0); if (g0("juri0") >= 0) levhaYaz("", ""); else if (g0("icat") >= 0) levhaYaz(o.v.ad, ""); }
+  function ciz(dt) { const g0 = ad => K.gecen(o, ad); kamera(dt, g0); ortuOyna(dt, g0); icatOyna(dt, g0); adamOyna(dt, g0); kalabalikOyna(g0); komsular(dt, g0); kediOyna(dt, g0); kutlama(dt); S.s.updateMatrixWorld(); ekranlar(dt, g0); if (g0("icat") >= 0) levhaYaz(o.v.ad, ""); }
 
   return {
-    basla, get o() { return o; }, get S() { return S; },
+    basla,
+    // İsteğe bağlı: tezgâhta iş sürerken her karede bir kez çağır, sahne parça parça kurulur. Hepsi bitince true döner; basla o zaman bekletmez
+    hazirla(veri, giyili) { const v = K.temizle(veri); for (const is of isler(v, giyili)) if (is()) return false; return true; },
+    get o() { return o; }, get S() { return S; },
     // İcadın modeli: tabanı ve boyu ne olursa olsun ATM'nin tepesine sığdırılır. oynat(grup, t, calis 0-1) her karede çağrılır: icat-model.js'in icatOynat'ı olduğu gibi verilir
     setIcat(grup, oynat) { icat = grup ?? null; icatOynat = oynat ?? null; if (S.s) icatKoy(); },
     guncelle(dt, w, h, donuk) {

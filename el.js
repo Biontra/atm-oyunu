@@ -24,7 +24,7 @@ function uzak(p) {
 }
 function yuzey(f, alt, ust, h) { // yüzey ağları (surface nets)
   const N = alt.map((a, i) => Math.ceil((ust[i] - a) / h) + 1), [nx, ny, nz] = N, v = new Float32Array(nx * ny * nz), ad = [1, nx, nx * ny], yer = new Int32Array(v.length).fill(-1), P = [], I = [];
-  for (let z = 0, q = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++, q++) v[q] = f([alt[0] + x * h, alt[1] + y * h, alt[2] + z * h]);
+  for (let z = 0, q = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0, bos = 0; x < nx; x++, q++) if (bos > 0) { v[q] = v[q - 1]; bos--; } else { v[q] = f([alt[0] + x * h, alt[1] + y * h, alt[2] + z * h]); bos = Math.floor(Math.abs(v[q]) / h * .8) - 1; } // yüzeyden uzakta adım atlanır, sonuç aynı
   for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
     const q = x + y * nx + z * ad[2]; let n = 0, sx = 0, sy = 0, sz = 0;
     for (let a = 0; a < 3; a++) for (let k = 0; k < 4; k++) { const u = (a + 1) % 3, w = (a + 2) % 3, o = [0, 0, 0]; o[u] = k & 1; o[w] = k >> 1; const i = q + o[0] + o[1] * ad[1] + o[2] * ad[2], A = v[i], B = v[i + ad[a]]; if (A < 0 === B < 0) continue; o[a] = A / (A - B); sx += o[0]; sy += o[1]; sz += o[2]; n++; }

@@ -39,7 +39,7 @@ export function icatEkranKur({ $, E, el, sahne, cal, yaz, al, isle, kaydet, goru
   // Açılış: önce kural sonucu yazar ve kaydeder, sonra sahne aynı sonucu gösterir. Sahnenin ortasında oyun kapanırsa bir şey kaybolmaz
   async function acilis() {
     const s = al(), p = structuredClone(s.icat.proje), [r] = I.ac(E, s); if (!r) return; isle([r]); kaydet(); sonuc = { r, p, juri: juriKur(s.sube, p, r, s.icat.sayi) }; $("icat").hidden = true; sahnede = "hazir"; goster(false);
-    try { await sahne.gorevHazirla("acilis"); sahne.gorevYap("acilis", "setIcat", sahne.icatModel(p.fikir)); sahne.gorevBasla("acilis", { fikir: p.fikir, bolge: E.subeler[s.sube].kod, ad: FIKIRLER[p.fikir].makine, juri: sonuc.juri, toplam: r.toplam, cita: r.cita, sonuc: r.sonuc, rekor: r.rekor, merakli: r.merakli }, 0, gorunus(s)); sahnede = "oyna"; } catch (e) { console.warn("açılış sahnesi", e); bitti(); }
+    try { await sahne.gorevHazirla("acilis"); sahne.gorevYap("acilis", "setIcat", sahne.icatModel(p.fikir), sahne.icatOynat); sahne.gorevBasla("acilis", { fikir: p.fikir, bolge: E.subeler[s.sube].kod, ad: FIKIRLER[p.fikir].makine, juri: sonuc.juri, toplam: r.toplam, cita: r.cita, sonuc: r.sonuc, rekor: r.rekor, merakli: r.merakli }, 0, gorunus(s)); sahnede = "oyna"; } catch (e) { console.warn("açılış sahnesi", e); bitti(); }
   }
   function bitti() { sahnede = null; cikti(); $("icat").hidden = false; ciz(); }
   function sonucCiz(s) {

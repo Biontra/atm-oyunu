@@ -298,6 +298,7 @@ export function sahneKur(canvas, E, dokunuldu) {
       sc.add(g, new T.HemisphereLight("#fff6e4", "#6a4a34", 2.1)); const l = new T.DirectionalLight("#fff1d8", 2.6); l.position.set(2, 4, 4); sc.add(l); const kutuS = new T.Box3().setFromObject(g), o = kutuS.getCenter(new T.Vector3()), b = kutuS.getSize(new T.Vector3()), u = Math.max(b.x, b.y, b.z * .8) / 2 / Math.tan(.262) * 1.22; c.position.set(o.x + u * .32, o.y + u * .3, o.z + u * .92); c.lookAt(o);
       if (!ressam) { ressam = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); ressam.setSize(en, en, false); ressam.toneMapping = T.ACESFilmicToneMapping; ressam.toneMappingExposure = 1.15; }
       ressam.render(sc, c); return ressam.domElement.toDataURL(); },
+    icatOynat: (g, t, c) => icatlar?.icatOynat(g, t, c),
     icatModel: k => icatlar?.icatModel(M, k) ?? P.esya(M, "makine"), icatResmi(k) { const ad = "icat-" + k; if (resimler[ad]) return resimler[ad]; if (!icatlar) return this.resim("makine"); return resimler[ad] = this.cek(icatlar.icatModel(M, k)); },
     // Konuşanların yüzü: omuzdan yukarısı
     portre(kim, giyili) { const hedefKim = kim.startsWith("kim-") ? KIMDEN[kim.slice(4)] : null; if (!hedefKim && !KONUSAN[kim] && !["sen", "tolga", "derya", "nermin"].includes(kim)) kim = "cayci"; const ekip = ["tolga", "selim", "derya", "nermin", "zeliha"].indexOf(kim);

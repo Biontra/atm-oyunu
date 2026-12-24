@@ -1,7 +1,7 @@
 // Akıl hocası Çaycı Hasan. O makinede on bir yıl oturmuş: sıradaki işi söyler, yerini gösterir, hikâyeyi özetler, akşam güne yorum yapar
 import * as K from "./kurallar.js";
 import { kiralar } from "./yasam.js";
-import { hal } from "./anlati.js";
+import { hal } from "./anlati.js"; import * as I from "./icat-kural.js"; import { KIME } from "./icat-veri.js";
 import { bekleyen as hikayede } from "./hikaye.js";
 import { BOLUMLER, GOREVLER, KAPIDA, KISILER, SONLAR, TEMEL } from "./hikaye-veri.js";
 const yaz = x => Math.round(x).toLocaleString("tr-TR"), kucuk = (a, b) => Math.min(a, b);
@@ -14,6 +14,7 @@ export function ogut(E, s, i = {}, b = null) {
   if (b?.acik) return son ? ver("banka", "banka", "Bankanın önünde bekleyenler var.", "Kapıyı aç, dinle, sonra karar ver.") : ver("banka", "otobus", "Bankanda seni bekleyenler var.", "Otobüse bin, Köy'e git.");
   if (gec) return ver("kira_gec", gec.sahip, `${gec.ad} kirası ${gec.gecik + 1} akşamdır bekliyor.`, "Üç akşam ödemezsen ATM'nin fişini çekerler. Önce oraya uğra.");
   if (K.terfiDurumu(E, s) === "hazir") return ver("otobus", "otobus", son ? "Beş ATM tamam. Otobüse bas, Genel Müdürlüğe git." : `Beş ATM tamam. Otobüse bas, sırada ${E.subeler[s.sube + 1].ad} var.`, ...(bekleyen.length ? [benMi(bekleyen[0]) ? "Ama önce kahveye uğra, konuşalım." : `Ama önce ${kisi(E, s, bekleyen[0])} ile konuş.`] : []));
+  if (I.yeterli(s.icat.proje)) return ver("icat_hazir", "atm0", I.dolu(s.icat.proje) >= s.icat.proje.hedef ? "İcadın bitti. ATM'ye git, örtüyü çek." : "İcadın yarıdan fazla oldu. Açabilirsin, ama biraz daha emek iyi gelir.", "Jüri sabırsız, ben de öyle.");
   const a = K.atmSirada(E, s), k = K.kartlar(E, s); if (a && s.para >= a.fiyat) return ver("atm", "atm" + s.atm[s.sube], `Paran yetiyor. ${a.ad} boş duruyor, oraya ATM kur.`, "Her ATM sen uyurken de çalışır.");
   if (k?.secenek.length && s.para >= k.fiyat) return ver("alet", "dukkan", "Dükkânda işine yarayacak bir alet var, paran da yetiyor.", "Al, yarın elin hızlansın.");
   if (L.length) return ver("kira", L[0].sahip, `Yatmadan kiraları ver. ${L[0].ad} ${yaz(L[0].borc)} Lopa.`, "Elden verirsen dost olursunuz.");
@@ -23,6 +24,7 @@ export function ogut(E, s, i = {}, b = null) {
   if (s.jeton > 0) return ver("jeton", "salon", "Bir jetonun var. Oyun salonuna git, bir el oyna.");
   const hedef = [a && [a.fiyat, `${a.ad} için ATM`], k?.secenek.length && [k.fiyat, "yeni alet"]].filter(Boolean).sort((x, y) => x[0] - y[0])[0];
   const n = K.terfiDurumu(E, s) === "alet" ? K.aletEksik(E, s) : 0; if (n) return ver("eksik" + s.sube, null, `Beş ATM tamam. Otobüse binmek için ${n} alet daha al.`, `Sıradaki alet ${yaz(k.fiyat)} Lopa. Git uyu, yarın kazanırsın.`);
+  if (I.acikMi(E, s) && !s.icat.proje && s.para >= I.malzeme(E, s)) return ver("icat", "atm0", s.icat.sayi ? "Defterin boş duruyor. Yeni bir icada başla." : "Makineye para saymaktan başka bir şey de öğret. Deftere bak.", s.icat.moda ? `Bu ara herkes ${KIME[s.icat.moda].toLocaleLowerCase("tr")} için bir şey istiyor.` : "Akşam da para getirir, biliyor musun?");
   return ver("uyku", null, hedef ? `Bugünlük bu kadar. ${yaz(Math.ceil(hedef[0] - s.para))} Lopa daha topla, ${hedef[1]} senin.` : `Burada her şey yolunda. Rekorun ${yaz(s.rekor)} Lopa, yarın kırabilirsin.`, "Git uyu, sabah erken açacaksın.");
 }
 // İlk kez karşılaştığın şeyde beklemeden seslenir

@@ -39,6 +39,9 @@ export const saatlik = E => BANKA.atmPayi * E.subeler.reduce((t, S) => t + S.atm
 export const kararlar = s => [...BOLUMLER.filter(b => b.kisi).map(b => b.soz[hal(s, b.kisi)]), ...Object.keys(KARARLAR).filter(k => s.bayrak.includes(k)).slice(-2).map(k => KARARLAR[k])];
 // Bölüm bir kişiye aitse ve ona yardım ettiysen "iyi" sahnesi oynar
 export function bolumSahnesi(s) { if (!s.banka || s.banka.sahne >= s.banka.bolum) return null; const n = s.banka.bolum, b = B[n], x = b.iyi && s.bayrak.includes("yardim_" + b.kisi) ? b.iyi : b.zarar && s.bayrak.includes("zarar_" + b.kisi) ? { ...b, satirlar: [[b.kisi, b.zarar], ...b.satirlar.slice(1)] } : b; return { ad: "bolum-" + n, baslik: b.ad, satirlar: x.satirlar, secim: x.secim, gorulunce: sahneGoruldu }; } // seçim yapıldığı an görülmüş sayılır, sayfa kapanırsa para ikinci kez gitmez
+// Veznede kim durur: önce Selim, Derya işe girdiyse kendi sahnesinden sonra o
+const DERYA = B.findIndex(b => b.kisi === "derya");
+export const veznede = s => s.banka && s.banka.sahne >= DERYA && s.bayrak.includes("yardim_derya") ? "derya" : "selim";
 const sahneGoruldu = s => { s.banka.sahne = s.banka.bolum; };
 // Baştan başlayan görülen sonları yanında götürür
 export const bastan = (yeni, eski) => Object.assign(yeni, { sonlar: [...eski?.sonlar ?? []] });

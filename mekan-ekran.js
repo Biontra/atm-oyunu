@@ -11,7 +11,7 @@ export const evindeMi = (E, s) => s.ev > 0 && E.yasam.evler[s.ev].bolge === s.su
 // is: { yer, kim, sayfa, satirlar(), dokun(i), ac(), once(devam), konus() }. sure: geçişlerin süresi, ms
 export function mekanEkranKur({ $, sahne, cal, al, bolge, gorunus, konusuyor, sozBoy = () => 0, cikti, harita, sure = { gecis: 170, cik: 420, temizle: 700, bekci: 3200 } }) {
   let hal = null, no = 0, sonBoy = 0; const bekle = ms => new Promise(r => setTimeout(r, ms)), yap = (f, ...x) => sahne.gorevYap("mekan", f, ...x);
-  const boy = () => sonBoy = konusuyor() ? sozBoy() : hal?.acildi && !$(hal.sayfa).hidden ? $(hal.sayfa).offsetHeight : 0, veri = () => ({ bolge: bolge(), yer: hal.yer === "ev" ? "emlakci" : hal.yer, kim: hal.kim, tabela: hal.tabela?.(), boyut: hal.boyut?.() ?? 0, satirlar: hal.satirlar(), panel: boy() });
+  const boy = () => sonBoy = konusuyor() ? sozBoy() : hal?.acildi && !$(hal.sayfa).hidden ? $(hal.sayfa).offsetHeight : 0, veri = () => ({ bolge: bolge(), yer: hal.yer === "ev" ? "emlakci" : hal.yer, kim: hal.kim, tabela: hal.tabela?.(), boyut: hal.boyut?.() ?? 0, misafir: hal.misafir?.() ?? null, satirlar: hal.satirlar(), panel: boy() });
   const kapat = () => { hal = null; no++; $("oyun").classList.remove("mekanda"); }, ac = () => { if (!hal || hal.acildi) return; hal.acildi = true; hal.ac(); sahne.gorevPanel(boy()); };
   async function gir(is) {
     kapat(); const n = no; hal = { ...is, acildi: false }; harita(false); $("gecis").classList.add("kapali");
@@ -30,6 +30,8 @@ export function mekanEkranKur({ $, sahne, cal, al, bolge, gorunus, konusuyor, so
     birak() { if (hal) { kapat(); temizle(); } },
     // Satır değişti: etiketler ve kıyafet yenilenir. giyili: berberde henüz ödenmemiş saç
     tazele(giyili) { if (!hal) return; yap("tazele", veri(), giyili ?? gorunus(al())); sahne.gorevPanel(boy()); },
+    // Kredi kararı: patron damgayı vurur, karşısındaki sevinir ya da boynunu büker
+    tepki(c) { if (hal) yap("tepki", c); },
     verdi(i) { if (hal) { yap("ver", i); yap("soyle", 1.3); } }, otur(v) { if (hal) yap("otur", v); },
     olay(ol) { for (const o of ol) { if (!hal) return null; if (o.tur === "ses") cal(o.ad, 0); else if (o.tur === "geldi") geldi(); else if (konusuyor() || hal.cikiyor || !hal.acildi) continue; else if (o.tur === "satir") { if (hal.satirlar()[o.i]?.yeter) hal.dokun(o.i); else cal("bos"); } else if (o.tur === "konus") { cal("dokun"); hal.konus?.(); yap("soyle", 1.8); } else if (o.tur === "cik") { cal("dokun"); cik(); } } return null; },
     kare() { if (!hal) return; const once = sonBoy; if (boy() !== once) sahne.gorevPanel(sonBoy); if (konusuyor()) yap("soyle", .3); else if (hal.acildi && !hal.cikiyor && $(hal.sayfa).hidden) cik(); },

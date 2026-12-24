@@ -1,13 +1,15 @@
 // Gişe sürprizleri: günün ortasında birkaç saniye oyunun yöntemini değiştiren olaylar. Çizim bilmez, durum düz JSON.
 // Her olay kendi süresi dolunca kapanır: başaramayan da oyununa kaldığı yerden döner.
 import { rastgele } from "./rastgele.js";
-export const SIRA = ["karanlik", "sikisma", "hapsirik", "robot"], ILK_GUN = 4;
+export const SIRA = ["karanlik", "sikisma", "hapsirik", "robot", "cekisme"], ILK_GUN = 4;
 export const AYAR = {
   bekle: 1.2, // müşteri geldikten sonra bu kadar durulur, olay kimsenin üstüne binmez
   pay: 4, // olay bitince günden en az bu kadar kalmalı
-  sure: { karanlik: 16, sikisma: 15, hapsirik: 13, robot: 17 }, // en uzun hâlleri
+  sure: { karanlik: 16, sikisma: 15, hapsirik: 13, robot: 17, cekisme: 16 }, // en uzun hâlleri
   sikisma: { vurus: .34, sizma: .1, ara: .07, soluk: 1.2 },
   hapsirik: { gidik: 5, tut: 7.5, basta: .4, dokunus: .3, bakar: [1.4, 2.2], uyari: .35, kacar: [1, 1.3], pay: .22, not: 4, sabir: 3 },
+  // Kart çekişmesi. asil: müşterinin asıldığı süre, soluk: gevşediği süre, haber: asılmadan önceki kıpırtı. cek, kac: kartın saniyede aldığı yol. ger: basılıyken gerilimin artışı (gevşekken, asılınca), bosal: bırakınca azalışı
+  cekisme: { ilk: 1.5, asil: [.9, 1.35], soluk: [1.1, 1.5], haber: .3, cek: .3, kac: .16, ger: [.1, 1.15], bosal: 1.7 },
   robot: { kapi: 1.9, vur: 11, ara: 2.6, karar: 2, T: [.56, .84] },
 };
 const N = x => typeof x === "number" && Number.isFinite(x), arasi = (d, [a, b]) => a + (b - a) * rastgele(d);
@@ -23,7 +25,7 @@ export function surprizDogrula(x) {
 // Ana oturumun ve çizimin okudukları
 export const surprizVar = d => d?.k?.ad ?? "";
 export const sikisan = d => d?.k?.ad === "sikisma" ? d.k.kaset : -1; // bu kasetten banknot alınmaz
-export const surprizMesgul = d => d?.k?.ad === "robot" || d?.k?.ad === "hapsirik"; // iki eli dolu: müşterinin sabrı beklesin
+export const surprizMesgul = d => ["robot", "hapsirik", "cekisme"].includes(d?.k?.ad); // iki eli dolu: müşterinin sabrı beklesin
 export const surprizGoz = d => d?.k?.ad === "hapsirik" ? d.k.goz : ""; // bakiyor | uyari | kirpti | baska
 export const kasetSarsinti = d => { const k = d?.k; if (k?.ad !== "sikisma") return 0; return Math.sin(k.t * 61) * (.35 + .65 * k.guc) * (k.t % 1.1 < .62 ? 1 : .25); }; // -1..1
 export const goruldu = k => k.goz === "bakiyor" && k.gozPay <= 0 || k.goz === "uyari"; // şimdi hapşırsan görür mü
@@ -48,6 +50,7 @@ function basla(d, or, o) {
   if (ad === "karanlik") Object.assign(k, { sure: 12 + rastgele(d) * 4, is: 0, asama: or.asama, yazi: "", yaziT: 0 });
   else if (ad === "sikisma") { const dolu = (or.kasa ?? [1, 1, 1, 1, 1]).map((x, i) => x > 0 ? i : -1).filter(i => i >= 0); Object.assign(k, { kaset: dolu.length ? dolu[Math.floor(rastgele(d) * dolu.length)] : 0, guc: 0, vurus: 0, son: 0 }); }
   else if (ad === "hapsirik") Object.assign(k, { guc: .12, basili: false, basT: 0, goz: "bakiyor", gozKalan: arasi(d, AYAR.hapsirik.bakar), gozPay: 0, gozNo: 0 });
+  else if (ad === "cekisme") Object.assign(k, { yer: .42, gerilim: 0, basili: false, faz: "soluk", fazKalan: AYAR.cekisme.ilk, haber: false });
   else Object.assign(k, { T: arasi(d, AYAR.robot.T), vurus: [], faz: "kapi", karar: null, kararT: 0 });
   d.gorulen++; d.once = ad; d.saat = 2; d.aday = ""; o.push({ tur: "surpriz_basladi", ad, kaset: k.kaset });
 }
@@ -86,6 +89,10 @@ export function surprizIlerle(d, dt, or) {
   } else if (k.ad === "hapsirik") {
     const A = AYAR.hapsirik; if (k.basili) k.basT += dt; if (or.musteriVar) gozIlerle(d, k, dt); else Object.assign(k, { goz: "baska", gozKalan: .3 });
     if ((k.guc += dt / (k.basili ? A.tut : A.gidik)) >= 1 || k.t >= AYAR.sure.hapsirik) { k.guc = 1; o.push({ tur: "hapsu", banknot: A.not, sabir: or.musteriVar ? A.sabir : 0 }); kapat(d, o, false, k.sube); }
+  } else if (k.ad === "cekisme") {
+    const A = AYAR.cekisme, asil = k.faz === "asil"; if ((k.fazKalan -= dt) <= 0) { k.faz = asil ? "soluk" : "asil"; k.fazKalan = arasi(d, A[k.faz]); if (!asil) o.push({ tur: "surpriz_asil" }); } k.haber = k.faz === "soluk" && k.fazKalan < A.haber;
+    if (k.basili) { k.gerilim += A.ger[asil ? 1 : 0] * dt; if (!asil) k.yer += A.cek * dt; } else { k.gerilim -= A.bosal * dt; if (asil) k.yer -= A.kac * dt; } k.gerilim = Math.max(0, Math.min(1, k.gerilim)); k.yer = Math.max(0, Math.min(1, k.yer));
+    if (k.gerilim >= 1) kapat(d, o, false, k.sube, { uctu: true }); else if (k.yer >= 1 || k.yer <= 0 || k.t >= AYAR.sure.cekisme) kapat(d, o, k.yer >= 1, k.sube);
   } else {
     const A = AYAR.robot; if (k.faz === "kapi") { if (k.t >= A.kapi) k.faz = "vur"; }
     else if (k.faz === "vur") { if (k.t - A.kapi > A.vur || k.vurus.length && k.t - k.vurus.at(-1) > A.ara) hukum(d, o); }
@@ -94,7 +101,7 @@ export function surprizIlerle(d, dt, or) {
   return o;
 }
 
-// girdi: { tur: "vur" } | { tur: "ov" } (kaset) · { tur: "bas" } | { tur: "birak" } (burun) · { tur: "bip" } (makine testi)
+// girdi: { tur: "vur" } | { tur: "ov" } (kaset) · { tur: "bas" } | { tur: "birak" } (burun, kart çekişmesi) · { tur: "bip" } (makine testi)
 export function surprizGirdi(d, girdi) {
   const o = [], k = d.k, g = girdi?.tur; if (!k) return o;
   if (k.ad === "sikisma" && (g === "vur" || g === "ov")) {
@@ -103,6 +110,8 @@ export function surprizGirdi(d, girdi) {
   } else if (k.ad === "hapsirik") {
     if (g === "bas" && !k.basili) { k.basili = true; k.basT = 0; k.guc = Math.min(k.guc, AYAR.hapsirik.basta); o.push({ tur: "surpriz_bas" }); }
     else if (g === "birak" && k.basili) { k.basili = false; if (k.basT >= AYAR.hapsirik.dokunus) hapsir(d, o); } // yanlışlıkla değip çekmek sayılmaz
+  } else if (k.ad === "cekisme" && (g === "bas" || g === "birak")) {
+    if (k.basili === (g === "bas")) return o; k.basili = g === "bas"; if (k.basili) o.push({ tur: "surpriz_cek" });
   } else if (k.ad === "robot" && g === "bip" && k.faz === "vur") {
     if (k.vurus.length && k.t - k.vurus.at(-1) < .07) return o; k.vurus.push(k.t); o.push({ tur: "surpriz_bip", n: k.vurus.length }); if (k.vurus.length === 4) hukum(d, o);
   }

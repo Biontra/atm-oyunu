@@ -51,3 +51,6 @@
 .s-bip.basik{transform:translateY(9px);box-shadow:0 2px 0 #14502f,0 2px 0 9px #171d1f,0 0 0 9px #c98f3c,0 -2px 0 10px #f0c777,0 12px 22px 6px #000a}.s-bip.kapali{filter:saturate(.35) brightness(.72)}
 .surpriz [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.s-sars,.s-sarsAz,.s-elim{animation:none}}
+.s-kapak.yuva{border-radius:12px;overflow:hidden;box-shadow:0 0 0 5px #171d1f,0 0 0 11px #c98f3c,0 0 0 14px #171d1f,0 18px 34px #000b}
+.s-cek{font-size:46px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.s-cek::before{content:"";position:absolute;inset:-27px;border-radius:50%;background:conic-gradient(#ffc24a calc(var(--g,0)*360deg),#10171acc 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 13px),#000 calc(100% - 12px));mask:radial-gradient(closest-side,#0000 calc(100% - 13px),#000 calc(100% - 12px))}
+.s-cek.dolu::before{background:conic-gradient(#ff5a3c calc(var(--g,0)*360deg),#10171acc 0)}.s-cek.birak{text-shadow:0 3px 0 #6d1c10;background:radial-gradient(circle at 50% 24%,#ffc4ae 0,#f07a55 24%,#d0452a 62%,#a03018);box-shadow:0 11px 0 #6d1c10,0 11px 0 9px #171d1f,0 0 0 9px #c98f3c,0 -2px 0 10px #f0c777,0 25px 30px 6px #000a}

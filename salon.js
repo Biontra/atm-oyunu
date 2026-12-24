@@ -37,7 +37,7 @@ export function salonKur(r, M) {
     return birles(g, true);
   }
   function yagmurKur() {
-    const s = isikli("#6f4350"), cam = new T.PerspectiveCamera(38, 1, .1, 60), sabit = new T.Group(); s.add(sabit); sabit.add(koy(kutu(16, 14, .3, M("#8a5563"), .02), 0, 5, -2.2), koy(kutu(16, .4, 8, M("#7a4a2b"), .02), 0, -.2, 0)); for (let x = -7; x <= 7; x += 1) sabit.add(koy(kutu(.05, 14, .06, M("#76434f"), .01), x, 5, -2.03)); sabit.add(koy(kutu(16, .5, .12, M("#5c2f3a"), .03), 0, .25, -2));
+    const s = isikli("#2f4f5c"), cam = new T.PerspectiveCamera(38, 1, .1, 60), sabit = new T.Group(); s.add(sabit); sabit.add(koy(kutu(16, 14, .3, M("#4f7d8c"), .02), 0, 5, -2.2), koy(kutu(16, .4, 8, M("#7a4a2b"), .02), 0, -.2, 0)); for (let x = -7; x <= 7; x += 1) sabit.add(koy(kutu(.05, 14, .06, M("#416a78"), .01), x, 5, -2.03)); sabit.add(koy(kutu(16, .5, .12, M("#2b4a57"), .03), 0, .25, -2));
     const pr = M("#d9a04a", { metalness: .45, roughness: .35 }); sabit.add(koy(silindir(.42, .42, 14, pr, 28), 0, 7.75, -1.1, 0, 0, PI / 2)); for (const x of [-3.2, -1.35, 1.35, 3.2]) sabit.add(koy(silindir(.53, .53, .26, pr, 28), x, 7.75, -1.1, 0, 0, PI / 2)); sabit.add(koy(kutu(1.3, .22, .4, M("#1d1214"), .08), 0, 7.42, -.86, .4, 0, .08)); for (const [x, a] of [[-.62, .5], [.6, -.6], [.1, .2]]) sabit.add(koy(sekil(new T.ConeGeometry(.13, .5, 4), pr), x, 7.28, -.72, .6, 0, a + PI));
     for (const [x, h, c] of [[-3.1, 1.1, "#4f7f74"], [3.0, 1.4, "#31577a"], [-3.6, .7, "#c98f3c"]]) sabit.add(koy(kutu(1.0, h, .8, M(c), .05), x, h / 2, -1.3));
     birles(sabit, true); s.add(golgesiz(duvarEsyasi()));

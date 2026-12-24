@@ -22,6 +22,11 @@ const RESIM = {
     const yuz = ayri(G(kr(.68, TEN[0], 0, .02, -.1, 1, .95, .5, 22), [-1, 1].map(k => [kb(.24, .05, .04, "#3a2a1c", k * .28, .26, .24, 0, 0, k * .3), kr(.07, "#e58f7a", k * .4, -.12, .2, 1.4, 1, .4)]), kr(.12, "#7a2f2a", 0, -.42, .16, 1.2, 1, .4))), burun = ayri(G(kr(.23, "#e3a07c", 0, 0, 0, 1, 1, .9, 18), [-1, 1].map(k => kr(.055, "#7a3f2c", k * .09, -.13, .15, 1, .7, .6)))), tuy = ayri(G(kr(.1, "#fbf3e2", 0, .3, 0, 1, 3, .35), kr(.06, "#8fd0ff", 0, .5, .03, 1, 2, .35), sl(.014, .014, .6, "#d9a04a", 0, 0, .02)));
     return { g: [yuz, burun, tuy], oyna(t) { const u = t % 2.2 / 2.2, sis = u < .8 ? u / .8 : 0, pat = u > .8 ? Math.sin((u - .8) * 5 * Math.PI) : 0; burun.position.set(Math.sin(t * 30) * .012 * sis, -.06, .34 + pat * .3); burun.scale.setScalar(1 + sis * .32); tuy.position.set(.34 + Math.sin(t * 9) * .08 + pat * .5, -.3, .5); tuy.rotation.z = .75 + Math.sin(t * 9) * .2; yuz.rotation.x = -sis * .16 + pat * .35; } };
   },
+  // Dev bir kart, ucuna asılmış minicik adam
+  cekisme({ kb, yk, sl, kr, G, ayri }) {
+    const kart = ayri(G(yk(1.0, .62, .05, "#c4473a", 0, .2, .1, .05), kb(1.0, .12, .06, "#26323a", 0, .36, .1), kb(.18, .14, .06, "!#f0c777", -.28, .12, .11), kb(.36, .05, .06, "#fbf3e2", .2, .04, .11))), adam = ayri(G([-1, 1].map(k => sl(.03, .03, .3, "#fbf3e2", k * .09, .1, 0)), sl(.1, .13, .26, "#8c3b46", 0, -.16, 0), kr(.12, TEN[0], 0, .06, .06), kr(.13, "#2f9e6a", 0, .11, .03, 1, .8, 1), [-1, 1].map(k => sl(.035, .035, .2, "#4a4038", k * .06, -.38, 0))));
+    return { g: [kart, adam], oyna(t) { const u = Math.sin(t * 2.4); kart.position.set(u * .1, .12, 0); kart.rotation.z = u * .12; adam.position.set(u * .16, -.34, .2); adam.rotation.z = -u * .5; } };
+  },
   // Işıklı gözlü makine kafası
   robot({ kb, yk, sl, kr, G, ayri }) {
     const kafa = ayri(G(yk(.98, .72, .5, "#7d98a3", 0, -.1, 0, .1), kb(.78, .3, .02, "#0d1012", 0, .02, .26), [-1, 1].map(k => [kr(.1, "*#8ff0b0", k * .2, .02, .28, 1, 1, .3), sl(.1, .1, .12, "!#9aa3a6", k * .54, -.08, 0, 0, 0, Math.PI / 2)]), [-1, 0, 1].map(k => kb(.13, .06, .02, "#0d1012", k * .17, -.3, .26)), sl(.025, .025, .26, "!#9aa3a6", 0, .38, 0))), top = ayri(G(kr(.09, "*#ff7a5c")));

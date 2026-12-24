@@ -52,7 +52,7 @@ export async function oyna({ sn = 40, hiz = .5, cep = .15 } = {}) {
     }
     if (s.evre !== "gun") { await w(100); continue; }
     if (acik("oto") && !!s.oto !== (s.gun % 3 === 0)) $("oto").click(); // her üç günde bir işi OTO'ya bırakır
-    const sk = s.surpriz.k; if (sk) { const g = t => isle(K.surprizGirdi(E, s, { tur: t })); if (window.surprizAd !== sk.ad) { window.surprizAd = sk.ad; iz(["surpriz", sk.ad, s.gun]); } if (sk.ad === "sikisma") g("vur"); else if (sk.ad === "hapsirik") { const goz = surprizGoz(s.surpriz); if (!sk.basili && goz === "bakiyor") g("bas"); else if (sk.basili && goz !== "bakiyor" && goz !== "uyari") g("birak"); } else if (sk.ad === "robot" && sk.faz === "vur") g("bip"); } else window.surprizAd = "";
+    const sk = s.surpriz.k; if (sk) { const g = t => isle(K.surprizGirdi(E, s, { tur: t })); if (window.surprizAd !== sk.ad) { window.surprizAd = sk.ad; iz(["surpriz", sk.ad, s.gun]); } if (sk.ad === "sikisma") g("vur"); else if (sk.ad === "cekisme") { const bas = sk.faz === "soluk" && !sk.haber; if (bas !== sk.basili) g(bas ? "bas" : "birak"); } else if (sk.ad === "hapsirik") { const goz = surprizGoz(s.surpriz); if (!sk.basili && goz === "bakiyor") g("bas"); else if (sk.basili && goz !== "bakiyor" && goz !== "uyari") g("birak"); } else if (sk.ad === "robot" && sk.faz === "vur") g("bip"); } else window.surprizAd = "";
     const m = s.kuyruk[0];
     if (m && !(K.otoYapar(E, s, m) && !m.benim) && s.asama === "hazir" && !s.ikmal && !s.makine) {
       const kusur = m.evrak?.satirlar.findIndex(x => x.sorun) ?? -1;

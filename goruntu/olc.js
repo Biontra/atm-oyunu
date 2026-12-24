@@ -1,0 +1,10 @@
+// Modelin cevaplarını elle yazılmış doğrularla karşılaştırır: node goruntu/olc.js [--ayrinti]
+import { readFileSync } from "node:fs"; const oku = f => JSON.parse(readFileSync(new URL(f, import.meta.url))), D = oku("./dogru.json"), ayr = process.argv.includes("--ayrinti");
+const M = Object.fromEntries(["market", "yayinci", "cay"].flatMap(o => oku(`./sonuc/${o}.json`).kareler.map(k => [o + "/" + k.dosya.replace(".jpg", ""), k]))), P = { hud: 0, dugme: 0, ana: 0, yazi: 0 }, oyun = {}, sapma = []; let hepsi = 0;
+for (const d of D) {
+  const m = M[d.kare]; if (!m) { console.log("eksik kare:", d.kare); continue; } const h = new Set(m.hud), s = m.dugme_sayisi, [a, b] = d.dugme;
+  const r = { hud: d.hud.every(x => h.has(x)) && [...h].every(x => d.hud.includes(x) || d.hud_olur.includes(x)), dugme: s >= a && s <= b, ana: d.ana.includes(m.ana_dugme.yer), yazi: d.yazi.includes(m.yazi) };
+  sapma.push(s < a ? s - a : s > b ? s - b : 0); const o = oyun[d.kare.split("/")[0]] ??= { hud: 0, dugme: 0, ana: 0, yazi: 0, n: 0 }; o.n++; for (const k in P) if (r[k]) { P[k]++; o[k]++; } if (Object.values(r).every(Boolean)) hepsi++;
+  if (ayr) for (const k in r) if (!r[k]) console.log(d.kare.padEnd(12), k.padEnd(6), "model:", k === "hud" ? `fazla [${[...h].filter(x => !d.hud.includes(x) && !d.hud_olur.includes(x))}] eksik [${d.hud.filter(x => !h.has(x))}]` : k === "dugme" ? `${s} (${m.dugmeler.map(x => x.ad).join(", ")})` : k === "ana" ? m.ana_dugme.yer + " " + m.ana_dugme.ad : `${m.yazi} (${m.kelime_sayisi})`, "| doğrusu:", k === "hud" ? "" : k === "dugme" ? d.dugme.join("-") : k === "ana" ? d.ana.join(" / ") : d.yazi.join(" / "));
+}
+const n = D.length, y = x => `${x}/${n} (%${Math.round(100 * x / n)})`; console.log(`\nHUD öğeleri ${y(P.hud)} | düğme sayısı ${y(P.dugme)} | ana düğmenin yeri ${y(P.ana)} | yazı yoğunluğu ${y(P.yazi)} | dördü birden ${y(hepsi)}`); console.log("dört sorunun ortalaması %" + Math.round(100 * (P.hud + P.dugme + P.ana + P.yazi) / (4 * n)), "| düğme sayısında ortalama sapma", (sapma.reduce((t, x) => t + Math.abs(x), 0) / n).toFixed(1)); console.table(oyun);

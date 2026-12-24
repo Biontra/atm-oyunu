@@ -1,4 +1,4 @@
-# ATM'nin İçindeki Adam (çalışma adı)
+# ATM'nin İçindeki Adam
 
 > Kısa molada telefonunda oynayan biri için, dışarıdan kullanılan ATM simülatörleri yerine, makinenin içinde banknotu elle denkleştirme sayesinde "tam tutturdum" hissi veren oyun.
 
@@ -73,6 +73,27 @@ Sokağa basınca adam ATM'den çıkar ve oraya yürür. İnsanlar laf atar, arab
 
 Üçü de kolay başlar. İyi oynadıkça seviye artar, takılırsan düşer; yani zorluk oyuncuya göredir. Jetonsuz oynamak serbest, ama yalnız rekor yazılır. Salon gişeden daha çok kazandırmasın diye ödüller küçük.
 
+## İcat: makineye gizlice insan işi takmak
+
+Oyunun en özgün parçası. Akşam bir fikir (Çay, Fal, Şarkı...) ve kime yapacağını seçer, altı parça emeği el işi, söz ve tamir arasında bölersin. Ertesi gün gişedeki her doğru işlem icada emek katar, her hata bir pürüz bırakır. Akşam dört komşu tek tek puan tabelası kaldırır.
+
+- **Gizli kural yok.** Dört puanın dördünün de tek nedeni var ve ekranda yazar: kime yaptın, emeği doğru işe mi verdin, ne kadar uğraştın, pürüz kaldı mı.
+- **Denediğin deftere geçer.** "Çay + Yaşlılar: iyi gider" yazar, ezberlemek gerekmez.
+- **Sonucu günlerce sürer.** Tutan icat meraklı getirir ve beş akşam azalarak kazandırır. Aynı fikri tekrarlarsan komşular "bunu görmüştük" der.
+
+Kararın sonradan puana dönüşmesi fikrini Game Dev Tycoon'un oynanış videolarını izleyerek aldık. Bizde fark: puanı gişedeki el işin belirliyor.
+
+## Gişeyi bozan anlar
+
+| Ne | Nasıl |
+|---|---|
+| **Sürprizler** | Kart çekişmesi, elektrik kesintisi, sıkışan kaset, hapşırık tutma, "makine misin" sınavı. İlki 2. günde |
+| **Sabah kararı** | Gazeteci, komşunun kopyası, ruhsat gibi olaylar. Seçtiğinin sonucu günler sonra döner |
+| **Söz** | Esnaf "yarın hepsi yirmilik olsun" der. Ertesi gün tekrar söylemez, hatırlarsan bahşiş ve dostluk var, unutana ceza yok |
+| **Fişe not** | Üzgün müşterinin fişine bir cümle yazarsın. Akşam sokakta o kişiyle karşılaşırsın, sen olduğunu bilmez |
+| **Dekont** | Kedi. Kasetin üstüne yatar, okşayınca kalkar |
+| **Hava** | Yağmurda ve sıcakta müşterinin sayısı, kıyafeti ve isteği değişir |
+
 ## Hikâye
 
 Herkes ATM'yi yapay zekâ sanıyor. İçinde insan var, onu da ilan "veznedar" diye işe almış. Beş bölgenin beş ayrı hikâyesi ve beş ayrı gündüz işi var:
@@ -85,7 +106,7 @@ Herkes ATM'yi yapay zekâ sanıyor. İçinde insan var, onu da ilan "veznedar" d
 | Havalimanı | Döviz, yutulan kart: kimliğe bak, doğru kartı sahibine ver, çalıntıyı parçala |
 | Köy | Kumbara: tepsiden düğmeyi, kapağı ayıkla, bozukluğu say, kâğıt parayla öde |
 
-Seçimler üç sayaçta birikir: seni sevenler, sırrını bilenler, kirli işler. Müdür olunca kendi bankanı açarsın. Kredi masasına oturursun, bölümler gerçek saatle açılır, 48. saatte levhanın altına ne yazılacağını seçersin: dört son.
+Seçimler üç sayaçta birikir: seni sevenler, sırrını bilenler, kirli işler. Müdür olunca kendi bankanı açarsın. Kredi masasına oturursun, bölümler gerçek saatle açılır, 48. saatte levhanın altına ne yazılacağını seçersin: dört son. Bankanı dört aşamada büyütürsün (tabela, yan kanat, saat kulesi, genel merkez); haritadaki bina da değişir.
 
 ## Paranı neye harcarsın
 
@@ -94,6 +115,7 @@ Seçimler üç sayaçta birikir: seni sevenler, sırrını bilenler, kirli işle
 | **Yeni ATM** | Her gün gelir getirir, beşi bitince bölge biter | Evet |
 | **ATM'yi geliştir** | Her bölgede 5-6 basamak, çoğunda iki karttan birini seçersin. Sonraki bölge için en az dördü şart. Biri hep stajyer | O bölgede |
 | **Gardırop** | 15 eşya: şapka, gözlük, kıyafet, ayakkabı ve yanındaki (radyo, kitap, kedi). Üç ayrı mağazada satılır, altı özelliğe puan verir | Evet |
+| **Kendi bankan** | Dört büyüme aşaması, 2.500 - 24.000 Lopa. Her akşam 60 - 650 Lopa getirir. Oyunun sonunda biriken para buraya gider | Evet |
 | **Altın rafı** | Çanta sigortası, reklamsız. Oyunda kazanılan altınla | Evet |
 
 | Özellik | Ne işe yarar |
@@ -157,14 +179,14 @@ Evler 180, 650, 1600 ve 4200 Lopa. Üç akşam üst üste hiçbir şeye parası 
 
 | Oyuncu | İlk satın alma | 3. yükseltme | Mahalle biter | Meydan | Sahil | Havalimanı | Köy, müdür olur |
 |---|---|---|---|---|---|---|---|
-| Hiç dokunmayan | 1,7 dk | 7,7 dk | 21 dk | 47 dk | 84 dk | 133 dk | **175 dk** |
-| OTO'ya bırakan | 1,2 dk | 3,3 dk | 8 dk | 20 dk | 39 dk | 66 dk | **98 dk** |
-| Makul oynayan | 1,2 dk | 3,3 dk | 8 dk | 17 dk | 35 dk | 60 dk | **89 dk** |
-| Optimum oynayan | 1,1 dk | 1,1 dk | 6 dk | 12 dk | 26 dk | 44 dk | **69 dk** |
+| Hiç dokunmayan | 3,1 dk | 8,7 dk | 22 dk | 47 dk | 86 dk | 139 dk | **184 dk** |
+| OTO'ya bırakan | 1,3 dk | 3,3 dk | 9 dk | 19 dk | 38 dk | 58 dk | **84 dk** |
+| Makul oynayan | 1,3 dk | 3,3 dk | 8 dk | 17 dk | 33 dk | 54 dk | **79 dk** |
+| Optimum oynayan | 1,1 dk | 1,1 dk | 5 dk | 12 dk | 26 dk | 40 dk | **60 dk** |
 
-Hiç dokunmayan bile takılıp kalmıyor, hiçbir yol iki dakikada bitmiyor. "Hiç dokunmayan" ilk dersteki üç müşteriye bakar, sonra gişeye elini sürmez, yalnız akşam alışverişini yapar. "OTO'ya bırakan" makinenin bilmediği işleri kendi yapar.
+Sıra olması gerektiği gibi: emek veren önce varıyor. Hiç dokunmayan bile takılıp kalmıyor, hiçbir yol iki dakikada bitmiyor. **Zayıf yer:** Elle oynayan ilk on günde OTO'ya bırakandan günde yüzde 27 fazla kazanıyor (364 ve 286 Lopa), ama bitişte ara yalnız 5 dakika. OTO'nun payını 0,3'ten 0,2'ye, icada kattığı emeği yarımdan çeyreğe indirmeyi ayrı ayrı denedik (16'şar oyun): bitiş en çok 2-3 dakika oynadı, ölçümün kendi oynaması kadar. Bu yüzden sayılara dokunmadık. "Hiç dokunmayan" ilk dersteki üç müşteriye bakar, sonra gişeye elini sürmez, yalnız akşam alışverişini yapar. "OTO'ya bırakan" makinenin bilmediği işleri kendi yapar.
 
-[strateji.js](../araclar/strateji.js) ile 24'er oyunun ortancası, oyunun gerçek kurallarıyla. Yalnız gişe, yol ve kısa akşam duraklamaları sayılır: gece işi, konuşma, mini oyun, ev ve gezme dahil değil. **Oyuncunun okuma ve dokunma hızı varsayım, gerçek oyuncuyla ölçülmedi.** Ardından kendi bankasının dokuz bölümü gerçek saatle 32-48 saate yayılır.
+[strateji.js](../araclar/strateji.js) ile 24'er oyunun ortancası, oyunun gerçek kurallarıyla. Yalnız gişe, yol, icat ve kısa akşam duraklamaları sayılır: gece işi, konuşma, mini oyun, ev ve gezme dahil değil. Bu bölge sürelerine bankanı büyütmek girmez, o Köy'den sonra. **Oyuncunun okuma ve dokunma hızı varsayım, gerçek oyuncuyla ölçülmedi.** Ardından kendi bankasının dokuz bölümü gerçek saatle 32-48 saate yayılır.
 
 ### Önce ve sonra
 
@@ -175,7 +197,8 @@ Hiç dokunmayan bile takılıp kalmıyor, hiçbir yol iki dakikada bitmiyor. "Hi
 | Araçlar çok kolay alınıyordu | İlk akşam 6 alışveriş | İlk akşam 3 alışveriş, araç fiyatları iki üç kat |
 | Makineler oyuncunun önüne atlıyordu | Dedektör alınca sahte zulaya atılamıyordu | OTO kapalıyken karışmaz, açınca hepsini yapar |
 | Hiç oynamamak oynamak kadar kazandırıyordu | 3. gün 223 ve 273 Lopa | 213 ve 282 Lopa |
-| OTO'ya bırakmak oynamaktan hızlıydı | Beş bölge OTO ile 88 dk, makul oynayarak 89 dk | 98 ve 89 dk. Nedeni bir kural hatasıydı: makinenin yaptığı iş tam prim alıyordu. [Denge ajanı](../ajan/README.md) ölçerken çıktı |
+| OTO'ya bırakmak oynamaktan hızlıydı | Beş bölge OTO ile 88 dk, makul oynayarak 89 dk | Düzeltince 98 ve 89 dk, son sürümde 84 ve 79 dk. Nedeni bir kural hatasıydı: makinenin yaptığı iş tam prim alıyordu. [Denge ajanı](../ajan/README.md) ölçerken çıktı |
+| Oyunun sonunda para işe yaramıyordu | Robot oyuncu 96. günde 113 bin Lopa ile geziyordu | Kendi bankasını büyütmek 44.500 Lopa istiyor, karşılığını her akşam veriyor |
 | Kıyafete para harcamak zarardı | Hızına harcayan ortalama 14,2 dk, harcamayan 12,9 dk | 12,8 ve 12,9 dk |
 | Çocuklar gelince oyun uzadı | Makul oyuncu 14,1 dk | 12,9 dk (daha seyrek geliyorlar, göndermenin ödülü 2 yerine 6 Lopa) |
 | Büyüteç her yeni parada yüzün üstünde açılıyordu | Her parada yeniden sürüklemek gerekiyordu | Köşede bekliyor, küçük yazıda bırakılırsa sıradaki parada da orada kalıyor. Sahteye oyuncu karar veriyor |

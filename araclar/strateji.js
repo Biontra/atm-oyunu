@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs"; import { fileURLToPath } from "node:url"
 import { oyna, OYUNCU } from "./hesap.js";
 const SAAT = 3600;
 export const STRATEJI = {
-  "Hiç dokunmayan": { ...OYUNCU["dersten sonra bakmayan"], enCok: 3 * SAAT }, // ilk derste üç müşteriye bakar, sonra ekrana dokunmaz; akşam alışverişi yapar
+  "Hiç dokunmayan": { ...OYUNCU["dersten sonra bakmayan"], enCok: 5 * SAAT }, // ilk derste üç müşteriye bakar, sonra ekrana dokunmaz; akşam alışverişi yapar
   "OTO'ya bırakan": OYUNCU["hiç oynamayan, OTO açık"], // çalışanı ve makineleri alır, gişeyi onlara bırakır
   "Makul oynayan": OYUNCU.makul,
   "Optimum oynayan": OYUNCU.usta,

@@ -15,7 +15,7 @@ export const FIKIRLER = {
   foto: F("Fotoğraf", "Fotoğraf çeken ATM", 3, [1, 1, 4], { yolcu: 3, ogrenci: 2, cocuk: 1, yasli: 1, esnaf: 0 }, "Körüğüyle flaşıyla neredeyse hepsi tamir.", "Tatilin en güzel fotoğrafı ATM'den çıktı.", "Gözüm kapalı çıkmış. Bunu vitrine koyamam.", ["Gülümse, çekiyorum", "Bir tane de yandan"]),
   hava: F("Hava durumu", "Havayı bilen ATM", 3, [2, 1, 3], { yolcu: 3, esnaf: 2, yasli: 2, cocuk: 1, ogrenci: 0 }, "Rüzgâr gülü dönsün, horoz güzel dursun. Kısa konuşsun.", "\"Şemsiyeni al\" dedi, iyi ki almışım.", "Havaya pencereden de bakıyorum.", ["Şemsiyeni yanına al", "Öğleden sonra güneş var"]),
   atki: F("Atkı", "Atkı ören ATM", 4, [5, 0, 1], { cocuk: 3, yasli: 2, yolcu: 2, esnaf: 1, ogrenci: 0 }, "Örgü el işi, şişleri dönsün yeter.", "Atkım kırmızı! Boynum hiç üşümüyor.", "Annem de örüyor, dolap atkı doldu.", ["Bir ilmek daha, bitiyor", "Boynunu sıcak tut"]),
-  dert: F("Dert dinleme", "Dert dinleyen ATM", 4, [1, 5, 0], { yasli: 3, esnaf: 2, ogrenci: 2, yolcu: 1, cocuk: 0 }, "Bütün iş sözde, doğrusunu bulacaksın.", "Kaç yıldır kimse beni bu kadar dinlemedi.", "Benim derdim yok ki. Oyun yok mu?", ["Anlat, dinliyorum", "Geçer. Yarın yine gel"]),
+  dert: F("Dert dinleme", "Dert dinleyen ATM", 4, [1, 5, 0], { yasli: 3, esnaf: 2, ogrenci: 2, yolcu: 1, cocuk: 0 }, "Bütün iş doğru sözü bulmakta.", "Kaç yıldır kimse beni bu kadar dinlemedi.", "Benim derdim yok ki. Oyun yok mu?", ["Anlat, dinliyorum", "Geçer. Yarın yine gel"]),
 };
 // Havaya göre o gün çok tutan ve tutmayan icatlar. Akşam deftere yarının havası yazılır
 export const HAVADA = {

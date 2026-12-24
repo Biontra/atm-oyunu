@@ -73,12 +73,12 @@ export const GORUNUS = {
 // Karar bayrağı "yardim_kişi" ya da "zarar_kişi". soz: "Şimdiye kadar" sayfasındaki tek cümle; baris: önce zarar verip kendi bankanda gönlünü aldıysan, yok: karar vermeden geçtiysen
 export const TEMEL = "Banka \"makinelerimiz yapay zekâ\" diyor. İçlerinde insan var, biri de sensin.";
 export const BOLUMLER = [
-  { ad: "Kutudaki adam", bolge: "mahalle", kisi: "cayci", soz: { yardim: "Hasan'ın listesini vermedin, eski borçlar silindi gitti.", zarar: "Listeyi verdin, banka kapı kapı borç topladı.", baris: "Hasan'ın listesini verdin, sonra gönlünü aldın.", yok: "Hasan'ın listesini istediler, cevap vermeden gittin." } },
-  { ad: "Kuledeki saatçi", bolge: "meydan", kisi: "saatci", soz: { yardim: "\"Saat doğru\" yazdın, Vahit kulede kaldı.", zarar: "\"Geri kalıyor\" yazdın, Vahit'i kuleden indirdiler.", baris: "Vahit'i kuleden ettin, sonra gönlünü aldın.", yok: "Vahit'i kuleden indireceklerdi, cevap vermeden gittin." } },
+  { ad: "Kutudaki adam", bolge: "mahalle", kisi: "cayci", soz: { yardim: "Hasan'ın listesini vermedin, eski borçlar silindi gitti.", zarar: "Hasan'ın listesini verdin, banka kapı kapı borç topladı.", baris: "Hasan'ın listesini verdin, sonra gönlünü aldın.", yok: "Hasan'ın listesini istediler, cevap vermeden gittin." } },
+  { ad: "Kuledeki saatçi", bolge: "meydan", kisi: "saatci", soz: { yardim: "\"Saat doğru\" yazdın, Vahit kulede kaldı.", zarar: "\"Geri kalıyor\" yazdın, Vahit'i kuleden indirdiler.", baris: "Vahit'i işinden ettin, sonra gönlünü aldın.", yok: "Vahit'i kuleden indireceklerdi, cevap vermeden gittin." } },
   { ad: "Makinenin sesi", bolge: "sahil", kisi: "derya", soz: { yardim: "Derya'nın sesini vermedin, işinde kaldı.", zarar: "Derya'nın sesini yolladın, işten çıkardılar.", baris: "Derya'nın sesini yolladın, sonra gönlünü aldın.", yok: "Derya'nın sesini istediler, cevap vermeden gittin." } },
   { ad: "Uyumayan pilot", bolge: "hava", kisi: "riza", soz: { yardim: "Pilot Rıza'ya otel parası verdin, sonunda uyudu.", zarar: "Rıza'ya otel parası vermedin, uçağı yanlış şehre indirdi.", baris: "Rıza'yı uykusuz uçurdun, sonra yatak aldın.", yok: "Pilot Rıza uykusuzdu, cevap vermeden gittin." }, ek: "Banka da gerçek yapay zekâ alacağını duyurdu." },
   { ad: "Annemin köyü", bolge: "koy", kisi: "anne", soz: { yardim: "Yalan raporu yazmadın, köy şubesi açık kaldı.", zarar: "Yalan rapor yazdın, köy şubesi kapandı.", baris: "Köy şubesini kapattırdın, sonra köyden özür diledin.", yok: "Köy şubesi raporuna cevap vermeden gittin." } },
-  { ad: "Faksları yazan", soz: "Faksları Genel Müdür yazıyormuş. Kovuldunuz, köy şubesi sana kaldı." },
+  { ad: "Faksları yazan", soz: "Faksları Genel Müdür yazıyormuş. Banka satıldı, kovuldunuz, köy şubesi sana kaldı." },
   { ad: "Kapağı olmayan banka", soz: "Köy'de kapaksız bankanı açtın." },
 ];
 // kapi varsa o binada ünlem durur, yoksa kendiliğinden açılır. "sabah": yeni yere varınca genelgeden önce. Harita sahneleri buradaki sırayla, akşam başına bir tane gelir
@@ -87,30 +87,30 @@ const KARAR = (kim, ...x) => ({ sonra: x, yok: ["yardim_" + kim, "zarar_" + kim]
 export const SAHNELER = [
   // 1. Kutudaki adam: Çaycı Hasan
   SN("ilk", "mahalle", "acilis", {}, [["faks", "Müşteri tutarı yazar, parayı sen ver. Sesin duyulmasın. Öksürük dâhil."], ["sen", "Anlaşıldı. Yani, bip."]]),
-  SN("cayci", "mahalle", "harita", {}, [["cayci", "Ben Hasan, çaycı. O taburede on bir yıl oturdum evladım."], ["cayci", "Sokağa beş ATM istiyorlar, paran oldukça kur."]], { etki: { sir: 1 } }),
-  SN("m_karar", "mahalle", "harita", { atm: 2, ...KARAR("cayci", "cayci") }, [["faks", "Hasan'ın sildiği borçların listesini bul, yolla."], ["cayci", "Sildim diye kovdular beni, yollarsan kapılara dayanırlar."]], { kapi: "kahve", secim: [
-    { yazi: "Listeyi yolla (+60)", satirlar: [["cayci", "Bakkal Nuri'nin yüzüne nasıl bakacağım şimdi?"]], etki: { para: 60, kir: 1, bayrak: "zarar_cayci" } },
+  SN("cayci", "mahalle", "harita", {}, [["cayci", "Ben Hasan, çaycı. Senden önce o ATM'de on bir yıl ben oturdum."], ["cayci", "Banka sokağa beş ATM istiyor, her birine bir adam. Paran oldukça kur."]], { etki: { sir: 1 } }),
+  SN("m_karar", "mahalle", "harita", { atm: 2, ...KARAR("cayci", "cayci") }, [["faks", "Hasan'ın sildiği borçların listesini bul, yolla."], ["cayci", "Komşuların borcunu sildim, kovdular. Yollarsan kapılarına dayanırlar."]], { kapi: "kahve", secim: [
+    { yazi: "Listeyi yolla (+60)", satirlar: [["cayci", "Bakkal Nuri de o listede. Yüzüne nasıl bakacağım şimdi?"]], etki: { para: 60, kir: 1, bayrak: "zarar_cayci" } },
     { yazi: "\"Liste yok\" yaz", satirlar: [["faks", "Liste yoksa alacak da yok."], ["cayci", "Hay yaşa evladım! Çaylar benden."]], etki: { hatir: 1, bayrak: "yardim_cayci", dost: { cayci: 2 } } }] }),
-  SN("m_sonuc_a", "mahalle", "harita", { atm: 3, sonra: ["cayci"], bayrak: ["zarar_cayci"] }, [["cayci", "Kapı kapı dolaşıp borçları topladılar."], ["cayci", "Herkes benden biliyor, bugün iki çay sattım!"]], { kapi: "kahve" }),
+  SN("m_sonuc_a", "mahalle", "harita", { atm: 3, sonra: ["cayci"], bayrak: ["zarar_cayci"] }, [["cayci", "Kapı kapı dolaşıp borçları topladılar."], ["cayci", "Herkes benden biliyor, bugün topu topu iki çay sattım."]], { kapi: "kahve" }),
   SN("m_sonuc_b", "mahalle", "harita", { atm: 3, sonra: ["cayci"], bayrak: ["yardim_cayci"] }, [["cayci", "Listeyi bulamadılar, çay da vermedim."], ["cayci", "Sana var ama. Otur, soğumasın."]], { kapi: "kahve" }),
   SN("m_veda", "mahalle", "harita", { atm: 5, acik: 0, sonra: ["cayci"], yok: ["zarar_cayci"] }, [["cayci", "Beş ATM tamam, sırada Meydan var."], ["cayci", "Saat kulesinde Vahit var, dört çay borcunu hatırlat."]], { kapi: "kahve" }),
   SN("m_veda_z", "mahalle", "harita", { atm: 5, acik: 0, sonra: ["cayci"], bayrak: ["zarar_cayci"] }, [["cayci", "Beş ATM'yi kurmuşsun, Meydan'a gidiyormuşsun."], ["cayci", "Saat kulesinde Vahit var, onu yakma bari."]], { kapi: "kahve" }),
 
   // 2. Kuledeki saatçi: Vahit
-  SN("d_varis", "meydan", "sabah", { subeGun: 1, acik: 1 }, [["faks", "Buraya da beş ATM. Saat kulesi otomatik."], ["sen", "Tabii. Ben de yapay zekâyım."]]),
-  SN("d_vahit", "meydan", "harita", {}, [["saatci", "Ben Vahit. Kule otomatik diyorlar ya, o benim."], ["saatci", "Kırk yıldır yelkovanı itiyorum, grip oldum mu öğlen gecikiyor."], ["sen", "Ben de ATM'yim. Memnun oldum."]], { kapi: "saatci", etki: { sir: 1 } }),
-  SN("d_karar", "meydan", "harita", { atm: 2, ...KARAR("saatci", "d_vahit") }, [["faks", "Vahit yaşlandı. \"Geri kalıyor\" yaz, akıllı saat takalım."], ["saatci", "Geri filan kalmıyor! Öyle yazarsan kapıdayım."]], { kapi: "saatci", secim: [
+  SN("d_varis", "meydan", "sabah", { subeGun: 1, acik: 1 }, [["faks", "Buraya da beş ATM. Saat kulesi de bizim, otomatik."], ["sen", "Tabii. Ben de yapay zekâyım."]]),
+  SN("d_vahit", "meydan", "harita", {}, [["saatci", "Ben Vahit. Kule otomatik diyorlar ya, o benim."], ["saatci", "Kırk yıldır yelkovanı elimle itiyorum. Grip oldum, yine ittim."], ["sen", "Ben de ATM'yim. Memnun oldum."]], { kapi: "saatci", etki: { sir: 1 } }),
+  SN("d_karar", "meydan", "harita", { atm: 2, ...KARAR("saatci", "d_vahit") }, [["faks", "Vahit yaşlandı. \"Geri kalıyor\" yaz, akıllı saat takalım."], ["saatci", "Geri filan kalmıyor! Öyle yazarsan beni kovarlar."]], { kapi: "saatci", secim: [
     { yazi: "\"Geri kalıyor\" yaz (+120)", satirlar: [["faks", "120 Lopa yattı."], ["saatci", "Bir dakika şaşmadı bu. Çaydanlığımı alayım."]], etki: { para: 120, kir: 1, bayrak: "zarar_saatci" } },
     { yazi: "\"Saat doğru\" yaz", satirlar: [["faks", "Yarın bakmaya birini yolluyoruz. Otobüsle."], ["saatci", "Gelsin baksın, şaşmaz bu."]], etki: { hatir: 1, bayrak: "yardim_saatci", dost: { saatci: 2 } } }] }),
   SN("d_sonuc_a", "meydan", "harita", { atm: 3, sonra: ["d_vahit"], bayrak: ["zarar_saatci"] }, [["saatci", "Beni indirip akıllı saat taktılar, ilk gün dondu."], ["saatci", "Saati yine bana soruyorlar."]], { kapi: "saatci" }),
   SN("d_sonuc_b", "meydan", "harita", { atm: 3, sonra: ["d_vahit"], bayrak: ["yardim_saatci"] }, [["saatci", "Bankanın adamı bir koluna baktı, bir kuleye."], ["saatci", "Kendininki geriymiş, kurdu gitti."]], { kapi: "saatci" }),
-  SN("d_veda", "meydan", "harita", { atm: 5, acik: 1, sonra: ["d_vahit"], yok: ["zarar_saatci"] }, [["saatci", "Sahil'de ATM'lerin sesi Derya'dır, selam söyle."], ["saatci", "Hasan'a da de, dört çayı unutmadım."]], { kapi: "saatci" }),
+  SN("d_veda", "meydan", "harita", { atm: 5, acik: 1, sonra: ["d_vahit"], yok: ["zarar_saatci"] }, [["saatci", "Sahil'de ATM'lerin sesi Derya'dır, selam söyle."], ["saatci", "Hasan'a da de, dört çay borcumu unutmadım."]], { kapi: "saatci" }),
   SN("d_veda_z", "meydan", "harita", { atm: 5, acik: 1, sonra: ["d_vahit"], bayrak: ["zarar_saatci"] }, [["saatci", "Dükkâna indim, pil değiştiriyorum."], ["saatci", "Sahil'de ATM'lerin sesi Derya'dır, onu işinden etme."]], { kapi: "saatci" }),
 
   // 3. Makinenin sesi: Derya
   SN("s_varis", "sahil", "sabah", { subeGun: 1, acik: 2 }, [["faks", "Sahil'de ATM'ler konuşur. Yapay zekâ, öyle bilinsin."], ["sen", "\"Kartınızı alınız\" derken esnedi ama."]]),
   SN("s_derya", "sahil", "harita", {}, [["derya", "Ben Derya. \"Kartınızı alınız\" var ya, o benim."], ["derya", "Sekiz yıldır bir teşekkür eden çıkmadı."]], { kapi: "cayci", etki: { sir: 1 } }),
-  SN("s_karar", "sahil", "harita", { atm: 2, para: 80, ...KARAR("derya", "s_derya") }, [["faks", "Derya'nın sesini kaydet, yolla. 300 Lopa, maaşından ucuz."], ["derya", "Kaydı alınca beni çıkarırlar, biliyorsun."]], { kapi: "cayci", secim: [
+  SN("s_karar", "sahil", "harita", { atm: 2, para: 80, ...KARAR("derya", "s_derya") }, [["faks", "Cihaz yolladık, Derya'nın sesini kaydet. 300 Lopa, maaşından ucuz."], ["derya", "Kaydı alınca beni çıkarırlar, biliyorsun."]], { kapi: "cayci", secim: [
     { yazi: "Sesini kaydet (+300)", satirlar: [["faks", "300 Lopa yattı. Arkada martı var."], ["derya", "Sondaki \"iyi günler\" sana değildi."]], etki: { para: 300, kir: 1, bayrak: "zarar_derya" } },
     { yazi: "\"Cihaz bozuk\" yaz (-80)", satirlar: [["faks", "Cihaz sağlamdı. 80 Lopa ceza."], ["derya", "Sağlamdı tabii! Cezayı duydum, sağ ol."]], etki: { para: -80, hatir: 1, bayrak: "yardim_derya", dost: { derya: 2 } } }] }),
   SN("s_sonuc_a", "sahil", "harita", { atm: 3, sonra: ["s_derya"], bayrak: ["zarar_derya"] }, [["derya", "Beni çıkardılar, ATM'lerde kaydım konuşuyor. Martısıyla."], ["derya", "Para çektim, kendi sesim \"iyi günler\" dedi."]], { kapi: "cayci" }),
@@ -119,21 +119,21 @@ export const SAHNELER = [
   SN("s_veda_z", "sahil", "harita", { atm: 5, acik: 2, sonra: ["s_derya"], bayrak: ["zarar_derya"] }, [["derya", "Havalimanı'nda otomatik pilot var, adı Rıza."], ["derya", "Onu da satma bari."]], { kapi: "cayci" }),
 
   // 4. Uyumayan pilot: Rıza. Büyük haber burada gelir
-  SN("h_varis", "hava", "sabah", { subeGun: 1, acik: 3 }, [["faks", "Parayı uçak taşır, uçağı otomatik pilot."], ["faks", "Uyumaz, yemez. Hesaplı."]]),
+  SN("h_varis", "hava", "sabah", { subeGun: 1, acik: 3 }, [["faks", "Paramız uçakla gider, uçağı otomatik pilot uçurur."], ["faks", "Uyumaz, yemez. Hesaplı."]]),
   SN("h_tanis", "hava", "harita", {}, [["riza", "Ben Rıza. Otomatik pilot... Ne diyordum? Ha, o benim."], ["riza", "İki gündür uyutmuyorlar, makine uyumazmış."]], { kapi: "otel", etki: { sir: 1 } }),
   SN("h_karar", "hava", "harita", { atm: 2, para: 200, ...KARAR("riza", "h_tanis") }, [["riza", "Yine uçuracaklar. Otelde oda 200 Lopa, bende yok."], ["faks", "Pilota karışmayın. Kalkış 23.40."]], { kapi: "otel", secim: [
     { yazi: "Otel parasını ver (-200)", satirlar: [["riza", "Sağ ol. Öğlenden önce kapıyı çalanı ısırırım."]], etki: { para: -200, hatir: 1, bayrak: "yardim_riza", dost: { riza: 2 } } },
     { yazi: "Para verme", satirlar: [["riza", "Canın sağ olsun, on ikinci kahveyi içeyim."]], etki: { bayrak: "zarar_riza" } }] }),
   SN("h_sonuc_a", "hava", "harita", { atm: 3, sonra: ["h_tanis"], bayrak: ["zarar_riza"] }, [["riza", "Uçağı yanlış şehre indirdim, üstüne \"hoş geldiniz\" dedim."], ["riza", "Herkes sağ salim, bir benim maaş gitti."]], { kapi: "otel" }),
-  SN("h_sonuc_b", "hava", "harita", { atm: 3, sonra: ["h_tanis"], bayrak: ["yardim_riza"] }, [["riza", "On iki saat uyumuşum, yanağımda yastık izi."], ["riza", "Günlüğümü kestiler, keşke iki gün uyusaymışım."]], { kapi: "otel" }),
-  SN("h_haber", "hava", "harita", { atm: 4, sonra: ["h_tanis"] }, [["faks", "Yapay zekâ ucuzladı, gerçeğini takıyoruz. İçeridekiler çıkacak."], ["riza", "İçeridekiler biz miyiz? Uykum açıldı."]], { kapi: "otel" }),
+  SN("h_sonuc_b", "hava", "harita", { atm: 3, sonra: ["h_tanis"], bayrak: ["yardim_riza"] }, [["riza", "On iki saat uyumuşum, yanağımda yastık izi."], ["riza", "Bir günlük maaşımı kestiler, keşke iki gün uyusaymışım."]], { kapi: "otel" }),
+  SN("h_haber", "hava", "harita", { atm: 4, sonra: ["h_tanis"] }, [["faks", "Yapay zekâ ucuzladı, gerçeğini alıyoruz. İçeridekiler işten çıkacak."], ["riza", "İçeridekiler biz miyiz? Uykum açıldı."]], { kapi: "otel" }),
   SN("h_veda", "hava", "harita", { atm: 5, acik: 3, sonra: ["h_tanis"], yok: ["zarar_riza"] }, [["riza", "Hepimizi atıyorlar, sen hâlâ ATM kuruyorsun."], ["sen", "Son yer bizim köy, annemi göreceğim."]], { kapi: "otel" }),
   SN("h_veda_z", "hava", "harita", { atm: 5, acik: 3, sonra: ["h_tanis"], bayrak: ["zarar_riza"] }, [["riza", "Sıra senin köydeymiş. Onlara da mı para yok?"], ["sen", "Orada annem var."]], { kapi: "otel" }),
 
   // 5. Annemin köyü: Hatice
   SN("k_varis", "koy", "sabah", { subeGun: 1, acik: 4 }, [["faks", "Son yer Köy. Beş ATM de oraya."], ["sen", "Bizim köy! Annem beni müdür sanıyor."]]),
   SN("k_anne", "koy", "harita", {}, [["anne", "Oğlum! Müdür geliyor diye bütün köye söyledim."], ["sen", "Anne, ben ATM'nin içinde oturuyorum."], ["anne", "Cereyan yapar orası, yelek öreyim."]], { kapi: "kooperatif", etki: { sir: 1 } }),
-  SN("k_karar", "koy", "harita", { atm: 2, ...KARAR("anne", "k_anne") }, [["faks", "\"Köy şubesine kimse gelmiyor\" yaz, kapatalım. 500 Lopa."], ["anne", "Öbür şube altmış kilometre, nasıl gideyim ben?"]], { kapi: "kooperatif", secim: [
+  SN("k_karar", "koy", "harita", { atm: 2, ...KARAR("anne", "k_anne") }, [["faks", "\"Köy şubesine kimse gelmiyor\" yaz, kapatalım. 500 Lopa."], ["anne", "Nasıl gelmiyor? Her sabah sıra var! Öbür şube altmış kilometre."]], { kapi: "kooperatif", secim: [
     { yazi: "Raporu yaz (+500)", satirlar: [["faks", "500 Lopa yattı."], ["anne", "Yazdın demek. Yemeğin ocakta, ısıtırsın."]], etki: { para: 500, kir: 1, bayrak: "zarar_anne" } },
     { yazi: "\"Her gün sıra var\" yaz", satirlar: [["faks", "Şube açık kalsın. Para yok."], ["anne", "Aslan oğlum! Dur, Emine Hala'ya söyleyeyim."]], etki: { hatir: 1, bayrak: "yardim_anne", dost: { anne: 2 } } }] }),
   SN("k_sonuc_a", "koy", "harita", { atm: 3, sonra: ["k_anne"], bayrak: ["zarar_anne"] }, [["anne", "Şubeyi kapattılar, tabelayı da söktüler."], ["anne", "Raporu kim yazdı diyorlar, bilmem diyorum."]], { kapi: "kooperatif" }),
@@ -141,14 +141,14 @@ export const SAHNELER = [
   SN("k_veda", "koy", "harita", { atm: 5, sonra: ["k_anne"] }, [["faks", "Beş yer tamam. Genel Müdürlüğe gel."], ["anne", "Yeleğini giy de git, klimalıdır oralar."]], { kapi: "kooperatif" }),
 
   // 6. Faksları yazan: Genel Müdür. İkisi peş peşe. Bundan sonraki faksları bankayı satın alan yeni sahip yazar
-  SN("son", "her", "final", { mudur: true }, [["sen", "On iki katta bir adam, o da faksta."], ["mudur", "Genel Müdür benim, faksları ben yazıyorum, makine sanıyorlar."], ["sen", "Hasan'ı kovan da siz misiniz?"], ["mudur", "Benim. Yerime geçsene, yirmi beş yıldır eve gitmedim."]]),
-  SN("kutu", "her", "final", { mudur: true, sonra: ["son"] }, [["sahip", "Bankayı aldım. Hepiniz çıkıyorsunuz, yapay zekâ geliyor."], ["mudur", "Bu faksı ben yazmadım!"], ["sahip", "Tazminat 800 Lopa. Köy şubesiyle ATM'ler hurda, sende kalsın."], ["sen", "İyi, kendi bankamı açarım orada. Kapaksız."]], { etki: { para: 800, bayrak: "banka_acik" } }),
+  SN("son", "her", "final", { mudur: true }, [["sen", "On iki katlı binada tek adam var, o da faksın başında."], ["mudur", "Genel Müdür benim, faksları ben yazıyorum, makine sanıyorlar."], ["sen", "Hasan'ı kovan da siz misiniz?"], ["mudur", "Benim. Yerime geçsene, yirmi beş yıldır eve gitmedim."]]),
+  SN("kutu", "her", "final", { mudur: true, sonra: ["son"] }, [["sahip", "Bankayı aldım. Hepiniz çıkıyorsunuz, yapay zekâ geliyor."], ["mudur", "Bu faksı ben yazmadım!"], ["sahip", "Tazminat 800 Lopa. Köy şubesiyle ATM'ler hurda, sende kalsın."], ["sen", "İyi, orada kendi bankamı açarım. Kapak yok, saklanmak yok."]], { etki: { para: 800, bayrak: "banka_acik" } }),
 ];
 
 // ---- Dükkânda kısa konuşma, hikâye taşımaz. İlk dördü hep, { dost } olanlar o dostluktan sonra
 export const LAFLAR = {
   cayci: ["Otur evladım, dem yeni.", "Menteşeyi yağla, gıcırtın buraya geliyor.", "Şeker bitti. Karıştır, alışırsın.", "Yüzün solmuş, bir şey ye.", { dost: 2, soz: "Bu bardak senin, çizik attım." }, { dost: 3, soz: "Tabure topal, altına karton koy." }, { dost: 5, soz: "Bana bir Bakkal Nuri selam verirdi." }, { dost: 7, soz: "Sıkışırsan kapağa üç kere vur." }, { dost: 9, soz: "Oğluma da böyle demli koyardım, olsa." }],
-  bakkal: ["Ekmek taze.", "Süt akşama. Hep akşama.", "Poşet parayla.", "Bozuk var mı sende?", { dost: 3, soz: "Geçen sakız verdim, helal et." }, { dost: 7, soz: "Yazarım deftere, maaşta verirsin." }],
+  bakkal: ["Ekmek taze.", "Süt akşama. Hep akşama.", "Poşet parayla.", "Bozuk var mı sende?", { dost: 3, soz: "Geçen para üstü diye sakız verdim, helal et." }, { dost: 7, soz: "Yazarım deftere, maaşta verirsin." }],
   okul: ["Zil çalacak, kaç!", "Tost bitti, öğretmenler yedi.", "ATM'ye karne sokmuşlar, hepsi zayıf.", "Sınav var, çikolata kalmadı.", { dost: 3, soz: "Sana gazoz sakladım." }],
   firin: ["Poğaça sıcak, üfle.", "Dörtten beri ayaktayım.", "Akşam ekmeği çıktı!", "Simitler bakkala gitti.", { dost: 3, soz: "İki poğaça ayırdım. Şşt." }],
   park: ["Çimlere basma!", "Düdük bozuldu, bağırıyorum artık.", "Uyuyakalmışım. Bekçiyim bir de.", "Salıncaktan inmiyor koca adam!", { dost: 3, soz: "Gece ıslık çal, kovalamayayım." }],
@@ -224,19 +224,19 @@ export const GOREVLER = [
   GR("kaptan3", "iskele", "sahil", "iskele", { atm: 3, gorev: ["kaptan2"] }, "Martı grevi", "kacis", 4, { topla: "simit", hedef: 44, kovalayan: null, boy: 430, varis: "VAPUR", gece: false },
     [["iskele", "Simit bitti, martılar küstü! Yoldakileri topla, vapura getir."]], [["iskele", "Martılar döndü, bir turistin şapkası gitti."]], [["iskele", "Martısız kalktık, yarın yine."]], { para: 110, altin: 1, hatir: 1, bayrak: "kaptan_tamam" }),
   GR("temiz1", "gulbahar", "hava", "ichat", {}, "Kayıp eşya dolabı", "eslestir", 4, { tur: "esya", hedef: [{ cesit: "kumas", adet: 22 }, { cesit: "makara", adet: 20 }, { cesit: "dugme", adet: 16 }], hamle: 25, kilit: 4 },
-    [["gulbahar", "Kayıp eşya dolabı devrildi, sabaha denetim! Ayır şunları."]], [["gulbahar", "Geçtik! Denetçi kendi şemsiyesini buldu dolapta."]], [["gulbahar", "Dolabı sırtımla tutuyorum, yarın yine."]], { para: 140 }),
+    [["gulbahar", "Kayıp eşya dolabı devrildi, sabaha denetim! Ayır şunları."]], [["gulbahar", "Geçtik! Denetçi kendi şemsiyesini buldu dolapta."]], [["gulbahar", "Dolabı sırtımla tutuyorum, yarın gelmezsen yandım."]], { para: 140 }),
   GR("temiz2", "gulbahar", "hava", "ichat", { atm: 2, gorev: ["temiz1"] }, "Pilotun anahtarı", "daire", 5, { ipucuSayisi: 3, ara: "anahtar", sakin: true, gorevli: "Temizlikçi Gülbahar" },
-    [["gulbahar", "Pilot Rıza'nın anahtarı lojmanda, kimseyi uyandırmadan getir."]], [["riza", "Açıldı! Üniformam... bir de geçen yılki sandviçim."]], [["gulbahar", "Rıza bu gece pijamayla uçacak."]], { para: 150 }),
+    [["gulbahar", "Pilot Rıza'nın dolap anahtarı lojmanda, kimseyi uyandırmadan getir."]], [["riza", "Açıldı! Üniformam... bir de geçen yılki sandviçim."]], [["gulbahar", "Rıza bu gece pijamayla uçacak."]], { para: 150 }),
   GR("temiz3", "gulbahar", "hava", "ichat", { atm: 3, gorev: ["temiz2"] }, "Bahşiş kutusu", "kacis", 4, { topla: "banknot", hedef: 36, kovalayan: "hirsiz", boy: 500, varis: "TERMİNAL", gece: true },
-    [["gulbahar", "Bahşiş kutumuz devrildi! Topla, terminale getir. Hırsız var."]], [["gulbahar", "Kuruşu kuruşuna! Gel, sana çay koydular."]], [["gulbahar", "Bu eksik, yarın yine."]], { para: 160, altin: 1, hatir: 1, bayrak: "temiz_tamam" }),
+    [["gulbahar", "Bahşiş kutumuz devrildi! Topla, terminale getir. Hırsız var."]], [["gulbahar", "Kuruşu kuruşuna! Gel, sana çay koydular."]], [["gulbahar", "Yarısı yok bunun! Yarın gece bir daha."]], { para: 160, altin: 1, hatir: 1, bayrak: "temiz_tamam" }),
   GR("coban1", "yayla", "koy", "yayla", {}, "Paşa sizi sevdi", "kacis", 4, { topla: "simit", hedef: 38, kovalayan: "kopek", boy: 540, varis: "AĞIL", gece: true },
-    [["yayla", "Keçilerin simidi yola döküldü. Topla, ağıla koş. Paşa kovalar."]], [["yayla", "Keçiler doydu, Paşa hâlâ yolunu gözlüyor."]], [["yayla", "Keçiler bana küstü, yarın yine."]], { para: 190 }),
+    [["yayla", "Keçilerin simidi döküldü! Topla, ağıla koş. Köpeğim Paşa kovalar."]], [["yayla", "Keçiler doydu, Paşa hâlâ yolunu gözlüyor."]], [["yayla", "Keçiler bana küstü, yarın yine."]], { para: 190 }),
   GR("coban2", "yayla", "koy", "yayla", { atm: 2, gorev: ["coban1"] }, "Yayla çayı", "saklan", 5, { polis: 2, boy: 62, esya: "çaydanlık", varis: "YAYLA EVİ" },
     [["yayla", "Çobanlar çaysız! Çaydanlığı yayla evine götür, devriyeye görünme."]], [["yayla", "Devriye de geldi, iki bardak içti."]], [["yayla", "Çevirmişler seni ha, yarın gece yine."]], { para: 200, hatir: 1, bayrak: "coban_tamam" }),
   GR("ebe1", "saglik", "koy", "saglik", {}, "Ebenin gözlüğü", "daire", 6, { ipucuSayisi: 3, ara: "gözlük", sakin: true, gorevli: "Ebe Hacer" },
-    [["saglik", "Doğum var, gözlüğüm lojmanda! Kimseyi uyandırmadan getir."]], [["saglik", "Kızmış! Az kalsın oğlan diyordum."]], [["saglik", "Eski gözlükle hallettim, yarın yine."]], { para: 190 }),
+    [["saglik", "Doğum var, gözlüğüm lojmanda! Kimseyi uyandırmadan getir."]], [["saglik", "Kız oldu! Az kalsın oğlan diyordum."]], [["saglik", "Eski gözlükle hallettim, yarın yine."]], { para: 190 }),
   GR("ebe2", "saglik", "koy", "saglik", { atm: 3, gorev: ["ebe1"] }, "Bebek yolda", "kacis", 6, { topla: "cay", hedef: 60, kovalayan: null, boy: 560, varis: "DOĞUM", gece: true },
-    [["saglik", "Bebek geliyor, çay yola saçılmış! Topla getir."]], [["saglik", "Oğlan! Babası boş bardağı karıştırıyor hâlâ."]], [["saglik", "Bebek geldi, çay gelmedi."]], { para: 220, altin: 1, hatir: 1, bayrak: "ebe_tamam" }),
+    [["saglik", "Bebek geliyor, bütün köy kapıda! Çay yola saçılmış, topla getir."]], [["saglik", "Oğlan! Babası boş bardağı karıştırıyor hâlâ."]], [["saglik", "Bebek geldi, çay gelmedi."]], { para: 220, altin: 1, hatir: 1, bayrak: "ebe_tamam" }),
 ];
 
 // ---- Kendi bankanın işi: KREDİ MASASI, bölüm başına iki kişi. Hikâyedeki beş kişi masaya gelmez, onların sözü bölüm sahnesinde. Yük = (tutar + borc) / gelir. 3'e kadar ver, 6'ya kadar az, üstü olmaz. Sözü deftere uymuyorsa (yalan) bir basamak düşer
@@ -244,10 +244,10 @@ export const GOREVLER = [
 const KR = (kod, bolum, ad, tutar, gelir, borc, istek, not, soz, yalan, ver, az, olmaz, etki = {}) => ({ kod, bolum, ad, kim: GORUNUS[kod.replace(/\d$/, "")] || KISILER[kod.replace(/\d$/, "")] ? kod.replace(/\d$/, "") : null, tutar, gelir, borc, istek, not, soz, yalan, donus: { ver, az, olmaz }, etki });
 export const KREDILER = [
   KR("degirmen", 0, "Değirmenci Hamdi", 200, 100, 0, "Değirmene kayış alacak.", "İki kez borç almış, ödemiş.", "Kayış koptu, kimseye un yok.", false, "Değirmen dönüyor, köy una bulandı.", "Ucuz kayış aldı, gıcırdıyor.", "Alamadı, köy unsuz kaldı."),
-  KR("talip", 0, "Talip", 400, 50, 0, "Köye kayak merkezi açacak.", "Köye dokuz yıldır kar yağmamış.", "Bir yağsın, ikimiz de zenginiz!", false, "Kar yağmadı, göğe bakıyor.", "Kayak aldı, duvarda asılı.", "Karşıdan almış, kar yok."),
+  KR("talip", 0, "Talip", 400, 50, 0, "Köye kayak merkezi açacak.", "Köye dokuz yıldır kar yağmamış.", "Bir yağsın, ikimiz de zenginiz!", false, "Kar yağmadı, göğe bakıyor.", "Kayak aldı, duvarda asılı.", "Parayı karşıdaki şubeden almış. Kar yine yok."),
   KR("berber", 1, "Berber Kemal", 300, 120, 0, "Köye ikinci dükkânını açacak.", "Mahalle'de dükkânı var, hep ödemiş.", "Köyde berber yok. Muhtara bak!", false, "Kapıda on kişi bekliyor.", "Tek koltukla açtı, boş kalmıyor.", "Açamadı, Mahalle'ye döndü."),
   KR("cetin", 1, "Çetin", 200, 100, 0, "Köye dükkân açacak.", "İki dükkân açıp kapatmış.", "Bu benim ilk dükkânım.", true, "Bu da kapandı.", "Tezgâh açtı, iyi gidiyor.", "Açamadı, sana selam vermiyor."),
-  KR("dondurma", 2, "Dondurmacı Perihan", 200, 80, 40, "Köye dondurma arabası getirecek.", "40 Lopa borcu var, hep ödemiş.", "Köyde yok, kapışırlar.", false, "Bütün köy sırada.", "Küçük araba aldı, öğlene bitiyor.", "Araba gelmedi, çocuklar yola bakıyor."),
+  KR("dondurma", 2, "Dondurmacı Perihan", 200, 80, 40, "Köye dondurma arabası getirecek.", "40 Lopa borcu var, gününde ödüyor.", "Köyde yok, kapışırlar.", false, "Bütün köy sırada.", "Küçük araba aldı, öğlene bitiyor.", "Araba gelmedi, çocuklar yola bakıyor."),
   KR("tezgah", 2, "Tezgâhçı Şerif", 300, 90, 30, "Toptan ayakkabı alacak.", "30 Lopa borcu duruyor.", "Bu sefer tutacak, bak gör.", false, "Elinde kaldı. Hepsi 45 numara.", "Yirmi çift aldı, hepsini sattı.", "Alamadı, eski malı satıyor."),
   KR("cicekci", 3, "Çiçekçi Nazlı", 200, 110, 0, "Köye sera kuracak.", "Beş yıldır gününde ödemiş.", "Kışın da çiçek satarım.", false, "İlk çiçeği sana getirdi.", "Küçük sera kurdu.", "Kuramadı, kışın plastik satacak."),
   KR("emlakci", 3, "Emlakçı Sedat", 500, 100, 0, "Dere kenarına ev yapacak.", "Arsayı her bahar su basıyor.", "Dere manzarası! Para eder.", false, "Evi su bastı.", "Kulübe yaptı, kiraya verdi.", "Yapılmadı, arsayı yine su bastı."),
@@ -280,17 +280,17 @@ export const BANKA = {
       { yazi: "Sandalye al (-200)", satirlar: [["anne", "Bir oturdular, kalkan yok."]], etki: { para: -200, hatir: 1, bayrak: "sandalye" } },
       { yazi: "Kapıda karşıla", satirlar: [["anne", "Değirmenci Hamdi elini sıkınca \"ATM'deki el bu\" dedi."]], etki: { sir: 1, bayrak: "karsiladin" } },
       { yazi: "Onların fişini çek", satirlar: [["anne", "Karşısı karanlıkta kaldı. Sen yapmadın, değil mi?"]], etki: { kir: 1, bayrak: "fis_cekildi" } }] },
-    { saat: 7, ad: "3. hafta: Hasan geldi", kisi: "cayci", zarar: "Listeyi sen verdin evladım.", satirlar: [["cayci", "Listeyi aldılar, kapı kapı dolaştılar."], ["cayci", "Kırgınım. Ocak verirsen ATM'dekileri de anlatırım."]], secim: [
+    { saat: 7, ad: "3. hafta: Hasan geldi", kisi: "cayci", zarar: "Listeyi sen verdin evladım.", satirlar: [["cayci", "Listeyi aldılar, kapı kapı dolaştılar."], ["cayci", "Kırgınım ama iş lazım. Gelene ATM'lerde insan olduğunu da anlatırım."]], secim: [
       OZUR("cayci", "Özür dile, işe al (-150)", "Geçti gitti evladım. Kaç şeker?"), BILSIN("cayci", "Sırrı anlatsın (+1 kişi)", "Berber Kemal'e anlattım, koşup kapağı tıklattı."),
       { yazi: "Geri gönder", satirlar: [["cayci", "E peki. Otobüs altıda zaten."]], etki: {} }],
-      iyi: { satirlar: [["cayci", "Listeyi vermedin ya, unutmam evladım."], ["cayci", "Şuraya ocak kursam? ATM'dekileri de anlatırım."]], secim: [
+      iyi: { satirlar: [["cayci", "Listeyi vermedin ya, unutmam evladım."], ["cayci", "Çay ocağı kursam? Gelene ATM'lerde insan olduğunu da anlatırım."]], secim: [
         { yazi: "Çay ocağı kur (-100)", satirlar: [["cayci", "\"Hasan, iki çay\" diyorlar. Adımı biliyorlar evladım!"]], etki: { para: -100, hatir: 1 } }, BILSIN("cayci", "Sırrı anlatsın (+1 kişi)", "Berber Kemal'e anlattım, koşup kapağı tıklattı.")] } },
     { saat: 12, ad: "4. hafta: Vahit geldi", kisi: "saatci", zarar: "\"Geri kalıyor\" yazdın, beni kuleden indirdiler.", satirlar: [["saatci", "Beni kuleden indirdiler, hiç ses etmedin."], ["saatci", "Kırk yıllık saatçiyim. Burada iş var mı?"]], secim: [
       OZUR("saatci", "Özür dile, işe al (-150)", "Duvardaki saati kurdum bile. Barıştık."), BILSIN("saatci", "Sırrını anlatsın (+1 kişi)", "Postacı Şükrü'ye anlattım, meğer kuleye el sallarmış."),
       { yazi: "\"İş yok\" de", satirlar: [["saatci", "Peki. Duvardaki saatin beş dakika geri."]], etki: {} }],
       iyi: { satirlar: [["saatci", "Sen kolladın ama yeni sahip kuleyi kapattı."], ["saatci", "Köyün saati yok. Ufak bir kule yapsak?"]], secim: [
         { yazi: "Kule yaptır (-150)", satirlar: [["saatci", "Ufak oldu ama bunun kapısı var."]], etki: { para: -150, hatir: 1 } }, BILSIN("saatci", "Sırrını anlatsın (+1 kişi)", "Postacı Şükrü'ye anlattım, meğer kuleye el sallarmış.")] } },
-    { saat: 18, ad: "5. hafta: Derya geldi", kisi: "derya", zarar: "Sesimi yolladın, ben işsiz kaldım.", satirlar: [["derya", "Sesimi kaydedip beni çıkardılar, sen de baktın."], ["derya", "Karşıdaki şube benim sesimle konuşuyor."]], secim: [
+    { saat: 18, ad: "5. hafta: Derya geldi", kisi: "derya", zarar: "Sesimi yolladın, ben işsiz kaldım.", satirlar: [["derya", "Sesimi kaydedip beni çıkardılar, sen öylece baktın."], ["derya", "Karşıdaki şube benim sesimle konuşuyor."]], secim: [
       OZUR("derya", "Özür dile, işe al (-150)", "Barıştık. Ama kayıt yok, canlı konuşurum."), BILSIN("derya", "Sırrını anlatsın (+1 kişi)", "Kantinci Sevim ancak \"kartınızı alınız\" deyince inandı."),
       { yazi: "Duymazdan gel", satirlar: [["derya", "İyi günler. Bu kayıt değildi."]], etki: {} }],
       iyi: { satirlar: [["derya", "Sesimi vermedin ama yeni sahip beni çıkardı."], ["derya", "Karşıdaki makine ezberden konuşuyor. Burada ben konuşsam?"]], secim: [
@@ -316,7 +316,7 @@ export const BANKA = {
 export const SONLAR = [
   { kod: "koltuk", ad: "Bankayı sat", oldu: "Sonunda bankayı satıp Genel Müdür oldun.", kosul: {}, satirlar: [["sen", "Sattım, müdür oldum, ATM'lere yine adam oturttum."], ["sen", "İlk faksım: \"Sesin duyulmasın. Öksürük dâhil.\""], ["yeni", "Ama ben yapay zekâ değilim."], ["sen", "Biliyorum. Müşteri bilmesin."]] },
   { kod: "kapak", ad: "Sırrı herkese anlat", oldu: "Sonunda kapakları açıp sırrı herkese anlattın.", kosul: { sir: 9 }, eksik: "ATM'de insan olduğunu en az 9 kişi bilmeli. Şimdi {n}.", satirlar: [["sen", "Satmadım, bütün ATM'lerin kapağını birden açtık."], ["anne", "Hepsinden insan çıktı, gözleri kamaşmış."], ["sen", "Üstlerine de yazdık: \"İçinde insan var.\""]] },
-  { kod: "sandik", ad: "Bankayı köyle paylaş", oldu: "Sonunda bankayı köyle paylaştın.", kosul: { yardim: 4 }, eksik: "Beş kişiden dördüne yardım etmelisin. Şimdi {n}.", satirlar: [["anne", "\"Satma\" diye geldiler, kimi parasını mendile sarmış."], ["sen", "Satmıyorum. Banka hepimizin olsun."], ["anne", "Anahtar sende kalsın da sabah erken aç."]] },
+  { kod: "sandik", ad: "Bankayı köyle paylaş", oldu: "Sonunda bankayı köyle paylaştın.", kosul: { yardim: 4 }, eksik: "Beş kişiden dördüne yardım etmelisin. Şimdi {n}.", satirlar: [["anne", "Köylü \"satma, ortak olalım\" diyor. Kimi parasını mendile sarmış."], ["sen", "Satmıyorum. Banka hepimizin olsun."], ["anne", "Anahtar sende kalsın da sabah erken aç."]] },
   { kod: "tekne", ad: "Parayı al, kaç", oldu: "Sonunda parayı alıp kaçtın, yakalandın.", kosul: { kir: 5 }, eksik: "En az 5 kirli iş lazım. Şimdi {n}.", satirlar: [["sen", "Parayı bavula doldurdum, sabah teknesine atladım."], ["mufettis", "Günaydın. Ben de bu teknedeyim."], ["sen", "O defterde ne yazıyor?"], ["mufettis", "Hepsi. Kıyıda polis bekliyor."]] },
 ];
 
@@ -338,8 +338,8 @@ export const GIZLILER = [
   { ad: "gizli-meydan-1", bolge: "meydan", yer: "cüzdan", satirlar: [["sen", "Cüzdanı sahibine yetiştirdim, 25 Lopa verdi."]], odul: { para: 25 } },
   { ad: "gizli-sahil-0", bolge: "sahil", yer: "şişe", satirlar: [["sen", "Şişeden mektup bekliyordum, 40 Lopa çıktı!"]], odul: { para: 40 } },
   { ad: "gizli-sahil-1", bolge: "sahil", yer: "kumdan kale", satirlar: [["sen", "Yıkılan kumdan kaleyi yeniden yaptık, garajlı."]], odul: { hatir: 1 } },
-  { ad: "gizli-hava-0", bolge: "hava", yer: "bavul", satirlar: [["sen", "Bavulunu unutmuş, arkasından koştum, 60 Lopa verdi."]], odul: { para: 60 } },
+  { ad: "gizli-hava-0", bolge: "hava", yer: "bavul", satirlar: [["sen", "Biri bavulunu unutmuş, arkasından koştum, 60 Lopa verdi."]], odul: { para: 60 } },
   { ad: "gizli-hava-1", bolge: "hava", yer: "kâğıt uçak", satirlar: [["sen", "Kâğıt uçağı açtım, içinden altın düştü!"]], odul: { altin: 1 } },
   { ad: "gizli-koy-0", bolge: "koy", yer: "korkuluk", satirlar: [["sen", "Korkuluğun şapkası düşmüş, geri taktım."], ["degirmen", "Sağ ol! Kargalar onu ben sanıyor."]], odul: { hatir: 1 } },
-  { ad: "gizli-koy-1", bolge: "koy", yer: "uçurtma", satirlar: [["sen", "Ağaçtan uçurtmayı indirince dedesi 90 Lopa harçlık verdi."]], odul: { para: 90 } },
+  { ad: "gizli-koy-1", bolge: "koy", yer: "uçurtma", satirlar: [["sen", "Çocuğun uçurtmasını ağaçtan indirdim, dedesi 90 Lopa verdi."]], odul: { para: 90 } },
 ];

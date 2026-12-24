@@ -1,9 +1,9 @@
 // Gece görevi ekranı: ne yapılacağını söyler, oyunu açar, sonucu gösterir. Kural anlati.js'te, oyunlar kacis, saklan, eslestir, daire dosyalarında
 import { DEKOR } from "./ev-kural.js";
 export const TUR = {
-  kacis: { nasil: "Şerit değiştirmek için ekranın soluna, ortasına ya da sağına dokun.", birim: "" },
+  kacis: { nasil: "Sola, ortaya, sağa dokun, oraya geç. Olduğun yere dokunursan zıplarsın.", birim: "" },
   saklan: { nasil: "Basılı tutunca yürürsün. Işık gelirken parmağını çek, bir şeyin arkasında bekle.", birim: "" },
-  eslestir: { nasil: "Yan yana duran aynı parçalara dokun. Tabeladakiler önce, hamlen sayılı.", birim: "" },
+  eslestir: { nasil: "Yan yana duran aynı parçalara dokun. Tabeladakileri topla, hamlen sayılı.", birim: "" },
   daire: { nasil: "Tarife uyan pencereyi bul, o dairenin kapısına dokun. İçeride eşyalara dokunup ara.", birim: "" },
 };
 // Üst şerit: solda sayı ve birim, sağda yazı, altında çubuk (oran). d: oyunun durum() cevabı
@@ -19,7 +19,7 @@ export const odulYazi = (o, yaz) => [o.para ? `${yaz(o.para)} Lopa` : "", o.alti
 export function gorevKur({ $, E, H, sahne, cal, yaz, ucur, al, isle, kaydet, gorunus, konus, cikti }) {
   let g = null, hal = null, deneme = 0, ucret = false; // hal: "kart" (oyun durur), "oyna"
   const seviye = () => Math.max(0, (g.seviye ?? 0) - deneme), kart = (baslik, yazi, basla, cik) => { $("gorevBaslik").textContent = baslik; $("gorevNasil").textContent = yazi; $("gorevBasla").textContent = basla ?? ""; $("gorevBasla").hidden = !basla; $("gorevCik").textContent = cik; $("gorevKart").hidden = false; };
-  async function ac(x) { g = x; deneme = 0; ucret = false; hal = "kart"; try { await sahne.gorevHazirla(g.oyun); } catch { return kapat(); } sahne.gorevBasla(g.oyun, { ...g.veri, bolge: g.bolge }, seviye(), gorunus(al())); sahne.gorevDondur(true); kart(g.ad, `${g.nasil ?? TUR[g.oyun].nasil}${g.veri?.sakin ? " Ev sahibi uyuyor, acele edersen uyanır." : ""} Ödül: ${odulYazi(g.odul, yaz)}.`, `Başla, ${E.yasam.enerji.gece} enerji`, "Vazgeç"); }
+  async function ac(x) { g = x; deneme = 0; ucret = false; hal = "kart"; try { await sahne.gorevHazirla(g.oyun); } catch { return kapat(); } sahne.gorevBasla(g.oyun, { ...g.veri, bolge: g.bolge }, seviye(), gorunus(al())); sahne.gorevDondur(true); kart(g.ad, `${g.nasil ?? TUR[g.oyun].nasil}${g.veri?.sakin ? " Ev sahibi uyuyor, acele edersen uyanır." : ""} Ödül: ${odulYazi(g.odul, yaz)}.`, `Başla (-${E.yasam.enerji.gece} enerji)`, "Vazgeç"); }
   function kapat() { hal = g = null; $("gorevKart").hidden = true; cikti(); }
   $("gorevBasla").onclick = () => { if (!ucret) { const o = H.gorevBasla(E, al(), g); if (!o.length) return; ucret = true; isle(o); kaydet(); } else sahne.gorevBasla(g.oyun, { ...g.veri, bolge: g.bolge }, seviye(), gorunus(al())); $("gorevKart").hidden = true; hal = "oyna"; sahne.gorevDondur(false); cal("gun"); };
   $("gorevCik").onclick = () => { cal("dokun"); const x = g, kazandi = al().gorevler.includes(x.kod), L = ucret ? kazandi ? x.kazandi : x.kaybetti : null; kapat(); if (L?.length) konus(L); };

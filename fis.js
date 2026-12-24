@@ -6,11 +6,11 @@ export const FIS = {
     { soz: "Yarın sınav var, kafam bomboş.", secenek: [["Uyu, sabah bakarsın", "Fiş \"uyu\" dedi, uyudum."], ["Bir saat daha çalış", "Çalıştım. Oradan soru çıktı!"]] },
     { soz: ["Uyudum, kendime geldim, sonuç bekliyorum.", "O konudan soru çıktı! Sonuç bekliyorum."], secenek: [["Bir çay iç", "İki çay içtim, elim titriyor."], ["Elinden geleni yaptın", "Annem fişi buzdolabına astı."]] },
     { soz: "72 aldım, geçtim! İlk sana söylüyorum.", secenek: [["Aferin Efe", "Makine adımı biliyor! Kimse inanmıyor."], ["Makineyim, anlamam", "\"Anlamam\" yazdı. Bence sevindi."]] },
-    { soz: "Üniversiteye gidiyorum, uğurlu kalemim sende dursun mu?", secenek: [["Bırak, saklarım", "Kalemi yuvaya bıraktım, ucu yeni açık."], ["Yolun açık olsun", "Kalemi bıraktım, lazım olur."]] }]),
+    { soz: "Üniversiteye gidiyorum, uğurlu kalemim sende dursun mu?", secenek: [["Bırak, saklarım", "Kalemi yuvaya bıraktım, ucunu da açtım."], ["Yolun açık olsun", "Kalemi bıraktım, lazım olur."]] }]),
   meydan: F("Kerem", 3, "vazo", [
     { soz: "Çiçekçiden yine çiçek aldım, evde vazo kalmadı.", secenek: [["Çiçekçinin adını sor", "Sordum, Nazlı'ymış! Üç aydır soramıyordum."], ["Çiçeği ona ver", "Kendi çiçeğini geri verdim. Güldü!"]] },
     { soz: ["Adı Nazlı'ymış, konuşacaktım, dilim tutuldu.", "Çiçeği alınca güldü, konuşacaktım, dilim tutuldu."], secenek: [["Kâğıda yaz, ver", "\"Çay içer misin?\" yazdım. Olur dedi!"], ["Nefes al, sor", "Sordum! Cumartesi çaya gidiyoruz."]] },
-    { soz: "Cumartesi çay var. Ne giyeyim?", secenek: [["Ütülü bir gömlek", "Ütülerken kolunu yaktım, kazak giydim."], ["Öyle git", "Öyle gittim, kazağım tersmiş."]] },
+    { soz: "Cumartesi çay var. Ne giyeyim?", secenek: [["Ütülü bir gömlek", "Ütülerken kolunu yaktım, kazak giydim."], ["Böyle git", "Öyle gittim, kazağım tersmiş."]] },
     { soz: "Nazlı'yla nişanlandık! İlk çiçek senin.", secenek: [["Çok mutlu olun", "Nazlı fişi çerçeveletti."], ["Vazoya su koyun", "Vazo ATM'nin yanında. Suyu tam."]] }]),
   sahil: F("Halil Dede", 6, "kabuk", [
     { soz: "Rahmetliyle her pazar gelirdik. Bugün tekim.", secenek: [["Başınız sağ olsun", "Makine başsağlığı yazdı. Oturdum biraz."], ["Ona da çay söyleyin", "İki çay söyledim. Biri soğudu."]] },
@@ -19,7 +19,7 @@ export const FIS = {
     { soz: "Torunla yüzdük! Sana dipten kabuk çıkardım.", secenek: [["Eşiniz görse gülerdi", "Gülerdi ya. Kabuk makinede kalsın."], ["Havluyu unutmayın", "Unutmuşum. Nereden bildi?"]] }]),
   hava: F("Elif", 2, "kart", [
     { soz: "Üç gündür biletim var, uçağa binemiyorum.", secenek: [["Korkmak ayıp değil", "Bunu bana bir makine dedi."], ["Yarın yine dene", "Fiş öyle diyor, yarın yine."]] },
-    { soz: "Ablam evleniyor ama ya uçak düşerse?", secenek: [["Pilotu tanırım, iyidir", "Makine pilotu tanıyormuş, rahatladım nedense."], ["Koridora otur", "Koridora geçtim, camdan bakmıyorum artık."]] },
+    { soz: "Ablam evleniyor ama ya uçak düşerse?", secenek: [["Pilotu tanırım, iyidir", "Makine pilotu tanıyormuş, rahatladım nedense."], ["Koridora otur", "Bileti koridora çevirdim, cama bakan düşünsün."]] },
     { soz: "Kapıya kadar gittim, yüzüme kapandı.", secenek: [["Kapıya kadar gitmişsin", "Evet ya! Dün kapıyı bile görmemiştim."], ["Düğün yarın, koş", "Yarın son uçak. Bavul kapıda."]] },
     { soz: "Bugün biniyorum, fişlerin cebimde.", secenek: [["İyi yolculuklar", "İndim! Düğüne yetiştim, sana kart attım."], ["İnince haber ver", "İndim! Ablamla dans ettik."]] }]),
   koy: F("Dursun Amca", 6, "mektup", [
@@ -28,7 +28,7 @@ export const FIS = {
     { soz: "Tabelayı okudum. \"Bakkal\" yazıyormuş!", secenek: [["Aferin Dursun Amca", "Fişi kendim okudum, torun karışmadı."], ["Sıra gazetede", "Gazete aldım, başlığı öğlene kadar sürdü."]] },
     { soz: "Bunu ben yazdım, al oku!", secenek: [["Okudum, çok güzel", "Yazımı makine okudu. Altmış yaşımda!"], ["Bir daha yaz", "Yazarım tabii. Kalem nerede?"]] }]),
 };
-export const HEDIYE = { kalem: "Efe'nin uğurlu kalemi", vazo: "Nazlı ile Kerem'in çiçeği", kabuk: "Halil Dede'nin deniz kabuğu", kart: "Elif'in düğün kartı", mektup: "Dursun Amca'nın ilk mektubu" };
+export const HEDIYE = { kalem: "Efe'nin uğurlu kalemi", vazo: "Nazlı ile Kerem'in çiçeği", kabuk: "Halil Dede'nin deniz kabuğu", kart: "Elif'in kartpostalı", mektup: "Dursun Amca'nın ilk mektubu" };
 export const yeni = () => ({ yol: {}, gun: 0, not: null }); // yol: bölge -> yazdıkların; gun: son geldiği gün; not: bu akşamki notu
 const kod = (E, s) => E.subeler[s.sube].kod, adimi = (E, s) => s.fis.yol[kod(E, s)]?.length ?? 0;
 // Günde en çok bir kez, bölgenin ikinci gününden sonra, günün ortasında

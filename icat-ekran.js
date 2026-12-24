@@ -1,7 +1,7 @@
 // İcat defteri: ATM'nin önünde açılır. Üç yüzü var: yeni fikir, yapım sürüyor, açılışın sonucu. Kural icat-kural.js'te, açılış sahnesi acilis.js'te
 import * as I from "./icat-kural.js"; import { fisCiz, fisYazi, gonder } from "./paylas.js"; import { FIKIRLER, HAVADA, ISLER, JURI, JURI_SOZ, KIMDEN, KIME, faks } from "./icat-veri.js"; import { GORUNUS, KISILER } from "./hikaye-veri.js"; import { hava } from "./kurallar.js"; import { havaResmi } from "./hava-resim.js";
 const UYUM = ["yanlış seçim", "olur", "iyi", "tam onlara göre"], IS_RENK = ["#d98a2b", "#4f8fc4", "#5fa85a"];
-const HASAN = [["cayci", "Bu ATM pek sıkıcı evladım, içine gizlice bir şey ekleyelim."], ["cayci", "Ne olacak, kime olacak, sen seç. İlk semaver benden."], ["cayci", "Yarın gişede her doğru iş icadı biraz daha ilerletir."], ["cayci", "Bitince komşuları toplar, önlerinde açarız."]];
+const HASAN = [["cayci", "Bu ATM pek sıkıcı evladım, içine gizlice bir şey ekleyelim."], ["cayci", "Ne yapalım, kime yapalım, sen seç. İlk semaver benden."], ["cayci", "Yarın gişede her doğru iş icadı biraz daha ilerletir."], ["cayci", "Bitince komşuları toplar, önlerinde açarız."]];
 // Açılışta tabela kaldıracak dört kişi ve söyledikleri. Söz, puanın sebebidir
 export function juriKur(bolge, p, r, sira = 0) {
   const F = FIKIRLER[p.fikir], L = JURI[bolge], [a, b, c, d] = r.puanlar, kisi = i => { const k = L[(sira + i) % L.length]; return { ad: KISILER[k], kim: GORUNUS[k] }; }, S = JURI_SOZ;

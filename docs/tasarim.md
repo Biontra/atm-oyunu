@@ -131,7 +131,7 @@ Seçimler üç sayaçta birikir: seni sevenler, sırrını bilenler, kirli işle
 
 **Kontrol:** Adam kendi yürür, oyuncu dokunur. Eldeki paraya bir dokunuş geri koyar, iki dokunuş verir. İncelenen banknot sürüklenip parçalayıcıya ya da kasetlere bırakılabilir. Aynı işlerin düğmeleri de durur, ikisi de çalışır.
 
-**Giriş hikâyesi:** İlk kez gelen oyuncuya 27 saniyelik film oynar: herkes ATM'yi yapay zekâ sanıyor, kapak düşüyor, içinde sen varsın. Dokununca sıradaki kareye geçer, "Geç" bitirir. Kapaktaki "Hikâyeyi izle" ile yeniden açılır.
+**Giriş hikâyesi:** İlk kez gelen oyuncuya 28 saniyelik film oynar: herkes ATM'yi yapay zekâ sanıyor, kapak düşüyor, içinde sen varsın. Dokununca sıradaki kareye geçer, "Geç" bitirir. Kapaktaki "Hikâyeyi izle" ile yeniden açılır.
 
 ## İlk 5 dakika
 

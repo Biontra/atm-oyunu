@@ -47,7 +47,7 @@ export async function oyna({ sn = 40, hiz = .5, cep = .15 } = {}) {
       const kusur = m.evrak?.satirlar.findIndex(x => x.sorun) ?? -1;
       if (kusur >= 0 && m.isaret !== kusur) document.querySelectorAll("#evrakSatir .satir")[kusur]?.click();
       else if (m.isaret !== undefined || m.tur === "evrak") $("ver").click();
-      else if (m.is === "ses" || m.is === "veresiye") { const b = [...document.querySelectorAll("#is .cevap")]; if (b.length) rasgele(b.filter(x => !x.disabled)).click(); }
+      else if (m.is === "ses" || m.is === "veresiye" || m.is === "not") { const b = [...document.querySelectorAll("#is .cevap")]; if (b.length) rasgele(b.filter(x => !x.disabled)).click(); }
       else if (m.is === "kart") { const d = B.kartDogru(m), b = [...document.querySelectorAll("#is .kartim")]; if (d.i >= 0 && m.secili !== d.i) b[d.i]?.click(); await w(60); if (d.karar === "yok" && m.secili !== null) b[m.secili].click(); await w(60); $({ ver: "ver", yok: "kartYok", parcala: "parcala" }[d.karar]).click(); }
       else if (m.kumbara && !m.kumbara.dizildi) { const [i] = B.kalanCop(m.kumbara); if (i !== undefined && Math.random() < .95) isle(B.ayikla(E, s, i)); else $("ver").click(); }
       else if (m.is === "boz") { if (!s.el.length) { const L = B.cozum(E, s, m); if (!L || L.some(i => L.filter(x => x === i).length > s.kasa[i])) isle(K.kasetDoldur(E, s)); else for (const i of L) isle(K.banknotEkle(E, s, i)); } else if (B.bozSart(E, m, s.el)) isle(K.geriKoy(E, s, s.el[0])); else $("ver").click(); }

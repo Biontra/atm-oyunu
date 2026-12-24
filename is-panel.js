@@ -6,8 +6,8 @@ const SON = { a: "ı", ı: "ı", e: "i", i: "i", o: "u", u: "u", ö: "ü", ü: "
 const DURUM = { odedi: "ödedi", gec: "geç ödedi", duruyor: "duruyor" };
 // Bu değişince panel yeniden kurulur: müşteri, tepsinin dizilmesi, paranın neye yettiği
 export const panelAnahtari = (m, para) => `${m.no}/${m.kumbara?.dizildi ?? ""}/${m.is === "veresiye" ? [1, 2].filter(c => para >= B.verilecek(m, c)) : ""}`;
-export const EKRAN = { boz: m => [String(m.tutar), "LOPA BOZDURUYOR", "#8fd0ff"], kumbara: m => m.kumbara.dizildi ? ["SAYILDI", "TOPLAMI SEN VER", "#8ff0b0"] : ["KUMBARA", "BOZUK SAYDIRIYOR", "#ffc861"], kart: () => ["KARTIM?", "MAKİNE YUTTU", "#9fe0c0"], ses: () => ["SORU", "CEVAP BEKLİYOR", "#ffc861"], veresiye: m => [String(m.istek), "AVANS İSTİYOR", "#ffb08a"] };
-export const YOLDA = { boz: "BOZULUYOR", kumbara: "PARA YOLDA", kart: "KARTA BAKILDI", ses: "CEVAP VERİLDİ", veresiye: "AVANS YAZILDI" };
+export const EKRAN = { boz: m => [String(m.tutar), "LOPA BOZDURUYOR", "#8fd0ff"], kumbara: m => m.kumbara.dizildi ? ["SAYILDI", "TOPLAMI SEN VER", "#8ff0b0"] : ["KUMBARA", "BOZUK SAYDIRIYOR", "#ffc861"], kart: () => ["KARTIM?", "MAKİNE YUTTU", "#9fe0c0"], ses: () => ["SORU", "CEVAP BEKLİYOR", "#ffc861"], veresiye: m => [String(m.istek), "AVANS İSTİYOR", "#ffb08a"], not: () => ["FİŞ", "BİR SATIR YAZ", "#fff3d6"] };
+export const YOLDA = { boz: "BOZULUYOR", kumbara: "PARA YOLDA", kart: "KARTA BAKILDI", ses: "CEVAP VERİLDİ", veresiye: "AVANS YAZILDI", not: "FİŞ YAZILIYOR" };
 
 // Kumbara tepsisi: 340 birim en. Parça sayısı arttıkça tepsi uzar, ayrılanlar altındaki göze gider, dizilenler sıra sıra durur
 const EN = 340, GOZ = 40, SIRA = 41, tepsiBoy = n => n > 21 ? 196 : n > 15 ? 172 : 146;
@@ -43,6 +43,7 @@ export function isPanelKur({ $, E, al, isle, oynanir, yuz }) {
     if (m.is === "boz") { kutu_.replaceChildren(soz(m.soz), (() => { const d = el("div", "sartlar"); for (const y of B.bozYazi(m.boz.sart)) d.append(el("b", "", y)); return d; })()); return; }
     if (m.is === "kumbara") { const c = tepsiKur(m, tepsi); kutu_.replaceChildren(...m.kumbara.dizildi ? [] : [soz(m.soz)], c); return; }
     if (m.is === "kart") return kartKur(m);
+    if (m.is === "not") { const d = el("div", "fisler"); m.secenek.forEach((x, i) => d.append(dugme(x, "", i))); kutu_.replaceChildren(soz(`${m.ad}: ${m.soz}`), el("p", "fisBas", "Fişin altına ne yazalım?"), d); return; }
     if (m.is === "ses") { const d = el("div", "cevaplar"); m.secenek.forEach((x, i) => d.append(dugme(x.yazi, "", i))); kutu_.replaceChildren(soz(m.soru), d); return; }
     const s = al(), defter = el("div", "defter"); defter.append(el("h4", "", `${iyelik(m.ad)} hesap geçmişi`)); for (const [n, d] of m.defter) { const p = el("p", d); p.append(el("span", "", `${n} Lopa`), el("b", "", DURUM[d])); defter.append(p); } const d = el("div", "cevaplar uc"); [["YOK", "verme"], ["YARISI", `${B.verilecek(m, 1)} Lopa`], ["TAMAM", `${B.verilecek(m, 2)} Lopa`]].forEach(([y, a], i) => d.append(dugme(y, a, i, s.para < B.verilecek(m, i)))); kutu_.replaceChildren(soz(m.soz), defter, d);
   }

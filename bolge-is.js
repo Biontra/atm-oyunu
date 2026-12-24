@@ -1,7 +1,7 @@
 // Her yerin kendi gündüz işi: mahallede küçük avans (iç adı veresiye), meydanda para bozma, sahilde ses taklidi, havalimanında yutulan kart, köyde bozukluk sayma.
 // Müşterinin `is` alanı bunlardan biridir. Çalışan ve makineler bu işlere dokunmaz, hepsi oyuncunundur
 import { rastgele, sec as birini } from "./rastgele.js";
-import { BOZMA, KART, KUMBARA, SESLER, SES_KURALLARI, VERESIYE } from "./is-veri.js"; import { deger } from "./kurallar.js";
+import { BOZMA, KART, KUMBARA, SESLER, SES_KURALLARI, VERESIYE, VERESIYE_YUZ } from "./is-veri.js"; import { deger } from "./kurallar.js"; import * as F from "./fis.js";
 const IS = { mahalle: "veresiye", meydan: "boz", sahil: "ses", hava: "kart", koy: "kumbara" }, kod = (E, s) => E.subeler[s.sube].kod;
 export const isi = (E, s) => IS[kod(E, s)];
 export const acik = (E, s) => s.subeGun >= (E.bolge_isi[kod(E, s)].ilk_gun ?? 1);
@@ -60,7 +60,7 @@ export function uret(E, s, is = isi(E, s), ders = false) {
   if (is === "kumbara") return { ...m, tur: "cek", tutar: 0, soz: doner(KUMBARA.sozler, n, 3), kumbara: kumbaraYap(E, s, ders) };
   if (is === "kart") return { ...m, tur: "ozel", soz: doner(KART.sozler, n, 5), ...kartYap(E, s, ders) };
   if (is === "ses") { const K = sesKurallari(s).map(k => k.kod), uygun = SESLER.filter(x => K.includes(x.kural)), x = doner(uygun, n, uygun.length % 7 ? 7 : 5), S = x.cevaplar.map((yazi, i) => ({ yazi, tur: i === x.dogru ? "makine" : i === x.insanca ? "insan" : "yanlis" })); for (let i = 2; i > 0; i--) { const j = Math.floor(rastgele(s) * (i + 1)); [S[i], S[j]] = [S[j], S[i]]; } return { ...m, tur: "ozel", soru: x.soru, secenek: S, kural: x.kural }; }
-  const v = doner(VERESIYE, n, 5); return { ...m, tur: "ozel", kisi: v.kod, ad: v.ad, istek: v.istek, soz: v.soz, defter: v.defter.map(x => [...x]) };
+  const v = doner(VERESIYE, n, 5); return { ...m, tur: "ozel", kisi: v.kod, yuz: VERESIYE_YUZ[v.kod], ad: v.ad, istek: v.istek, soz: v.soz, defter: v.defter.map(x => [...x]) };
 }
 const veresiyeKisi = kod => VERESIYE.find(x => x.kod === kod);
 const onde = (s, is) => { const m = s.kuyruk[0]; return s.evre === "gun" && s.asama === "hazir" && !s.ikmal && !s.makine && m?.is === is ? m : null; };
@@ -75,10 +75,10 @@ export function kartKarar(E, s, karar) {
   if (karar === "parcala" && m.liste.includes(k.son) && !(k.ad === m.ad && k.yuz === m.yuz)) { k.parca = true; m.secili = null; s.para += E.bolge_isi.hava.calinti_odulu; s.hesap.odul += E.bolge_isi.hava.calinti_odulu; return [{ tur: "kart_parca", son: k.son, odul: E.bolge_isi.hava.calinti_odulu }]; }
   if (karar === "yok") m.secili = null; m.karar = karar; s.asama = "gidis"; s.kalan = deger(E, s, "yurume_sn") / 2; return [{ tur: "gidis", sure: s.kalan }];
 }
-export const secenekler = m => m.is === "ses" ? m.secenek.map(x => x.yazi) : ["YOK", "YARISI", "TAMAM"];
+export const secenekler = m => m.is === "not" ? m.secenek : m.is === "ses" ? m.secenek.map(x => x.yazi) : ["YOK", "YARISI", "TAMAM"];
 export const verilecek = (m, c) => c === 1 ? m.istek / 2 : c === 2 ? m.istek : 0;
 // Düğmeli iş: cevap verilince adam yuvaya yürür
-export function cevapla(E, s, c) { const m = onde(s, "ses") ?? onde(s, "veresiye"); if (!m || !(c in secenekler(m))) return []; if (m.is === "veresiye" && s.para < verilecek(m, c)) return [{ tur: "yetmez" }]; m.cevap = c; m.benim = true; s.asama = "gidis"; s.kalan = deger(E, s, "yurume_sn") / 2; return [{ tur: "gidis", sure: s.kalan }]; }
+export function cevapla(E, s, c) { const m = onde(s, "ses") ?? onde(s, "veresiye") ?? onde(s, "not"); if (!m || !(c in secenekler(m))) return []; if (m.is === "veresiye" && s.para < verilecek(m, c)) return [{ tur: "yetmez" }]; m.cevap = c; m.benim = true; s.asama = "gidis"; s.kalan = deger(E, s, "yurume_sn") / 2; return [{ tur: "gidis", sure: s.kalan }]; }
 
 // Gündüz işleri üç sayacı bir yere kadar doldurur; gerisi hikâyedeki seçimlerden gelir
 export function sayac(E, s, k) { if ((s.gunduz[k] ?? 0) >= E.bolge_isi.tavan[k]) return; s.gunduz[k] = (s.gunduz[k] ?? 0) + 1; s[k]++; }
@@ -86,6 +86,7 @@ export function sayac(E, s, k) { if ((s.gunduz[k] ?? 0) >= E.bolge_isi.tavan[k])
 // Yuvaya varınca. H: kurallar.js'in para ve ihtar yardımcıları
 export function bitir(E, s, m, o, { gelir, gider, ihtar, lambaYak, kat }) {
   const Q = E.bolge_isi, k = kat(E, s, m), once = s.hesap.kesinti;
+  if (m.is === "not") { const y = F.yaz(s, m), prim = E.icat.malzeme[s.sube] * .2; gelir(s, "bahsis", prim); if (s.icat.sayi) s.icat.merakli += E.icat.fis_merakli; return { sonuc: "tam", prim, kesinti: 0, is: "not", fis: y?.yazi, hediye: y?.hediye }; }
   if (m.is === "boz") { const el = s.el, prim = (m.tutar * Q.meydan.oran + Q.meydan.ek + el.length * Q.meydan.tane) * k, tavan = 99; s.el = []; const buyuk = E.banknotlar.indexOf(m.tutar); s.kasa[buyuk] = Math.min(tavan, s.kasa[buyuk] + 1); gelir(s, "prim", prim); return { sonuc: "tam", prim, kesinti: 0, is: "boz", adet: el.length }; }
   if (m.is === "kumbara") { const tutar = kumbaraTutar(m.kumbara), verilen = s.el.reduce((a, i) => a + E.banknotlar[i], 0), prim = (tutar * E.prim_orani * Q.koy.carpan + m.kumbara.cikan.length * Q.koy.ayikla) * k; s.el = []; gelir(s, "prim", prim); const soz = `${dizi(m.kumbara).map(([d, n]) => `${n} x ${d}`).join(" + ")} = ${tutar} Lopa.`; return { sonuc: verilen > tutar ? "fazla" : "tam", prim, kesinti: verilen > tutar ? gider(s, "kesinti", verilen - tutar) : 0, is: "kumbara", tutar, verilen, soz }; }
   if (m.is === "kart") { const [dogru, baslik, soz] = kartSonuc(m); if (!dogru) { ihtar(E, s, o, "kart", E.kural_cezasi, { baslik, soz }); return { sonuc: "kural", prim: 0, kesinti: s.hesap.kesinti - once, is: "kart" }; } const prim = Q.hava.odul * k; gelir(s, "odul", prim); return { sonuc: "tam", prim, kesinti: 0, is: "kart", karar: m.karar, soz }; }
@@ -105,7 +106,7 @@ function kuralYaz(E, s, g) {
 }
 const sayi = Number.isFinite, diziMi = Array.isArray;
 const yuzMu = i => Number.isInteger(i) && i >= 0 && i < KART.yuzler.length, kartSaglam = k => typeof k?.ad === "string" && typeof k.son === "string" && yuzMu(k.yuz), SAGLAM = {
-  boz: (E, m) => m.tur === "cek" && !!m.boz?.sart && typeof m.boz.sart === "object" && E.banknotlar.includes(m.tutar), ses: (E, m) => diziMi(m.secenek) && m.secenek.length === 3 && m.secenek.every(x => typeof x?.yazi === "string") && typeof m.soru === "string", veresiye: (E, m) => sayi(m.istek) && !!veresiyeKisi(m.kisi) && diziMi(m.defter),
+  not: (E, m) => F.saglam(m), boz: (E, m) => m.tur === "cek" && !!m.boz?.sart && typeof m.boz.sart === "object" && E.banknotlar.includes(m.tutar), ses: (E, m) => diziMi(m.secenek) && m.secenek.length === 3 && m.secenek.every(x => typeof x?.yazi === "string") && typeof m.soru === "string", veresiye: (E, m) => sayi(m.istek) && !!veresiyeKisi(m.kisi) && diziMi(m.defter),
   kumbara: (E, m) => m.tur === "cek" && diziMi(m.kumbara?.p) && m.kumbara.p.every(x => KUMBARA.paralar.includes(x) || copMu(x) && Object.hasOwn(COP, x)) && diziMi(m.kumbara.cikan) && kumbaraTutar(m.kumbara) > 0,
   kart: (E, m) => typeof m.ad === "string" && yuzMu(m.yuz) && diziMi(m.kartlar) && m.kartlar.length > 0 && m.kartlar.every(kartSaglam) && diziMi(m.liste) && (m.secili === null || m.secili in m.kartlar),
 };

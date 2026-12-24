@@ -20,6 +20,8 @@ export const VERESIYE = [
   VR("ismet2", "Yine İsmet", 60, [[30, "odedi"], [40, "odedi"]], "Buzdolabı durdu. Altmış, haftaya öderim.", null, [], "İsmet altmışı getirdi. Buzdolabı çalışıyor.", "İsmet otuzu getirdi. Tamirci kalanını beklemiş.", "İsmet'in buzdolabı hâlâ bozuk."),
   VR("tayfun2", "Yine Tayfun", 20, [[20, "duruyor"]], "Bu sefer dürüstüm. Yirmi duruyor, yirmi daha.", [20, "duruyor"], ["acik"], "Tayfun yine ödemedi. Uzaktan el sallıyor.", "Tayfun onu getirdi. İlk kez ödedi.", "Tayfun \"dürüst olunca da olmuyor\" demiş."),
 ];
+// Yüzü adına uysun: KISILER içindeki sırası
+export const VERESIYE_YUZ = { ismet: 4, naci: 3, tayfun: 0, sevda: 2, bayram: 6, hatun: 1, okan: 3, melahat: 5, rahmi: 6, ferdi: 0, gonul: 7, cavit: 4, suat: 3, pakize: 1, ismet2: 4, tayfun2: 0 };
 
 // ---- Meydan işi: PARA BOZMA. sart: yasak (verilmez), enAz { banknot: adet }, adet (tam bu kadar kâğıt), enCok (en çok kâğıt)
 export const BOZMA = [

@@ -1,8 +1,8 @@
 // Camdan bakan dev müşteri: omuzlu gövde, kumaşı çizilmiş kıyafet, yuz.js'teki baş. Hâli (telefon, mercek, uyku, şüphe) buradan okunur.
 import * as T from "three";
-import { koy, kutu, kure, kapsul, silindir, sekil, tuval } from "./parca.js";
+import { koy, kutu, kure, kapsul, silindir, sekil, cubuk, tuval } from "./parca.js";
 import { bogum, avuc, birles } from "./insan.js";
-import { basYap, serit } from "./yuz.js"; import { kumasla, tenle } from "./ten.js";
+import { basYap, serit, YUZ } from "./yuz.js"; import { kumasla, tenle } from "./ten.js";
 const PI = Math.PI;
 
 // ---- Gövde: yanlara geniş, önden arkaya yassı. Kesitleri aşağıdan yukarı
@@ -23,6 +23,7 @@ function kumas(o, kolmu) {
   return tuval(W, H, c => { c.fillStyle = o.ust; c.fillRect(0, 0, W, H); if (o.desen) DESEN[o.desen](c, W, H, { ust2: "#fbf3e2", ...o, kolmu, ...(o.desen === "orgu" ? { ust2: o.ust2 } : {}) }); if (kolmu) return;
     const v = V_YAKA[o.giysi]; if (v) { const sag = [...v].reverse().slice(1).map(([x, y]) => [-x, y]); c.fillStyle = o.ic ?? "#fbf3e2"; c.beginPath(); [...v, ...sag].forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](...P(x, y))); c.closePath(); c.fill(); if (o.icCizgi) { c.save(); c.clip(); c.fillStyle = o.icCizgi; for (let y = -.1; y < 1.7; y += .17) { const [, a] = P(0, y), [, b] = P(0, y + .075); c.fillRect(0, b, W, a - b); } c.restore(); } }
     if (v || o.giysi === "gomlek") { const alt = v ? v[2][1] : 1.62; c.strokeStyle = "rgba(0,0,0,.28)"; c.lineWidth = 3; for (const x of o.giysi === "gomlek" ? [-.085, .085] : [0]) { c.beginPath(); c.moveTo(...P(x, alt)); c.lineTo(...P(x, -1.6)); c.stroke(); } }
+    if (o.onluk) { c.fillStyle = o.onluk; const [a, b] = P(-.6, .92), [d] = P(.6, .92); c.fillRect(a, b, d - a, H - b); for (const x of [-1, 1]) { c.strokeStyle = o.onluk; c.lineWidth = 15; c.beginPath(); c.moveTo(...P(x * .52, .9)); c.lineTo(...P(x * .4, 1.6)); c.stroke(); } c.strokeStyle = "rgba(255,255,255,.45)"; c.lineWidth = 3; c.setLineDash([9, 7]); c.strokeRect(a + 8, b + 8, d - a - 16, H); c.setLineDash([]); }
     if (o.cep) { c.fillStyle = "rgba(0,0,0,.14)"; const [a, b] = P(.32, .86), [d, e] = P(.72, .4); c.fillRect(a, b, d - a, e - b); c.fillStyle = "rgba(0,0,0,.2)"; c.fillRect(a, b, d - a, (e - b) * .16); } });
 }
 // Gövdeye yatan dört köşeli kumaş parçası: yaka kanadı, ceket klapası. Kenarı dikişli gibi dolgun
@@ -39,10 +40,39 @@ function yaka(m, en) {
 }
 const DUGME = { gomlek: [1.25, .82, .39, -.04], hirka: [.14, -.28, -.7], ceket: [-.22, -.66], pardosu: [.05, -.4] };
 
+// ---- Yerlinin başındaki ve boynundakiler (kisiler.js, YERLI). Ölçü başın kendi ölçüsü: yarıçap 1 dolayında
+const kase = (p, m, n = 40) => sekil(new T.LatheGeometry(new T.SplineCurve(p.map(([a, c]) => new T.Vector2(a, c))).getPoints(20), n), m);
+function yuzeyAg(m, su, sv, f) { const p = [], uv = [], ix = []; for (let j = 0; j <= sv; j++) for (let i = 0; i <= su; i++) { p.push(...f(i / su, j / sv)); uv.push(i / su, j / sv); } for (let j = 0; j < sv; j++) for (let i = 0; i < su; i++) { const a = j * (su + 1) + i, c = a + su + 1; ix.push(a, c, a + 1, a + 1, c, c + 1); } const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); m.side = T.DoubleSide; return sekil(g, m); }
+const BASLIK = {
+  // Kasket: önü inik, tepesi kabarık; kaptanınkinde kuşak ve arma da var
+  kasket(M, o, b) {
+    const m = kumasla(M(o.kasket), 5), si = M(o.siper ?? o.kasket, { roughness: o.arma ? .3 : .85 }), g = new T.Group(), dik = o.arma ? 1.12 : 1, tac = kase([[.94, -.04], [1.0, .05], [1.05, .13], [1.24, .28 * dik], [1.28, .4 * dik], [1.1, .56 * dik], [.66, .66 * dik], [.001, .69 * dik]], m); tac.scale.z = 1.06; g.add(tac, koy(kure(.075, m), 0, .7 * dik, 0));
+    if (o.kusak) g.add(koy(silindir(1.045, .985, .17, M(o.kusak), 44), 0, .055, 0)); if (o.arma) { const a = M(o.arma, { metalness: .5, roughness: .3 }), t = sekil(new T.TorusGeometry(1.03, .026, 8, 40, PI * .86), a); g.add(koy(t, 0, .02, .02, PI / 2, 0, PI * .07), koy(kure(.12, a), 0, .27, 1.13), ...iki(x => koy(kapsul(.045, .22, a), x * .2, .27, 1.09, 0, x * .3, x * 1.25))); }
+    const on = (a, r) => { const u = Math.max(0, Math.cos(a * 1.32)) ** .7, R = .98 + .46 * u * r; return [Math.sin(a) * R, -.01 - .2 * r * r * u - .05 * Math.abs(a), Math.cos(a) * R * 1.06]; }; g.add(yuzeyAg(si, 30, 8, (u, v) => on((u - .5) * 2.36, v)), serit(Array.from({ length: 13 }, (_, i) => on((i / 12 - .5) * 2.3, 1)), () => .026, si, 30, 6));
+    koy(g, 0, b.boy * .36, -.04, -.17); g.scale.set(.98 * b.en, 1, .97); return g;
+  },
+  // Ressam beresi: yana yatık yassı kubbe, tepesinde sapı
+  ressam(M, o, b) { const m = kumasla(M(o.ressam), 5), g = new T.Group(); g.add(kase([[.93, -.05], [.98, .03], [1.08, .07], [1.42, .2], [1.45, .32], [1.2, .45], [.6, .52], [.001, .53]], m), koy(silindir(.035, .045, .16, m, 10), 0, .58, 0), koy(sekil(new T.TorusGeometry(.95, .045, 8, 40), M("#231c1a")), 0, -.03, 0, PI / 2)); g.scale.set(b.en, 1, 1); return koy(g, .1, b.boy * .46, -.08, -.2, 0, -.2); },
+  // Yazma: yüzün çevresinden başlar, arkayı ve boynu örter; kenarı oyalı, çenede düğümü var
+  yazma(M, o, b) {
+    const d = tuval(256, 256, (c, w, h) => { c.fillStyle = o.yazma; c.fillRect(0, 0, w, h); for (let i = 0; i < 30; i++) { const x = (i * 97) % w, y = 34 + (i * 61) % (h - 40); c.fillStyle = i % 3 ? o.oya : "#4f8f6a"; for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(x + Math.cos(k * 1.257) * 6, y + Math.sin(k * 1.257) * 6, 4.6, 0, 7); c.fill(); } c.fillStyle = "#f2c14e"; c.beginPath(); c.arc(x, y, 3.4, 0, 7); c.fill(); } }); d.wrapS = d.wrapT = T.RepeatWrapping;
+    const m = kumasla(M("#ffffff", { map: d, roughness: .86 })), oya = M(o.oya), g = new T.Group(), f = (u, v) => { const a = u * 2 * PI, s = Math.sin(a), c = Math.cos(a), e0 = .95 - .2 * Math.max(0, s) ** 2 + .26 * Math.max(0, -s) ** 2, e = e0 + (PI - e0) * v, r = Math.sin(e), z = Math.cos(e), k = 1.1 + .06 * Math.sin(Math.min(1, v * 6) * PI / 2) + .012 * Math.sin(a * 9 + v * 6); return [c * r * k * b.en * (1.02 + .05 * Math.max(0, -s)), s * r * k * b.boy * (s < 0 ? 1.0 : 1.03), z * k * .98 + .03]; };
+    g.add(yuzeyAg(m, 48, 18, f)); const kenar = Array.from({ length: 41 }, (_, i) => f(i / 40, .015)); g.add(serit(kenar, () => .04, oya, 80, 6)); for (let i = 1; i < 24; i++) { const a = f(.5 * i / 24, .02); g.add(koy(sekil(new T.SphereGeometry(.042, 8, 6), i % 2 ? oya : M("#f2c14e")), a[0] * 1.0, a[1] - .035, a[2] + .03)); }
+    g.add(yuzeyAg(m, 40, 8, (u, v) => { const a = u * 2 * PI, r = .74 + .34 * v ** 1.3 + .02 * Math.sin(a * 11) * v; return [Math.sin(a) * r * 1.12, -b.boy * .86 - .62 * v, Math.cos(a) * r * .9 + .02]; }));
+    const y = -b.boy * 1.06; g.add(koy(kure(.13, m), 0, y, .86), ...iki(x => serit([[x * .05, y, .88], [x * .2, y - .16, .98], [x * .34, y - .42, .98]], t => .1 * (.7 + .8 * t) * (t > .97 ? .55 : 1), m, 14, 8))); return g;
+  },
+  // Bigudi: sabah açılan komşunun saçında kalmış altı makara
+  bigudi(M, o, b) { const g = new T.Group(), m = M(o.bigudi, { roughness: .5 }), sm = M(o.sac), t = M("#fbf3e2"); for (const [a, e, r] of [[0, .86, 0], [-.62, .82, .3], [.62, .82, -.3], [0, 1.3, 0], [-1.1, 1.22, .4], [1.1, 1.22, -.4]]) { const q = new T.Group(); q.add(koy(silindir(.175, .175, .56, m, 16), 0, 0, 0, 0, 0, PI / 2), koy(silindir(.215, .215, .36, sm, 18), 0, 0, 0, 0, 0, PI / 2), koy(cubuk([-.33, 0, 0], [.33, 0, 0], .03, t), 0, .16, .06)); const R = 1.2; g.add(koy(q, Math.sin(a) * Math.cos(e) * R * b.en, Math.sin(e) * R * b.boy * .99, Math.cos(a) * Math.cos(e) * R, -.3, a * .5, r)); } return g; },
+  kulaklik(M, o, b) { const g = new T.Group(), m = M(o.kulaklik, { roughness: .4 }), k = M("#2a2f36"), R = b.en * 1.17; g.add(serit(Array.from({ length: 15 }, (_, i) => { const a = PI * i / 14; return [Math.cos(a) * R, .02 + Math.sin(a) * b.boy * 1.17, -.06]; }), () => .055, m, 36, 8)); for (const x of [-1, 1]) g.add(koy(silindir(.29, .29, .16, k, 24), x * R * .97, -.04, -.04, 0, 0, PI / 2), koy(silindir(.25, .21, .1, m, 24), x * R * 1.09, -.04, -.04, 0, 0, -x * PI / 2)); return g; },
+  kalem(M, o, b) { const g = new T.Group(); g.add(cubuk([0, 0, -.5], [0, 0, .42], .045, M(o.kalem)), koy(silindir(.012, .045, .13, M("#f1d3a6"), 8), 0, 0, .48, PI / 2), koy(silindir(.048, .048, .08, M("#d4708a"), 8), 0, 0, -.54, PI / 2)); return koy(g, b.en * 1.12, .2, .2, -.3, .5); },
+  serit(M, o) { return koy(silindir(1.085, 1.1, .22, M(o.serit), 44), 0, .62, -.06, -.06); },
+};
+function baslikTak(M, o, bas) { const y = YUZ[o.yuz] ?? YUZ.oval, b = { en: o.yuzEn ?? y.en, boy: o.yuzBoy ?? y.boy }; for (const k in BASLIK) if (o[k]) bas.sabit.add(BASLIK[k](M, o, b)); if (o.kasket || o.yazma || o.ressam) bas.uclar.kasPay = .05; } // kaş siperin altına girmesin
+
 const kolDoku = k => { const p = k.geometry.attributes.position, u = k.geometry.attributes.uv; k.geometry.computeBoundingBox(); const { min, max } = k.geometry.boundingBox; for (let i = 0; i < p.count; i++) u.setY(i, (p.getY(i) - min.y) / (max.y - min.y)); return k; };
 export function musteri(boya, o) {
   const bel = {}, M = (c, a) => a ? boya(c, a) : bel[c] ??= boya(c);
-  const g = new T.Group(), en = o.en ?? 1, b = basYap(M, o), ten = b.ten, K = (c, a) => kumasla(M(c, a), 1, o.desen === "orgu"), ust = K("#ffffff", { map: kumas(o), roughness: .86 }), kol = K("#ffffff", { map: kumas(o, true), roughness: .86 }), duz = K(o.ust), ust2 = K(o.ust2 ?? o.ust), koyu = M("#231c1a"), gi = o.giysi;
+  const g = new T.Group(), en = o.en ?? 1, b = basYap(M, o.yazma ? { ...o, sac: undefined } : o), ten = b.ten, K = (c, a) => kumasla(M(c, a), 1, o.desen === "orgu"), ust = K("#ffffff", { map: kumas(o), roughness: .86 }), kol = K("#ffffff", { map: kumas(o, true), roughness: .86 }), duz = K(o.ust), ust2 = K(o.ust2 ?? o.ust), koyu = M("#231c1a"), gi = o.giysi;
   const gv = sekil(new T.LatheGeometry(NOKTA, 56, PI), ust); gv.scale.set(GX * en, 1, GZ); g.add(gv);
   for (const x of [-1, 1]) { const k = new T.Group(); k.add(kolDoku(bogum(.33, .27, .95, kol))); const on = new T.Group(); on.add(kolDoku(bogum(.27, .21, .8, kol))); k.add(koy(on, 0, -1.08, 0, -.5)); g.add(koy(k, x * .93 * en, 1.0, -.02, .04, 0, x * .13)); }
   g.add(koy(silindir(.32, .4, .62, tenle(M("#" + new T.Color(o.ten).lerp(new T.Color("#6b2c1c"), .26).getHexString())), 32), 0, 1.86, -.02)); // çenenin gölgesi boyna düşer
@@ -54,7 +84,9 @@ export function musteri(boya, o) {
   if (gi === "hirka") for (const x of [-1, 1]) { const v = V_YAKA[gi]; g.add(serit([...v.map(([a, y]) => onde(en, a * -x * en, y, .02)), onde(en, 0, -1.4, .02)], t => (gi === "hirka" ? .062 : .045) * (t > .97 ? .5 : 1), gi === "hirka" ? ust2 : duz, 40, 8)); }
   if (gi === "ceket" || gi === "pardosu") { const alt = V_YAKA[gi][2][1], l = K("#" + new T.Color(o.ust).multiplyScalar(.86).getHexString()), e = sekil(new T.TorusGeometry(.5, .1, 10, 40, PI * 1.25), l); g.add(...iki(x => kanat(en, l, [x * .37, 1.6], [x * .56, 1.5], [x * .62, .98], [x * .02, alt], .035, .03)), koy(e, 0, 1.62, -.04, PI / 2 + .2, 0, PI * .875)); }
   if (o.kravat) { const m = K(o.kravat), u = onde(en, 0, 1.44, .1), a = onde(en, 0, .1, .07); g.add(koy(kutu(.2, .17, .12, m, .05), 0, u.y, u.z, -.3), serit([[0, 1.36, u.z + .02], onde(en, 0, .8, .06), a], t => .06 + .1 * Math.sin(PI * (.1 + .62 * t)), m, 20, 10)); }
-  for (const y of DUGME[gi] ?? []) { const p = onde(en, gi === "hirka" || gi === "ceket" || gi === "pardosu" ? .07 : 0, y, .015), d = silindir(.055, .055, .03, M(o.dugme ?? "#fbf3e2"), 18); g.add(koy(d, p.x, p.y, p.z, PI / 2)); }
+  for (const y of o.onluk ? [] : DUGME[gi] ?? []) { const p = onde(en, gi === "hirka" || gi === "ceket" || gi === "pardosu" ? .07 : 0, y, .015), d = silindir(.055, .055, .03, M(o.dugme ?? "#fbf3e2"), 18); g.add(koy(d, p.x, p.y, p.z, PI / 2)); }
+  if (o.yastik) { const m = K(o.yastik), t = sekil(new T.TorusGeometry(.66, .27, 16, 40, PI * 1.62), m); g.add(koy(t, 0, 1.66, .02, PI / 2 + .1, 0, PI * .69), ...iki(x => koy(kure(.27, m), x * .37, 1.6, .58))); }
+  baslikTak(M, o, b);
   if (o.atki) { const m = K(o.atki), t = sekil(new T.TorusGeometry(.5, .17, 14, 44), m); t.scale.set(1, .9, 1.15); g.add(koy(t, 0, 1.66, .02, PI / 2 + .16), serit([[.3, 1.6, .5], onde(en, .34, 1.1, .12), onde(en, .3, .35, .1)], t => .15 * (t > .96 ? .7 : 1), m, 20, 10)); }
   birles(g, true); const govde = new T.Group(); govde.add(...g.children); g.add(govde); g.govde = govde; /* nefes gövdeyi oynatır, kökün yeri sahnenindir */ birles(b.sabit, true); const gz = o.gozBoy ?? 1; b.goz.forEach(q => q.scale.setScalar(gz)); b.scale.setScalar(.88 * (o.basBoy ?? 1)); b.position.set(0, 2.78, .04); g.add(b); g.bas = b; g.ten = ten; g.gozBoy = gz;
 

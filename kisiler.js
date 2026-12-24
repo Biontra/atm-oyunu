@@ -20,6 +20,27 @@ export const KISILER = [
   // At kuyruklu: ince uzun yüz, tedirgin kaşlar
   { ten: "#d49a70", ust: "#c76a8a", sac: "#4a2c20", stil: "at", toka: "#2f9e8f", kirpik: 1, ruj: "#a83a48", kupe: "#fbf3e2", giysi: "gomlek", cep: 1, en: .9, yuz: "uzun", yuzBoy: 1.16, cene: .2, kose: .4, burun: "uzun", kapak: .06, gulus: .06, kasEgim: -.13, agizEn: .22, dudak: .046 },
 ];
+// O yerin insanı: her bölgeye iki yüz. KISILER'e girmezler, kimlik ve kart işi oradaki sekiz yüzün sırasını kullanır (is-veri.js, KART.yuzler)
+export const YERLI = [
+  // Mahalle: bigudili komşu, önlüklü bakkal
+  [{ ten: "#e3ac88", ust: "#d9718a", ust2: "#fbf3e2", sac: "#7a3b22", stil: "topuz", bigudi: "#5fb8c4", kirpik: 1, kupe: "#f2c14e", ruj: "#c4473a", goz: "#4f7f5a", giysi: "hirka", desen: "nokta", ic: "#fbf3e2", yuz: "yuvarlak", burun: "top", kapak: .1, gulus: .09, allik: 1.5, agizEn: .27, yamuk: .03 },
+    { ten: "#cf9468", ust: "#e9e2d0", ust2: "#7fa6c4", sac: "#5b5249", stil: "kisa", biyik: 1, kalin: 1, burun: "genis", giysi: "gomlek", desen: "kare", onluk: "#2f6d8f", kalem: "#f2b233", kiris: 1, en: 1.12, yuz: "armut", kasBicim: "kavis", kapak: .08, gulus: .08 }],
+  // Meydan: bereli ressam, kemik gözlüklü avukat
+  [{ ten: "#e0a884", ust: "#fbf3e2", ust2: "#26415c", sac: "#3a2620", stil: "kel", ressam: "#a8322c", biyik: "kivrik", burun: "sivri", giysi: "tisort", desen: "cizgi", atki: "#c9a13b", yuz: "uzun", kasBicim: "kavis", kasEgim: -.08, kapak: .16, gulus: .06, yamuk: -.04 },
+    { ten: "#8f5636", ust: "#2f5f57", ic: "#fbf3e2", sac: "#1d1614", stil: "kut", gozluk: "#d9a62e", kirpik: 1, ruj: "#b8324a", kupe: "#f2c14e", giysi: "ceket", dugme: "#f2c14e", en: .96, yuz: "kose", yuzEn: .95, burun: "kucuk", kasBicim: "kavis", kapak: .12, gulus: .05, dudak: .058 }],
+  // Sahil: hasır şapkalı yazlıkçı, ak sakallı kaptan
+  [{ ten: "#d99468", ust: "#f3e6c6", ust2: "#e2725b", sac: "#a8632f", stil: "uzun", sapka: "#e6c37c", serit: "#d1493f", kirpik: 1, cil: 1, ruj: "#d1603f", kupe: "#5fb8c4", goz: "#3f8f8c", giysi: "tisort", desen: "nokta", en: .92, yuz: "kalp", burun: "top", kapak: .04, gulus: .1, disAra: 1 },
+    { ten: "#b87750", ust: "#26415c", ust2: "#1b3047", sac: "#e6e0d4", kas: "#cfc7b8", stil: "kel", sakal: 1, kasket: "#f4eee0", siper: "#1b2b3f", kusak: "#1b2b3f", arma: "#f2c14e", kalin: 1, burun: "top", goz: "#4f86a5", giysi: "kazak", desen: "orgu", kiris: 1, en: 1.12, yuz: "kose", kasBicim: "dusuk", kapak: .16, gulus: .05 }],
+  // Havalimanı: boyun yastıklı yolcu, kaptan pilot
+  [{ ten: "#e8b48f", ust: "#7f8f9c", ust2: "#5f6f7c", sac: "#c98a3f", stil: "kisa", yastik: "#3f8f86", kulaklik: "#f4f1ea", sakal: 2, burun: "uzun", goz: "#5c8296", giysi: "tisort", desen: "cizgi", yuz: "oval", kasBicim: "dusuk", kapak: .3, gulus: .02 },
+    { ten: "#7f4a30", ust: "#1f2c44", ic: "#fbf3e2", kravat: "#14181f", sac: "#1a1412", stil: "kel", kasket: "#22314c", siper: "#0f141c", kusak: "#0f141c", arma: "#f2c14e", burun: "genis", giysi: "ceket", dugme: "#f2c14e", en: 1.06, yuz: "uzun", kasBicim: "duz", kapak: .06, gulus: .09 }],
+  // Köy: kasketli bıyıklı, yazmalı teyze
+  [{ ten: "#b8764a", ust: "#6f5a44", ust2: "#8d8468", ic: "#e9e2d0", sac: "#8a8378", kas: "#6a6258", stil: "kel", kasket: "#5a5348", siper: "#4a443b", biyik: "sarkik", sakal: 2, kiris: 1, kalin: 1, burun: "kemer", giysi: "ceket", dugme: "#3a2e24", en: 1.06, yuz: "kose", kasBicim: "kavis", kapak: .2, gulus: .06 },
+    { ten: "#d59a72", ust: "#8c3f4a", ust2: "#6b2f3a", sac: "#6b4a34", kas: "#6b4a34", stil: "topuz", yazma: "#f4ead2", oya: "#d1493f", kirpik: 1, kiris: 1, allik: 1.6, burun: "genis", goz: "#6b4226", giysi: "hirka", desen: "orgu", ic: "#e6cf9a", icCizgi: "#c98a4a", en: 1.02, yuz: "yuvarlak", kasBicim: "dusuk", kapak: .14, gulus: .12, dudak: .04 }],
+].map((L, i) => L.map((o, j) => ({ yer: i, yerli: j, ...o })));
+// Camda kim durur: 0-7 KISILER, 8 ve 9 o yerin iki yerlisi. Müşterinin numarası yüzünü verir, aynı yüz en az beş müşteri sonra gelir
+const SIRA = [0, 8, 9, 5, 3, 1, 8, 9, 2, 6, 4, 7];
+export const camdaki = (no, sube, k = 0) => { const n = Math.abs(Math.floor(no)) + sube * 3 + k, x = SIRA[(n + 7 * Math.floor(n / 12)) % 12]; return x < 8 ? KISILER[x] : YERLI[sube]?.[x - 8] ?? KISILER[0]; };
 // Boyu pencereye zor yeten çocuklar: rastgele tuşlara basar, harçlığını uzatır
 export const COCUK = [
   { cocuk: 1, ten: "#e0a680", ust: "#d5503b", ust2: "#fbf3e2", sac: "#7a4322", stil: "dik", cil: 1, giysi: "tisort", desen: "cizgi", bere: "#3f6f9c", kenar: "#f2c14e", pervane: "#d5503b", disAra: 1, gulus: .12 },

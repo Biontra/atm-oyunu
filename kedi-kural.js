@@ -9,16 +9,17 @@ export const kasetYeri = (i, n) => (i + .5) / Math.max(1, n); // kedinin x'i 0-1
 // kaset: yatıp kapattığı; yer: üstünde durduğu (kalkınca kaset açılır ama kedi bir an daha tepededir)
 export const kapaliKaset = k => k.is === "yat" ? k.kaset : -1; // o anda kapalı kaset; -1: hepsi açık
 
+const SOL = [.04, .09], SAG = [.91, .96], kosede = k => k.x < .14 || k.x > .85, orta = k => k.x > .2 && k.x < .8; // camın köşeleri; ortayı adımını sıklaştırıp geçer
 const gec = (k, is, kalan) => { k.is = is; k.kalan = kalan; };
 const yuruyus = (k, is, hedef) => { gec(k, is, 20); k.hedef = kis(hedef, .04, .96); if (Math.abs(k.hedef - k.x) > .005) k.yon = k.hedef > k.x ? 1 : -1; };
 // Yorgun adama acır: enerji azken en seyrek hâliyle yatar
 const kur = (k, enerji = 100) => { k.yatis = enerji < 25 ? ARA[1] : ara(k, ...ARA); };
 function yeniIs(k, gun) { // uykudan sonra gerinir; aynı işi üst üste yapmaz, akşam daha çok uyur
-  if (k.is === "uyu") return gec(k, "geril", 2.2); const L = [["dolas", 4], ["otur", 3], ["yala", 2], ["uyu", gun ? 1.2 : 5], ["pati", gun ? 1 : .4]].filter(([ad]) => ad !== k.is); let r = rastgele(k) * L.reduce((t, a) => t + a[1], 0), is = L[0][0]; for (const [ad, p] of L) { is = ad; if ((r -= p) < 0) break; }
-  if (is === "dolas") return yuruyus(k, is, k.x > .5 ? ara(k, .05, .24) : ara(k, .76, .95)); /* camın ortasında durup müşterinin yüzünü kapatmaz */ gec(k, is, ara(k, ...{ otur: [4, 9], yala: [4, 7], uyu: [12, 22], pati: [2.5, 4] }[is]));
+  if (k.is === "uyu") return gec(k, "geril", 2.2); if (k.is !== "dolas" && !kosede(k)) return yuruyus(k, "dolas", k.x > .5 ? ara(k, ...SAG) : ara(k, ...SOL)); /* ortada kaldıysa önce köşeye çekilir */ const L = [["dolas", 4], ["otur", 3], ["yala", 2], ["uyu", gun ? 1.2 : 5], ["pati", gun ? 1 : .4]].filter(([ad]) => ad !== k.is); let r = rastgele(k) * L.reduce((t, a) => t + a[1], 0), is = L[0][0]; for (const [ad, p] of L) { is = ad; if ((r -= p) < 0) break; }
+  if (is === "dolas") return yuruyus(k, is, k.x > .5 ? ara(k, ...SOL) : ara(k, ...SAG)); /* camın ortasında durup müşterinin yüzünü kapatmaz: oturduğu, uyuduğu yer köşedir */ gec(k, is, ara(k, ...{ otur: [4, 9], yala: [4, 7], uyu: [12, 22], pati: [2.5, 4] }[is]));
 }
 const kalk = (k, odul, kendi) => { const e = { tur: "kedi_kalkti", kaset: k.kaset, odul, kendi }; k.kaset = -1; return e; };
-const adimla = (k, dt) => { const d = k.hedef - k.x, y = HIZ * dt; if (Math.abs(d) <= y) { k.x = k.hedef; return true; } k.x += Math.sign(d) * y; return false; };
+const hizi = k => HIZ * (orta(k) ? 2.1 : 1), adimla = (k, dt) => { const d = k.hedef - k.x, y = hizi(k) * dt; if (Math.abs(d) <= y) { k.x = k.hedef; return true; } k.x += Math.sign(d) * y; return false; };
 
 // ortam: { evre, asama, kasetSayisi, musteriVar, enerji, uygun? }. uygun: yatabileceği kasetler (verilmezse hepsi)
 export function kediIlerle(k, dt, ortam = {}) {
@@ -51,13 +52,14 @@ export function kediUrk(k) { const o = k.is === "yat" ? [kalk(k, 0, true)] : [];
 // Modele verilecek durum. out her karede yeniden kullanılır; genislik: kabinin kedinin gezdiği eni (dünya birimi)
 const POZ = { dolas: "yuru", git: "yuru", getir: "yuru", in: "zipla" };
 export function kediDurum(k, out = {}, genislik = 2.4) {
-  out.poz = POZ[k.is] ?? k.is; out.hiz = out.poz === "yuru" ? HIZ * genislik : 0; out.para = k.is === "getir"; out.kuyruk = k.is === "git" || k.is === "getir" || k.is === "mirla" ? 1 : k.is === "uyu" ? .1 : .5; const b = out.bak ??= [0, 0]; b[0] = 0; b[1] = k.is === "yat" ? .35 : k.is === "zipla" ? .4 : 0; return out;
+  out.poz = POZ[k.is] ?? k.is; out.hiz = out.poz === "yuru" ? hizi(k) * genislik : 0; out.para = k.is === "getir"; out.kuyruk = k.is === "git" || k.is === "getir" || k.is === "mirla" ? 1 : k.is === "uyu" ? .1 : .5; const b = out.bak ??= [0, 0]; b[0] = 0; b[1] = k.is === "yat" ? .35 : k.is === "zipla" ? .4 : 0; return out;
 }
 
-// Kedinin sahnedeki yeri. yer: { x0, x1, y, z, kasetler: [[x, y, z], ...] } (gezdiği yerin iki ucu, kasetlerin üstü). out: { x, y, z, aci }; aci grubun rotation.y'si
+// Kedinin sahnedeki yeri. yer: { x0, x1, y, z, kasetler: [[x, y, z], ...], orta } (gezdiği yerin iki ucu, kasetlerin üstü). out: { x, y, z, aci, egil }; aci grubun rotation.y'si
+// orta [a, b, pay]: camın ortası. egil orada 1 olur, iki yanında pay kadar yolda açılır: kedi sinerek geçer, kafası müşterinin çenesinin altında kalır
 export function kediYeri(k, out, yer, dt = 0) {
-  const x = yer.x0 + (yer.x1 - yer.x0) * k.x, tepe = yer.kasetler[k.yer >= 0 ? k.yer : k.is === "zipla" ? k.kaset : -1], t = kis((ZIPLA - k.kalan - .26) / .4, 0, 1), u = !tepe ? 0 : k.is === "zipla" ? t : k.is === "in" ? 1 - t : 1, s = u * u * (3 - 2 * u); let aci = 0;
-  out.x = tepe ? x + (tepe[0] - x) * s : x; out.y = tepe ? yer.y + (tepe[1] - yer.y) * s : yer.y; out.z = tepe ? yer.z + (tepe[2] - yer.z) * s : yer.z;
+  const x = yer.x0 + (yer.x1 - yer.x0) * k.x, tepe = yer.kasetler[k.yer >= 0 ? k.yer : k.is === "zipla" ? k.kaset : -1], t = kis((ZIPLA - k.kalan - .26) / .4, 0, 1), u = !tepe ? 0 : k.is === "zipla" ? t : k.is === "in" ? 1 - t : 1, s = u * u * (3 - 2 * u), O = yer.orta; let aci = 0;
+  out.x = tepe ? x + (tepe[0] - x) * s : x; out.y = tepe ? yer.y + (tepe[1] - yer.y) * s : yer.y; out.z = tepe ? yer.z + (tepe[2] - yer.z) * s : yer.z; const e = O ? kis(Math.min(x - O[0], O[1] - x) / O[2] + 1, 0, 1) * (1 - s) : 0; out.egil = e * e * (3 - 2 * e);
   if (["dolas", "git", "getir"].includes(k.is)) aci = k.yon * Math.PI / 2; else if (tepe && u < 1 && (k.is === "zipla" || k.is === "in")) { const y = k.is === "in" ? -1 : 1, a = (tepe[0] - x) * y, b = (tepe[2] - yer.z) * y; aci = Math.abs(a) + Math.abs(b) > .05 ? Math.atan2(a, b) : 0; }
   if (!sayi(out.aci)) out.aci = aci; let f = (aci - out.aci) % (2 * Math.PI); if (f > Math.PI) f -= 2 * Math.PI; if (f < -Math.PI) f += 2 * Math.PI; out.aci += f * (1 - Math.exp(-dt * 9)); return out;
 }

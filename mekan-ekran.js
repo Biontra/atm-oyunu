@@ -11,7 +11,7 @@ export const evindeMi = (E, s) => s.ev > 0 && E.yasam.evler[s.ev].bolge === s.su
 // is: { yer, kim, sayfa, satirlar(), dokun(i), ac(), once(devam), konus() }. sure: geçişlerin süresi, ms
 export function mekanEkranKur({ $, sahne, cal, al, bolge, gorunus, konusuyor, sozBoy = () => 0, cikti, harita, sure = { gecis: 170, cik: 420, temizle: 700, bekci: 3200 } }) {
   let hal = null, no = 0, sonBoy = 0; const bekle = ms => new Promise(r => setTimeout(r, ms)), yap = (f, ...x) => sahne.gorevYap("mekan", f, ...x);
-  const boy = () => sonBoy = konusuyor() ? sozBoy() : hal?.acildi && !$(hal.sayfa).hidden ? $(hal.sayfa).offsetHeight : 0, veri = () => ({ bolge: bolge(), yer: hal.yer === "ev" ? "emlakci" : hal.yer, kim: hal.kim, satirlar: hal.satirlar(), panel: boy() });
+  const boy = () => sonBoy = konusuyor() ? sozBoy() : hal?.acildi && !$(hal.sayfa).hidden ? $(hal.sayfa).offsetHeight : 0, veri = () => ({ bolge: bolge(), yer: hal.yer === "ev" ? "emlakci" : hal.yer, kim: hal.kim, tabela: hal.tabela?.(), satirlar: hal.satirlar(), panel: boy() });
   const kapat = () => { hal = null; no++; $("oyun").classList.remove("mekanda"); }, ac = () => { if (!hal || hal.acildi) return; hal.acildi = true; hal.ac(); sahne.gorevPanel(boy()); };
   async function gir(is) {
     kapat(); const n = no; hal = { ...is, acildi: false }; harita(false); $("gecis").classList.add("kapali");

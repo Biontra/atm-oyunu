@@ -8,9 +8,9 @@ export const PLAN = [
   { ad: "icerde", soz: "Kapağın arkasında insan var. Artık o insan sensin!" },
   { ad: "ekran", soz: "Müşteri kaç para istediğini bu ekrana yazar." },
   { ad: "raf", soz: "Paralar rafta. Alır, bu delikten uzatırsın." },
-  { ad: "bip", soz: "Sesin duyulursa \"bip\" de. Seni makine sansınlar." },
-  { ad: "ev", soz: "Alt kat evin. Akşam dinlenir, mahalleye çıkarsın." },
-  { ad: "haydi", soz: "Para biriktikçe yeni ATM kurarsın. Haydi, müşteri geldi!" },
+  { ad: "bip", soz: "Öksürürsen \"bip\" de. Seni makine sansınlar." },
+  { ad: "ev", soz: "Alt kat da evin. Vardiya bitince orada dinlenirsin." },
+  { ad: "haydi", soz: "Para birikince yeni ATM kurarız. Haydi, müşteri geldi!" },
 ];
 export const ATLA_EN_AZ = .3; // hızlı çift dokunuş iki cümle atlamasın
 export const kur = () => ({ i: 0, t: 0, bitti: false });

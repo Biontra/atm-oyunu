@@ -5,7 +5,7 @@ const CIZGI = (c, renk, en, ...L) => { c.strokeStyle = renk; c.lineWidth = en; c
 const CIZ = {
   acik: c => GUNES(c, 24, 24, 10), bulutlu: c => { GUNES(c, 33, 16, 7); BULUT(c, 22, 27, 1.15, "#9fadb8"); },
   yagmur: c => { BULUT(c, 24, 18, 1.15, "#7d8d9b"); CIZGI(c, "#3f86c4", 3.4, [15, 33, 12, 41], [25, 33, 22, 41], [35, 33, 32, 41]); },
-  kar: c => { BULUT(c, 24, 18, 1.15, "#9fb0bf"); c.fillStyle = "#6fa9d6"; for (const [x, y] of [[13, 34], [24, 38], [35, 34], [18, 43], [30, 43]]) { c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); } },
+  kar: c => { BULUT(c, 24, 15, 1.05, "#9fb0bf"); for (const [x, y, r] of [[13, 33, 5], [27, 38, 5.5], [39, 31, 4]]) CIZGI(c, "#3f8fc4", 2.4, ...[0, 1, 2].map(i => { const a = i * Math.PI / 3 + .52; return [x - Math.cos(a) * r, y - Math.sin(a) * r, x + Math.cos(a) * r, y + Math.sin(a) * r]; })); },
   ruzgar: c => { c.strokeStyle = "#5f8ba6"; c.lineWidth = 3.6; c.lineCap = "round"; for (const [y, x, r] of [[17, 30, 5], [26, 36, 5.5], [35, 26, 4.5]]) { c.beginPath(); c.moveTo(6, y); c.lineTo(x, y); c.arc(x, y - r, r, Math.PI / 2, -Math.PI * .75, true); c.stroke(); } },
   sis: c => { BULUT(c, 24, 16, 1, "#a9b4bb"); CIZGI(c, "#8d9aa3", 3.6, [8, 30, 40, 30], [13, 37, 35, 37], [9, 44, 31, 44]); },
   marti: c => { GUNES(c, 33, 14, 6.5); c.strokeStyle = "#4b5a66"; c.lineWidth = 3.4; c.lineCap = "round"; c.lineJoin = "round"; for (const [x, y, k] of [[20, 27, 1], [35, 36, .6]]) { c.beginPath(); c.moveTo(x - 14 * k, y - 3 * k); c.quadraticCurveTo(x - 6 * k, y - 10 * k, x, y); c.quadraticCurveTo(x + 6 * k, y - 10 * k, x + 14 * k, y - 3 * k); c.stroke(); } },

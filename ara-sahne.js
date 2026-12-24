@@ -18,6 +18,6 @@ export function araSahneKur({ $, E, sahne, cal, gorunus, al }) {
     kapat: () => son(),
     // Harita açıkken, otobüs hazırsa yolculuk parça parça kurulur; basınca beklenmez
     async isit(eski, yeni) { const ad = eski + "-" + yeni; if (isinan === ad || hal) return; isinan = ad; try { await sahne.gorevHazirla("yolculuk"); } catch { isinan = ""; return; } const v = yolVeri(eski, yeni), adim = () => { if (isinan === ad && !hal && sahne.gorevYap("yolculuk", "hazirla", v, gorunus(al())) === false) setTimeout(adim, 60); }; setTimeout(adim, 400); },
-    olay(ol) { for (const o of ol) if (o.tur === "ses") cal(o.ad, o.x); else if (o.tur === "kart") setTimeout(() => { if (hal?.ad === "yolculuk") $("araDevam").hidden = false; }, 700); else if (o.tur === "hazir") { const f = hal?.hazir; if (f) { hal.hazir = null; f(); } } else if (o.tur === "bitti" && hal && !$("araDevam").hidden) son(hal.bitti); },
+    olay(ol) { for (const o of ol) if (o.tur === "ses") cal(o.ad, o.x); else if (o.tur === "kart") setTimeout(() => { if (hal?.ad === "yolculuk") $("araDevam").hidden = false; }, 700); else if (o.tur === "hazir") { const f = hal?.hazir; if (f) { hal.hazir = null; f(); } } else if (o.tur === "bitti" && !o.sure && hal && !$("araDevam").hidden) son(hal.bitti); },
   };
 }

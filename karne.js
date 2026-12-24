@@ -9,7 +9,7 @@ export function yaz(s) { const k = s.karne[s.sube], h = s.hesap; k.gun++; k.must
 const SOZ = [
   ["Hasan'ın listesi hâlâ taburenin altında duruyor.", "Hasan'ın kahvesi bu sabah bomboştu.", "Çay parasını taburenin üstüne bıraktım."],
   ["Vahit kulede, saat bir dakika bile şaşmadı.", "Kuledeki akıllı saat bu sabah yine durdu.", "Kule arkamdan altıyı çaldı."],
-  ["Derya son kez \"kartınızı alınız\" dedi, sonra güldü.", "ATM'ler hâlâ Derya'nın sesiyle konuşuyor. Derya yok.", "Beni bir tek martılar uğurladı."],
+  ["Derya son kez \"kartınızı alınız\" dedi, sonra güldü.", "ATM'ler hâlâ Derya'nın sesiyle konuşuyor. Derya yok.", "Otobüse cebimde deniz kabuğuyla bindim."],
   ["Rıza hâlâ uyuyor. Uçağı başka pilot kaldırdı.", "Rıza'nın uçağı bugün de yanlış şehre indi.", "Kalkış panosunda benim adım yazmıyordu."],
 ];
 const sayi = x => x.toLocaleString("tr-TR");

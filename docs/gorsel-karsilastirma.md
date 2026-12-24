@@ -28,6 +28,6 @@
 
 ## Açık kalanlar
 
-- Yükseltme kartında etkinin sayısı yazmıyor.
+- Yükseltme kartında etkinin sayısı yalnız hız kartlarında yazıyor.
 - Haritada etiketler bazı binaların önünü kapatıyor.
 - Karşılaştırma tek telefon boyunda yapıldı, gerçek telefonda bakılmadı.

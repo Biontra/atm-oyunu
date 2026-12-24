@@ -23,10 +23,10 @@ Takılırsan "Hasan'a sor" sıradaki işi söyler. Kayıt kendi tarayıcında du
 
 | Oyuncu | İlk hedef | Mahalle biter | Beş yer biter |
 |---|---|---|---|
-| Hiç dokunmayan | 3,1 dk | 22 dk | 184 dk |
-| OTO'ya bırakan | 1,3 dk | 9,0 dk | 84 dk |
-| Makul oynayan | 1,3 dk | 7,9 dk | 79 dk |
-| Optimum oynayan | 1,1 dk | 5,4 dk | 60 dk |
+| Hiç dokunmayan | 2,6 dk | 21 dk | 136 dk |
+| OTO'ya bırakan | 1,1 dk | 6,6 dk | 64 dk |
+| Makul oynayan | 1,1 dk | 4,8 dk | 63 dk |
+| Optimum oynayan | 0,8 dk | 3,8 dk | 44 dk |
 
 Süreler robot oyuncuyla ölçüldü (`node araclar/strateji.js`), insanla değil. Bütün sayılar `ekonomi.json` içinde, gerekçeleri [tasarım sayfasında](docs/tasarim.md#ekonomi).
 

@@ -28,8 +28,10 @@ export function avuc(m, r, yan, kivrim = .5) {
 }
 
 // Baş: yuz.js küçültülür. Göz kapakları ayrı kalır ki kırpabilsin
-function basTak(M, o, boy, kirpsin, canli) { if (canli) { const b = basYap(M, o), g = new T.Group(); b.scale.setScalar(boy); g.add(b); return Object.assign(g, { uclar: b.uclar, bakis: b.bakis, kirp: b.kirp }); } // yakın yüz: parçaları ayrı, can.js oynatır
-  const b = basYap(M, o, true), g = new T.Group(); b.scale.setScalar(boy); g.add(b); if (kirpsin) { const k = b.kapak.map(x => { const q = x.parent, w = new T.Group(); w.position.copy(q.position).multiplyScalar(boy); w.rotation.copy(q.rotation); w.scale.setScalar(boy); q.remove(x); birles(x); w.add(x); return w; }); birles(g, true); g.add(...k); g.kirp = b.kirp; } else birles(g, true); return g; }
+// Baş gölge almaz: iki tonlu yüzde kendi gölgesi kaplan çizgisi gibi şerit bırakıyordu
+function basTak(...x) { const g = basKur(...x); g.traverse(q => { if (q.isMesh) q.receiveShadow = false; }); return g; }
+function basKur(M, o, boy, kirpsin, canli) { if (canli) { const b = basYap(M, o), g = new T.Group(); b.scale.setScalar(boy); g.add(b); return Object.assign(g, { uclar: b.uclar, bakis: b.bakis, kirp: b.kirp }); } // yakın yüz: parçaları ayrı, can.js oynatır
+  const b = basYap(M, o, true), g = new T.Group(); b.scale.setScalar(boy); g.add(b); if (kirpsin) { const k = b.kapak.map(x => { const q = x.parent, w = new T.Group(); w.position.copy(q.position).multiplyScalar(boy); w.rotation.copy(q.rotation); w.scale.copy(q.scale).multiplyScalar(boy); q.remove(x); birles(x); w.add(x); return w; }); birles(g, true); g.add(...k); g.kirp = b.kirp; } else birles(g, true); return g; }
 // Görünüşünde yazmayan yüz ayrıntısı kişinin kendi renklerinden çıkar: yoldaki iki kişi aynı yüzle gelmez, aynı kişi her yerde aynı kalır
 const sec = (h, n, L) => L[Math.floor(h / 7 ** n) % L.length];
 function cesitle(o) { let h = 17; for (const c of `${o.ten}${o.ust}${o.stil}`) h = (h * 31 + c.charCodeAt(0)) % 1000003; const k = o.kirpik; return { yuz: sec(h, 0, k ? ["oval", "kalp", "yuvarlak"] : ["oval", "yuvarlak", "kose", "uzun", "armut"]), burun: sec(h, 1, k ? ["kucuk", "sivri", "top"] : ["top", "uzun", "genis", "kemer", "sivri"]), kasBicim: sec(h, 2, k ? ["kavis", "dusuk"] : ["duz", "cati", "dusuk", "kavis"]), gulus: sec(h, 3, [.02, .07, .1, .05]), kapak: sec(h, 4, [0, .08, .16, -.03]), yamuk: sec(h, 5, [0, .04, -.03, 0]), ...o }; }

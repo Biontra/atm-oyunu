@@ -268,7 +268,7 @@ export function sahneKur(canvas, E, dokunuldu) {
       // Kasetler
       const tavan = deger(E, d, "kaset_adedi"); desteler.forEach((k, i) => { desteCiz(k, d.ikmal ? 0 : d.kasa[i], tavan, d.genelge.yasak === i); k.zipla = Math.sign(k.zipla) * Math.max(0, Math.abs(k.zipla) - dt * 5); k.g.position.y = k.zipla > 0 ? -.09 * k.zipla : 0; k.g.rotation.z = k.zipla < 0 ? Math.sin(t * 60) * .06 * -k.zipla : 0; });
       tabela.forEach((a, i) => { a.visible = !!tk.tabela || d.maas > 0; a.material = d.maas > 0 ? ((Math.floor(t * 7) + i) % 2 ? yanik : sonuk) : (Math.floor(t * 3) + i) % 4 ? yanik : sonuk; });
-      [adam, stajyer].forEach((a, i) => a.bas.kirp?.((t * .8 + i * 1.9) % 3.6 < .1 ? .7 : -.62));
+      [adam, stajyer].forEach((a, i) => a.bas.kirp?.((t * .8 + i * 1.9) % 3.6 < .1 ? .86 : -.62));
       // Müşteriler
       const yanda = st && st.asama !== "donus" ? st.no : null;
       d.kuyruk.forEach((m, i) => { let k = havuz.find(x => x.no === m.no); if (!k) { const cocuk = m.tur === "cocuk" ? 1 + m.tip % COCUK.length : undefined, kisi = m.kim ? KONUSAN[m.kim] : m.is && m.yuz !== undefined ? KISILER[m.yuz] : undefined, uygun = x => x.durum === "bos" && (kisi ? x.o === kisi : x.o.cocuk === cocuk && !!x.o.fotr === (m.tur === "mufettis") && (x.o.yer ?? bolum) === bolum); /* kart isteyen, kimliğindeki yüzle gelir */ if (!kisi && !cocuk && m.tur !== "mufettis") k = yuzluk(m.no); k ??= havuz.find(x => uygun(x) && !x.m.visible) ?? havuz.find(uygun); if (!k && (cocuk || kisi)) havuz.push(k = devYap(kisi ?? COCUK[cocuk - 1])); if (!k) return; Object.assign(k, { no: m.no, durum: "kuyruk", ruh: 0, memnun: false, kizgin: false, t: 0 }); k.m.position.set(9, 0, -9); k.m.visible = true; if (!k.o.fotr) havayaGiydir(k, havasi(d), M, m.no); }

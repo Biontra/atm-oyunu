@@ -16,6 +16,7 @@
   <header>
     <div class="para"><b id="para">0</b> <span id="paraBirim">Lopa</span><span id="altinSay" hidden><i class="altin"></i><b id="altinYazi"></b></span></div>
     <div class="hedef"><span id="gunYazi"></span><i><u id="gunCubuk"></u></i></div>
+    <button id="turCik" hidden>Çık</button>
     <button id="ses" aria-label="Sesi kapat" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="dalga" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="carpi" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
     <div class="sira"><em id="siraHazir" hidden></em><span id="siraYazi"></span><b id="siraSayi"></b><i><u id="siraCubuk"></u></i></div>
   </header>
@@ -72,7 +73,7 @@
     <button id="basla">Vardiyaya başla</button><button id="hizliTur" class="ana sade2">Hızlı tur, 60 saniye</button><button id="sifirla" class="sade" hidden>Baştan başla</button><button id="yedekDon" class="sade" hidden></button><button id="hikaye" class="sade">Hikâyeyi izle</button>
   </div><div id="onsoz" hidden><p id="onsozSoz" role="status"><b></b><span></span></p><div id="onsozAlt"><span id="onsozPip" aria-hidden="true"></span><button id="onsozGec" class="sade">Geç</button></div></div></section>
 </main>
-<script>/* eski tarayıcı: düğme sessizce ölü kalmasın */(function(){var t="",c=document.createElement("canvas");try{if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports("importmap")))t="Bu tarayıcı oyun için eski kalmış. Telefonunu güncelleyip yeniden dene.";else{var g=c.getContext("webgl2"),x=g&&g.getExtension("WEBGL_lose_context");if(!g)t="Bu cihazda 3B çizim kapalı. Başka bir tarayıcıda dene.";else if(x)x.loseContext()}}catch(e){t="Bu tarayıcı oyunu açamıyor. Telefonunu güncelleyip yeniden dene."}if(t){document.getElementById("perdeYazi").textContent=t;document.getElementById("basla").hidden=true}})()</script>
+<script>/* eski tarayıcı: düğme sessizce ölü kalmasın */(function(){var t="",c=document.createElement("canvas");try{if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports("importmap")))t="Bu tarayıcı oyun için eski kalmış. Telefonunu güncelleyip yeniden dene.";else{var g=c.getContext("webgl2"),x=g&&g.getExtension("WEBGL_lose_context");if(!g)t="Bu cihazda 3B çizim kapalı. Başka bir tarayıcıda dene.";else if(x)x.loseContext()}}catch(e){t="Bu tarayıcı oyunu açamıyor. Telefonunu güncelleyip yeniden dene."}if(t){document.getElementById("perdeYazi").textContent=t;["basla","hizliTur","hikaye"].forEach(function(i){var e=document.getElementById(i);if(e)e.hidden=true})}})()</script>
 <script type="module" src="oyun.js"></script>
 </body>
 </html>

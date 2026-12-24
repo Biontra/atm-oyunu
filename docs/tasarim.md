@@ -133,7 +133,7 @@ Seçimler üç sayaçta birikir: seni sevenler, sırrını bilenler, kirli işle
 
 **Kontrol:** Adam kendi yürür, oyuncu dokunur. Eldeki paraya bir dokunuş geri koyar, iki dokunuş verir. İncelenen banknot sürüklenip parçalayıcıya ya da kasetlere bırakılabilir. Aynı işlerin düğmeleri de durur, ikisi de çalışır.
 
-**Giriş hikâyesi:** İlk kez gelen oyuncuya 28 saniyelik film oynar: herkes ATM'yi yapay zekâ sanıyor, kapak düşüyor, içinde sen varsın. Dokununca sıradaki kareye geçer, "Geç" bitirir. Kapaktaki "Hikâyeyi izle" ile yeniden açılır.
+**Giriş hikâyesi:** İlk kez gelen oyuncuya 21 saniyelik film oynar: herkes ATM'yi yapay zekâ sanıyor, kapak düşüyor, içinde sen varsın. Dokununca sıradaki kareye geçer, "Geç" bitirir. Kapaktaki "Hikâyeyi izle" ile yeniden açılır.
 
 ## İlk 5 dakika
 
@@ -145,7 +145,7 @@ Seçimler üç sayaçta birikir: seni sevenler, sırrını bilenler, kirli işle
 | 1:15 civarı | İlk akşam mahalleye çıkıyor: ilk alet ya da ilk yeni ATM | Kazandığını harcamak |
 | 1:30 civarı | 2. gün genelgesi: kart ve şifre, yeni bir sahte | Karşılaştırıp karar vermek |
 | 3:00 civarı | İlk kez bankaya yol, ardından gardırop ve oyun salonu | Parayı korumak, kendine harcamak |
-| 8:00 civarı | Beşinci ATM ve dört alet tamam, Meydan açılıyor | Bölge bitirmek |
+| 5:00 civarı | Beşinci ATM ve dört alet tamam, Meydan açılıyor | Bölge bitirmek |
 
 **İyi hissettiren an:** Tutar tam denk gelince banknotlar sesle fırlar, altınlar dökülür, çalışan zıplar.
 
@@ -201,7 +201,7 @@ Evler 180, 650, 1600 ve 4200 Lopa. Üç akşam üst üste hiçbir şeye parası 
 | Araçlar çok kolay alınıyordu | İlk akşam 6 alışveriş | İlk akşam 3 alışveriş, araç fiyatları iki üç kat |
 | Makineler oyuncunun önüne atlıyordu | Dedektör alınca sahte zulaya atılamıyordu | OTO kapalıyken karışmaz, açınca hepsini yapar |
 | Hiç oynamamak oynamak kadar kazandırıyordu | 3. gün 223 ve 273 Lopa | 213 ve 282 Lopa |
-| OTO'ya bırakmak oynamaktan hızlıydı | Beş bölge OTO ile 88 dk, makul oynayarak 89 dk | Düzeltince 98 ve 89 dk, son sürümde 84 ve 79 dk. Nedeni bir kural hatasıydı: makinenin yaptığı iş tam prim alıyordu. [Denge ajanı](../ajan/README.md) ölçerken çıktı |
+| OTO'ya bırakmak oynamaktan hızlıydı | Beş bölge OTO ile 88 dk, makul oynayarak 89 dk | Düzeltince 98 ve 89 dk, son sürümde 64 ve 63 dk. Nedeni bir kural hatasıydı: makinenin yaptığı iş tam prim alıyordu. [Denge ajanı](../ajan/README.md) ölçerken çıktı |
 | Oyunun sonunda para işe yaramıyordu | Robot oyuncu 96. günde 113 bin Lopa ile geziyordu | Kendi bankasını büyütmek 44.500 Lopa istiyor, karşılığını her akşam veriyor |
 | Kıyafete para harcamak zarardı | Hızına harcayan ortalama 14,2 dk, harcamayan 12,9 dk | 12,8 ve 12,9 dk |
 | Çocuklar gelince oyun uzadı | Makul oyuncu 14,1 dk | 12,9 dk (daha seyrek geliyorlar, göndermenin ödülü 2 yerine 6 Lopa) |

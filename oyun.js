@@ -295,16 +295,20 @@ function arayuz() { icatKutuCiz();
 }
 let son = performance.now(), sayac = 0, tusBekle = 0;
 const kopus = kopusKur({ tuval: sahne.cizici.domElement, kaydet: () => { if (calisiyor) kaydet(); } });
+// Deneme linki: süre ve bırakılan yer isimsiz sayılır (olcum.js). Normal linkte bu dosya hiç yüklenmez
+let olcum = null; const nerede = () => !calisiyor ? "acilis" : s.yol ? "yol" : s.evre === "gun" ? "gise" : s.evre === "sabah" ? "sabah" : sayfa === "hesap" ? "aksam" : ana.gorev.acik() ? "gece" : !$("evim").hidden ? "ev" : !$("bankam").hidden ? "banka" : !$("salon").hidden ? "salon" : !$("dukkan").hidden ? "dukkan" : ana.mekan.acik() ? "icerisi" : "mahalle";
+if (!DEMO && (soru.has("deneme") || depo.al("atm-deneme"))) import("./gorus-ekran.js").then(x => olcum = x.kur({ $, soru, cal, eski: s.gun > 1 ? s : null, durum: () => ({ s, yer: nerede(), oynuyor: calisiyor && !document.hidden }) })).catch(() => {});
 function kare(simdi) {
   requestAnimationFrame(kare); const dt = Math.min(.1, (simdi - son) / 1000); son = simdi; if (kopus.kopuk()) return; // ekran yokken kimse beklemekten kaçmaz
   if (!$("ders").hidden) dersSuresi += dt; if (lafSn > 0 && ((lafSn -= dt) <= 0 || s.evre !== "gun")) { lafSn = 0; $("laf").hidden = true; } // gişede söylenen söz yola ve haritaya taşınmaz
   if (oynanir()) { for (let k = dt; k > 1e-6; k -= .05) { const o = K.ilerle(E, s, Math.min(k, .05)); if (o.some(x => x.tur === "stajyer_bitti")) s.islemTolga = 1; isle(o); if (!oynanir()) break; } if ((sayac += dt) > 5) { sayac = 0; kaydet(); } }
+  olcum?.kare(dt);
   if (oynanir() && cocukta() && (tusBekle -= dt) <= 0) { tusBekle = .07 + Math.random() * .24; cal("tus"); } // rastgele tuş sesleri
   if (calisiyor && s.yol) isle(K.yolIlerle(E, s, dt));
   ana.kare(dt); if ($("dolap").hidden || ana.mekan.acik()) sahne.guncelle(disarida() && !s.yol ? ana.harita(dt) : s, dt); else sahne.ayna($("ayna"), gorunus(s), performance.now() / 1000); surprizCiz(dt); arayuz(); const ao = ana.ok(); if (ao) okKoy(ao);
 }
-let gizlendi = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) { gizlendi = Date.now(); if (calisiyor) kaydet(); /* açılış perdesinde bekleyen sayfa, başka sekmedeki yeni kaydı ezmesin */ } else if (gizlendi && calisiyor && !DEMO && Date.now() - gizlendi > 60e3) { const y = K.ac(E, depo.al(KAYIT), Date.now()); if (y.s) { s = y.s; if (y.cevrimdisi >= 1) ucur(`ATM'ler +${yaz(y.cevrimdisi)}`, "buyuk", "adam"); ekran(); } } });
-addEventListener("pagehide", () => { if (calisiyor) kaydet(); });
+let gizlendi = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) { gizlendi = Date.now(); olcum?.yolla(); if (calisiyor) kaydet(); /* açılış perdesinde bekleyen sayfa, başka sekmedeki yeni kaydı ezmesin */ } else if (gizlendi && calisiyor && !DEMO && Date.now() - gizlendi > 60e3) { const y = K.ac(E, depo.al(KAYIT), Date.now()); if (y.s) { s = y.s; if (y.cevrimdisi >= 1) ucur(`ATM'ler +${yaz(y.cevrimdisi)}`, "buyuk", "adam"); ekran(); } } });
+addEventListener("pagehide", () => { olcum?.yolla(); if (calisiyor) kaydet(); });
 for (const olay of ["touchend", "click"]) addEventListener(olay, () => { if (calisiyor) sesUyu(false); }, { capture: true, passive: true }); document.addEventListener("visibilitychange", () => sesUyu(document.hidden));
 // Giriş sahnesi yüklenene kadar perde karanlık durur; yüklenemezse harita görünür
 $("perde").classList.add("bekle"); sahne.gorevHazirla("giris").then(() => { if (calisiyor || $("perde").hidden) return; sahne.gorevBasla("giris", { kedi: !!s.kedi, icat: s.icat.canli?.fikir }, 0, gorunus(s)); sahne.gorevPanel($("perde").firstElementChild.offsetHeight); giriste = true; }).catch(e => { console.warn("giriş sahnesi", e); sahne.kip("mahalle"); }).finally(() => setTimeout(() => $("perde").classList.remove("bekle"), 60));

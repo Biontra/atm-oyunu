@@ -1,0 +1,11 @@
+name = "atm-olcum"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+routes = [ { pattern = "atm-olcum.kaanyunusemre.com", custom_domain = true } ]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "atm-olcum-db"
+database_id = "2a9e1845-2406-4f88-865e-84a85d0c1e7b"

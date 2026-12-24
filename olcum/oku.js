@@ -1,0 +1,7 @@
+// Deneme sonuçlarını okur: node olcum/oku.js   (Cloudflare girişi gerekir, yalnız okur)
+import { execFileSync } from "node:child_process"; import { fileURLToPath } from "node:url";
+const sor = q => JSON.parse(execFileSync("npx", ["-y", "wrangler@4", "d1", "execute", "atm-olcum-db", "--remote", "--json", "--command", q], { cwd: fileURLToPath(new URL(".", import.meta.url)), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].results;
+const orta = a => { if (!a.length) return "yok"; const b = [...a].sort((x, y) => x - y), n = b.length; return n % 2 ? b[(n - 1) / 2] : Math.round((b[n / 2 - 1] + b[n / 2]) / 2); }, say = (a, k) => Object.entries(a.reduce((t, x) => (t[x[k]] = (t[x[k]] ?? 0) + 1, t), {})).sort((x, y) => y[1] - x[1]).map(x => x.join(" ")).join(", ") || "yok";
+const O = sor("SELECT * FROM oturum"), G = sor("SELECT * FROM gorus");
+for (const v of [...new Set(O.map(x => x.surum))].sort()) for (const g of ["ekip2", "disari"]) { const a = O.filter(x => x.surum === v && x.grup === g), f = G.filter(x => x.surum === v && x.grup === g); if (a.length) console.log(`sürüm ${v}, ${g}: ${a.length} oturum | ortanca süre ${orta(a.map(x => x.sn))} sn | ilk yükseltme ortancası ${orta(a.map(x => x.ilk_yukseltme).filter(x => x !== null))} sn (${a.filter(x => x.ilk_yukseltme !== null).length} oturum) | bıraktığı yer: ${say(a, "yer")} | bir hafta: ${say(f, "hafta")}`); }
+for (const x of G) console.log(`- [${x.grup}, s${x.surum}] ${x.eglence} | ${x.birakma} | ${x.hafta}`); if (!O.length) console.log("Henüz oturum yok.");

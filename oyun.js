@@ -114,7 +114,6 @@ function sabahCiz() {
   if (g.kart) for (const q of KART_ISI.kurallar.filter(q => g.kart.includes(q.kod))) madde(q.yazi, q.neden);
   if (g.ses) for (const q of SES_KURALLARI.filter(q => g.ses.includes(q.kod)).slice(-3)) madde(q.yazi, q.neden);
   if (g.yeniIs) madde(...YENI_IS[g.yeniIs]);
-  if (g.cocuk) madde("Çocuklar tuşlarla oynuyor", "Çocuk tuşlara rastgele basıyor, para istemiyor. Ona para verme, harçlığını da alma. Evine gönder.");
   if (g.alet === "buyutec") madde("Usta işi sahte çıktı", "Yalnız 100'lük ve 200'lüklerde olur. Gözle anlaşılmaz. Büyüteci paranın altındaki küçük yazıya tut.", resimli([100, undefined, "Gerçek: LOPA", "", g.alet], [100, g.yeniTur, "Sahte: LAPO", "kotu", g.alet]));
   else if (g.alet) madde("Kusursuz sahte çıktı", "Yalnız 100'lük ve 200'lüklerde olur. Küçük yazısı bile doğrudur. Mor ışığı paranın üstünde gezdir.", resimli([100, undefined, "Gerçek: yüz çıkar", "", g.alet], [100, g.yeniTur, "Sahte: çıkmaz", "kotu", g.alet]));
   else if (g.yeniTur !== undefined) madde("Yeni bir sahte para çıktı", "Aşağıdaki desteye benzemeyeni parçala.", resimli([50, undefined, "Gerçek"], [50, g.yeniTur, KUSUR[g.yeniTur], "kotu"]));

@@ -9,11 +9,11 @@ import { salonKur } from "./salon.js";
 import { insan, birles } from "./insan.js";
 import { COCUK, KISILER, KONUSAN, MUFETTIS } from "./kisiler.js";
 const HAVA = 3, CALISAN = [{ stajyer: true }, { stajyer: true, renk: KONUSAN.selim }, { stajyer: true, kadin: true }, { stajyer: true, kadin: true }, { stajyer: true, kadin: true, renk: KONUSAN.zeliha }]; // Tolga, Selim, Ece, Nermin, Zeliha
-import { inceleKur } from "./incele.js"; import { sokakManzarasi } from "./manzara.js"; import { dokula, dokuTuru, gorselKur, uzakta } from "./gorsel.js";
+import { inceleKur } from "./incele.js"; import { pencereKur } from "./pencere.js"; import { havayaGiydir } from "./havalik.js"; import { dokula, dokuTuru, gorselKur } from "./gorsel.js";
 import { KROKI } from "./kroki.js"; import { KIMDEN } from "./icat-veri.js";
 import { gorunus } from "./yasam.js";
 import { kagitCiz } from "./kagit.js";
-import { istenen, deger, biliniyor, sorun, digerGelir, yolSuresi, dikkatCeken } from "./kurallar.js";
+import { istenen, deger, biliniyor, sorun, digerGelir, yolSuresi, dikkatCeken, hava } from "./kurallar.js";
 const { koy, kutu, kure, kapsul, silindir, sekil, cubuk, kablo, tuval } = P;
 const Z_DUVAR = -3, Z_ADAM = .7, Z_YUVA = -1.75, ADAM_X = -1.25, ST_X = 1.72;
 const REKLAM = [["SICAK SİMİT", "FIRINDA 5 LOPA", "#ffb08a"], ["BERBER KEMAL", "SAÇ UZAR, BİZ BEKLERİZ", "#8fd0ff"], ["BAKKAL", "EKMEK YENİ ÇIKTI", "#8ff0b0"], ["TERZİ", "PAÇA 10 DAKİKA", "#d9c2ff"], ["ÇAYCI HASAN", "BARDAĞI GERİ GETİR", "#ffc861"]];
@@ -35,9 +35,9 @@ export function sahneKur(canvas, E, dokunuldu) {
   const gun = new T.SpotLight("#d6f0ff", 120, 22, .6, .7, 1.6); gun.position.set(0, 6.8, -7.5); gun.target.position.set(0, 0, 3); s.add(gun, gun.target);
   const yuzIsigi = new T.SpotLight("#fff6ea", 50, 26, .75, .6); yuzIsigi.position.set(3, 9.5, -1.4); yuzIsigi.target.position.set(0, 4, -7); s.add(yuzIsigi, yuzIsigi.target);
 
-  // Dışarısı: her bölgenin kendi sokağı, ilk gidişte bir kez çizilir (manzara.js)
-  let isinma = 0; const manzaralar = [], manzara = i => manzaralar[i] ??= sokakManzarasi(r, M, i), arka = koy(new T.Mesh(new T.PlaneGeometry(14, 7), uzakta(new T.MeshBasicMaterial())), 0, 3.6, -13); s.add(arka);
-  const ucak = new T.Group(), ak = new T.MeshBasicMaterial({ color: "#fbf8f0" }), kirmizi = new T.MeshBasicMaterial({ color: "#c4473a" }); ucak.add(koy(kapsul(.34, 2.4, ak), 0, 0, 0, 0, 0, Math.PI / 2), koy(kutu(.7, .08, 3, ak, .03), .1, -.05, 0), koy(kutu(.5, .85, .09, kirmizi, .04), 1.35, .5, 0, 0, 0, -.3), koy(kutu(.4, .06, 1.1, kirmizi, .03), 1.4, .1, 0)); ucak.scale.setScalar(.5); ucak.visible = false; s.add(ucak);
+  // Dışarısı yaşar: gün ışığı döner, hava değişir, arkadan insanlar geçer (pencere.js)
+  let isinma = 0, havaIm = "", bugunHava = null; const pen = pencereKur(r, M); s.add(pen.g);
+  const havasi = d => { const k = `${d.gun},${d.sube},${d.havaTohum}`; if (k !== havaIm) { havaIm = k; bugunHava = hava(d); } return bugunHava; };
 
   // Duvarlar: yerinden kıpırdamayan parçalar tek ağda toplanır
   const oda = new T.Group(); s.add(oda);
@@ -223,16 +223,16 @@ export function sahneKur(canvas, E, dokunuldu) {
     guncelle(d, dt) {
       yolAcik = !!d.yol; if (d.yol) { boyut(); return yol.guncelle(d.yol, E, yolSuresi(E, d), gorunus(d), d.sube, 1 - d.yol.calinan / d.canta, dt, gen, yuk); }
       if (kip === "oyun") { boyut(); const ol = salon.guncelle(dt, gen, yuk, oyunDonuk); if (ol.length) dokunuldu(ol, "oyun"); return; }
-      if (kip === "gorev") { boyut(); const ol = motor.guncelle(dt, gen, yuk, motorDonuk); if (ol?.length) dokunuldu(ol, "gorev"); return; }
-      if (kip === "mahalle") { boyut(); mahalle.guncelle(d, E, dt, gen, yuk, ust, alt); if (++isinma === 10) manzara(d.sube); return; } // camın dışı haritadayken hazırlanır, makineye girince takılmaz
+      if (kip === "gorev") { boyut(); const ol = motor.guncelle(dt, gen, yuk, motorDonuk); if (ol?.length) dokunuldu(ol, "gorev"); if (motor === motorlar.giris && ++isinma > 40 && isinma % 4 === 0) pen.hazirla(d.sube, 1); return; }
+      if (kip === "mahalle") { boyut(); mahalle.guncelle(d, E, dt, gen, yuk, ust, alt); if (++isinma > 8) pen.hazirla(d.sube, 1); return; } // camın dışı haritadayken hazırlanır, makineye girince takılmaz
       boyut(); zaman += dt; d2 = d; const t = zaman, tk = d.takili;
       adam.giydir(gorunus(d));
       // Yavaş cihazda (saniyede 25 kareden az) çözünürlüğü, gerekirse gölgeyi düşür
       if (++kareSay > 0) ms += dt; if (kareSay === 90) { if (ms / 90 > .04) { if (gorsel.duzey()) gorsel.dus(); else if (oran > 1) { oran = Math.max(1, oran - .5); gen = 0; } else if (r.shadowMap.enabled) { r.shadowMap.enabled = false; lamba.castShadow = false; s.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); } } ms = kareSay = 0; }
       // Bölüm: mahalle ya da havalimanı
-      if (bolum !== d.sube) { bolum = d.sube; stajyer.visible = false; stajyer = calisanlar[d.sube]; ucak.visible = kurTabela.visible = bolum === HAVA; W.color.set(["#4d7fa6", "#a5654a", "#4f8f86", "#8d6f9f", "#7f8c48"][bolum]); W2.color.set(["#3f6c90", "#8c523a", "#3f7a72", "#775a89", "#6a763a"][bolum]); }
-      if (arka.material.map !== manzara(bolum)) { arka.material.map = manzara(bolum); arka.material.needsUpdate = true; }
-      if (bolum === HAVA) { ktYan = Math.max(0, ktYan - dt); kurCiz(d.kur, ktYan > 0 && Math.floor(ktYan * 5) % 2 === 0); const u = (t % 16) / 16; ucak.position.set(8 - u * 16, 4.7 + u * 1.1, -11.6); ucak.rotation.z = -.09; }
+      if (bolum !== d.sube) { bolum = d.sube; stajyer.visible = false; stajyer = calisanlar[d.sube]; kurTabela.visible = bolum === HAVA; W.color.set(["#4d7fa6", "#a5654a", "#4f8f86", "#8d6f9f", "#7f8c48"][bolum]); W2.color.set(["#3f6c90", "#8c523a", "#3f7a72", "#775a89", "#6a763a"][bolum]); }
+      const disari = pen.guncelle(dt, { bolge: bolum, gunOran: d.gunBoy ? 1 - d.gunKalan / d.gunBoy : .4, hava: havasi(d) }); gun.color.copy(disari.isik); gun.intensity = 120 * disari.guc;
+      if (bolum === HAVA) { ktYan = Math.max(0, ktYan - dt); kurCiz(d.kur, ktYan > 0 && Math.floor(ktYan * 5) % 2 === 0); }
       // Yatırılan kartlar
       const on = d.kuyruk[0], yatir = on?.tur === "yatir"; if (yatir && d.asama !== "gidis" && kartNo !== on.no) { kartDagit(); kartDiz(on); } else if (kartNo !== null && (!yatir || d.asama === "gidis")) kartDagit(yatir ? on : null);
       const elde = kartlar.filter(k => k.tur === "dur" && k.m.visible);
@@ -260,7 +260,7 @@ export function sahneKur(canvas, E, dokunuldu) {
       [adam, stajyer].forEach((a, i) => a.bas.kirp?.((t * .8 + i * 1.9) % 3.6 < .1 ? .7 : -.62));
       // Müşteriler
       const yanda = st && st.asama !== "donus" ? st.no : null;
-      d.kuyruk.forEach((m, i) => { let k = havuz.find(x => x.no === m.no); if (!k) { const cocuk = m.tur === "cocuk" ? 1 + m.tip % COCUK.length : undefined, kisi = m.is && m.yuz !== undefined ? KISILER[m.yuz] : undefined, uygun = x => x.durum === "bos" && (kisi ? x.o === kisi : x.o.cocuk === cocuk && !!x.o.fotr === (m.tur === "mufettis")); /* kart isteyen, kimliğindeki yüzle gelir */ k = havuz.find(x => uygun(x) && !x.m.visible) ?? havuz.find(uygun); if (!k && (cocuk || kisi)) havuz.push(k = devYap(kisi ?? COCUK[cocuk - 1])); if (!k) return; Object.assign(k, { no: m.no, durum: "kuyruk", ruh: 0, memnun: false, kizgin: false, t: 0 }); k.m.position.set(9, 0, -9); k.m.visible = true; }
+      d.kuyruk.forEach((m, i) => { let k = havuz.find(x => x.no === m.no); if (!k) { const cocuk = m.tur === "cocuk" ? 1 + m.tip % COCUK.length : undefined, kisi = m.is && m.yuz !== undefined ? KISILER[m.yuz] : undefined, uygun = x => x.durum === "bos" && (kisi ? x.o === kisi : x.o.cocuk === cocuk && !!x.o.fotr === (m.tur === "mufettis")); /* kart isteyen, kimliğindeki yüzle gelir */ k = havuz.find(x => uygun(x) && !x.m.visible) ?? havuz.find(uygun); if (!k && (cocuk || kisi)) havuz.push(k = devYap(kisi ?? COCUK[cocuk - 1])); if (!k) return; Object.assign(k, { no: m.no, durum: "kuyruk", ruh: 0, memnun: false, kizgin: false, t: 0 }); k.m.position.set(9, 0, -9); k.m.visible = true; if (!k.o.fotr) havayaGiydir(k, havasi(d), M, m.no); }
         k.sira = i; k.hal = m.hal; k.hedefRuh = i || m.ogretici || m.tur === "mufettis" || m.tur === "cocuk" ? 0 : Math.max(0, 1 - m.sabir / E.musteri_sabri_sn); });
       const onde = havuz.find(k => k.durum === "kuyruk" && k.sira === 0 && d.kuyruk[0]?.no === k.no);
       havuz.forEach((k, i) => {

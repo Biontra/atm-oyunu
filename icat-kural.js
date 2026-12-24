@@ -1,6 +1,6 @@
 // İcat kuralı: akşam fikir, kime, emek seçilir; ertesi gün gişedeki her doğru iş icada emek katar, her hata pürüz çıkarır; bir akşam komşuların önünde açılır.
 // Gizli kural yok: dört puanın dördünün de tek sebebi var ve ekranda yazar. Çizim ve söz bilmez.
-import { FIKIRLER, KIME, UNVAN } from "./icat-veri.js";
+import { FIKIRLER, HAVADA, KIME, UNVAN } from "./icat-veri.js";
 import { rastgele } from "./rastgele.js";
 export const EMEK = 6, UYUM_PUANI = [3, 5, 8, 10], DAGILIM_PUANI = [10, 8, 6, 4, 3, 2, 1], PURUZ_TAVANI = 5;
 const kis = (x, a, b) => Math.max(a, Math.min(b, x)), sayi = (x, a, b, y) => Number.isFinite(x) ? kis(x, a, b) : y;
@@ -48,7 +48,11 @@ export function ac(E, s) {
 }
 export const vazgec = s => { if (s.evre !== "aksam" || !s.icat.proje) return []; s.icat.proje = null; return [{ tur: "icat_birakti" }]; };
 // Gün sonunda sahnedeki icadın getirdiği para. İlk gün en çok, sonra ilgi azalır
-export function aksamGeliri(s) { const c = s.icat.canli; if (s.icat.proje) s.icat.proje.gun++; if (!c || c.gun >= c.gelir.length) return 0; return c.gelir[c.gun++]; }
+export const havaKati = (hava, fikir) => HAVADA[hava]?.sever.includes(fikir) ? 1.5 : HAVADA[hava]?.sevmez?.includes(fikir) ? .5 : 1;
+// Defterdeki tek satır: bakılan günlerden ilk işe yarayanı söyler. havaAd(k): k gün sonrasının havası
+const KACINCI = ["Bugün", "Yarın", "Öbür gün", "Üç gün sonra"];
+export function havaNotu(havaAd, fikir, gunler) { for (const k of gunler) { const h = havaAd(k), n = havaKati(h, fikir); if (n !== 1) return `${KACINCI[k]} ${HAVADA[h].ne}, ${FIKIRLER[fikir].ad.toLocaleLowerCase("tr")} ${n > 1 ? "çok" : "az"} tutar.`; } return ""; }
+export function aksamGeliri(s, hava) { const c = s.icat.canli; if (s.icat.proje) s.icat.proje.gun++; if (!c || c.gun >= c.gelir.length) return 0; return Math.round(c.gelir[c.gun++] * havaKati(hava, c.fikir)); }
 export const ilgi = c => c && c.gun < c.gelir.length;
 // Meydan'dan sonra her dört günde bir moda değişir: o kişiler için yapılan icat iki kat meraklı getirir
 export function sabah(E, s, g) { if (s.acikBolge < 1 || !acikMi(E, s) || s.gun % E.icat.moda_gun && s.icat.moda) return; const L = Object.keys(KIME).filter(k => k !== s.icat.moda); s.icat.moda = L[Math.floor(rastgele(s) * L.length)]; g.moda = s.icat.moda; }

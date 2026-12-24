@@ -4,9 +4,11 @@
 import { gunNotlari, gunPuani } from "./notlar.js"; import * as Y from "./yasam.js"; import * as I from "./icat-kural.js"; import * as F from "./fis.js"; import * as OL from "./olay.js"; import * as KD from "./kedi-kural.js"; import * as SP from "./surpriz-kural.js";
 import { YENI, dogrula as anlatiDogrula } from "./anlati.js";
 import { EN_ZOR, sonrakiSeviye } from "./oyun-kural.js";
-import { rastgele, sec } from "./rastgele.js";
+import { rastgele, sec } from "./rastgele.js"; import { havaSec } from "./pencere-kural.js";
 import * as B from "./bolge-is.js"; import { dogrula as bankaDogrula, gunBitti, saatlik } from "./banka.js"; import { BANKA } from "./hikaye-veri.js";
 
+// Günün havası: aynı kayıtta hep aynıdır. sonra: kaç gün sonrası (1 yarın)
+export const hava = (s, sonra = 0) => havaSec(s.havaTohum, s.gun + sonra, s.sube);
 const topla = (E, el) => el.reduce((t, i) => t + E.banknotlar[i], 0);
 const kasayaKoy = s => { s.el.forEach(i => s.kasa[i]++); s.el = []; };
 const bosHesap = () => ({ neden: [], giden: [], prim: 0, odul: 0, bahsis: 0, mesai: 0, ekip: 0, sube: 0, temiz: 0, cep: 0, reklam: 0, icat: 0, kesinti: 0, dolum: 0, kira: 0, ihtar: 0, hile: 0, islem: 0, kacan: 0, calinan: 0, net: 0 });
@@ -43,7 +45,7 @@ function gider(s, tur, x) { const o = Math.min(x, s.para); s.para -= o; s.hesap[
 function ihtar(E, s, o, neden, x, ek) { if (s.hesap.neden.length < 6) s.hesap.neden.push(neden); const n = ++s.hesap.ihtar, kesinti = n <= E.ihtar_bedava ? 0 : gider(s, "kesinti", Math.min(x, E.ihtar_tavani) * cezaPayi(E, s)); o.push({ tur: "ihtar", neden, n, kesinti, ...ek }); }
 
 export function yeniOyun(E, tohum = 1) {
-  return { tohum, para: 0, altin: 0, sahip: {}, dolap: {}, giyili: {}, sube: 0, acikBolge: 0, yerler: {}, atm: E.subeler.map((_, i) => i ? 0 : 1), isler: [], isGoster: null, canta: 0, yol: null, reklamGun: 0, gun: 1, subeGun: 1, evre: "gun", gunKalan: E.ilk_gun_sn, gunBoy: E.ilk_gun_sn, sonMusteri: false, genelge: {}, turler: [E.sahte_sirasi[0]], hesap: bosHesap(), rekor: 0, mudur: false, eskiMudur: false, boru: 0,
+  return { tohum, havaTohum: tohum, para: 0, altin: 0, sahip: {}, dolap: {}, giyili: {}, sube: 0, acikBolge: 0, yerler: {}, atm: E.subeler.map((_, i) => i ? 0 : 1), isler: [], isGoster: null, canta: 0, yol: null, reklamGun: 0, gun: 1, subeGun: 1, evre: "gun", gunKalan: E.ilk_gun_sn, gunBoy: E.ilk_gun_sn, sonMusteri: false, genelge: {}, turler: [E.sahte_sirasi[0]], hesap: bosHesap(), rekor: 0, mudur: false, eskiMudur: false, boru: 0,
     takili: {}, basamak: 0, kasa: E.banknotlar.map(() => E.kaset_adedi), el: [], kuyruk: [], gelecek: 0, gelen: 0, turist: 0, cocuk: 0, asama: "hazir", kalan: 0, ikmal: 0, stajyer: null, oto: false, makine: null, makineBekle: 0,
     jeton: 0, cift: 0, rekorlar: {}, seviyeler: {}, yolSeviye: 0, icat: I.yeni(), fis: F.yeni(), olay: OL.yeni(), kedi: null, surpriz: SP.yeniSurpriz(tohum), ...Y.yeni(E), ...structuredClone(YENI), bolgeIsi: {}, borclular: [], gordu: [], maas: 0, kur: E.doviz.paralar.map(p => p.kurlar[2]), sure: 0, islem: 0, kacan: 0, enPuan: 0, seri: 0, enUzunSeri: 0, hileAcik: false, hileGun: 0, cep: 0, zula: [], suphe: 0, temizSeri: 0, yolHile: null };
 }
@@ -233,7 +235,7 @@ export function ilerle(E, s, dt) {
 function aksamOl(E, s, o) {
   kasayaKoy(s); const h = s.hesap; if (s.cep) { gelir(s, "cep", s.cep); s.cep = 0; }
   if (s.hileAcik) { if (h.hile) { s.temizSeri = 0; B.sayac(E, s, "kir"); } else { s.temizSeri++; gelir(s, "temiz", (h.prim + h.odul) * Math.min(E.temiz_gun.tavan, E.temiz_gun.ilk + E.temiz_gun.artis * (s.temizSeri - 1))); } }
-  gelir(s, "icat", I.aksamGeliri(s)); Y.kiraYaz(E, s); h.net = h.prim + h.odul + h.bahsis + h.mesai + h.ekip + h.sube + h.reklam + h.icat + h.temiz + h.cep - h.kesinti - h.dolum;
+  const hv = hava(s).ad; gelir(s, "icat", I.aksamGeliri(s, hv)); if (h.icat && I.havaKati(hv, s.icat.canli.fikir) !== 1) h.icatHava = hv; Y.kiraYaz(E, s); h.net = h.prim + h.odul + h.bahsis + h.mesai + h.ekip + h.sube + h.reklam + h.icat + h.temiz + h.cep - h.kesinti - h.dolum;
   h.rekor = s.gun > 1 && h.net > s.rekor; const puan = gunPuani(gunNotlari(E, s)); h.puanRekor = s.gun > 1 && puan > s.enPuan; s.enPuan = Math.max(s.enPuan, puan); s.rekor = Math.max(s.rekor, h.net); Object.assign(s, { evre: "aksam", asama: "hazir", kalan: 0, ikmal: 0, stajyer: null, makine: null, maas: 0, kuyruk: [], jeton: 1 }); o.push({ tur: "aksam" });
   if (s.gun > 1 && h.net >= E.yol.en_az && !s.takili.zirhli) { s.canta = Math.min(h.net, s.para); s.para -= s.canta; } // çok para birikti: bankaya sen götüreceksin
 }
@@ -441,7 +443,7 @@ export function ac(E, yazi, simdi) {
   const ornek = yeniOyun(E), sayi = x => Number.isFinite(x) && x >= 0, dizi = Array.isArray, nesne = x => x && typeof x === "object" && !dizi(x);
   if (k?.surum === 3 && nesne(k.s)) k = { ...k, surum: 4, s: besYereTasi(E, k.s) }; if (k?.surum !== 4 || !nesne(k.s) || !sayi(k.s.para) || ![k.s.kasa, k.s.kuyruk, k.s.el].every(dizi)) return yok;
   const s = { ...ornek, ...k.s }, banknotMu = i => Number.isInteger(i) && i in E.banknotlar, sahteMi = k => E.sahte_sirasi.includes(k) || gizliMi(E, k);
-  for (const a in ornek) if (typeof ornek[a] === "number" && a !== "tohum" && !sayi(s[a])) s[a] = ornek[a]; if (!Number.isFinite(s.tohum)) s.tohum = 1;
+  for (const a in ornek) if (typeof ornek[a] === "number" && a !== "tohum" && a !== "havaTohum" && !sayi(s[a])) s[a] = ornek[a]; for (const a of ["tohum", "havaTohum"]) if (!Number.isFinite(s[a])) s[a] = 1;
   s.sube = Math.min(E.subeler.length - 1, Math.floor(s.sube)); s.mudur = s.mudur === true; s.eskiMudur = s.eskiMudur === true; s.acikBolge = s.mudur ? E.subeler.length - 1 : Math.min(E.subeler.length - 1, Math.max(s.sube, Math.floor(s.acikBolge)));
   s.yerler = Object.fromEntries(E.subeler.flatMap((S, i) => { const y = nesne(k.s.yerler) && Object.hasOwn(k.s.yerler, i) ? k.s.yerler[i] : null; return i <= s.acikBolge && nesne(y) && sayi(y.basamak) ? [[i, { subeGun: Math.max(1, Math.floor(sayi(y.subeGun) ? y.subeGun : 1)), basamak: Math.min(S.basamaklar.length, Math.floor(y.basamak)), takili: yerel(E, nesne(y.takili) ? y.takili : {}) }]] : []; }));
   s.atm = E.subeler.map((S, i) => i > s.acikBolge ? 0 : i < s.acikBolge ? S.atmler.length : Math.min(S.atmler.length, Math.max(1, Math.floor(sayi(k.s.atm?.[i]) ? k.s.atm[i] : 1))));

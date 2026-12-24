@@ -17,6 +17,16 @@ export const FIKIRLER = {
   atki: F("Atkı", "Atkı ören ATM", 4, [5, 0, 1], { cocuk: 3, yasli: 2, yolcu: 2, esnaf: 1, ogrenci: 0 }, "Örgü el işidir. Şişler dönsün yeter.", "Atkım kırmızı! Boynum hiç üşümüyor.", "Annem de örüyor, dolap atkı doldu.", ["Bir ilmek daha, bitiyor", "Boynunu sıcak tut"]),
   dert: F("Dert dinleme", "Dert dinleyen ATM", 4, [1, 5, 0], { yasli: 3, esnaf: 2, ogrenci: 2, yolcu: 1, cocuk: 0 }, "Doğru sözü bulmak zor. Bütün iş orada.", "Kaç yıldır kimse beni bu kadar dinlemedi.", "Benim derdim yok ki. Oyun yok mu?", ["Anlat, dinliyorum", "Geçer. Yarın yine gel"]),
 };
+// Havaya göre o gün çok tutan ve tutmayan icatlar. Akşam deftere yarının havası yazılır
+export const HAVADA = {
+  yagmur: { ne: "yağmur var", sever: ["cay", "hava", "dert"], sevmez: ["dondurma"], soz: "Yağmurdan kaçan ATM'nin altına giriyor." },
+  kar: { ne: "kar var", sever: ["cay", "atki", "masal"], sevmez: ["dondurma", "cicek"], soz: "Karda herkesin eli üşüyor." },
+  ruzgar: { ne: "rüzgâr var", sever: ["fikra", "sarki", "hava"], soz: "Rüzgâr sesi uzağa taşıyor." },
+  sis: { ne: "sis var", sever: ["cay", "fal", "masal"], soz: "Siste kimse uzağa gitmiyor." },
+  bulutlu: { ne: "hava kapalı", sever: ["fal", "dert"], soz: "Kapalı havada insanın canı sıkılıyor." },
+  marti: { ne: "deniz güzel", sever: ["dondurma", "foto"], soz: "Deniz günü, herkes sahilde." },
+  gokkusagi: { ne: "gökkuşağı var", sever: ["foto", "cicek"], soz: "Herkes sokağa çıkmış, gökyüzüne bakıyor." },
+};
 // Açılışta tabelayı kaldıranların sözü. Her puanın tek sebebi var, söz o sebebi söyler (en çok 60 harf)
 export const JURI_SOZ = {
   iyiUyum: "Bunu bizim için yapmış, belli.", ehUyum: "Fena değil ama bana göre sayılmaz.", tekrar: "Bunun aynısını geçen gün de görmüştük.",

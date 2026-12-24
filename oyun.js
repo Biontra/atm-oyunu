@@ -6,7 +6,7 @@ import { sesAc, sesDurumu, cal } from "./ses.js";
 import { anaEkranKur, bosHedef } from "./anaekran.js";
 import { yorum } from "./hoca.js"; import { gunNotlari, gunPuani } from "./notlar.js"; import { KISILER } from "./hikaye-veri.js"; import { ayar, bastan as bankaBastan, ornekKayit } from "./banka.js"; import * as B from "./bolge-is.js"; import { isPanelKur } from "./is-panel.js"; import { KART as KART_ISI, KUMBARA, SES_KURALLARI } from "./is-veri.js"; import { paraCiz } from "./bozukluk.js";
 import { azikYe, gorunus, halsiz, kiralar } from "./yasam.js";
-import { FIKIRLER, KIME } from "./icat-veri.js"; import { HEDIYE } from "./fis.js"; import { dolu as icatDolu } from "./icat-kural.js";
+import { FIKIRLER, HAVADA, KIME } from "./icat-veri.js"; import { havaResmi } from "./hava-resim.js"; import { HEDIYE } from "./fis.js"; import { dolu as icatDolu, havaKati, ilgi as icatIlgi } from "./icat-kural.js";
 import { depoKur, KAYIT, YEDEK, SES } from "./depo.js";
 const $ = i => document.getElementById(i), soru = new URLSearchParams(location.search), DEMO = soru.has("demo"), PERDE2 = soru.has("perde2");
 const yaz = x => Math.floor(x + 1e-6).toLocaleString("tr-TR"), EK = { 200: "lük", 100: "lük", 50: "lik", 20: "lik", 10: "luk" }, lik = i => `${E.banknotlar[i]}'${EK[E.banknotlar[i]]}`;
@@ -102,7 +102,8 @@ function satirCiz(kutu, satirlar, sinif, dokun) { kutu.replaceChildren(...satirl
 function madde(baslik, yazi, ek) { const d = document.createElement("div"); d.innerHTML = `<h3></h3><p></p>`; d.children[0].textContent = baslik; d.children[1].textContent = yazi; if (ek) d.append(ek); $("maddeler").append(d); return d; }
 function resimli(...x) { const k = document.createElement("div"); k.className = "ikili"; for (const [d, kusur, alt, sinif, alet] of x) { const f = document.createElement("figure"), c = document.createElement("canvas"), a = document.createElement("figcaption"); c.width = 512; c.height = 256; ciz(c, d, kusur, alet); a.textContent = alt; f.className = sinif ?? ""; f.append(c, a); k.append(f); } return k; }
 function sabahCiz() {
-  const g = s.genelge; $("sabahSube").textContent = `${S().ad} şubesi`; $("sabahGun").textContent = `${s.gun}. gün`; $("maddeler").replaceChildren();
+  const g = s.genelge; $("sabahSube").textContent = `${S().ad} şubesi`; const hv = K.hava(s), canli = s.icat.canli, hk = icatIlgi(canli) ? havaKati(hv.ad, canli.fikir) : 1; $("sabahGun").replaceChildren(`${s.gun}. gün, ${hv.baslik.toLocaleLowerCase("tr")}`, havaResmi(hv.ad, 30)); $("maddeler").replaceChildren();
+  if (hk !== 1) madde(`${FIKIRLER[canli.fikir].makine} bugün ${hk > 1 ? "çok tutar" : "az tutar"}`, `${HAVADA[hv.ad].soz} Bu akşam icadından ${hk > 1 ? "bir buçuk kat" : "yarı"} para gelir.`, havaResmi(hv.ad, 54)).classList.add("havaMadde");
   if (s.subeGun === 1 && S().kod === "sahil") madde("Sahil'e hoş geldin", "Mahalle'deki " + E.subeler[0].atmler.length + " ATM sensiz çalışıyor, parası her gün borudan düşecek. Burada da " + S().atmler.length + " ATM kur.");
   if (s.subeGun === 1 && S().kod === "hava") madde("Havalimanı'na hoş geldin", "Turistler kendi paralarıyla geliyor. İstediği miktarı kurla çarp, Lopa olarak ver.");
   if (s.subeGun === 1 && S().kod === "meydan") madde("Meydan'a hoş geldin", "Mahalle'deki ATM'lerin parası her gün borudan düşecek. Burada herkes büyük para taşıyor, bozdurmaya gelecekler.");
@@ -138,7 +139,7 @@ const metin = x => typeof x === "function" ? x() : x;
 let sayfa = "hesap", dalis = false;
 function hesapCiz() {
   const h = s.hesap, sat = [["Sen", h.prim + h.odul + h.bahsis + h.mesai, h.bahsis >= 1 ? `bahşiş ${yaz(h.bahsis)}` : ""]];
-  if (h.ekip) sat.push([S().calisan, h.ekip, ""]); if (h.sube) sat.push(["Öbür ATM'ler", h.sube, ""]); if (h.reklam) sat.push(["Reklam panosu", h.reklam, ""]); if (h.icat >= 1 && s.icat.canli) sat.push(["İcadın", h.icat, FIKIRLER[s.icat.canli.fikir].makine]); if (h.temiz) sat.push(["Temiz gün", h.temiz, s.temizSeri > 1 ? `${s.temizSeri} gün üst üste` : ""]); if (h.cep) sat.push(["Cepten", h.cep, "kimse görmedi", "mor"]);
+  if (h.ekip) sat.push([S().calisan, h.ekip, ""]); if (h.sube) sat.push(["Öbür ATM'ler", h.sube, ""]); if (h.reklam) sat.push(["Reklam panosu", h.reklam, ""]); if (h.icat >= 1 && s.icat.canli) sat.push(["İcadın", h.icat, FIKIRLER[s.icat.canli.fikir].ad + (h.icatHava ? havaKati(h.icatHava, s.icat.canli.fikir) > 1 ? ", hava yaradı" : ", hava yaramadı" : "")]); if (h.temiz) sat.push(["Temiz gün", h.temiz, s.temizSeri > 1 ? `${s.temizSeri} gün üst üste` : ""]); if (h.cep) sat.push(["Cepten", h.cep, "kimse görmedi", "mor"]);
   if (h.kesinti + h.dolum >= 1 || h.ihtar) sat.push(["Kesinti", -(h.kesinti + h.dolum), h.ihtar ? `${h.ihtar} ihtar` : "kaset dolumu"]);
   $("aksamBaslik").textContent = `${s.gun}. gün bitti`;
   // Önce müşterilerin notları tek tek yapışır, sonra hesap açılır (sıra stil.css'te). Aynı gün yeniden çizilince baştan oynamaz

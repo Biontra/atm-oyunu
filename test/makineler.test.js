@@ -1,0 +1,19 @@
+// İlerledikçe el işini makineler devralır: dedektör sahteyi, okuyucu evrakı kendisi bulur
+import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync } from "node:fs";
+import * as K from "../kurallar.js";
+const E = JSON.parse(readFileSync(new URL("../ekonomi.json", import.meta.url))); E.kaset_adedi = 8;
+const I = d => E.banknotlar.indexOf(d), es = assert.equal, des = assert.deepEqual, ok = assert.ok;
+const gec = (s, sn, dt = .05) => { const o = []; for (let t = 0; t < sn - 1e-9; t += dt) o.push(...K.ilerle(E, s, dt)); return o; };
+const basla = (ek = {}) => { const s = K.yeniOyun(E, 7); K.ilerle(E, s, .01); s.hesap.mesai = 0; return Object.assign(s, { para: 0, kuyruk: [], gelecek: 1e9, gunKalan: 1e6, gelen: 50 }, ek); };
+const yatir = (...d) => ({ no: 1, tur: "yatir", tutar: 0, sabir: 25, hal: "", onde: 0, deste: d.map(x => Array.isArray(x) ? { i: I(x[0]), sahte: x[1] } : { i: I(x) }) });
+const bul = (o, tur) => o.find(x => x.tur === tur), MOR = E.kartlar.morlamba.sahte;
+const havale = bozuk => ({ no: 1, tur: "evrak", tutar: 100, sabir: 25, hal: "", onde: 0, evrak: { is: "havale", satirlar: [{ ad: "IBAN", kayit: "LP1", girilen: "LP1" }, { ad: "Alıcı", kayit: "A", girilen: bozuk ? "B" : "A", ...(bozuk && { sorun: true }) }] } });
+
+test("dedektör bütün desteyi kendisi bitirir: sahteyi parçalar, gerçeği kasaya koyar", () => { const s = basla({ oto: true, takili: { dedektor: true }, kuyruk: [yatir(100, [50, 3], [200, MOR])] }), o = gec(s, 10); des(o.filter(x => ["parcalandi", "gercek"].includes(x.tur)).map(x => [x.tur, x.j]), [["gercek", 0], ["parcalandi", 1], ["parcalandi", 2]]); const q = bul(o, "islem"); des([q.sonuc, q.yakalanan], ["tam", 2]); });
+test("dedektör yasak banknotu geri verir", () => { const s = basla({ oto: true, takili: { dedektor: true }, genelge: { yasak: I(100) }, kuyruk: [yatir(100, 50, 20)] }), m = s.kuyruk[0]; es(bul(gec(s, 10), "islem").sonuc, "tam"); des(m.deste.map(x => !!x.ayrildi), [true, false, false]); });
+test("aleti eline alırsan müşteri senindir, dedektör ancak OTO'ya yeniden basınca sürdürür", () => { const s = basla({ oto: true, takili: { dedektor: true }, kuyruk: [yatir(100, [50, 3])] }), m = s.kuyruk[0]; gec(s, E.yatirma.ara_sn + .1); K.elleBak(E, s); gec(s, 4); es(m.bakilan, 0); K.gercek(E, s); gec(s, 3); ok(!m.deste[1].ayrildi); K.otoBas(E, s); K.otoBas(E, s); gec(s, 3); ok(m.deste[1].ayrildi); });
+test("okuyucu tutmayan satırı kendisi işaretler, tutuyorsa onay verir", () => { const s = basla({ oto: true, takili: { okuyucu: true }, kuyruk: [havale(true)] }); const o = gec(s, E.okuyucu.sn + .1); es(bul(o, "okundu").sorun, true); es(s.kuyruk[0].isaret, 1); const y = basla({ oto: true, takili: { okuyucu: true }, kuyruk: [havale(false)] }); es(bul(gec(y, E.okuyucu.sn + .1), "okundu").sorun, false); es(y.kuyruk[0].isaret, undefined); });
+test("okuyucunun işaretini kaldırırsan yeniden işaretlemez", () => { const s = basla({ oto: true, takili: { okuyucu: true }, kuyruk: [havale(true)] }); gec(s, E.okuyucu.sn + .1); K.isaretle(E, s, 1); gec(s, 3); es(s.kuyruk[0].isaret, undefined); });
+test("okuyucu ilk derste karışmaz", () => { const s = basla({ oto: true, takili: { okuyucu: true }, kuyruk: [{ ...havale(true), ogretici: true }] }); gec(s, 3); es(s.kuyruk[0].isaret, undefined); });
+test("makineler ve aletler seninle yeni bölgeye gelir, stajyer ve tabela kalır", () => { const s = basla({ evre: "aksam", atm: [5, 0, 0], takili: { makine: true, dedektor: true, okuyucu: true, buyutec: true, morlamba: true, ekip: true, tabela: true } }); K.terfi(E, s); des(s.takili, { makine: true, dedektor: true, okuyucu: true, buyutec: true, morlamba: true }); });
+test("üç makine üç ayrı bölgede satılır: önce sayan, sonra tarayan, sonra okuyan", () => { des(E.subeler.map(S => S.basamaklar.flatMap(b => b.slice(1)).filter(k => ["makine", "dedektor", "okuyucu"].includes(k))), [["makine"], [], ["dedektor"], ["okuyucu"], []]); });

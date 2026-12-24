@@ -1,0 +1,12 @@
+// Sesler: her biri gerçekten üretiliyor mu, patlamıyor mu, tık diye başlayıp bitmiyor mu, hepsi birbirinden ayrı mı
+import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync } from "node:fs"; import { execFileSync } from "node:child_process";
+import { SESLER, uret, SR } from "../ses-yap.js";
+const adlar = Object.keys(SESLER), tepe = b => b.reduce((a, x) => Math.max(a, Math.abs(x)), 0), rms = (b, i, n) => { let t = 0; for (let k = i; k < i + n; k++) t += b[k] ** 2; return Math.sqrt(t / n); };
+test("her ses sağlam: sonlu, taşmıyor, duyuluyor, kısa", () => { for (const ad of adlar) { const b = uret(ad); assert.ok(b.every(Number.isFinite), ad); const t = tepe(b); assert.ok(t <= 1 && t > .08, `${ad} tepe ${t}`); assert.ok(b.length / SR <= 1.3, `${ad} ${b.length / SR} sn`); } });
+test("sesler tıkırtısız başlar ve biter", () => { for (const ad of adlar) { const b = uret(ad); assert.ok(Math.abs(b[0]) < .02 && Math.abs(b.at(-1)) < .02, `${ad} ${b[0]} ${b.at(-1)}`); assert.ok(rms(b, b.length - 300, 300) < .02, `${ad} kuyruk kesik`); } });
+test("oyundaki her olayın sesi var", () => { const oku = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), k = oku("kurallar.js") + oku("bolge-is.js"), o = readFileSync(new URL("../ses.js", import.meta.url), "utf8"); const sessiz = /^(ozel|geldi|yol_geldi|st_banknot|st_gidis|islem|cek|yatir|evrak|hirsiz|yolcu|zula|yak|stajyer_aldi|stajyer_bitti|gecti|makine|eksik|kacti|hareket|bakiye|cocuk_gitti|uyandi|okundu|sabah|gidis|isaret_kalkti|bakildi)$/; const eksik = [...new Set([...k.matchAll(/tur: "([a-zA-Z_]+)"/g)].map(m => m[1]))].filter(t => !sessiz.test(t) && !new RegExp(`\\b${t}\\b`).test(o)); assert.deepEqual(eksik, []); });
+test("oyun gürültü yapmaz: sürekli uğultu yok, sesler üst üste binmez, çoğu zaman sessiz", () => {
+  const y = execFileSync(process.execPath, ["araclar/ses-olc.js", "--json"], { cwd: new URL("..", import.meta.url), encoding: "utf8" }), o = JSON.parse(y);
+  assert.equal(o.surekli, false, "arkada dönen ses var"); assert.ok(o.ustUste <= 2, `${o.ustUste} ses üst üste`); assert.ok(o.dakikadaSes < 45, `dakikada ${o.dakikadaSes} ses`); assert.ok(o.sessiz > .7, `sessiz süre ${o.sessiz}`); assert.ok(o.enYuksek < -15, `en yüksek an ${o.enYuksek} dB`);
+});
+test("yapay insan sesi yok", () => { const y = readFileSync(new URL("../ses-yap.js", import.meta.url), "utf8"); assert.ok(!/agiz|hece/.test(y)); });

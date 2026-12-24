@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bozukluk inceleme</title>
+<style>body{margin:0;background:#1a2326;color:#eee;font:16px "Barlow Condensed",system-ui}canvas{display:block;margin:10px auto;width:340px}</style><canvas id="a"></canvas><canvas id="b"></canvas><canvas id="c"></canvas>
+<script type="module">
+// Bozuklukların yakın hâli ve oyundaki boyda iki tepsi. ?t=tohum
+import { paraCiz, serpme, tepsiCiz, YARI } from "../bozukluk.js"; const t = +(new URLSearchParams(location.search).get("t") ?? 7), HEP = [5, 2, 1, "yabanci", "jeton", "dugme", "kapak"];
+const ac = (id, boy) => { const c = document.getElementById(id); c.width = 1020; c.height = boy * 3; c.style.height = boy + "px"; const g = c.getContext("2d"); g.scale(3, 3); return g; };
+let g = ac("a", 250); tepsiCiz(g, 340, 250); HEP.forEach((k, i) => paraCiz(g, k, 50 + i % 4 * 80, 55 + Math.floor(i / 4) * 110, { r: YARI[k] * 1.9, aci: .2 }));
+for (const [id, p] of [["b", [5, 5, 2, 2, 2, 2, 2, 1, 1, "dugme", "kapak"]], ["c", [5, 5, 5, 5, 5, 5, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, "dugme", "kapak", "jeton", "yabanci"]]]) { const boy = p.length > 16 ? 190 : 140; g = ac(id, boy); tepsiCiz(g, 340, boy); const L = serpme(p, t, 340, boy); p.map((k, i) => i).sort((a, b) => L[a].y - L[b].y).forEach(i => paraCiz(g, p[i], L[i].x, L[i].y, L[i])); }
+document.title = "hazır";
+</script>

@@ -1,42 +1,72 @@
-// Oyunun gerçek kurallarını hızlı oynatır: ilk hedefe kaç dakika? (T5)
+// Oyunun gerçek kurallarını hızlı oynatır: hangi oyuncu hedefe kaçıncı günde varıyor? (T5)
 // Oyuncu hızları VARSAYIM, gerçek oyuncuyla ölçülünce güncellenecek.
+// Kullanım: node araclar/hesap.js [ekonomi.json] [--parca 1/3] | N=20
 import { readFileSync } from "node:fs";
-import * as K from "../kurallar.js";
-const E = JSON.parse(readFileSync(process.argv.slice(2).find(x => x.endsWith(".json")) ?? new URL("../ekonomi.json", import.meta.url)));
-const OYUNCU = {
-  "müşteriye bakmayan": { oynamaz: true },
-  "yükseltme almayan": { oku: 2, dokunus: .5, hata: .08, incele: .7, kacir: .15, cevir: 2.5, almaz: true },
-  "makul": { oku: 2, dokunus: .5, hata: .08, incele: .7, kacir: .15, cevir: 2.5, dusun: 4 },
-  "optimum": { oku: .8, dokunus: .25, hata: 0, incele: .3, kacir: 0, cevir: 1, dusun: .5, once: "limit" },
+import * as K from "../kurallar.js"; import * as B from "../bolge-is.js"; import * as Y from "../yasam.js";
+const arg = process.argv.slice(2), E0 = JSON.parse(readFileSync(arg.find(x => x.endsWith(".json")) ?? new URL("../ekonomi.json", import.meta.url)));
+const M = { evrak: .5, evrakKacir: .12, yol: .9, oku: 2, dokunus: .5, hata: .08, incele: .9, alet: 1.6, kacir: .15, cevir: 3, unut: .1 };
+export const OYUNCU = {
+  "yeni başlayan": { evrak: 1, evrakKacir: .3, yol: .7, oku: 3.5, dokunus: .9, hata: .15, incele: 1.6, alet: 2.8, kacir: .3, cevir: 6, unut: .3 },
+  "makul": M,
+  "makul, öbür kartlar": { ...M, sag: true },
+  "usta": { evrak: .25, evrakKacir: 0, yol: 1, oku: .8, dokunus: .25, hata: 0, incele: .5, alet: .9, kacir: 0, cevir: 1, unut: 0 },
+  "OTO'ya basan": { ...M, oto: true },
+  "hiç oynamayan, OTO açık": { ...M, oto: true, birak: true },
+  "reklam izleyen": { ...M, reklam: true },
+  "hızına harcayan": { ...M, giyim: "hiz" },
+  "gücüne harcayan": { ...M, giyim: "guc" },
+  "karizmasına harcayan": { ...M, giyim: "karizma" },
+  "şansına harcayan": { ...M, giyim: "sans" },
+  "dikkatine harcayan": { ...M, giyim: "dikkat" },
+  "dersten sonra bakmayan": { ...M, oynamaz: true },
+  "seçerek hile yapan": { ...M, hile: ["uykulu", "telefon"] },
+  "zekâsıyla hile yapan": { ...M, hile: ["uykulu", "telefon", ""], giyim: "zeka" },
+  "herkese hile yapan": { ...M, hile: ["uykulu", "telefon", "", "kisik", "mercek"] },
 };
-function oyna(o, tohum, sinirDk = 120) {
-  const s = K.yeniOyun(E, tohum), dt = .05, c = { tohum }; let bekle = 0, dusun = 0, no = -1, plan = [], dolum = 0, alis = 0;
-  for (let t = 0; t < sinirDk * 60; t += dt) {
-    for (const x of K.ilerle(E, s, dt)) if (x.tur === "hedef") { if (s.bolum === 2) return { ...c, hedef2: t / 60 - c.hedef, s, dolum }; c.hedef = t / 60; K.bolumeGec(E, s); no = -1; }
-    const m = s.kuyruk[0];
-    if (!o.oynamaz && m && s.asama !== "gidis" && !s.ikmal && (bekle -= dt) <= 0) {
-      if (m.no !== no) { no = m.no; plan = null; bekle = o.oku + (m.tur === "yatir" ? o.incele * m.deste.length : m.doviz !== undefined && !s.seviye.cevirici ? o.cevir : 0); }
-      else if (m.tur === "yatir") { if (s.asama === "hazir") { m.deste.forEach((x, j) => { if (x.sahte !== undefined && !x.ayrildi && ((tohum * 31 + no * 17 + j * 7) % 100) / 100 >= o.kacir) K.ayir(E, s, j); }); K.ver(E, s); } }
-      else if (!plan) {
-        let kalan = K.istenen(E, s, m); plan = []; E.banknotlar.forEach((b, i) => { for (let n = s.kasa[i]; n > 0 && kalan >= b; n--) { plan.push(i); kalan -= b; } });
-        if (kalan) { K.kasetDoldur(E, s); dolum++; plan = null; }
-        else if (((tohum * 7919 + no * 104729) % 1000) / 1000 < o.hata) plan.push(4);
-      } else if (plan.length) { K.banknotEkle(E, s, plan.shift()); bekle = o.dokunus; }
-      else if (s.asama === "hazir") K.ver(E, s);
+export function oyna(o, tohum, enCokGun = 120, E = E0) {
+  const s = K.yeniOyun(E, tohum), dt = .05, gunler = [], c = {}; let bekle = 0, bakNo = "", no = -1, plan = null, t = 0, zar = tohum * 7919; const z = () => (zar = (zar * 48271) % 2147483647) / 2147483647; 
+  while (gunler.length < enCokGun) {
+    if (s.evre === "aksam") {
+      if (s.canta) { K.yolBasla(E, s); while (s.yol) { t += .05; K.yolIlerle(E, s, .05); for (const k of s.yol?.kisiler ?? []) if (!k.bakti && k.kalan < k.sure * .5) { k.bakti = true; if (z() < (k.tur === "hirsiz" ? o.yol : .05)) K.yolDokun(E, s, k.no); } } }
+      if (o.giyim) { const [ad, x] = Object.entries(E.kisisel.esyalar).filter(([a, x]) => x.fiyat && !s.dolap[a] && x[o.giyim] > (E.kisisel.esyalar[s.giyili[x.yer]]?.[o.giyim] ?? 0)).sort((a, b) => a[1].fiyat - b[1].fiyat)[0] ?? []; if (ad && x.fiyat < s.para * .5) { K.esyaAl(E, s, ad); t += 3; } }
+      if (o.reklam) { K.reklamAl(E, s); t += 6; }
+      gunler.push({ sube: s.sube, net: Math.round(s.hesap.net), calinan: Math.round(s.hesap.calinan), ihtar: s.hesap.ihtar, cep: Math.round(s.hesap.cep), alis: 0 });
+      // Akşam: kiralar kapı kapı, enerji düşükse yemek
+      for (const k of Y.kiralar(E, s)) if (Y.kiraOde(E, s, k.i)[0]?.tur === "kira") { c.kira = (c.kira ?? 0) + k.borc; t += 3; }
+      if (s.enerji < 60) { const y = Y.yemekler(E, s, "sofra")[0] ?? Y.yemekler(E, s, "azik")[0]; if (y && s.para > y.fiyat * 2) { Y.yemekAl(E, s, y.ad); t += 4; } }
+      for (;;) { const a = K.atmSirada(E, s), k = K.kartlar(E, s); if (k && o.yalniz && !k.secenek.some(x => o.yalniz.includes(x))) { s.basamak++; continue; }
+        const kartOnce = k && (!a || k.fiyat <= a.fiyat); if (kartOnce ? !K.kartAl(E, s, k.secenek[o.sag ? k.secenek.length - 1 : 0]).length : !a || !K.atmKur(E, s).length) break; gunler.at(-1).alis++; }
+      if (K.terfiDurumu(E, s) === "hazir") { K.terfi(E, s); (c.bolge ??= []).push([gunler.length, t / 60]); if (s.mudur) break; } else K.sabahGec(E, s);
+      no = -1; plan = null; t += 8; continue;
     }
-    if ((dusun -= dt) <= 0 && !o.almaz) {
-      const olur = k => s.seviye[k] < E.yukseltmeler[k].en_fazla && (o.oynamaz ? k === "stajyer" || s.seviye.stajyer && k === "limit"
-        : k === "tabela" ? s.kuyruk.length <= 1 : k === "paten" || k === "stajyer" ? s.kuyruk.length >= 2 : k === "kaset" ? dolum > s.seviye.kaset * 2 : true) && (E.yukseltmeler[k].bolum ?? 1) <= s.bolum;
-      const k = Object.keys(E.yukseltmeler).filter(olur).sort((a, b) => K.fiyat(E, s, a) * (a === o.once ? .4 : 1) - K.fiyat(E, s, b) * (b === o.once ? .4 : 1))[0];
-      if (k && K.fiyat(E, s, k) < K.hedef(E, s) * .2 && K.yukseltmeAl(E, s, k).length) { alis++; dusun = o.dusun ?? 4; c[`alis${alis}`] = t / 60; if (k === "stajyer") c.stajyer ??= t / 60; }
+    if (s.evre === "sabah") { K.gunBasla(E, s); t += 8; continue; }
+    if ((t += dt) > (o.oynamaz ? 1800 : 30000)) break; if (o.oto && K.otoVar(s) && !s.oto) K.otoBas(E, s); K.ilerle(E, s, dt); const m = s.kuyruk[0]; if (o.birak && K.otoYapar(E, s, m) && !m.benim) continue; if (o.oynamaz && !m?.ogretici || !m || m.tur === "mufettis" || s.evre !== "gun" || s.asama === "gidis" || s.ikmal || (bekle -= dt) > 0) continue;
+    if (m.no !== no) { no = m.no; plan = null; bekle = o.oku + (m.evrak ? o.evrak * m.evrak.satirlar.length : 0) + (m.tur === "yatir" ? 0 : !K.biliniyor(s, m) ? o.cevir * (m.borc ? .6 : 1) : 0); if (K.sorun(m) && (z() >= o.evrakKacir * .4 ** K.ozellik(E, s).dikkat)) m.gordu = true; continue; }
+    // Bölgenin kendi işi
+    if (m.is === "ses" || m.is === "veresiye") { if (s.asama !== "hazir") continue; const i = m.is === "ses" ? m.secenek.findIndex(x => x.tur === (z() < o.hata ? "yanlis" : "makine")) : 1; if (B.cevapla(E, s, i)[0]?.tur === "yetmez") B.cevapla(E, s, 0); continue; }
+    if (m.is === "kart") { if (s.asama !== "hazir") continue; if (!m.bakti) { m.bakti = true; bekle = m.kartlar.length * o.incele; continue; } const d = B.kartDogru(m), sasti = z() < o.hata; if (d.i >= 0 || sasti) B.kartSec(E, s, sasti ? Math.floor(z() * m.kartlar.length) : d.i); if (!B.kartKarar(E, s, sasti && m.secili !== null ? "ver" : d.karar).length) B.kartKarar(E, s, "yok"); continue; }
+    if (m.is === "boz") { if (s.asama !== "hazir") continue; if (s.el.length) { K.ver(E, s); continue; } const L = B.cozum(E, s, m); if (!L || L.some(i => L.filter(x => x === i).length > s.kasa[i])) { if (!K.kasetDoldur(E, s).length) bekle = 1; continue; } L.forEach(i => K.banknotEkle(E, s, i)); bekle = 1 + L.length * o.dokunus; continue; }
+    if (m.kumbara && !m.kumbara.dizildi) { if (s.asama !== "hazir") continue; const C = B.kalanCop(m.kumbara), kacti = C.length === 1 && !m.atladi && z() < o.hata; if (kacti) m.atladi = true; if (C.length && !kacti) { if (z() < o.hata * .5) B.ayikla(E, s, m.kumbara.p.findIndex(x => typeof x === "number")); B.ayikla(E, s, C[0]); bekle = o.dokunus + o.incele * .6; } else { K.ver(E, s); bekle = .7; } continue; }
+    const h = o.hile && K.hileDurum(E, s); if (h?.tur === "yak") { K.hileYap(E, s); continue; }
+    if (m.gordu || m.tur === "evrak") { if (s.asama !== "hazir") continue; if (m.gordu && m.isaret === undefined) K.isaretle(E, s, m.evrak.satirlar.findIndex(x => x.sorun)); K.ver(E, s); continue; }
+    if (m.tur === "cocuk") { if (s.asama === "hazir") (z() < o.kacir * .5 ? K.cocukAl : K.cocukGonder)(E, s); continue; }
+    if (m.tur === "yatir") { const x = m.deste[m.bakilan]; if (!x || s.takili.dedektor && K.otoAcik(s) && !m.benim) continue; const no = m.no + "/" + m.bakilan, buyuk = E.banknotlar[x.i] >= E.yatirma.gizli_en_az, alet = ["buyutec", "morlamba"].filter(k => s.takili[k]).length;
+      if (bakNo !== no) { bakNo = no; bekle = o.incele + (buyuk ? alet * o.alet : 0); continue; } const kacir = o.kacir * (K.gizliMi(E, x.sahte) ? .6 : 1) * .4 ** K.ozellik(E, s).dikkat, kotu = K.ayrilmali(s, x);
+      if (kotu ? z() >= kacir : z() < o.kacir * .1) { if (!(o.hile?.includes(m.hal) && kotu && h?.tur === "zula" && K.hileYap(E, s).length)) K.parcala(E, s); } else K.gercek(E, s); continue; }
+    if (s.takili.makine && !(o.hile?.includes(m.hal) && s.hileAcik) && !s.makineBekle && !s.el.length && K.biliniyor(s, m)) { if (s.asama === "hazir") { K.makineBas(E, s); bekle = .3; plan = []; } continue; } if (s.makine) continue;
+    if (!plan) {
+      let kalan = K.istenen(E, s, m) - K.eldeki(E, s); const kasa = s.kasa.map((n, i) => i === s.genelge.yasak && z() >= o.unut ? 0 : n); plan = K.denklestir(E, kasa, kalan, (s.genelge.enAz ?? 0) - s.el.length) ?? K.denklestir(E, kasa, kalan);
+      if (!plan) { K.kasetDoldur(E, s); continue; } if (!K.biliniyor(s, m) ? z() < o.hata * 1.5 : z() < o.hata) plan.push(4);
+      if (o.hile?.includes(m.hal) && s.hileAcik && m.doviz === undefined && !m.ogretici && plan.length > 1) for (let f = 0, b; plan.length > 1 && (f += b = E.banknotlar[plan.at(-1)]) <= Math.min(m.tutar * E.hile.en_cok_oran, 40);) plan.pop(); if (s.takili.eldiven && K.biliniyor(s, m)) plan = [...new Set(plan)]; continue;
     }
+    if (plan.length) { K.banknotEkle(E, s, plan.shift()); bekle = o.dokunus; continue; } if (s.asama !== "hazir") continue;
+    if (!s.el.length) { plan = null; continue; } if (h && ["cebe", "sahte"].includes(h.tur) && o.hile.includes(m.hal)) K.hileYap(E, s); else { const r = K.ver(E, s); if (r[0]?.tur === "eksik") plan = null; }
   }
-  return { ...c, s, dolum };
+  return { s, kira: c.kira ?? 0, bolge: c.bolge ?? [], gunler, t: t / 60, para: Math.round(s.para), altin: s.altin };
 }
-const orta = a => a.map(x => x ?? Infinity).sort((x, y) => x - y)[a.length >> 1], yaz = x => Number.isFinite(x) ? x.toFixed(1) : "-";
-console.log("| Oyuncu | 1. yükseltme | 3. yükseltme | Stajyer | Mahalle (dk) | En kısa-en uzun | Havalimanı (dk) |\n|---|---|---|---|---|---|---|");
-for (const [ad, o] of Object.entries(OYUNCU)) {
-  const r = Array.from({ length: +(process.env.N ?? 30) }, (_, i) => oyna(o, i + 1)), h = r.map(x => x.hedef ?? Infinity);
-  console.log(`| ${ad} | ${["alis1", "alis3", "stajyer", "hedef"].map(k => yaz(orta(r.map(x => x[k])))).join(" | ")} | ${yaz(Math.min(...h))}-${yaz(Math.max(...h))} | ${yaz(orta(r.map(x => x.hedef2)))} |`);
-  if (process.argv.includes("-a")) console.log("   ", JSON.stringify(r[0].s.seviye), "işlem", r[0].s.islem, "kaçan", r[0].s.kacan, "dolum", r[0].dolum);
+const orta = a => a.map(x => x ?? Infinity).sort((x, y) => x - y)[a.length >> 1], yaz = (x, n = 1) => Number.isFinite(x) ? x.toFixed(n) : "varamadı";
+if (import.meta.url.endsWith(process.argv[1]?.split("/").pop())) {
+  const [p, kac] = (arg[arg.indexOf("--parca") + 1] ?? "1/1").split("/").map(Number), N = +(process.env.N ?? 20), bas = E0.subeler.map(S => S.ad); if (p === 1) console.log(`| Oyuncu | İlk 3 gün net | ${bas.map(x => `${x} biter (gün, dk)`).join(" | ")} | En geç bitiş dk | Boş akşam |\n|---|---|${bas.map(() => "---|").join("")}---|---|`);
+  Object.entries(OYUNCU).forEach(([ad, o], i) => { if (i % (kac || 1) !== (p || 1) - 1) return; const r = Array.from({ length: N }, (_, k) => oyna(o, k + 1));
+    console.log(`| ${ad} | ${[0, 1, 2].map(k => orta(r.map(x => x.gunler[k]?.net))).join(" / ")} | ${bas.map((_, b) => `${yaz(orta(r.map(x => x.bolge[b]?.[0])), 0)}. gün, ${yaz(orta(r.map(x => x.bolge[b]?.[1])))}`).join(" | ")} | ${yaz(Math.max(...r.map(x => x.bolge[bas.length - 1]?.[1] ?? Infinity)))} | ${(r.reduce((a, x) => a + x.gunler.filter(g => !g.alis).length, 0) / N).toFixed(1)} |`); if (arg.includes("-a")) console.log("    ", JSON.stringify(r[0].gunler.map(x => [x.net, x.calinan, x.ihtar, x.alis])), "altın", r[0].altin); });
 }

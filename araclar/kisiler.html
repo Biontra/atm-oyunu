@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>Karakter inceleme</title>
+<style>body{margin:0;background:#8fa3a6}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"../lib/three.min.js","three/addons/geometries/RoundedBoxGeometry.js":"../lib/RoundedBoxGeometry.js"}}</script>
+<script type="module">
+// Bütün karakterleri yan yana gösterir. ?g=musteri | insan | adam &aci=0.4 &yakin=1
+import * as T from "three"; import * as P from "../parca.js"; import { insan, adimAt } from "../insan.js"; import { KISILER, MUFETTIS, TIP, HIRSIZ, KONUSAN, COCUK } from "../kisiler.js";
+const q = new URLSearchParams(location.search), g = q.get("g") ?? "musteri", aci = +(q.get("aci") ?? .3), yakin = q.get("yakin") === "1", c = document.getElementById("c"), W = innerWidth, H = innerHeight;
+const r = new T.WebGLRenderer({ canvas: c, antialias: true }); r.setPixelRatio(2); r.setSize(W, H); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.12; r.shadowMap.enabled = true;
+const bel = {}, M = (renk, o) => o ? new T.MeshStandardMaterial({ color: renk, roughness: .72, ...o }) : bel[renk] ??= new T.MeshStandardMaterial({ color: renk, roughness: .72 });
+const s = new T.Scene(); s.background = new T.Color("#8fa3a6"); s.add(new T.HemisphereLight("#fff6e4", "#6a4a34", 1.7)); const l = new T.DirectionalLight("#fff1d8", 2.6); l.position.set(3, 6, 7); s.add(l);
+const HAL = ["", "telefon", "mercek", "uykulu", "kisik"], liste = [];
+if (g === "musteri") [...KISILER, MUFETTIS].forEach((o, i) => { const m = P.musteri(M, { ...o }); m.hal(q.get("hal") ? HAL[i % 5] : ""); m.kirp(m.kapali); m.ruh(+(q.get("ruh") ?? 0)); liste.push(m); });
+if (g === "cocuk") COCUK.forEach(o => { const m = P.musteri(M, { ...o }); m.kirp(m.kapali); m.gul(q.get("gul") === "1"); liste.push(m); });
+if (g === "insan") { TIP.forEach(o => { const m = insan(M, o); adimAt(m, .9); liste.push(m); }); HIRSIZ.forEach(o => { const m = insan(M, { sac: "#1d1714", ...o }, true); adimAt(m, .9, "sinsi"); liste.push(m); }); }
+if (g === "konusan") for (const k in KONUSAN) liste.push(insan(M, KONUSAN[k]));
+if (g === "adam") { const a = P.adam(M), b = P.adam(M); b.giydir({ bas: "fotr", goz: "gunes", ust: "smokin", ayak: "kosu" }); const e = P.adam(M); e.giydir({ bas: "bere", goz: "kalin", ust: "esofman", ayak: "postal" }); liste.push(a, b, e, P.adam(M, { stajyer: true }), P.adam(M, { stajyer: true, kadin: true })); }
+if (g === "el") { // müşterinin eli: açık, yarı kapalı, yumruk; oyundaki bakışla (18 derece yukarıdan)
+  const { el } = await import("../el.js"), k = new T.PerspectiveCamera(24, W / H * 3, .1, 60), D = 9, A = +(q.get("yuk") ?? 18) * Math.PI / 180; r.setScissorTest(true); r.setPixelRatio(2);
+  [[0, .34], [+(q.get("k") ?? .5), +(q.get("x") ?? .34)], [1, +(q.get("x") ?? .34)]].forEach(([kiv, x], i) => { const e = el(); e.el.rotation.x = x; e.rotation.y = -.1; e.ten.color.set(["#e3ab84", "#a9683f", "#edc0a0"][i]).multiplyScalar(+(q.get("ten") ?? 1)); e.kol.color.set(["#d98a2b", "#7d5a94", "#3f6f9c"][i]); e.kivir(kiv); if (i === 1) for (let n = 0; n < 3; n++) { const b = new T.Mesh(new T.BoxGeometry(1.36, .68, .03), M(["#e58350", "#58a0d0", "#d06090"][n])); const [px, py, pz] = (q.get("p") ?? ".1,.55,.42").split(",").map(Number); b.position.set(px + (n - 1) * .2, py + (n === 1 ? .05 : 0), pz - n * .04); b.rotation.set(-.25, 0, (1 - n) * .2 + .05); b.scale.setScalar(.95); e.add(b); } s.add(e); k.position.set(0, Math.sin(A) * D, Math.cos(A) * D); k.lookAt(0, -.1, 0); const y = H - (i + 1) * H / 3; r.setViewport(0, y, W, H / 3); r.setScissor(0, y, W, H / 3); r.render(s, k); s.remove(e); });
+  document.title = "hazır el"; throw "bitti"; }
+const adet = liste.length, sut = +(q.get("sut") ?? (yakin ? Math.min(adet, 5) : adet > 5 ? Math.ceil(adet / 2) : adet)), sat = Math.ceil(adet / sut), birim = g === "musteri" || g === "cocuk" ? 1 : .32, k = new T.PerspectiveCamera(24, (W / sut) / (H / sat), .1, 60);
+r.setScissorTest(true); liste.forEach((m, i) => { liste.forEach(x => s.remove(x)); s.add(m); m.rotation.y = i % 2 ? aci : -aci; m.updateMatrixWorld(true); const bas = new T.Vector3(); m.bas.getWorldPosition(bas); const y = yakin ? bas.y + .02 * birim : g === "musteri" ? 2.1 : bas.y * .58, z = (yakin ? 7.6 : g === "musteri" ? 13.5 : 17.5) * birim; k.position.set(0, y + (yakin ? .1 : .6) * birim, z); k.lookAt(0, y, 0); const x = i % sut * W / sut, yy = H - (Math.floor(i / sut) + 1) * H / sat; r.setViewport(x, yy, W / sut, H / sat); r.setScissor(x, yy, W / sut, H / sat); r.render(s, k); });
+document.title = "hazır " + adet;
+</script>

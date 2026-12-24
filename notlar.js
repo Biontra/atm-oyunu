@@ -1,0 +1,16 @@
+// Gün bitince müşterilerin makineye yapıştırdığı notlar: hız, doğruluk, kazanç. Çizim bilmez, aynı gün hep aynı notu verir
+import { KAPIDA, KISILER } from "./hikaye-veri.js";
+const SOZ = {
+  hiz: { iyi: ["Hiç beklemedim, param hemen geldi.", "Sıra çok hızlı ilerledi.", "İki dakikada işimi bitirdim."], orta: ["Biraz bekledim ama paramı aldım.", "Sıra bugün yavaştı."], kotu: ["Çok bekledim, sonunda vazgeçtim.", "Sıra bir türlü ilerlemedi."] },
+  dogru: { iyi: ["Param tam çıktı, eksiği yok.", "Saydım, kuruşu kuruşuna doğru.", "Bu makine hiç hata yapmıyor."], orta: ["Bir yanlışlık oldu ama düzeldi.", "Makine bugün bir kere hata yaptı."], kotu: ["Makine bugün sürekli hata yaptı.", "Bu makineye güvenim kalmadı."] },
+  kasa: { rekor: ["Bugüne kadarki en iyi günün!"], iyi: ["Bugün iyi kazandın.", "Kazancın yerinde, böyle devam et."], orta: ["Fena değil, daha iyisi olabilir."], kotu: ["Bugün az kazandın.", "Yarın daha hızlı çalışmalısın."], zarar: ["Bugün zarar ettin."] },
+};
+const sinif = p => p > 3 ? "iyi" : p > 2 ? "orta" : "kotu";
+// O bölgede kapısı olan tanıdıklar; çaycı zaten altta konuşuyor
+const tanidik = S => { const K = KAPIDA[S.kod] ?? {}; return [...new Set([...S.atmler.map(a => K[a.sahip] ?? a.sahip), ...Object.values(K)])].filter(k => KISILER[k] && k !== "cayci"); };
+export function gunNotlari(E, s) {
+  const h = s.hesap, g = s.gun, K = tanidik(E.subeler[s.sube]), al = L => L[g % L.length], oran = s.rekor > 0 ? h.net / s.rekor : 1;
+  const hiz = [5, 4, 3, 2][h.kacan] ?? 1, dogru = [5, 3, 2][h.ihtar] ?? 1, kasa = h.net < 0 ? 1 : h.rekor ? 5 : oran >= .75 ? 4 : oran >= .45 ? 3 : 2;
+  return [{ kim: K[g * 2 % K.length], puan: hiz, soz: al(SOZ.hiz[sinif(hiz)]) }, { kim: K[(g * 2 + 1) % K.length], puan: dogru, soz: al(SOZ.dogru[sinif(dogru)]) }, { kim: "banka", puan: kasa, soz: al(SOZ.kasa[h.net < 0 ? "zarar" : h.rekor ? "rekor" : sinif(kasa)]) }];
+}
+export const gunPuani = N => Math.round(N.reduce((t, n) => t + n.puan, 0) / N.length * 10) / 10;

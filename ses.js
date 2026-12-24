@@ -1,19 +1,31 @@
-// Bütün sesler kodla üretilir, ses dosyası yok.
-let c, cikis, acik = true;
-export function sesAc() { if (!c) { c = new (window.AudioContext || window.webkitAudioContext)(); cikis = c.createGain(); cikis.gain.value = acik ? .5 : 0; cikis.connect(c.destination); } if (c.state === "suspended") c.resume(); }
-export function sesDurumu(a) { acik = a; if (cikis) cikis.gain.setTargetAtTime(a ? .5 : 0, c.currentTime, .02); }
-function ton(f, sure, { tur = "sine", guc = .3, bas = 0, son = f } = {}) { const t = c.currentTime + bas, o = c.createOscillator(), g = c.createGain(); o.type = tur; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, son), t + sure); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(guc, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + sure); o.connect(g).connect(cikis); o.start(t); o.stop(t + sure + .02); }
-let gurultu; function hisirti(sure, f, guc = .3, bas = 0) { gurultu ??= (() => { const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })(); const t = c.currentTime + bas, k = c.createBufferSource(), s = c.createBiquadFilter(), g = c.createGain(); k.buffer = gurultu; s.type = "bandpass"; s.frequency.value = f; s.Q.value = 1.1; g.gain.setValueAtTime(guc, t); g.gain.exponentialRampToValueAtTime(.0001, t + sure); k.connect(s).connect(g).connect(cikis); k.start(t, Math.random() * .5, sure); }
+// Oyundaki olay -> ses-yap.js'deki sesler. Bir olay bir ses çıkarır; aynı anda en çok iki ses çalar, küçük sesler yer yoksa hiç çalmaz.
+import { SESLER, uret, SR } from "./ses-yap.js";
+export const ANA = .55; let c, cikis, acik = true; const hazir = {}, son = {}, rast = (a, b) => a + Math.random() * (b - a); let calan = [];
+const tampon = ad => hazir[ad] ??= (() => { const d = uret(ad), b = c.createBuffer(1, d.length, SR); b.copyToChannel(d, 0); return b; })();
+export function sesAc() {
+  if (!c) { c = new (window.AudioContext || window.webkitAudioContext)(); cikis = c.createGain(); cikis.gain.value = acik ? ANA : 0; cikis.connect(c.destination);
+    // geri kalan sesler boş anlarda hazırlanır, ilk çalışta takılma olmaz
+    const sira = Object.keys(SESLER), bosta = window.requestIdleCallback ?? (f => setTimeout(f, 60)), hazirla = () => { const ad = sira.shift(); if (!ad) return; tampon(ad); bosta(hazirla); }; bosta(hazirla); }
+  if (c.state === "suspended") c.resume();
+}
+export function sesDurumu(a) { acik = a; if (cikis) cikis.gain.setTargetAtTime(a ? ANA : 0, c.currentTime, .02); }
+// onem 1: dokunuş gibi küçük ses, başka ses varken susar. onem 2: sonuç sesi, en çok bir sesin üstüne biner
+function oyna(ad, { hiz = 1, guc = .6, onem = 2, sonra = 0 } = {}) {
+  const t = c.currentTime; calan = calan.filter(b => b > t); if (calan.length >= onem || t - (son[ad] ?? -9) < .09) return; const k = c.createBufferSource(), g = c.createGain(), h = hiz * rast(.98, 1.02), b = tampon(ad);
+  k.buffer = b; k.playbackRate.value = h; g.gain.value = guc; k.connect(g); g.connect(cikis); k.start(t + sonra); son[ad] = t; calan.push(t + sonra + b.length / SR / h);
+}
+const kucuk = (ad, o) => () => oyna(ad, { guc: .4, onem: 1, ...o }), orta = (ad, o) => () => oyna(ad, o), buyuk = ad => () => oyna(ad, { guc: .8 });
 const S = {
-  banknot: n => { hisirti(.07, 3600, .5); ton(420 + n * 45, .06, { tur: "triangle", guc: .12 }); }, geri: () => hisirti(.09, 1900, .4), bos: () => ton(150, .13, { tur: "square", guc: .1, son: 110 }),
-  gidis: () => { hisirti(.35, 900, .16); ton(180, .3, { guc: .08, son: 320 }); },
-  tam: seri => { for (let i = 0; i < 7; i++) hisirti(.045, 3000 + i * 260, .5, i * .042); const k = 1 + Math.min(seri, 10) * .035;[784, 988, 1319].forEach((f, i) => ton(f * k, .3, { tur: "triangle", guc: .2, bas: .27 + i * .075 })); },
-  bahsis: () => [1047, 1319, 1568, 2093].forEach((f, i) => ton(f, .35, { tur: "triangle", guc: .2, bas: .5 + i * .08 })),
-  fazla: () => [520, 390].forEach((f, i) => ton(f, .16, { tur: "triangle", guc: .2, bas: i * .13 })), eksik: () => [0, .16, .32].forEach(b => { ton(95, .13, { guc: .7, son: 45, bas: b }); hisirti(.08, 300, .5, b); }),
-  stajyer: () => ton(1175, .12, { tur: "triangle", guc: .07, son: 1568 }), yukseltme: () => [523, 659, 784, 1047].forEach((f, i) => ton(f, .16, { tur: "square", guc: .06, bas: i * .06 })),
-  ikmal: () => { ton(70, .5, { tur: "sawtooth", guc: .16, son: 55 }); hisirti(.5, 500, .25); }, doldu: () => { for (let i = 0; i < 5; i++) hisirti(.06, 1500 + i * 200, .5, i * .06); },
-  ayrildi: () => { hisirti(.08, 2400, .5); ton(300, .09, { tur: "square", guc: .07, son: 210 }); }, birakildi: () => hisirti(.08, 2900, .4), sahte: () => [330, 247, 185].forEach((f, i) => ton(f, .2, { tur: "sawtooth", guc: .1, bas: i * .14 })), haksiz: () => S.eksik(),
-  maas_basladi: () => [659, 659, 880, 659, 880, 1047].forEach((f, i) => ton(f, .14, { tur: "square", guc: .09, bas: i * .1 })), maas_bitti: () => [880, 659].forEach((f, i) => ton(f, .2, { tur: "triangle", guc: .16, bas: i * .14 })), kur: () => [1319, 1760].forEach((f, i) => ton(f, .22, { guc: .16, bas: i * .1 })),
-  hedef: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => ton(f, .32, { tur: "triangle", guc: .25, bas: i * .13 })),
+  // gişe
+  banknot: n => oyna("banknot", { hiz: 1 + Math.min(n, 8) * .02, guc: .4, onem: 1 }), geri: kucuk("geri"), tus: kucuk("tus"), dokun: kucuk("dokun"), alet: kucuk("dokun"), oto: kucuk("muhur"), isaret: kucuk("muhur"), lamba: kucuk("dokun"), gercek: kucuk("geri"), ayrildi: kucuk("banknot"), zulaya: kucuk("banknot"), zula: kucuk("banknot"), itti: kucuk("geri"), bos: kucuk("hata"), makine: kucuk("makine"),
+  tam: seri => oyna("tam", { hiz: 2 ** (Math.min(seri, 10) / 24) }), bahsis: orta("para", { sonra: .25, guc: .5 }), sans: orta("para"), cocuk: orta("tam", { guc: .5 }), cebe: orta("para", { guc: .5 }), hile: orta("para", { guc: .5 }), ikmal: kucuk("muhur"), doldu: orta("muhur", { guc: .5 }), parcalandi: orta("parcalandi", { guc: .5 }), yakildi: orta("parcalandi", { guc: .4 }),
+  fazla: orta("hata"), eksik: orta("hata"), kacti: orta("hata", { hiz: .9 }), sahte: orta("hata"), haksiz: orta("hata"), haksizRet: orta("hata"), yanlisSatir: orta("hata"), ayip: orta("hata"), yakalandi: orta("ihtar"), kural: orta("ihtar"), ihtar: orta("ihtar"), denetim: orta("muhur"), mufettis: orta("mufettis"),
+  // gün akışı
+  gun: orta("gun", { guc: .5 }), aksam: orta("aksam"), son_musteri: kucuk("dokun"), maas_basladi: orta("para"), kur: kucuk("tik"), hedefe: orta("yukseltme"), atm: orta("yukseltme"), kart: orta("yukseltme"), yukseltme: orta("yukseltme"), esya: orta("yukseltme"), magaza: orta("yukseltme"), giydi: kucuk("geri"), reklam: orta("para"), hedef: buyuk("hedef"), terfi: buyuk("hedef"), sube: orta("para", { guc: .5 }),
+  // yaşam: kira, yemek, ev, gece işi
+  boz_olmaz: orta("hata"), ayiklandi: kucuk("geri"), gercekti: orta("hata"), sikisti: orta("hata"), once_say: kucuk("hata"), dizildi: orta("makine"), kart_sec: kucuk("dokun"), kart_parca: orta("parcalandi", { guc: .5 }), cevap: kucuk("muhur"), yetmez: orta("hata"), kira: orta("muhur", { guc: .5 }), azik: kucuk("banknot"), yedi: kucuk("geri"), tok: kucuk("dokun"), berber: orta("muhur", { hiz: 1.4, guc: .4 }), cirak: kucuk("muhur"), dekor: orta("muhur", { guc: .5 }), tasindi: orta("muhur", { guc: .5 }), ev: buyuk("hedef"), uyku: orta("aksam", { guc: .4 }), gece: orta("aksam", { guc: .4 }), secim: kucuk("muhur"), kira_yetmez: orta("hata"), yetmez: orta("hata"), torba_dolu: kucuk("dokun"),
+  // yol, mahalle, mini oyunlar
+  yolculuk: orta("muhur"), kovdu: orta("muhur"), sersem: orta("dokun"), calindi: orta("calindi"), banka: orta("yukseltme"), insa: buyuk("hedef"), bozuk: kucuk("para"), konus: kim => { if (kim === "faks") oyna("makine", { guc: .4 }); },
+  oyun: o => o.derece > 2 ? oyna("hedef", { guc: .8 }) : oyna(o.derece ? "yukseltme" : "hata"), yakala: ne => ne === "sahte" ? oyna("hata") : oyna(ne === "altin" ? "para" : "banknot", { guc: .45, onem: 1 }), kat: n => n ? oyna("tam", { hiz: 2 ** (Math.min(n, 12) / 24) }) : oyna("muhur", { guc: .5 }), bosa: orta("hata"), kilit: orta("muhur"), kadran: kucuk("tik"),
 };
 export function cal(ad, x) { if (c && acik && c.state === "running") S[ad]?.(x); }

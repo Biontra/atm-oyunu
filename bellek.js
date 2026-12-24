@@ -7,10 +7,13 @@ export function resimBirak(g) {
 // Bir süredir ekrana gelmeyen sahne ekran kartındaki yerini bırakır. Sahnenin kendisi durur, yeniden görününce three.js her şeyi geri yükler.
 // userData.sicak: sık dönülen sahne, yalnız gölge haritasını bırakır. userData.depo: sahnede olmayan ama bekleyen modeller
 export const UYKU = 15000;
+const dokuBirak = t => { if (t?.isTexture && !t.isRenderTargetTexture && !t.userData.ortak) t.dispose(); };
+// Kapıdan çıkan müşterinin kıyafet resmi bırakılır, dönünce geri yüklenir
+export const resimUyut = g => g.traverse(x => { for (const m of [x.material].flat()) dokuBirak(m?.map); });
 export function uyut(s) {
   s.traverse(x => { if (x.isLight && x.shadow?.map) { golgeBirak(x); x.shadow.needsUpdate = true; } }); if (s.userData.sicak) return;
-  const birak = t => { if (t?.isTexture && !t.isRenderTargetTexture && !t.userData.ortak) t.dispose(); }; birak(s.background);
-  for (const k of [s, ...(s.userData.depo?.() ?? [])]) k.traverse(x => { if (!x.geometry) return; x.geometry.dispose(); for (const m of [x.material].flat()) if (m) { birak(m.map); birak(m.alphaMap); birak(m.emissiveMap); } });
+  dokuBirak(s.background);
+  for (const k of [s, ...(s.userData.depo?.() ?? [])]) k.traverse(x => { if (!x.geometry) return; x.geometry.dispose(); for (const m of [x.material].flat()) if (m) { dokuBirak(m.map); dokuBirak(m.alphaMap); dokuBirak(m.emissiveMap); } });
 }
 export function uykuKur(yap = uyut) {
   const son = new Map(); let bakis = 0;

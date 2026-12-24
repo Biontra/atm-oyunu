@@ -3,7 +3,7 @@ import { EKRAN, YOLDA } from "./is-panel.js"; import { hediyeRafi } from "./hedi
 import { eldeYer, ELDE } from "./elde.js"; import * as T from "three";
 import { kagitGeo, katYuksek, kenarMalzeme, yiginUst, yuzMalzeme } from "./banknot.js"; import * as P from "./parca.js";
 import { el as elYap } from "./el.js"; import { canKur } from "./can.js";
-import { TEZGAH, susKur } from "./gise-susu.js"; import { yolKur } from "./yol.js";
+import { TEZGAH, susKur } from "./gise-susu.js"; import { resimUyut, uyut } from "./bellek.js"; import { yolKur } from "./yol.js";
 import { mahalleKur } from "./mahalle.js";
 import { salonKur } from "./salon.js";
 import { insan, birles } from "./insan.js";
@@ -239,7 +239,7 @@ export function sahneKur(canvas, E, dokunuldu) {
       // Yavaş cihazda (saniyede 25 kareden az) çözünürlüğü, gerekirse gölgeyi düşür
       if (++kareSay > 0) ms += dt; if (kareSay === 90) { if (ms / 90 > .04) { if (gorsel.duzey()) gorsel.dus(); else if (oran > 1) { oran = Math.max(1, oran - .5); gen = 0; } else if (r.shadowMap.enabled) { r.shadowMap.enabled = false; lamba.castShadow = false; s.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); } } ms = kareSay = 0; }
       // Bölüm: mahalle ya da havalimanı
-      if (bolum !== d.sube) { bolum = d.sube; stajyer.visible = false; stajyer = calisanlar[d.sube]; kurTabela.visible = bolum === HAVA; pervazAg.material = sus.pervaz(bolum); sus.bolge(bolum); for (const k of havuz) if (k.o.yer !== undefined) { if (k.o.yer === bolum) s.add(k.m); else { k.m.visible = false; k.durum = "bos"; k.no = null; s.remove(k.m); } } W.color.set(["#4d7fa6", "#a5654a", "#4f8f86", "#8d6f9f", "#7f8c48"][bolum]); W2.color.set(["#3f6c90", "#8c523a", "#3f7a72", "#775a89", "#6a763a"][bolum]); }
+      if (bolum !== d.sube) { bolum = d.sube; stajyer.visible = false; stajyer = calisanlar[d.sube]; kurTabela.visible = bolum === HAVA; pervazAg.material = sus.pervaz(bolum); sus.bolge(bolum); for (const k of havuz) if (k.o.yer !== undefined) { if (k.o.yer === bolum) s.add(k.m); else { k.m.visible = false; k.durum = "bos"; k.no = null; s.remove(k.m); uyut(k.m); } } W.color.set(["#4d7fa6", "#a5654a", "#4f8f86", "#8d6f9f", "#7f8c48"][bolum]); W2.color.set(["#3f6c90", "#8c523a", "#3f7a72", "#775a89", "#6a763a"][bolum]); }
       const disari = pen.guncelle(dt, { bolge: bolum, gunOran: d.gunBoy ? 1 - d.gunKalan / d.gunBoy : .4, hava: havasi(d) }); gun.color.copy(disari.isik); gun.intensity = 120 * disari.guc;
       if (bolum === HAVA) { ktYan = Math.max(0, ktYan - dt); kurCiz(d.kur, ktYan > 0 && Math.floor(ktYan * 5) % 2 === 0); }
       // Yatırılan kartlar
@@ -274,7 +274,7 @@ export function sahneKur(canvas, E, dokunuldu) {
       const onde = havuz.find(k => k.durum === "kuyruk" && k.sira === 0 && d.kuyruk[0]?.no === k.no);
       havuz.forEach((k, i) => {
         if (!k.m.visible) return; k.t += dt; if (k.durum !== "gider" && k.durum !== "bos" && yanda === k.no) { k.durum = "yan"; k.hedefRuh = 0; k.sira = 9; } else if (k.durum !== "gider" && k.durum !== "bos" && !d.kuyruk.some(m => m.no === k.no)) { const y = k.durum === "yan"; k.durum = "gider"; k.t = 0; k.yon = y ? 1 : -1; k.hedefRuh = k.kizgin || !y && !k.memnun && d.evre === "gun" ? 1 : 0; }
-        const p = k.m.position; if (k.durum === "gider") { if (k.t > (k.memnun ? .45 : .7)) p.x += k.yon * dt * 11; p.y = -.35 + Math.abs(Math.sin(k.t * 11)) * (k.memnun ? .5 : .16); if (Math.abs(p.x) > 9) { k.m.visible = false; k.durum = "bos"; k.no = null; } }
+        const p = k.m.position; if (k.durum === "gider") { if (k.t > (k.memnun ? .45 : .7)) p.x += k.yon * dt * 11; p.y = -.35 + Math.abs(Math.sin(k.t * 11)) * (k.memnun ? .5 : .16); if (Math.abs(p.x) > 9) { k.m.visible = false; k.durum = "bos"; k.no = null; resimUyut(k.m); } }
         else { const [x, y, zz, olc] = k.durum === "yan" ? YAN : (tk.ekip ? YER2 : YER)[Math.min(k.sira, 4)], bekle = havuz.some(q => q.durum === "gider" && q.yon < 0 && q.m.visible && p.z < q.m.position.z - .5 && Math.abs(q.m.position.x) < 3.2); /* giden çekilmeden öne geçme */ if (!bekle) { p.x = yaklas(p.x, k.durum === "kuyruk" && k.sira > 4 ? 9 : x, 7, dt); /* beşinciden sonrası üst üste binmesin, sırası gelince yandan girer */ p.z = yaklas(p.z, zz, 6, dt); k.m.scale.setScalar(yaklas(k.m.scale.x, olc * (k.o.cocuk ? .8 : 1), 6, dt)); } const basar = k.o.cocuk && !k.sira && k.durum === "kuyruk" && d.asama !== "gidis"; k.zip = yaklas(k.zip ?? 0, basar ? 1 : 0, 6, dt); /* çocuk zıplayıp tuşlara vurur */ p.y = (k.taban = yaklas(k.taban ?? y, y + Math.sin(t * 1.4 + i) * .05, 7, dt)) + (k.o.cocuk ? k.zip * Math.abs(Math.sin(t * 5.2)) * .5 : 0); }
         k.ruh = yaklas(k.ruh, k.hedefRuh ?? 0, k.durum === "gider" ? 14 : 5, dt); k.m.ruh(k.ruh);
         const bx = (adam.position.x - p.x) * .012, by = d.el.length ? -.035 : -.05; k.m.hal(k.hal ?? ""); if (k.m.bas.pervane) k.m.bas.pervane.rotation.y += dt * (k.zip > .5 ? 14 : 3); if (k.m.uyku?.visible) k.m.uyku.position.y = Math.sin(t * 1.6) * .08; k.saskin = Math.max(0, (k.saskin ?? 0) - dt); const q = k === onde ? d.kuyruk[0] : undefined;

@@ -10,6 +10,33 @@ Müşteri tutarı yazar, sen banknotları elle denkleştirip yuvadan itersin. Ka
 
 Beş yer var, her birinin işi ve hikâyesi başka: Mahalle, Meydan, Sahil, Havalimanı, Köy. Sonunda kendi bankanı açarsın; bölümleri gerçek saatle iki güne yayılır, dört sondan birine çıkar. Banka da para birimi (Lopa) da uydurmadır.
 
+## Nasıl oynanır
+
+1. Ekranda yazan tutarı okuyup kasetlerdeki banknotlara dokun, **VER**'e bas.
+2. Para yatırana bak: LAPO yazıyorsa sahtedir, **PARÇALA**. Kartta, şifrede, IBAN'da uymayan satırı işaretle.
+3. Akşam çantayı bankaya götür, yolda hırsızın üstüne dokun.
+4. Haritada yeni ATM kur, makineni geliştir, stajyer al. Bir yer dolunca otobüs seni sonrakine götürür.
+
+Takılırsan "Hasan'a sor" sıradaki işi söyler. Kayıt kendi tarayıcında durur. Yalnız `?deneme=` linkiyle açılırsa oyun süresi ve bırakılan yer isimsiz sayılır.
+
+## Ekonomi özeti
+
+| Oyuncu | İlk hedef | Mahalle biter | Beş yer biter |
+|---|---|---|---|
+| Hiç dokunmayan | 3,1 dk | 22 dk | 184 dk |
+| OTO'ya bırakan | 1,3 dk | 9,0 dk | 84 dk |
+| Makul oynayan | 1,3 dk | 7,9 dk | 79 dk |
+| Optimum oynayan | 1,1 dk | 5,4 dk | 60 dk |
+
+Süreler robot oyuncuyla ölçüldü (`node araclar/strateji.js`), insanla değil. Bütün sayılar `ekonomi.json` içinde, gerekçeleri [tasarım sayfasında](docs/tasarim.md#ekonomi).
+
+## Bilinen eksikler
+
+- Gerçek telefonda henüz denenmedi. Kare hızı düşerse görüntü kalitesi kendiliğinden iner.
+- Sesler ölçülerek ayarlandı, kulakla tek tek dinlenmedi.
+- Bankanın bölümleri gerçek saatle açılır, telefonun saatini ileri alan beklemeden geçer.
+- Kayıt dosyasını elle değiştiren parasını artırabilir. Tek oyunculu olduğu için böyle bırakıldı ([deneme listesi](docs/kirma-testi.md)).
+
 ## Bilgisayarında çalıştır
 
 ```bash
@@ -27,6 +54,7 @@ Sonra tarayıcıda `http://localhost:8862` adresini aç.
 | `sahne.js`, `parca.js`, `el.js`, `yol.js` | 3B sahne, kodla çizilen modeller, müşterinin eli, bankaya yol |
 | `incele.js`, `mercek.js`, `kiyici.js` | Para inceleme: büyüteç ve mor ışık, nerede durup ne zaman okudukları, parçalayıcı |
 | `kisiler.js`, `yuz.js`, `ten.js`, `musteri.js`, `insan.js` | Herkesin görünüşü, yüzler, ten, saç ve kumaş, camdaki müşteriler, sokaktakiler ve çalışanlar |
+| `gravur.js`, `govde.js` | Banknot baskısı tarzı: mürekkep kontur, basamaklı ışık, tarama. ATM'nin içindeki makine |
 | `gorsel.js`, `manzara.js`, `sokak.js`, `cephe.js` | Işık ve yansıma, camın dışındaki sokak, gece sokakları ve varılan yerler |
 | `kroki.js`, `mahalle.js`, `evler.js`, `carsi.js`, `anaekran.js` | Beş haritanın planı ve sahnesi, dükkânların dışı, akşam ekranı |
 | `mekan.js`, `mekan-*.js` | Binaların içi: odalar, sahipleri, tezgâhtaki ürünler |
@@ -40,6 +68,6 @@ Sonra tarayıcıda `http://localhost:8862` adresini aç.
 | `araclar/hesap.js` | On altı oyuncu tipiyle hedefe kaç dakikada varıldığını ölçer: `npm run hesap` |
 | `test/` | Kural testleri: `npm test` |
 
-Tasarım kararları: [docs/tasarim.md](docs/tasarim.md), ayrıntılı kurallar: [docs/tasarim-buyuk.md](docs/tasarim-buyuk.md)
+Tasarım kararları: [docs/tasarim.md](docs/tasarim.md), ayrıntılı kurallar: [docs/tasarim-buyuk.md](docs/tasarim-buyuk.md), incelenen 8 oyun: [docs/oyun-analizi.md](docs/oyun-analizi.md), ekrandan arayüz okuma: [goruntu/](goruntu/README.md), denge ajanı: [ajan/](ajan/README.md), slop denetimi: [docs/slop-denetimi.md](docs/slop-denetimi.md)
 
 Kullanılan hazır parçalar: [three.js](https://threejs.org) (MIT), Barlow Condensed yazı tipi (OFL). Lisansları `lib/` içinde.

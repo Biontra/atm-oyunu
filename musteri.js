@@ -88,7 +88,7 @@ export function musteri(boya, o) {
   if (o.yastik) { const m = K(o.yastik), t = sekil(new T.TorusGeometry(.66, .27, 16, 40, PI * 1.62), m); g.add(koy(t, 0, 1.66, .02, PI / 2 + .1, 0, PI * .69), ...iki(x => koy(kure(.27, m), x * .37, 1.6, .58))); }
   baslikTak(M, o, b);
   if (o.atki) { const m = K(o.atki), t = sekil(new T.TorusGeometry(.5, .17, 14, 44), m); t.scale.set(1, .9, 1.15); g.add(koy(t, 0, 1.66, .02, PI / 2 + .16), serit([[.3, 1.6, .5], onde(en, .34, 1.1, .12), onde(en, .3, .35, .1)], t => .15 * (t > .96 ? .7 : 1), m, 20, 10)); }
-  birles(g, true); const govde = new T.Group(); govde.add(...g.children); g.add(govde); g.govde = govde; /* nefes gövdeyi oynatır, kökün yeri sahnenindir */ birles(b.sabit, true); const gz = o.gozBoy ?? 1; b.goz.forEach(q => q.scale.setScalar(gz)); b.scale.setScalar(.88 * (o.basBoy ?? 1)); b.position.set(0, 2.78, .04); g.add(b); g.bas = b; g.ten = ten; g.gozBoy = gz;
+  birles(g, true); const govde = new T.Group(); govde.add(...g.children); g.add(govde); g.govde = govde; /* nefes gövdeyi oynatır, kökün yeri sahnenindir */ birles(b.sabit, true); const gz = o.gozBoy ?? 1; b.goz.forEach(q => q.scale.setScalar(gz)); b.scale.setScalar(.74 * (o.basBoy ?? 1)); b.position.set(0, 2.66, .10); g.add(b); g.bas = b; g.ten = ten; g.gozBoy = gz;
 
   // Hâl: müşterinin ne kadar uyanık olduğu buradan okunur. Eşyalar ilk gerektiğinde yapılır.
   let hal = "", telefon, mercek, uyku; g.bak = [0, 0]; g.kapali = -.62;

@@ -12,10 +12,10 @@ const MAT = "\nvec3 tvn = diffuseColor.rgb * .5 + .014; reflectedLight.directSpe
 const tenYap = (c, ek = "") => { c.roughness = .74; c.onBeforeCompile = s => {
   YER(s); const D = "vec3 irradiance = dotNL * directLight.color;", parca = T.ShaderChunk.lights_physical_pars_fragment;
   s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vT;" + GURULTU + KABART)
-    .replace("#include <lights_physical_pars_fragment>", parca.replace(D, "vec3 sar = vec3(.21, .125, .095), irradiance = saturate((dot(geometryNormal, directLight.direction) + sar) / (1. + sar)) * mix(vec3(dot(directLight.color, vec3(.3, .55, .15))), directLight.color, .4);"))
-    .replace("#include <color_fragment>", "#include <color_fragment>\nfloat b1 = gn(vT * 3.1), b2 = gn(vT * 26.), b3 = 1. - smoothstep(.3, 1.1, fwidth(vT.x + vT.y) * 40.); diffuseColor.rgb *= vec3(.98, .945, .93) + vec3(.03, .07, .08) * b1 + .03 * b2; diffuseColor.rgb = max(vec3(0.), mix(vec3(dot(diffuseColor.rgb, vec3(.35, .5, .15))), diffuseColor.rgb, .98));" + ek)
+    .replace("#include <lights_physical_pars_fragment>", parca.replace(D, "vec3 sar = vec3(.21, .125, .095), irradiance = gvB(saturate((dot(geometryNormal, directLight.direction) + sar) / (1. + sar))) * mix(vec3(dot(directLight.color, vec3(.3, .55, .15))), directLight.color, .4);"))
+    .replace("#include <color_fragment>", "#include <color_fragment>\nfloat b1 = gn(vT * 3.1), b2 = gn(vT * 26.), b3 = 1. - smoothstep(.3, 1.1, fwidth(vT.x + vT.y) * 40.); diffuseColor.rgb *= vec3(.98, .945, .93) + vec3(.03, .07, .08) * .5; diffuseColor.rgb = max(vec3(0.), mix(vec3(dot(diffuseColor.rgb, vec3(.35, .5, .15))), diffuseColor.rgb, .98));" + ek)
     .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (b2 - .5) * .16, .05, 1.);")
-    .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = kabart(-vViewPosition, normal, (b2 * .0016 + gn(vT * 44.) * .0008) * b3);")
+    .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = kabart(-vViewPosition, normal, 0.);")
     .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>" + DIZ)
     .replace("#include <opaque_fragment>", "outgoingLight += diffuseColor.rgb * vec3(1., .7, .55) * pow(1. - saturate(dot(normal, normalize(vViewPosition))), 3.) * .1;\n#include <opaque_fragment>");
 }; };
@@ -42,7 +42,7 @@ export const kumasla = (m, boy = 1, orgu = false) => benzer("kumas" + boy + orgu
     .replace("#include <color_fragment>", `#include <color_fragment>
 vec3 kp = vT * ${B}; float k1 = gn(vec3(kp.x * 1.1 + kp.y * .7, kp.y * 2.1 - kp.x * 1.2, kp.z * 1.3)), k2 = gn(vec3(kp.x * 2.6 - kp.y * 1.1, kp.y * 4.4 + kp.x * 1.6, kp.z * 2.4) + 5.), kv = (1. - abs(2. * k1 - 1.)) * .68 + (1. - abs(2. * k2 - 1.)) * .32;
 float kw = 1. - smoothstep(.2, .7, fwidth(kp.y) * 34.), dk = (gn(kp * vec3(34., 34., 34.)) - .5) * kw; diffuseColor.rgb *= .84 + .2 * kv + .12 * dk;`)
-    .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\nnormal = kabart(-vViewPosition, normal, (kv * .075 + dk * .0045${orgu ? " + dot(diffuseColor.rgb, vec3(.33)) * .04" : ""}) / ${B});`)
+    .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\nnormal = kabart(-vViewPosition, normal, (kv * .022 + dk * .0${orgu ? " + dot(diffuseColor.rgb, vec3(.33)) * .04" : ""}) / ${B});`)
     .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>" + DIZ + MAT)
     .replace("#include <opaque_fragment>", "outgoingLight += diffuseColor.rgb * pow(1. - saturate(dot(normal, normalize(vViewPosition))), 2.4) * .3;\n#include <opaque_fragment>");
 }; c.customProgramCacheKey = () => "kumas" + boy + orgu; });

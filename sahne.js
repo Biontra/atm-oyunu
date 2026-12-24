@@ -3,7 +3,7 @@ import { hizBekcisi } from "./hiz-bekcisi.js"; import { EKRAN, YOLDA } from "./i
 import { eldeYer, ELDE } from "./elde.js"; import * as T from "three";
 import { kagitGeo, katYuksek, kenarMalzeme, yiginUst, yuzMalzeme } from "./banknot.js"; import * as P from "./parca.js";
 import { el as elYap } from "./el.js"; import { canKur } from "./can.js";
-import { TEZGAH, susKur } from "./gise-susu.js"; import { resimUyut, uyut } from "./bellek.js"; import { yolKur } from "./yol.js";
+import { TEZGAH, susKur } from "./gise-susu.js"; import { GOVDE, agiz, govdeKur } from "./govde.js"; import { resimUyut, uyut } from "./bellek.js"; import { yolKur } from "./yol.js";
 import { mahalleKur } from "./mahalle.js";
 import { salonKur } from "./salon.js";
 import { insan, birles } from "./insan.js";
@@ -30,7 +30,7 @@ export function sahneKur(canvas, E, dokunuldu) {
   const duz = renk => new T.MeshBasicMaterial({ color: renk });
 
   // Işık
-  s.add(new T.HemisphereLight("#b4d3e0", "#5a3420", .62));
+  s.add(new T.HemisphereLight("#cfe6f2", "#7a5238", 1.02));
   const lamba = new T.SpotLight("#ffc98a", 420, 30, .75, .55, 1.7); lamba.position.set(2.6, 11, 7.5); lamba.target.position.set(0, .5, 0); lamba.castShadow = true;
   lamba.shadow.mapSize.set(2048, 2048); lamba.shadow.camera.near = 3; lamba.shadow.camera.far = 24; lamba.shadow.bias = -.002; lamba.shadow.normalBias = .04; lamba.shadow.autoUpdate = false; let golgeSn = 1; s.add(lamba, lamba.target); // gölge saniyede en çok 25 kez yenilenir, karenin yarısı odur
   const ampul = new T.PointLight("#ffb45e", 42, 13, 1.7); ampul.position.set(2.4, 6.8, -1.2); s.add(ampul);
@@ -43,14 +43,10 @@ export function sahneKur(canvas, E, dokunuldu) {
 
   // Duvarlar: yerinden kıpırdamayan parçalar tek ağda toplanır
   const oda = new T.Group(); s.add(oda);
-  oda.add(koy(kutu(9, .4, 16, MT("#6a645c", .6)), 0, -.2, 3)); for (let i = 0; i < 9; i++) oda.add(koy(kutu(8.6, .03, .05, M("#23201d"), .01), 0, .01, -2.6 + i * 1.2));
-  for (const x of [-1, 1]) { oda.add(koy(kutu(.3, 14, 16, MT("#365d7c")), x * 3.4, 6.8, 3)); for (let i = 0; i < 7; i++) for (let j = 0; j < 3; j++) oda.add(koy(kure(.07, MT("#8d999b")), x * 3.22, 1.2 + i * 1.5, -2 + j * 1.6)); }
-  const W = MT("#4d7fa6"), W2 = MT("#3f6c90"), z = Z_DUVAR;
-  oda.add(koy(kutu(7, .95, .4, W2), 0, .45, z), koy(kutu(1.6, 1, .4, W), -2.7, 1.42, z), koy(kutu(1.6, 1, .4, W), 2.7, 1.42, z), koy(kutu(7, .85, .4, W), 0, 2.32, z), koy(kutu(.75, 3.6, .4, W), -3.1, 4.5, z), koy(kutu(.75, 3.6, .4, W), 3.1, 4.5, z), koy(kutu(7, 5, .4, W), 0, 8.75, z));
-  const pirinc = MT("#c98f3c", .3), sus = susKur(), pervaz = new T.Group(); s.add(sus.g, pervaz); // pencerenin ve yuvanın çerçevesi, önündeki tahta: malzemesi bölgeden gelir
-  pervaz.add(koy(kutu(6.0, .1, .82, pirinc, .03), 0, TEZGAH - .05, -2.41)); for (const [w, h, x, y] of [[5.9, .16, 0, 2.75], [5.9, .16, 0, 6.25], [.16, 3.6, -2.75, 4.5], [.16, 3.6, 2.75, 4.5], [3.9, .13, 0, .92], [3.9, .13, 0, 1.92]]) pervaz.add(koy(kutu(w, h, .2, pirinc, .05), x, y, z + .25)); birles(pervaz); const pervazAg = pervaz.children[0];
-  ["#b8402f", "#31577a", "#c9a13b"].forEach((q, i) => oda.add(kablo([[-3.15, 12, -1 + i * .4], [-3.0 + i * .1, 7, -1.4 + i * .5], [-3.15, 3.8, -.6 + i * .5], [-3.05, .1, .2 + i * .5]], .07, M(q))));
-  oda.add(cubuk([2.5, 7.3, -1.9], [2.5, 14, -1.9], .035, M("#1b1a19"))); oda.add(koy(silindir(.12, .16, .26, pirinc), 2.5, 7.2, -1.9)); oda.add(koy(kure(.22, duz("#ffe2a0")), 2.5, 6.92, -1.9));
+  const W = MT(GOVDE[0][0], .55), W2 = MT(GOVDE[0][1], .6), z = Z_DUVAR, govde = govdeKur({ M, MT, W, W2 }); oda.add(...govde.sabit.children); s.add(govde.oynar);
+  const pirinc = MT("#c98f3c", .3), sus = susKur(), pervaz = new T.Group(); s.add(sus.g, pervaz); // camın metal ağzı ve önündeki raf: malzemesi bölgeden gelir
+  pervaz.add(koy(kutu(6.1, .13, .86, pirinc, .05), 0, TEZGAH - .065, -2.41), koy(kutu(6.1, .2, .1, pirinc, .04), 0, TEZGAH - .16, -2.0), koy(agiz(6.36, 4.3, .62, 5.7, 3.7, .48, .2, pirinc, .09), 0, 4.5, z + .2), koy(agiz(4.5, 1.5, .3, 4.02, 1.1, .22, .1, pirinc, .05), 0, 1.42, z + .44)); for (const u of [-1, 1]) for (const v of [-1, 1]) pervaz.add(koy(silindir(.1, .1, .08, pirinc, 6), u * 2.93, 4.5 + v * 1.9, z + .5, Math.PI / 2)); for (let i = 0; i < 5; i++) pervaz.add(koy(silindir(.075, .075, .07, pirinc, 6), -2.0 + i, 6.49, z + .5, Math.PI / 2)); birles(pervaz); const pervazAg = pervaz.children[0];
+  oda.add(cubuk([2.5, 7.3, -1.9], [2.5, 14, -1.9], .035, M("#1b1a19"))); oda.add(koy(sekil(new T.CylinderGeometry(.1, .52, .34, 24, 1, true), Object.assign(MT("#d0483a", .4), { side: T.DoubleSide })), 2.5, 7.18, -1.9)); oda.add(koy(kure(.2, duz("#ffe9b0")), 2.5, 7.0, -1.9));
   // Tabela yükseltmesi: pencerenin çevresindeki ampuller seviyeyle yanar
   const sonuk = M("#4b3f30"), yanik = duz("#ffd36b"), tabela = [];
   for (let i = 0; i < 12; i++) { const a = koy(new T.Mesh(new T.SphereGeometry(.1, 14, 10), sonuk), -2.64 + (i % 6) * 1.056, i < 6 ? 6.52 : TEZGAH - .05, i < 6 ? z + .34 : -1.97); tabela.push(a); s.add(a); }
@@ -76,7 +72,7 @@ export function sahneKur(canvas, E, dokunuldu) {
   // Kasetler: önde, parmağın altında
   const nGeo = kagitGeo(1, .5, .42, { yatik: true, bukum: 1.7 }), bantGeo = new T.BoxGeometry(1, 1, .5), yiginGeo = kagitGeo(1, .5, 1, { yatik: true, bukum: .34 }), krem = M("#f6efd9"), kenar = kenarMalzeme(), notMat = E.banknotlar.map(d => { const y = yuzMalzeme(P.banknotDoku(d)); return [kenar, kenar, y, krem, kenar, kenar]; }); // nGeo ince tek kâğıt (boyu .02 ile ölçeklenir), yiginGeo kasetteki kat
   const masa = new T.Group(); koy(masa, 0, 2.24, 5.0, .47); s.add(masa); const isinHedef = [], desteler = [], EN = .6;
-  masa.add(koy(kutu(6.6, .5, 1.25, M("#7a4a2e"), .08), 0, -.27, 0)); masa.add(koy(kutu(6.6, 2.6, .3, M("#5e3823"), .05), 0, -1.7, .62));
+  masa.add(koy(kutu(6.8, .5, 1.3, MT("#2a3640", .5), .08), 0, -.27, 0), koy(kutu(6.8, 2.6, .3, MT("#1f2932", .6), .05), 0, -1.7, .62), koy(kutu(6.8, .09, .12, pirinc, .04), 0, -.1, .72)); for (let i = 0; i < 6; i++) masa.add(koy(kutu(.05, .34, 1.02, MT("#8b98a1", .4), .02), (i - 2.5) * (.6 + .055), .06, -.1), koy(silindir(.035, .035, .05, pirinc, 8), (i - 2.5) * .655, -.34, .66, Math.PI / 2));
   E.banknotlar.forEach((d, i) => {
     const g = new T.Group(); g.position.x = (i - 2) * (EN + .055); masa.add(g); const renk = M(P.RENK[d]);
     g.add(koy(kutu(EN + .02, .03, .84, M("#2f2620"), .01), 0, 0, -.1)); for (const x of [-1, 1]) g.add(koy(kutu(.03, .2, .84, renk, .01), x * (EN / 2 + .01), .09, -.1));
@@ -139,9 +135,9 @@ export function sahneKur(canvas, E, dokunuldu) {
   // Yetişkinin yüzü numarasından gelir; o yüz camdaysa sıradaki boş yüze geçilir. Yerliler o bölgeye ilk gidişte yapılır, başka bölgede sahneden çıkar
   const yerlisi = (b, j) => { const o = YERLI[b][j]; let k = havuz.find(x => x.o === o); if (!k) havuz.push(k = devYap(o)); return k; }, yerliHazir = b => { for (const o of YERLI[b]) if (!havuz.some(x => x.o === o)) { havuz.push(devYap(o)); return; } };
   const yuzluk = no => { for (let i = 0; i < 12; i++) { const o = camdaki(no, bolum, i), k = o.yer === undefined ? havuz.find(x => x.o === o) : yerlisi(o.yer, o.yerli); if (k?.durum === "bos") return k; } };
-  const YER = [[0, -.35, -5.6, 1.75], [2.45, .05, -7.9, 1.6], [-2.45, .2, -8.3, 1.6], [1.35, 1.3, -10, 1.6], [-1.35, 1.45, -10.4, 1.6]];
+  const YER = [[0, -.35, -5.6, 1.75], [2.05, .25, -7.9, 1.5], [-2.2, .35, -8.3, 1.5], [1.35, 1.3, -10, 1.6], [-1.35, 1.45, -10.4, 1.6]];
   const YAN = [2.05, -.15, -6.9, 1.62], YER2 = [[-.35, -.35, -5.6, 1.75], [-2.65, .1, -8.1, 1.6], [-1.6, 1.25, -10, 1.6], [.9, 1.35, -10.3, 1.6], [-3.6, 1.45, -10.6, 1.6]]; let d2 = null;
-  const el = elYap(); el.scale.setScalar(1.2); koy(el, .55, 1.4, -5, 0, -.1); el.el.rotation.x = .34; s.add(el);
+  const el = elYap(); el.scale.setScalar(1.2); koy(el, .55, 1.62, -5, 0, -.1); el.el.rotation.x = .92; s.add(el);
   // Yuvanın ağzında gölge: üst kenardan aşağı yumuşayan iki perde. Koyuluğu köşe renginde, ele ve arkadaki kazağa düşer
   { const p = [], c = [], ix = []; [[-3.24, 1.95, .9, 1.0, .97], [-2.9, 1.93, 1.3, .8, 0]].forEach(([zz, y1, y0, a1, a0], i) => { for (const [x, y, a] of [[-1.98, y1, a1], [1.98, y1, a1], [-1.98, y0, a0], [1.98, y0, a0]]) { const k = y === y1 ? .22 : 1; p.push(x, y, zz); c.push(.045 * k, .023 * k, .017 * k, a); } const b = i * 4; ix.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); });
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("color", new T.Float32BufferAttribute(c, 4)); g.setIndex(ix); s.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, toneMapped: false }))); }
@@ -239,7 +235,7 @@ export function sahneKur(canvas, E, dokunuldu) {
       boyut(); zaman += dt; d2 = d; const t = zaman, tk = d.takili;
       adam.giydir(gorunus(d));
       // Bölüm: mahalle ya da havalimanı
-      if (bolum !== d.sube) { bolum = d.sube; stajyer.visible = false; stajyer = calisanlar[d.sube]; kurTabela.visible = bolum === HAVA; pervazAg.material = sus.pervaz(bolum); sus.bolge(bolum); for (const k of havuz) if (k.o.yer !== undefined) { if (k.o.yer === bolum) s.add(k.m); else { k.m.visible = false; k.durum = "bos"; k.no = null; s.remove(k.m); uyut(k.m); } } W.color.set(["#4d7fa6", "#a5654a", "#4f8f86", "#8d6f9f", "#7f8c48"][bolum]); W2.color.set(["#3f6c90", "#8c523a", "#3f7a72", "#775a89", "#6a763a"][bolum]); }
+      if (bolum !== d.sube) { bolum = d.sube; stajyer.visible = false; stajyer = calisanlar[d.sube]; kurTabela.visible = bolum === HAVA; pervazAg.material = sus.pervaz(bolum); sus.bolge(bolum); for (const k of havuz) if (k.o.yer !== undefined) { if (k.o.yer === bolum) s.add(k.m); else { k.m.visible = false; k.durum = "bos"; k.no = null; s.remove(k.m); uyut(k.m); } } W.color.set(GOVDE[bolum][0]); W2.color.set(GOVDE[bolum][1]); }
       const disari = pen.guncelle(dt, { bolge: bolum, gunOran: d.gunBoy ? 1 - d.gunKalan / d.gunBoy : .4, hava: havasi(d) }); gun.color.copy(disari.isik); gun.intensity = 120 * disari.guc;
       if (bolum === HAVA) { ktYan = Math.max(0, ktYan - dt); kurCiz(d.kur, ktYan > 0 && Math.floor(ktYan * 5) % 2 === 0); }
       // Yatırılan kartlar
@@ -254,7 +250,7 @@ export function sahneKur(canvas, E, dokunuldu) {
       // Adam
       const sure = deger(E, d, "yurume_sn") / 2; cebeAt = Math.max(0, cebeAt - dt * 1.5); sevinc = Math.max(0, sevinc - dt * 1.1); stSevinc = Math.max(0, stSevinc - dt);
       isciOynat(adam, { x: incYer?.x ?? ADAM_X, z: incYer?.z, asama: d.asama, pay: d.kalan / sure, elinde: elinde && d.asama !== "donus", cebe: cebeAt > 0, sevinc, faz: 0 }, t, dt);
-      hediyeRaf.goster(hediyeler(d), dt, t); sus.guncelle(dt, t, d.gunBoy ? 1 - d.gunKalan / d.gunBoy : .4, tk); kediOyna(d, dt); icatDur(d, dt, t);
+      govde.guncelle(dt, t, d.asama === "gidis" || d.asama === "donus" || elAt > 0 || !!d.makine); hediyeRaf.goster(hediyeler(d), dt, t); sus.guncelle(dt, t, d.gunBoy ? 1 - d.gunKalan / d.gunBoy : .4, tk); kediOyna(d, dt); icatDur(d, dt, t);
       // Yükseltmeler: yeni alınan büyüyerek belirir
       const var2 = { ...tk, eski: digerGelir(E, d) > 0 }; onceTakili ??= var2; for (const [k, g] of [...Object.entries(esyalar), ["cerceve", cerceve], ["boru", paraBorusu], ["eski", eskiBoru]]) { const acik = !!var2[k], b = g.userData.b ?? 1; if (acik && !g.visible) g.userData.t = 0; g.visible = acik; if (acik) { g.userData.t = (g.userData.t ?? 9) + dt; const u = Math.min(1, g.userData.t / .45); g.scale.setScalar(b * (u < 1 ? .2 + .8 * u + Math.sin(u * Math.PI) * .25 : 1)); } }
       makineAyak.visible = !!tk.makine; cayAyak.visible = !!tk.cay; evrakAyak.visible = !!tk.evrak; adam.eldivenTak(!!tk.eldiven); calisanlar.forEach(c => c.kep.visible = !!(tk.kurs || tk.dil || tk.evrak)); if (tk.makine) esyalar.makine.merdane.rotation.x += dt * (d.makine ? 40 : 0);
@@ -284,7 +280,7 @@ export function sahneKur(canvas, E, dokunuldu) {
       const kartli = !!on?.evrak && d.asama !== "gidis" && onde && Math.abs(onde.m.position.x) < 1.2; if (kartli && kartSahip !== on.no) { kartSahip = on.no; bankaKarti.position.set(-.75, 1.42, -4.4); bankaKarti.visible = true; } if (bankaKarti.visible) { gecici.set(-.75, kartli ? 1.72 : 1.42, kartli ? -2.35 : -4.6); bankaKarti.position.lerp(gecici, 1 - Math.exp(-(kartli ? 7 : 5) * dt)); bankaKarti.rotation.x = yaklas(bankaKarti.rotation.x, kartli ? -.3 : -1.2, 8, dt); bankaKarti.rotation.z = kartli && on.isaret !== undefined ? Math.sin(t * 22) * .05 : .06; if (!kartli && bankaKarti.position.z < -4.2) { bankaKarti.visible = false; kartSahip = null; } }
       // Parmaklar
       elAt = Math.max(0, elAt - dt * 1.6); mesaj = mesaj && (mesaj.t -= dt) > 0 ? mesaj : null; const var_ = onde && Math.abs(onde.m.position.x) < 1.2 && !onde.o.fotr; if (onde && elAt <= 0) { el.ten.color.copy(onde.m.ten.color).multiplyScalar(.55); el.kol.color.set(onde.o.ust); }
-      const cocukta = on?.tur === "cocuk" && var_, uzat = (yatir || cocukta) && d.asama !== "gidis" && var_; el.scale.setScalar(yaklas(el.scale.x, onde?.o.cocuk ? .8 : 1.12, 12, dt)); harclikKoy(cocukta ? on : null, d.asama === "gidis", dt); el.position.z = yaklas(el.position.z, uzat ? -1.32 : elAt > .55 ? -1.9 : elAt > 0 || !var_ ? -6 : -1.5, elAt > .55 ? 16 : 8, dt); elKivrik = yaklas(elKivrik, elAt > 0 && elAt < .8 ? 1 : yatir && uzat && elde.length ? .72 : 0, 14, dt); el.position.x = yaklas(el.position.x, yatir && uzat ? -.5 : .55, 7, dt); el.el.rotation.x = yaklas(el.el.rotation.x, yatir && uzat ? .05 : .32, 8, dt); el.visible = el.position.z > -5.6; elFaz = onde?.el?.elFaz ?? elFaz + dt * 1.6; el.kivir(elKivrik, elFaz, uzat ? 0 : onde?.el?.el ?? 1);
+      const cocukta = on?.tur === "cocuk" && var_, uzat = (yatir || cocukta) && d.asama !== "gidis" && var_; el.scale.setScalar(yaklas(el.scale.x, onde?.o.cocuk ? .76 : 1.0, 12, dt)); harclikKoy(cocukta ? on : null, d.asama === "gidis", dt); el.position.z = yaklas(el.position.z, uzat ? -1.32 : elAt > .55 ? -1.9 : elAt > 0 || !var_ ? -6 : -1.62, elAt > .55 ? 16 : 8, dt); elKivrik = yaklas(elKivrik, elAt > 0 && elAt < .8 ? 1 : yatir && uzat && elde.length ? .72 : 0, 14, dt); el.position.x = yaklas(el.position.x, yatir && uzat ? -.5 : .55, 7, dt); el.el.rotation.x = yaklas(el.el.rotation.x, yatir && uzat ? .05 : harclik.visible ? .3 : .92, 8, dt); el.visible = el.position.z > -5.6; elFaz = onde?.el?.elFaz ?? elFaz + dt * 1.6; el.kivir(elKivrik, elFaz, uzat ? 0 : onde?.el?.el ?? 1);
       // Banknotlar
       for (const kim of [adam, stajyer]) { const elde = ucan.filter(b => b.tur === "el" && b.kim === kim).sort((a, b) => a.i - b.i), toplu = (kim === adam ? d.asama : d.stajyer?.asama) === "gidis", o = kim.scale.x, yer = eldeYer(elde.map(b => b.i), toplu), sn = Math.sin(kim.rotation.y), cs = Math.cos(kim.rotation.y);
         elde.forEach((b, i) => { const y = yer[i], q = 1 - Math.exp(-(toplu ? 40 : 15) * dt), b2 = ELDE.EN * o; gecici.set(kim.position.x + sn * ELDE.ILERI * o + y.x * o, kim.position.y + y.y * o, kim.position.z + cs * ELDE.ILERI * o + y.z * o); b.m.position.lerp(gecici, q); b.m.rotation.x = yaklas(b.m.rotation.x, 1.32, 13, dt); b.m.rotation.y = yaklas(b.m.rotation.y, y.aci, 13, dt); b.m.rotation.z = yaklas(b.m.rotation.z, 0, 13, dt); b.m.scale.set(yaklas(b.m.scale.x, b2, 12, dt), .02, yaklas(b.m.scale.z, b2, 12, dt)); });

@@ -8,11 +8,11 @@ const can = (x, s) => Math.exp(-((x / s) ** 2)), yum = (x, a, b) => ease((x - a)
 // ---- Kafanın biçimi: birim küreyi şakağı, elmacığı, çenesi olan başa çevirir
 // kose: çenenin köşeliliği, cene: aşağı daralma, yanak: elmacık/avurt genişliği, sakak: şakak girintisi
 export const YUZ = {
-  oval: { en: .98, boy: 1.13, kose: .55, cene: .1, yanak: .04, sakak: .03 }, yuvarlak: { en: 1.05, boy: 1.05, kose: .5, cene: .03, yanak: .08, sakak: .02 },
-  kose: { en: 1.03, boy: 1.11, kose: 1.5, cene: .05, yanak: .0, sakak: .035 }, uzun: { en: .92, boy: 1.21, kose: 1.0, cene: .09, yanak: .0, sakak: .04 },
-  armut: { en: 1.0, boy: 1.1, kose: .8, cene: -.04, yanak: .1, sakak: .1 }, kalp: { en: .99, boy: 1.12, kose: .25, cene: .24, yanak: .05, sakak: .0 },
+  oval: { en: .92, boy: 1.22, kose: .9, cene: .2, yanak: .03, sakak: .07 }, yuvarlak: { en: 1.16, boy: .98, kose: 1.1, cene: -.02, yanak: .14, sakak: .05 },
+  kose: { en: 1.06, boy: 1.12, kose: 4.2, cene: -.1, yanak: -.02, sakak: .1 }, uzun: { en: .8, boy: 1.4, kose: 1.8, cene: .12, yanak: -.03, sakak: .06 },
+  armut: { en: 1.0, boy: 1.12, kose: 2.2, cene: -.2, yanak: .2, sakak: .2 }, kalp: { en: 1.02, boy: 1.18, kose: .1, cene: .42, yanak: .07, sakak: -.03 },
 };
-const US = 2.3, bicim = o => { const y = YUZ[o.yuz] ?? YUZ.oval; return { en: o.yuzEn ?? y.en, boy: o.yuzBoy ?? y.boy, cene: o.cene ?? y.cene, yanak: o.yanak ?? y.yanak, kose: o.kose ?? y.kose, sakak: o.sakak ?? y.sakak }; };
+const US = 2.7, bicim = o => { const y = YUZ[o.yuz] ?? YUZ.oval; return { en: o.yuzEn ?? y.en, boy: o.yuzBoy ?? y.boy, cene: o.cene ?? y.cene, yanak: o.yanak ?? y.yanak, kose: o.kose ?? y.kose, sakak: o.sakak ?? y.sakak }; };
 const genis = (b, y) => { const a = Math.max(0, -y), u = Math.max(0, y), p = 2 + b.kose; return (a ? Math.max(1e-6, 1 - a ** p) ** (1 / p) / Math.sqrt(Math.max(1e-6, 1 - a * a)) : 1) * (1 - 1.15 * b.cene * yum(a, .08, .95)) * (1 + b.yanak * can(y + .26, .3) - b.sakak * can(y - .3, .22) - .03 * u * u); };
 const derin = y => .97 * (1 - .1 * Math.max(0, -y) ** 2), dik = (b, y) => b.boy * (y < 0 ? 1.03 : 1);
 // Yatay kesit tam daire değil: yanağın önü ve yanı ayrı düzlem olur. Arkada çene altı içeri çekilir, çene çizgisi görünür
@@ -100,7 +100,7 @@ function sacYap(M, o, b, ince) {
 }
 
 // ---- Yontu: yüzün üstünde (X, Y) noktasında kabartı. Burun, yanak, göz çukuru, ağız çevresi ve çene tek parça deriden çıkar
-const BURUN = { top: { r: .17, h: .235, kok: .03, by: -.08 }, uzun: { r: .15, h: .3, kok: .09, by: -.14 }, kemer: { r: .16, h: .29, kok: .15, by: -.09 }, kucuk: { r: .125, h: .165, kok: .015, by: -.08 }, genis: { r: .2, h: .21, kok: .03, by: -.1 }, sivri: { r: .125, h: .27, kok: .05, by: -.1 } };
+const BURUN = { top: { r: .23, h: .40, kok: .03, by: -.1 }, uzun: { r: .185, h: .52, kok: .14, by: -.2 }, kemer: { r: .195, h: .50, kok: .27, by: -.13 }, kucuk: { r: .15, h: .25, kok: .02, by: -.09 }, genis: { r: .27, h: .36, kok: .04, by: -.13 }, sivri: { r: .145, h: .46, kok: .09, by: -.12 } };
 const AY = -.49, GOZ = { x: .355, y: .13 }, KIVRIM = Y => .24 + .19 * yum(Y, -.14, -.56); // ağzın yeri; gözün yeri; burundan ağız kenarına inen kıvrım
 // g: gülüş payı (0-1): yanak kalkar, kıvrım derinleşir
 function yontu(b, o, X, Y, g = 0) {
@@ -119,7 +119,7 @@ const yuzeyY = (b, o, X, Y, dis = 0) => { const p = yuzey(b, X, Y, dis); p.z += 
 // Kulak: kıvrık kenar, çukur iç, meme. Derinin ağına eklenir, ayrı çizim istemez
 function kulak(b, x, p, uv, C, ix, ince) {
   const bas = p.length / 3, nr = ince ? 5 : 9, nt = ince ? 14 : 24, d = [x * .5, 0, -.86], n = [x * .86, 0, .5];
-  for (let i = 0; i <= nr; i++) for (let j = 0; j <= nt; j++) { const r = Math.min(1, i / (nr - 1)), a = j / nt * 2 * PI, s = Math.sin(a), c = Math.cos(a), U = r * .135 * (1 - .32 * Math.max(0, -s) ** 1.5) * c + .085 + .02 * s, V = r * (s > 0 ? .215 : .2) * s, kenar = can(r - .82, .13) * (.35 + .65 * yum(c * .7 + s * .6, -.75, .1)), ic = Math.exp(-(((c * r + .22) / .5) ** 2) - (((s * r + .06) / .42) ** 2)), H = i > nr - 1 ? -.05 : .055 * kenar - .055 * ic + .02 * can(Math.hypot(c * r, s * r + .8), .3);
+  for (let i = 0; i <= nr; i++) for (let j = 0; j <= nt; j++) { const r = Math.min(1, i / (nr - 1)), a = j / nt * 2 * PI, s = Math.sin(a), c = Math.cos(a), U = r * .20 * (1 - .32 * Math.max(0, -s) ** 1.5) * c + .085 + .02 * s, V = r * (s > 0 ? .30 : .27) * s, kenar = can(r - .82, .13) * (.35 + .65 * yum(c * .7 + s * .6, -.75, .1)), ic = Math.exp(-(((c * r + .22) / .5) ** 2) - (((s * r + .06) / .42) ** 2)), H = i > nr - 1 ? -.05 : .055 * kenar - .055 * ic + .02 * can(Math.hypot(c * r, s * r + .8), .3);
     p.push(x * b.en * .985 + d[0] * U + n[0] * H, .0 + V, -.02 + d[2] * U + n[2] * H); uv.push(0, 0); const g = 1 - .34 * ic * (1 - kenar) - (i > nr - 1 ? .25 : 0), k = .55 + .3 * ic; C.push(g, g * (1 - .15 * k), g * (1 - .17 * k)); }
   for (let i = 0; i < nr; i++) for (let j = 0; j < nt; j++) { const a = bas + i * (nt + 1) + j, c = a + nt + 1; x > 0 ? ix.push(a, c + 1, c, a, a + 1, c + 1) : ix.push(a, c, c + 1, a, c + 1, a + 1); }
 }
@@ -167,16 +167,16 @@ export function basYap(M, o, ince) {
   const yuzD = ince ? deri(yuzM, b, o, 48, 36, true) : deri(yuzM, b, o, 124, 92); g.add(yuzD);
   if (o.kupe) for (const x of [-1, 1]) S.add(koy(kure(.055, M(o.kupe, { metalness: .5, roughness: .3 })), x * b.en * 1.07, -.25, -.06));
   // gözler: küre yuvasında döner, kapak üstünden iner. Kapağın açısı dışarıdan -.62 (açık) ... .75 (kapalı) verilir; kişinin göz kısıklığı geometrinin içindedir
-  const akM = M("#ffffff", { map: akDoku(), roughness: .3 }), piM = ince ? akM : M("#ffffff", { emissive: "#ffffff", emissiveIntensity: .7 }), irM = M("#ffffff", { map: irisDoku(o.goz ?? "#6b4226", o.gozKoyu ?? "#2c1c14"), roughness: .16 }), goz = [], bebek = [], kapak = [], altKapak = [], kas = [], gx = GOZ.x, gy = GOZ.y, R = .212, n1 = ince ? 16 : 26, yuv = (rr, a) => { const q = new T.SphereGeometry(rr, n1, 7, 0, PI * 2, 0, a); q.rotateX(PI / 2); return q; }, KP = o.kapak ?? 0;
+  const akM = M("#ffffff", { map: akDoku(), roughness: .3 }), piM = ince ? akM : M("#ffffff", { emissive: "#ffffff", emissiveIntensity: .7 }), irM = M("#ffffff", { map: irisDoku(o.goz ?? "#6b4226", o.gozKoyu ?? "#2c1c14"), roughness: .16 }), goz = [], bebek = [], kapak = [], altKapak = [], kas = [], gx = GOZ.x, gy = GOZ.y, R = .245, n1 = ince ? 16 : 26, yuv = (rr, a) => { const q = new T.SphereGeometry(rr, n1, 7, 0, PI * 2, 0, a); q.rotateX(PI / 2); return q; }, KP = o.kapak ?? 0;
   akM.userData.uvRenk = akRenk; irM.userData.uvRenk = irisRenk(o.goz ?? "#6b4226", o.gozKoyu ?? "#2c1c14");
   for (const x of [-1, 1]) {
-    const q = new T.Group(), d = new T.Group(); q.position.copy(yuzey(b, x * gx * b.en, gy, -.112)); q.rotation.y = x * .14; q.add(sekil(new T.SphereGeometry(R, n1, n1 * .7 | 0), akM)); d.add(sekil(yuv(R * 1.02, .64), irM)); d.rotation.set(.06, x * -.1, 0); q.add(d);
+    const q = new T.Group(), d = new T.Group(); q.position.copy(yuzey(b, x * gx * b.en, gy, -.112)); q.rotation.y = x * .14; q.add(sekil(new T.SphereGeometry(R, n1, n1 * .7 | 0), akM)); d.add(sekil(yuv(R * 1.02, .56), irM)); d.rotation.set(.06, x * -.1, 0); q.add(d);
     const p1 = new T.SphereGeometry(.034, 9, 7), p2 = new T.SphereGeometry(.017, 7, 5), py = R * Math.sin(.4 - KP) - .05; p1.scale(1, 1, .36); p2.scale(1, 1, .4); p1.translate(.055, py, R * .972); p2.translate(-.055, py - .095, R * .94); const pir = bir([p1, p2]); if (ince) pir.attributes.uv.array.fill(.45); q.add(sekil(pir, piM));
-    const uG = new T.SphereGeometry(R * 1.1, n1, 9, 0, PI * 2, 0, PI / 2), aG = new T.SphereGeometry(R * 1.07, n1, 7, 0, PI * 2, PI / 2, PI / 2), K = new T.Group(), KG = .2 + KP; uG.rotateX(KG); K.add(sekil(uG, kapakM)); K.rotation.x = -.62; const alt = koy(sekil(aG, kapakM), 0, 0, 0, .57 - KP * .25);
+    const uG = new T.SphereGeometry(R * 1.1, n1, 9, 0, PI * 2, 0, PI / 2), aG = new T.SphereGeometry(R * 1.07, n1, 7, 0, PI * 2, PI / 2, PI / 2), K = new T.Group(), KG = -.02 + KP * 1.15; uG.rotateX(KG); K.add(sekil(uG, kapakM)); K.rotation.x = -.62; const alt = koy(sekil(aG, kapakM), 0, 0, 0, .57 - KP * .25);
     // kirpik dibi: herkeste ince koyu bir çizgi, bakışı belirginleştirir
-    const kir = o.kirpik ? .021 : .0135, ay = [], ck = Math.cos(KG), sk = Math.sin(KG), yer = (a, r, y = 0) => { const X = Math.sin(a) * r, Z = Math.cos(a) * r; return [X, y * ck - Z * sk, y * sk + Z * ck]; }; for (let i = -4; i <= 4; i++) ay.push(yer(i / 4 * 1.18, R * 1.105)); const kl = [seritGeo(ay, t => kir * Math.max(.2, Math.sin(PI * (x > 0 ? .06 + .78 * t : .16 + .78 * t))), ince ? 8 : 16, 6)]; if (o.kirpik) for (const [a, u] of [[.5, .07], [.74, .1], [.97, .12], [1.17, .1]]) kl.push(seritGeo([yer(x * a, R * 1.09), yer(x * (a + .05), R * (1.16 + u), .03), yer(x * (a + .16), R * (1.12 + u * 3.4), .095)], t => .017 * (1.12 - t), 4, 5)); K.add(sekil(bir(kl), koyu));
+    const kir = o.kirpik ? .032 : .024, ay = [], ck = Math.cos(KG), sk = Math.sin(KG), yer = (a, r, y = 0) => { const X = Math.sin(a) * r, Z = Math.cos(a) * r; return [X, y * ck - Z * sk, y * sk + Z * ck]; }; for (let i = -4; i <= 4; i++) ay.push(yer(i / 4 * 1.18, R * 1.105)); const kl = [seritGeo(ay, t => kir * Math.max(.2, Math.sin(PI * (x > 0 ? .06 + .78 * t : .16 + .78 * t))), ince ? 8 : 16, 6)]; if (o.kirpik) for (const [a, u] of [[.5, .07], [.74, .1], [.97, .12], [1.17, .1]]) kl.push(seritGeo([yer(x * a, R * 1.09), yer(x * (a + .05), R * (1.16 + u), .03), yer(x * (a + .16), R * (1.12 + u * 3.4), .095)], t => .017 * (1.12 - t), 4, 5)); K.add(sekil(bir(kl), koyu));
     q.add(K, alt); g.add(q); goz.push(q); bebek.push(d); kapak.push(K); altKapak.push(alt);
-    const kk = o.kalin ? .078 : o.kirpik ? .036 : .052, m = yuzey(b, x * .37, .46, .03), N = KAS[o.kasBicim ?? (o.kirpik ? "kavis" : "duz")].map(([a, c]) => yuzeyY(b, o, x * a * b.en, c - (o.maske ? .075 : 0), .012 + (o.maske ? .03 : 0)).sub(m)), w = new T.Group(), kM = telle(M(o.kas ?? o.sac)); w.position.copy(m); w.add(sekil(bir([[0, 1], ...(o.kalin && !ince ? [[-.03, .8]] : [])].map(([dy, u]) => tutamGeo(N.map((v, i) => new T.Vector3(v.x, v.y + dy + (i ? 0 : -.004), v.z + (dy ? .012 : 0)).add(m)), t => kk * u * Math.max(.1, Math.sin(PI * (.2 + .76 * t)) ** .7), .55, ince ? 8 : 12, 8).translate(-m.x, -m.y, -m.z))), kM)); w.rotation.z = x * (o.kasEgim ?? 0); g.add(w); kas.push(w);
+    const kk = o.kalin ? .115 : o.kirpik ? .056 : .082, m = yuzey(b, x * .37, .46, .03), N = KAS[o.kasBicim ?? (o.kirpik ? "kavis" : "duz")].map(([a, c]) => yuzeyY(b, o, x * a * b.en, c - (o.maske ? .075 : 0), .012 + (o.maske ? .03 : 0)).sub(m)), w = new T.Group(), kM = telle(M(o.kas ?? o.sac)); w.position.copy(m); w.add(sekil(bir([[0, 1], ...(o.kalin && !ince ? [[-.03, .8]] : [])].map(([dy, u]) => tutamGeo(N.map((v, i) => new T.Vector3(v.x, v.y + dy + (i ? 0 : -.004), v.z + (dy ? .012 : 0)).add(m)), t => kk * u * Math.max(.1, Math.sin(PI * (.2 + .76 * t)) ** .7), .55, ince ? 8 : 12, 8).translate(-m.x, -m.y, -m.z))), kM)); w.rotation.z = x * (o.kasEgim ?? 0); g.add(w); kas.push(w);
   }
   const agiz = agizYap(M, b, o, ince); g.add(agiz);
   // kıllar, çizgiler, gözlük

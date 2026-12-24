@@ -12,15 +12,15 @@ function koni(p, a, b, ra, rb) { // uçları farklı kalınlıkta boğum
 }
 const elips = (p, m, r) => { const k = Math.hypot((p[0] - m[0]) / r[0], (p[1] - m[1]) / r[1], (p[2] - m[2]) / r[2]); return (k - 1) * Math.min(...r); };
 // Parmaklar işaretten serçeye: dip x, dip z, boy, dip ve uç kalınlığı, yana açılma. Eklemler boyun %42 ve %72'sinde
-export const PARMAK = [[.47, .06, .96, .168, .138, .13], [.155, .15, 1.04, .172, .142, .03], [-.155, .1, .97, .166, .136, -.07], [-.44, -.04, .78, .148, .12, -.19]].map(([x, z, L, r, u, a]) => { const yer = t => [x + a * L * t, .015 * t, z + (L - u) * t]; return { a: yer(0), b: yer(.42), c: yer(.72), d: yer(1), r, u }; });
+export const PARMAK = [[.53, .04, 1.06, .172, .158, .27], [.18, .14, 1.18, .176, .162, .07], [-.18, .1, 1.1, .172, .156, -.12], [-.52, -.06, .86, .156, .14, -.34]].map(([x, z, L, r, u, a]) => { const yer = t => [x + a * L * t, .015 * t, z + (L - u) * t]; return { a: yer(0), b: yer(.42), c: yer(.72), d: yer(1), r, u }; });
 const parmakUzak = (p, { a, b, c, d, r, u }) => karis(karis(koni(p, a, b, r, r * .95), koni(p, b, c, r * .97, r * .9), .05), koni(p, c, d, r * .93, u), .05);
-const BAS = [[.36, .02, -.62], [.78, .1, -.32], [1.0, .17, .02], [1.09, .21, .25]], BASR = [.23, .19, .178, .145], basUzak = p => karis(karis(koni(p, BAS[0], BAS[1], BASR[0], BASR[1]), koni(p, BAS[1], BAS[2], BASR[1] * .98, BASR[2] * .95), .08), koni(p, BAS[2], BAS[3], BASR[2], BASR[3]), .05);
+const BAS = [[.36, .02, -.66], [.86, .09, -.44], [1.17, .15, -.14], [1.33, .19, .12]], BASR = [.24, .2, .188, .165], basUzak = p => karis(karis(koni(p, BAS[0], BAS[1], BASR[0], BASR[1]), koni(p, BAS[1], BAS[2], BASR[1] * .98, BASR[2] * .95), .08), koni(p, BAS[2], BAS[3], BASR[2], BASR[3]), .05);
 function uzak(p) {
   let avuc = 9; for (const { a } of PARMAK) avuc = karis(avuc, koni(p, [a[0] * .6, 0, -.66], [a[0], -.01, a[2]], .3, .19), .2);
   avuc = karis(avuc, elips(p, [0, -.02, -.32], [.6, .26, .52]), .18); avuc = karis(avuc, elips(p, [.34, .1, -.46], [.27, .2, .36]), .14); avuc = karis(avuc, elips(p, [-.36, .07, -.46], [.22, .2, .4]), .14); // başparmak yastığı, serçe yastığı
   avuc = oy(avuc, elips(p, [-.03, .56, -.2], [.36, .42, .42]), .2); // ortası çukur
   avuc = karis(avuc, elips(p, [0, -.02, -1.5], [.36, .27, 1.0]), .22); // bilek yassı
-  avuc = karis(avuc, basUzak(p), .15); let par = 9; for (const q of PARMAK) par = Math.min(par, parmakUzak(p, q)); return karis(avuc, par, .1);
+  avuc = karis(avuc, basUzak(p), .15); let par = 9; for (const q of PARMAK) par = Math.min(par, parmakUzak(p, q)); return karis(avuc, par, .07);
 }
 function yuzey(f, alt, ust, h) { // yüzey ağları (surface nets)
   const N = alt.map((a, i) => Math.ceil((ust[i] - a) / h) + 1), [nx, ny, nz] = N, v = new Float32Array(nx * ny * nz), ad = [1, nx, nx * ny], yer = new Int32Array(v.length).fill(-1), P = [], I = [];
@@ -37,7 +37,7 @@ function yuzey(f, alt, ust, h) { // yüzey ağları (surface nets)
 let hazir; // geometri bir kez hesaplanır
 const KEMIK = [[0, 0, 0], ...PARMAK.flatMap(q => [q.a, q.b, q.c]), BAS[0], BAS[1], BAS[2]]; // 0 avuç; 1-12 parmaklar (dip, orta, uç); 13-15 başparmak
 function geometri() {
-  if (hazir) return hazir; const { P, I } = yuzey(uzak, [-.85, -.45, -1.5], [1.35, .5, 1.25], .049), n = P.length / 3, N = [], R = [], SI = [], SW = [], e = .004, p = [0, 0, 0];
+  if (hazir) return hazir; const { P, I } = yuzey(uzak, [-1.1, -.45, -1.5], [1.62, .5, 1.42], .053), n = P.length / 3, N = [], R = [], SI = [], SW = [], e = .004, p = [0, 0, 0];
   const egim = q => { const a = [0, 1, 2].map(i => { const u = [...q], w = [...q]; u[i] += e; w[i] -= e; return uzak(u) - uzak(w); }), l = Math.hypot(...a) || 1; return a.map(x => x / l); };
   const agirlik = q => { let en = 0, d0 = 9; PARMAK.forEach((x, t) => { const d = parmakUzak(q, x); if (d < d0) { d0 = d; en = t; } }); const db = basUzak(q);
     if (db < d0) { const iz = (a, b) => { const v = [0, 1, 2].map(i => b[i] - a[i]), l = Math.hypot(...v); return [0, 1, 2].reduce((t, i) => t + (q[i] - a[i]) * v[i], 0) / l; }, pay = gecis(-.02, .1, d0 - db), A = gecis(.02, .42, iz(BAS[0], BAS[1])) * pay, B = gecis(-.11, .11, iz(BAS[1], BAS[2])) , C = gecis(-.09, .09, iz(BAS[2], BAS[3])); return [[0, 13, 14, 15], [1 - A, A * (1 - B), A * B * (1 - C), A * B * C]]; }

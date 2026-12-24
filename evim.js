@@ -1,12 +1,18 @@
 // Ev sayfası: odanı görürsün, eşya koyarsın, ev alırsın, uyursun. Kural yasam.js'te, oda ev.js'te
 import * as Y from "./yasam.js"; import { DEKOR } from "./ev-kural.js"; import { ruyaGor } from "./ruya-kural.js";
 const YER = { yatak: "Yatak", duvar: "Duvar", zemin: "Zemin", pencere: "Pencere", masa: "Masa", lamba: "Lamba", kose: "Köşe" };
+// Evin tek kazancı uyku: şimdiki eşyasıyla ve en iyi eşyayla sabaha kaç enerji geleceği
+const uyku = (E, s, i, secim) => Math.round(Y.uykuKazanci(E, { ...s, ev: i, ...(secim && { dekor: { [i]: { secim } } }) }));
 export const evler = (E, s) => E.yasam.evler.map((e, i) => {
-  if (i === s.ev) return { i, ad: e.ad, alt: "Burada yaşıyorsun", hal: "burada" }; if (s.evler[i]) return { i, ad: e.ad, alt: "Senin", hal: "tasin", yap: () => Y.evTasin(E, s, i) };
-  if (s.acikBolge < e.bolge) return { i, ad: e.ad, alt: `Önce ${E.subeler[e.bolge].ad} açılmalı`, hal: "kilitli" }; const eksik = Math.ceil(e.fiyat - s.para); if (eksik > 0) return { i, ad: e.ad, alt: `${eksik} Lopa eksik`, fiyat: e.fiyat, hal: "pahali" };
-  return { i, ad: e.ad, alt: "Satılık", fiyat: e.fiyat, hal: "al", yap: () => Y.evAl(E, s, i) };
+  const simdi = uyku(E, s, i), tam = uyku(E, s, i, Object.fromEntries(e.yerler.map(y => [y, 3]))), ne = `Uyuyunca +${simdi} enerji${tam > simdi ? `, eşyayla en çok +${tam}` : ""}. ${e.yerler.length} eşya yeri.`;
+  if (i === s.ev) return { i, ad: e.ad, alt: `Burada yaşıyorsun. ${ne}`, simdi, hal: "burada" }; if (s.evler[i]) return { i, ad: e.ad, alt: ne, hal: "tasin", yap: () => Y.evTasin(E, s, i) };
+  if (s.acikBolge < e.bolge) return { i, ad: e.ad, alt: `Önce ${E.subeler[e.bolge].ad} açılmalı. ${ne}`, hal: "kilitli" }; const eksik = Math.ceil(e.fiyat - s.para); if (eksik > 0) return { i, ad: e.ad, alt: `${eksik} Lopa eksik. ${ne}`, fiyat: e.fiyat, hal: "pahali" };
+  return { i, ad: e.ad, alt: ne, fiyat: e.fiyat, hal: "al", yap: () => Y.evAl(E, s, i) };
 });
-export const esyalar = (E, s, yer) => DEKOR[E.yasam.evler[s.ev].kod][yer].map((x, no) => { const fiyat = Y.dekorFiyat(E, s, yer, no); return { no, ad: x.ad, alt: x.aciklama, fiyat, secili: (Y.secim(s)[yer] ?? 0) === no, yeter: s.para >= fiyat, yap: () => Y.dekorKoy(E, s, yer, no) }; });
+// Büyük alışveriş iki dokunuş ister: ilkinde etiket soruya döner, üç saniye sonra eski hâline
+export function eminMi(b, etiket, soru) { if (b.dataset.emin) return true; const eski = etiket.textContent; b.dataset.emin = "1"; etiket.textContent = soru; setTimeout(() => { delete b.dataset.emin; etiket.textContent = eski; }, 3000); return false; }
+const katki = (E, s, yer, no) => { const r = n => Y.rahat(E, { ...s, dekor: { [s.ev]: { secim: { ...Y.secim(s), [yer]: n } } } }), f = r(no) - r(0); return f >= .05 ? `+${f.toFixed(1).replace(".", ",")} rahatlık` : "yalnız süs"; };
+export const esyalar = (E, s, yer) => DEKOR[E.yasam.evler[s.ev].kod][yer].map((x, no) => { const fiyat = Y.dekorFiyat(E, s, yer, no); return { no, ad: x.ad, alt: x.aciklama, etki: katki(E, s, yer, no), fiyat, secili: (Y.secim(s)[yer] ?? 0) === no, yeter: s.para >= fiyat, yap: () => Y.dekorKoy(E, s, yer, no) }; });
 export const uykuYazi = (E, s) => `Uyu, sabah enerjin ${Math.round(Math.min(100, s.enerji + Y.uykuKazanci(E, s)))}`;
 
 // ---- Ekran. uyudu: sabah olunca çağrılır
@@ -20,8 +26,8 @@ export function evimKur({ $, E, el, sahne, cal, yaz, ucur, al, isle, kaydet, gor
   function ciz() {
     const s = al(), e = E.yasam.evler[s.ev], liste = !$("evListe").hidden; if (!e.yerler.includes(yer)) yer = "yatak"; $("evAd").textContent = liste ? "Evler" : e.ad; const r = Y.rahat(E, s); $("evRahat").setAttribute("aria-label", `Rahatlık 10 üzerinden ${Math.round(r)}`); $("evRahat").replaceChildren(el("span", "", "Rahatlık"), ...Array.from({ length: 10 }, (_, i) => el("i", i < Math.round(r) ? "dolu" : "")));
     $("evYerler").hidden = $("evEsya").hidden = liste; $("evGec").textContent = liste ? "Eşyalara dön" : "Ev değiştir";
-    if (liste) $("evListe").replaceChildren(...evler(E, s).map(x => { const b = el("button", "urun " + x.hal), sp = el("span"); sp.append(el("h3", "", x.ad), el("p", "", x.alt)); b.append(sp, el("b", "fiyat", { burada: "Evin", tasin: "Taşın", kilitli: "Kapalı" }[x.hal] ?? `${yaz(x.fiyat)} Lopa`)); b.disabled = !x.yap; b.onclick = () => yap(x.yap); return b; }));
-    else { $("evYerler").replaceChildren(...e.yerler.map(y => { const b = el("button", y === yer ? "secili" : "", YER[y]); b.onclick = () => { yer = y; cal("dokun"); ciz(); }; return b; })); $("evEsya").replaceChildren(...esyalar(E, s, yer).map(x => { const b = el("button", x.secili ? "secili" : ""); b.append(el("h3", "", x.ad), el("p", "", x.alt), el("b", "", x.secili ? "Kurulu" : x.fiyat ? `${yaz(x.fiyat)} Lopa` : "Koy")); b.disabled = !x.yeter; b.onclick = () => x.secili || yap(x.yap); return b; })); }
+    if (liste) $("evListe").replaceChildren(...evler(E, s).map(x => { const b = el("button", "urun " + x.hal), sp = el("span"); sp.append(el("h3", "", x.ad), el("p", "", x.alt)); const f = el("b", "fiyat", { burada: "Evin", tasin: "Taşın", kilitli: "Kapalı" }[x.hal] ?? `${yaz(x.fiyat)} Lopa`); b.append(sp, f); b.disabled = !x.yap; b.onclick = () => x.hal === "al" && !eminMi(b, f, `Emin misin? ${yaz(x.fiyat)} Lopa`) ? cal("dokun") : yap(x.yap); return b; }));
+    else { $("evYerler").replaceChildren(...e.yerler.map(y => { const b = el("button", y === yer ? "secili" : "", YER[y]); b.onclick = () => { yer = y; cal("dokun"); ciz(); }; return b; })); $("evEsya").replaceChildren(...esyalar(E, s, yer).map(x => { const b = el("button", x.secili ? "secili" : ""); b.append(el("h3", "", x.ad), el("p", "", x.alt), el("p", "etki", x.etki), el("b", "", x.secili ? "Kurulu" : x.fiyat ? `${yaz(x.fiyat)} Lopa` : "Koy")); b.disabled = !x.yeter; b.onclick = () => x.secili || yap(x.yap); return b; })); }
     $("evUyu").textContent = uykuYazi(E, s); sahne.gorevPanel($("evim").offsetHeight);
   }
   $("evUyu").onclick = () => { $("evListe").hidden = true; gir(true); }; $("evCik").onclick = () => { $("evListe").hidden = true; cal("dokun"); cik(); }; $("evGec").onclick = () => { $("evListe").hidden = !$("evListe").hidden; cal("dokun"); ciz(); };

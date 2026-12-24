@@ -16,21 +16,24 @@ export const acikMi = (E, s) => s.gun >= E.icat.ilk_gun;
 export const fikirler = s => Object.keys(FIKIRLER).filter(k => FIKIRLER[k].bolge <= s.acikBolge);
 const taban = (E, s) => E.icat.malzeme[Math.max(s.sube, s.acikBolge)]; // eski bölgeye dönmek ucuzlatmaz
 export const malzeme = (E, s) => s.icat.sayi ? taban(E, s) : 0; // ilk semaver Hasan'dan
+export const ilkPuruz = n => Math.min(2, 1 + Math.floor(n / 3)); // n: daha önce açılan icat. Yeni icat hiç pürüzsüz başlamaz
 export const hedefEmek = s => Math.min(14, 7 + s.icat.sayi);
 export const uzaklik = (a, b) => a.reduce((t, x, i) => t + Math.abs(x - b[i]), 0) / 2;
 export const unvan = n => UNVAN.filter(([x]) => n >= x).at(-1)[1];
 const emekTam = x => Array.isArray(x) && x.length === 3 && x.every(n => Number.isInteger(n) && n >= 0) && x[0] + x[1] + x[2] === EMEK;
 export function basla(E, s, { fikir, kime, emek }) {
   const I = s.icat, f = malzeme(E, s); if (s.evre !== "aksam" || s.canta || !acikMi(E, s) || I.proje || !fikirler(s).includes(fikir) || !KIME[kime] || !emekTam(emek) || s.para < f) return [];
-  s.para -= f; I.proje = { fikir, kime, emek: [...emek], hedef: hedefEmek(s), dolu: [0, 0, 0], ara: 0, puruz: Math.min(2, 1 + Math.floor(I.sayi / 3)), gun: 0 }; return [{ tur: "icat_basladi", fikir }];
+  s.para -= f; I.proje = { fikir, kime, emek: [...emek], hedef: hedefEmek(s), dolu: [0, 0, 0], ara: 0, puruz: ilkPuruz(I.sayi), gun: 0 }; return [{ tur: "icat_basladi", fikir }];
 }
 export const dolu = p => p.dolu[0] + p.dolu[1] + p.dolu[2];
 export const yeterli = p => !!p && dolu(p) * 2 >= p.hedef; // yarısı bitince açılabilir, beklersen daha iyi olur
+// Sıradaki emek hangi işe gider, emek bitince her işe kaç tane düşmüş olur
+const siradaki = (p, dolu, t) => { let is = 0; for (let i = 1; i < 3; i++) if (p.emek[i] / EMEK * (t + 1) - dolu[i] > p.emek[is] / EMEK * (t + 1) - dolu[is] + 1e-9) is = i; return is; };
+export const paylar = p => { const d = [0, 0, 0]; for (let t = 0; t < p.hedef; t++) d[siradaki(p, d, t)]++; return d; };
 // Gişede bir işlem bitti. n: oyuncunun işi 1, çalışanınki yarım. Emek dolduktan sonra yapılan iş pürüz giderir
 function katki(p, n, o) {
   p.ara += n; while (p.ara >= 1) { p.ara--; const t = dolu(p); if (t >= p.hedef) { if (p.puruz > 0) { p.puruz--; o.push({ tur: "icat_duzeldi", kalan: p.puruz }); } continue; }
-    let is = 0; for (let i = 1; i < 3; i++) if (p.emek[i] / EMEK * (t + 1) - p.dolu[i] > p.emek[is] / EMEK * (t + 1) - p.dolu[is] + 1e-9) is = i;
-    p.dolu[is]++; o.push({ tur: "icat_emek", is, dolu: t + 1, hedef: p.hedef }); if (t + 1 === p.hedef) o.push({ tur: "icat_doldu" }); }
+    const is = siradaki(p, p.dolu, t); p.dolu[is]++; o.push({ tur: "icat_emek", is, dolu: t + 1, hedef: p.hedef }); if (t + 1 === p.hedef) o.push({ tur: "icat_doldu" }); }
 }
 const puruz = (p, o) => { if (p.puruz < PURUZ_TAVANI) { p.puruz++; o.push({ tur: "icat_puruz", n: p.puruz }); } };
 // Günün olaylarını dinler: ilerle'nin ürettiği listeye icadın kendi olaylarını ekler

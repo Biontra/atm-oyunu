@@ -33,3 +33,11 @@ test("kayıtta kalır, bozuk kayıt düzelir, eski kayıt sıfırdan başlar", (
   const b = K.ac(E, K.paketle({ ...s, egitim: [9, -1, "x"], denemeGun: "a" }, 0), 0).s; A.deepEqual(b.egitim, [D.EN_COK, 0, 0, 0, 0]); A.equal(b.denemeGun, 0); const e = { ...s }; delete e.egitim; delete e.denemeGun; A.deepEqual(K.ac(E, K.paketle(e, 0), 0).s.egitim, [0, 0, 0, 0, 0]);
 });
 test("söylenen her söz kısa ve dolu", () => { for (const L of Object.values(D.SOZ)) for (const x of [L].flat()) A.ok(x.length > 3 && x.length <= 46, x); });
+test("her seferin doğrusu söylenir: kaç geldi, kaç istendi, neyi kaçırdın", () => {
+  const T = [{ durum: "eksik", istenen: 90, verilen: [1, 5], sahte: null }, { durum: "fazla", istenen: 60, verilen: [2, 4], sahte: null }, { durum: "sahte", istenen: 60, verilen: [2, 5], sahte: 1 }, { durum: "tam", istenen: 60, verilen: [2, 5], sahte: null }], g = topla(T[0].verilen);
+  const o = { ...D.kur(E, { tohum: 3 }), turlar: T, gecmis: [false, true, false, false], dedi: ["tam", "fazla", null, "eksik"] };
+  A.equal(D.dogrusu(o, 0), `Eksikti: ${g} geldi, 90 istedin`); A.equal(D.dogrusu(o, 1), `Fazlaydı: ${topla(T[1].verilen)} geldi, 60 istedin`); A.match(D.dogrusu(o, 2), /^Sahteydi/); A.match(D.dogrusu(o, 3), /^Tamdı/);
+  const k = D.kacanlar(o); A.equal(k.length, 3); A.equal(k[0], "1. seferde eksik geldi, tam dedin."); A.equal(k[1], "3. seferde sahte vardı, süre bitti."); A.equal(k[2], "4. seferde para tamdı, eksik dedin.");
+  for (let t = 1; t < 60; t++) { const y = D.kur(E, { tohum: t, sube: t % 5 }); for (let i = 0; i < D.TUR; i++) A.ok(D.dogrusu(y, i).length <= 40, D.dogrusu(y, i)); }
+});
+test("oynarken verilen cevaplar tutulur: süre dolan boş kalır", () => { const o = D.kur(E, { tohum: 6, sube: 0, seviye: 0 }); oyna(o, o => o.no ? null : "tam"); A.equal(o.dedi.length, D.TUR); A.equal(o.dedi[0], "tam"); A.equal(o.dedi[1], null); A.equal(D.kacanlar(o).length, D.TUR - o.dogru); });

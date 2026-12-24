@@ -3,8 +3,8 @@ import { evler } from "./evim.js";
 // Kapının anahtarı → açılan sayfa. Burada olmayan kapı esnaftır
 export const SAYFA = { dukkan: "dukkan", dolap: "dolap", salon: "salon", banka: "karne", ev: "esnaf" };
 // Emlakçının tezgâhındaki evler: ilk ev ATM'nin içi, o satılmaz
-export const evRafi = (E, s) => [...evler(E, s).filter(x => x.i).map(x => ({ ...x, tur: "ev", kod: E.yasam.evler[x.i].kod, yeter: !!x.yap, etiket: { burada: "Evin", tasin: "Taşın", kilitli: "Kapalı" }[x.hal] })),
-  { tur: "ev", kod: E.yasam.evler[s.ev].kod, ad: "Evine git", alt: E.yasam.evler[s.ev].ad, etiket: "Git", yeter: true, git: true }];
+export const evRafi = (E, s) => { const L = evler(E, s); return [...L.filter(x => x.i).map(x => ({ ...x, tur: "ev", kod: E.yasam.evler[x.i].kod, yeter: !!x.yap, etiket: { burada: "Evin", tasin: "Taşın", kilitli: "Kapalı" }[x.hal] })),
+  { tur: "ev", kod: E.yasam.evler[s.ev].kod, ad: "Evine git", alt: `${E.yasam.evler[s.ev].ad}. Uyuyunca +${L[s.ev].simdi} enerji.`, etiket: "Git", yeter: true, git: true }]; };
 // Bu bölgede oturmuyorsan evin kapısını emlakçı açar
 export const evindeMi = (E, s) => s.ev > 0 && E.yasam.evler[s.ev].bolge === s.sube;
 

@@ -2,7 +2,7 @@
 // Yakaladıkça yardımcı öğrenir, gündüz daha hızlı çalışır. Çizimi deneme.js'te, ekranı deneme-ekran.js'te
 import { denklestir } from "./kurallar.js";
 export const CEVAP = ["eksik", "tam", "fazla", "sahte"], TUR = 5, GECER = 4, EN_COK = 3, ARA = 3, HIZ = .92; // HIZ: her derste işlem süresi bununla çarpılır
-export const SURE = { istek: 1.5, not: .42, bak: [8, 7, 6], sonuc: 1.7 }; // bak: karar süresi, yardımcı öğrendikçe kısalır
+export const SURE = { istek: 1.5, not: .42, bak: [8, 7, 6], sonuc: 2.4 }; // bak: karar süresi, yardımcı öğrendikçe kısalır
 // Yardımcının yuvadan söyledikleri. "yanlis_*": sen kaçırınca ya da boşuna suçlayınca
 export const SOZ = {
   basla: ["Hoş geldin sayın müşteri.", "Kartını sok. Yani, takınız.", "İşleminiz sürüyor. Az bekle."],
@@ -10,7 +10,7 @@ export const SOZ = {
   fazla: ["Onu geri alabilir miyim?", "İkisi birbirine yapışmış demek.", "Bugün elim açık."],
   sahte: ["Ben onu yeni basım sanmıştım.", "Bu da mı sahte? Gözlük şart.", "Onu hemen parçalıyorum."],
   tam: ["İşte bu! Kuruşu kuruşuna.", "Üç kere saydım, belli oluyor mu?", "Makine gibiyim makine."],
-  yanlis_eksik: ["Oh, fark etmedi.", "Eksikti ama sen bilirsin."], yanlis_fazla: ["Fazlaydı o. Neyse, hayrını gör."], yanlis_sahte: ["Sahteydi o! İyi ki müşteri değilsin."], yanlis_tam: ["Tamdı o! İki kere saydım.", "Bana güvenmiyorsun sen."],
+  yanlis_eksik: ["Oh, fark etmedi.", "Eksikti ama sen bilirsin."], yanlis_fazla: ["Fazlaydı o. Neyse, hayrını gör."], yanlis_sahte: ["Sahteydi o! Cebine koydun bile."], yanlis_tam: ["Tamdı o! İki kere saydım.", "Bana güvenmiyorsun sen."],
   sure: ["Müşteri uyudu galiba.", "Sayın müşteri, orada mısınız?"],
 };
 const karma = n => { n = Math.imul(n ^ n >>> 15, 0x2c1b3c6d); n = Math.imul(n ^ n >>> 12, 0x297a2d39); return ((n ^ n >>> 15) >>> 0) / 4294967296; };
@@ -30,15 +30,19 @@ function turYap(E, z, durum, sube) {
 }
 export function kur(E, { tohum = 1, sube = 0, seviye = 0 } = {}) {
   const z = zarYap(tohum | 0 || 1), L = [...CEVAP, sec(z, CEVAP)]; let sira; do { sira = L.map(d => [z(), d]).sort((a, b) => a[0] - b[0]).map(x => x[1]); } while (sira.some((d, i) => i > 1 && d === sira[i - 1] && d === sira[i - 2]));
-  return { E, sube, seviye, turlar: sira.map(d => turYap(E, z, d, sube)), no: 0, evre: "istek", t: 0, cikan: 0, dogru: 0, gecmis: [], cevap: null, soz: sec(z, SOZ.basla), z, bitti: false };
+  return { E, sube, seviye, turlar: sira.map(d => turYap(E, z, d, sube)), no: 0, evre: "istek", t: 0, cikan: 0, dogru: 0, gecmis: [], dedi: [], cevap: null, soz: sec(z, SOZ.basla), z, bitti: false };
 }
 export const bakSn = o => SURE.bak[Math.min(o.seviye, SURE.bak.length - 1)];
 export const evreSn = o => o.evre === "istek" ? SURE.istek : o.evre === "ver" ? SURE.not * o.turlar[o.no].verilen.length + .25 : o.evre === "sor" ? bakSn(o) : SURE.sonuc;
 const gec = (o, evre) => { o.evre = evre; o.t = 0; };
 function yanitla(o, c, sure) {
-  const x = o.turlar[o.no], dogru = c === x.durum; if (dogru) o.dogru++; o.gecmis[o.no] = dogru; o.cevap = { c, dogru }; o.soz = sec(o.z, SOZ[sure ? "sure" : dogru ? x.durum : "yanlis_" + x.durum]); gec(o, "sonuc");
+  const x = o.turlar[o.no], dogru = c === x.durum; if (dogru) o.dogru++; o.gecmis[o.no] = dogru; o.dedi[o.no] = c; o.cevap = { c, dogru }; o.soz = sec(o.z, SOZ[sure ? "sure" : dogru ? x.durum : "yanlis_" + x.durum]); gec(o, "sonuc");
   return [{ tur: "cevap", c, dogru, sure: !!sure, durum: x.durum, no: o.no }];
 }
+// Her seferden sonra yazan doğrusu, sonda da kaçırılanların listesi
+export function dogrusu(o, i) { const x = o.turlar[i], v = topla(o.E, x.verilen); return { eksik: `Eksikti: ${v} geldi, ${x.istenen} istedin`, fazla: `Fazlaydı: ${v} geldi, ${x.istenen} istedin`, sahte: "Sahteydi: paralardan biri sahte", tam: `Tamdı: ${v} geldi, ${x.istenen} istedin` }[x.durum]; }
+const NEYDI = { eksik: "eksik geldi", fazla: "fazla geldi", sahte: "sahte vardı", tam: "para tamdı" }, DEDIN = { eksik: "eksik dedin", fazla: "fazla dedin", sahte: "sahte dedin", tam: "tam dedin" };
+export const kacanlar = o => o.turlar.flatMap((x, i) => o.gecmis[i] === false ? [`${i + 1}. seferde ${NEYDI[x.durum]}, ${DEDIN[o.dedi[i]] ?? "süre bitti"}.`] : []);
 export const cevapla = (o, c) => o.evre === "sor" && CEVAP.includes(c) ? yanitla(o, c) : [];
 // istek: tutar ekranda yazar. ver: paralar tek tek çıkar. sor: cevap beklenir. sonuc: yardımcı konuşur
 export function ilerle(o, dt) {

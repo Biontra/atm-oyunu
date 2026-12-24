@@ -18,7 +18,7 @@ export function denemeEkranKur({ $, E, sahne, cal, gorunus, al, kaydet, goster, 
     const s = al(); D.basladi(s); kaydet(); $("denemeKart").hidden = true; hal = "hazir"; goster(false); /* sahne gelene kadar harita dokunuş almasın */ try { await sahne.gorevHazirla("deneme"); } catch (e) { console.warn("deneme", e); kapat(); return cikti(); } if (hal !== "hazir") return; perde(() => sahneAc(s));
   }
   function sahneAc(s) {
-    hal = "oyna"; o = D.kur(E, { tohum: s.tohum + s.gun * 31, sube: s.sube, seviye: D.seviye(s) }); cizilen = ""; secilen = null; goster(false); $("oyun").classList.add("denemede"); $("denemeAd").textContent = ad(); $("deneme").hidden = false; sahne.gorevBasla("deneme", { o, sube: s.sube }, 0, gorunus(s)); sahne.gorevPanel($("deneme").offsetHeight); cal("gun");
+    hal = "oyna"; o = D.kur(E, { tohum: s.tohum + s.gun * 31, sube: s.sube, seviye: D.seviye(s) }); cizilen = ""; secilen = null; goster(false); $("oyun").classList.add("denemede"); $("denemeAd").textContent = ad(); $("deneme").hidden = false; $("denemeSoz").style.cssText = "min-height:52px;display:grid;align-content:center"; /* sonuçta iki satır, panel zıplamasın */ sahne.gorevBasla("deneme", { o, sube: s.sube }, 0, gorunus(s)); sahne.gorevPanel($("deneme").offsetHeight); cal("gun");
   }
   $("denemeBasla").onclick = () => { cal("dokun"); if ($("denemeBasla").dataset.is === "basla") basla(); else { kapat(); cikti(); } };
   $("denemeCik").onclick = () => { cal("dokun"); D.basladi(al()); kaydet(); kapat(); cikti(); };
@@ -28,7 +28,7 @@ export function denemeEkranKur({ $, E, sahne, cal, gorunus, al, kaydet, goster, 
   }
   function bitti(dogru) {
     hal = "sonuc"; const s = al(), r = D.bitir(E, s, dogru); kaydet(); cal("oyun", { derece: r.altin ? 3 : r.ogrendi ? 2 : 0 }); $("deneme").hidden = true; sahne.gorevPanel(0);
-    kart(SONUC(dogru), (r.ogrendi ? `${ad()} hatalarını defterine yazdı. Artık gündüz daha hızlı çalışıyor.` : `En az ${D.GECER} tanesini bilmen gerekiyordu. ${D.ARA} gün sonra yine deneyebilirsin.`) + (r.altin ? " Kasadan sana 1 altın çıktı." : ""), "Mahalleye dön", null, r.seviye);
+    const kacan = D.kacanlar(o); kart(SONUC(dogru), (kacan.length ? kacan.join(" ") + " " : "") + (r.ogrendi ? `${ad()} hatalarını defterine yazdı. Artık gündüz daha hızlı çalışıyor.` : `En az ${D.GECER} tanesini bilmen gerekiyordu. ${D.ARA} gün sonra yine deneyebilirsin.`) + (r.altin ? " Kasadan sana 1 altın çıktı." : ""), "Haritaya dön", null, r.seviye);
   }
   return {
     ac, olay, acik: () => !!hal, sahnede: () => hal === "oyna" || hal === "sonuc", kural: () => o,
@@ -36,7 +36,7 @@ export function denemeEkranKur({ $, E, sahne, cal, gorunus, al, kaydet, goster, 
       if (hal !== "oyna") return; $("denemeSure").firstElementChild.style.transform = `scaleX(${o.evre === "sor" ? Math.max(0, 1 - o.t / D.bakSn(o)) : o.evre === "sonuc" ? 0 : 1})`; $("denemeSure").classList.toggle("az", o.evre === "sor" && o.t > D.bakSn(o) * .6);
       const im = o.no + o.evre + o.dogru; if (im === cizilen) return; cizilen = im; const son = o.evre === "sonuc", x = o.turlar[o.no];
       $("denemeNokta").replaceChildren(...o.turlar.map((_, i) => { const e = document.createElement("i"); e.className = i < o.no || i === o.no && son ? o.gecmis[i] ? "dogru" : "yanlis" : i === o.no ? "simdi" : ""; return e; }));
-      $("denemeSoz").textContent = o.evre === "sor" ? "Parayı say, sahteye de bak." : o.evre === "ver" ? "Para geliyor." : `"${o.soz}"`;
+      $("denemeSoz").textContent = o.evre === "sor" ? "Parayı say, sahteye de bak." : o.evre === "ver" ? "Para geliyor." : son ? "" : o.soz ? `"${o.soz}"` : ""; if (son) $("denemeSoz").append(...[["b", `${o.cevap.dogru ? "" : o.cevap.c ? "Olmadı. " : "Süre bitti. "}${D.dogrusu(o, o.no)}`], ["span", `"${o.soz}"`]].map(([k, y]) => Object.assign(document.createElement(k), { textContent: y })));
       for (const b of tuslar()) { b.disabled = o.evre !== "sor"; b.classList.toggle("dogru", son && b.dataset.c === x.durum); b.classList.toggle("yanlis", son && b.dataset.c === secilen && secilen !== x.durum); }
     },
   };

@@ -70,6 +70,7 @@
     <button id="basla">Vardiyaya başla</button><button id="sifirla" class="sade" hidden>Baştan başla</button><button id="yedekDon" class="sade" hidden></button>
   </div></section>
 </main>
+<script>/* eski tarayıcı: düğme sessizce ölü kalmasın */(function(){var t="",c=document.createElement("canvas");try{if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports("importmap")))t="Bu tarayıcı oyun için eski kalmış. Telefonunu güncelleyip yeniden dene.";else{var g=c.getContext("webgl2"),x=g&&g.getExtension("WEBGL_lose_context");if(!g)t="Bu cihazda 3B çizim kapalı. Başka bir tarayıcıda dene.";else if(x)x.loseContext()}}catch(e){t="Bu tarayıcı oyunu açamıyor. Telefonunu güncelleyip yeniden dene."}if(t){document.getElementById("perdeYazi").textContent=t;document.getElementById("basla").hidden=true}})()</script>
 <script type="module" src="oyun.js"></script>
 </body>
 </html>

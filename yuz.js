@@ -107,7 +107,7 @@ const AY = -.52, GOZ = { x: .335, y: .1 }; // ağzın yeri; gözün yeri
 // g: gülüş payı (0-1)
 function yontu(b, o, X, Y, g = 0) { const ax = Math.abs(X), e = b.en; return .075 * g * can(Math.hypot(ax - .56 * e, (Y + .24) * 1.1), .17) + (o.gidi ? .08 * can(Math.hypot(ax - .5 * e, (Y + .72) * 1.1), .2) : 0); }
 function burunYap(M, o, b, renk, ince) {
-  const n = BURUN[o.burun ?? "top"], q = new T.SphereGeometry(1, ince ? 10 : 28, ince ? 7 : 20), p = q.attributes.position, z0 = yuzey(b, 0, n.by).z;
+  const n = BURUN[o.burun ?? "top"], q = new T.SphereGeometry(1, ince ? 9 : 22, ince ? 7 : 15), p = q.attributes.position, z0 = yuzey(b, 0, n.by).z;
   for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const a = (1 - y) / 2, k = n.ucu ? .62 + (.38 + n.ucu * .5) * ease(a * 1.15) : 1, on = Math.max(0, z); if (n.siv) { const d = 1 - .72 * on; x *= d; y *= d; }
     p.setXYZ(i, x * n.gx * k, y * n.gy - (n.egik ?? 0) * on * a * .6, z * n.gz * (n.ucu ? .5 + .62 * ease(a * 1.2) : 1)); }
   q.computeVertexNormals(); return koy(sekil(q, renk), 0, n.by, z0 - n.gz * .12);

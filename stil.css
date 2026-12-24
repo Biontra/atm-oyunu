@@ -215,3 +215,4 @@ footer:has(#say:not([hidden])) #ver::after{display:none}
 #perde::after{content:"LOPA 7/24";position:absolute;left:53%;top:19%;padding:9px 14px 7px;border:3px solid #23262a;border-radius:5px;background:#c23a2b;color:#fff6e4;font-size:27px;font-weight:800;line-height:1;white-space:nowrap;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #ffe08a,0 0 44px #c23a2b88;opacity:0;pointer-events:none;transition:opacity .3s}#perde.bekle::after{opacity:1;transition:none;animation:tabela 1.5s steps(1) infinite}
 @keyframes tabela{0%,100%{filter:none}38%{filter:brightness(.35)}44%{filter:none}50%{filter:brightness(.35)}58%{filter:none}}
 @media(prefers-reduced-motion:reduce){#perde.bekle::after{animation:none}}
+body.kopuk #oyun::after{content:"Ekran geri geliyor";position:absolute;inset:0;z-index:99;display:grid;place-items:center;background:#0b0e0f;color:var(--krem);font-size:26px;font-weight:800}

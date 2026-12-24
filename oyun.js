@@ -2,7 +2,7 @@
 import { KARSILA } from "./siparis.js"; import { bosYer } from "./yazi-yeri.js"; import { kacPara, paraUcur, yaklas } from "./para-ucus.js"; import * as K from "./kurallar.js";
 import { sahneKur } from "./sahne.js";
 import { banknotDoku, KUSUR, aletliCiz } from "./parca.js";
-import { sesAc, sesDurumu, cal } from "./ses.js";
+import { sesAc, sesUyu, sesDurumu, cal } from "./ses.js"; import { kopusKur } from "./kopus.js";
 import { anaEkranKur, bosHedef, serit } from "./anaekran.js";
 import { yorum } from "./hoca.js"; import { gunNotlari, gunPuani, tamSatirlar } from "./notlar.js"; import { KISILER } from "./hikaye-veri.js"; import { ayar, bastan as bankaBastan, ornekKayit } from "./banka.js"; import * as B from "./bolge-is.js"; import { isPanelKur } from "./is-panel.js"; import { KART as KART_ISI, KUMBARA, SES_KURALLARI } from "./is-veri.js"; import { paraCiz } from "./bozukluk.js";
 import { azikYe, gecikecek, gorunus, halsiz, kiralar } from "./yasam.js";
@@ -292,8 +292,9 @@ function arayuz() { icatKutuCiz();
   $("doldur").hidden = !oynanir() || !!bakan || cocuk || m?.tur === "ozel" || !!m?.kumbara && !m.kumbara.dizildi || !s.kasa.some(x => x === 0) || !!s.ikmal || s.asama === "gidis"; ipucuCiz(); if (!$("doldur").hidden) { const [x, y, w] = sahne.kasetKutu(s.kasa.findIndex(x => x === 0)), G = $("oyun").clientWidth; $("doldur").style.cssText = `left:${Math.max(48, Math.min(G - 48, x + w / 2))}px;top:${y - 46}px`; /* boşalan kasetin tam üstünde durur */ } $("ipucu").classList.toggle("yolda", !!s.yol); $("ipucu").style.top = s.yol ? "auto" : sahne.ekranAlti() + "px";
 }
 let son = performance.now(), sayac = 0, tusBekle = 0;
+const kopus = kopusKur({ tuval: sahne.cizici.domElement, kaydet: () => { if (calisiyor) kaydet(); } });
 function kare(simdi) {
-  requestAnimationFrame(kare); const dt = Math.min(.1, (simdi - son) / 1000); son = simdi;
+  requestAnimationFrame(kare); const dt = Math.min(.1, (simdi - son) / 1000); son = simdi; if (kopus.kopuk()) return; // ekran yokken kimse beklemekten kaçmaz
   if (!$("ders").hidden) dersSuresi += dt; if (lafSn > 0 && ((lafSn -= dt) <= 0 || s.evre !== "gun")) { lafSn = 0; $("laf").hidden = true; } // gişede söylenen söz yola ve haritaya taşınmaz
   if (oynanir()) { for (let k = dt; k > 1e-6; k -= .05) { const o = K.ilerle(E, s, Math.min(k, .05)); if (o.some(x => x.tur === "stajyer_bitti")) s.islemTolga = 1; isle(o); if (!oynanir()) break; } if ((sayac += dt) > 5) { sayac = 0; kaydet(); } }
   if (oynanir() && cocukta() && (tusBekle -= dt) <= 0) { tusBekle = .07 + Math.random() * .24; cal("tus"); } // rastgele tuş sesleri
@@ -302,6 +303,7 @@ function kare(simdi) {
 }
 let gizlendi = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) { gizlendi = Date.now(); if (calisiyor) kaydet(); /* açılış perdesinde bekleyen sayfa, başka sekmedeki yeni kaydı ezmesin */ } else if (gizlendi && calisiyor && !DEMO && Date.now() - gizlendi > 60e3) { const y = K.ac(E, depo.al(KAYIT), Date.now()); if (y.s) { s = y.s; if (y.cevrimdisi >= 1) ucur(`ATM'ler +${yaz(y.cevrimdisi)}`, "buyuk", "adam"); ekran(); } } });
 addEventListener("pagehide", () => { if (calisiyor) kaydet(); });
+for (const olay of ["touchend", "click"]) addEventListener(olay, () => { if (calisiyor) sesUyu(false); }, { capture: true, passive: true }); document.addEventListener("visibilitychange", () => sesUyu(document.hidden));
 // Giriş sahnesi yüklenene kadar perde karanlık durur; yüklenemezse harita görünür
 $("perde").classList.add("bekle"); sahne.gorevHazirla("giris").then(() => { if (calisiyor || $("perde").hidden) return; sahne.gorevBasla("giris", { kedi: !!s.kedi, icat: s.icat.canli?.fikir }, 0, gorunus(s)); sahne.gorevPanel($("perde").firstElementChild.offsetHeight); giriste = true; }).catch(e => { console.warn("giriş sahnesi", e); sahne.kip("mahalle"); }).finally(() => setTimeout(() => $("perde").classList.remove("bekle"), 60));
 if (!s.kuyruk.length && s.evre === "gun") K.ilerle(E, s, .001); // açılışta camda biri beklesin

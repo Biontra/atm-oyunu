@@ -3,11 +3,14 @@ import { SESLER, uret, SR } from "./ses-yap.js";
 export const ANA = .55; let c, cikis, acik = true; const hazir = {}, son = {}, rast = (a, b) => a + Math.random() * (b - a); let calan = [];
 const tampon = ad => hazir[ad] ??= (() => { const d = uret(ad), b = c.createBuffer(1, d.length, SR); b.copyToChannel(d, 0); return b; })();
 export function sesAc() {
-  if (!c) { c = new (window.AudioContext || window.webkitAudioContext)(); cikis = c.createGain(); cikis.gain.value = acik ? ANA : 0; cikis.connect(c.destination);
+  if (!c) { try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch { /* eski Safari */ } // telefonda çalan müziği kesmez, sessiz tuşuna uyar
+    c = new (window.AudioContext || window.webkitAudioContext)(); cikis = c.createGain(); cikis.gain.value = acik ? ANA : 0; cikis.connect(c.destination);
     // geri kalan sesler boş anlarda hazırlanır, ilk çalışta takılma olmaz
     const sira = Object.keys(SESLER), bosta = window.requestIdleCallback ?? (f => setTimeout(f, 60)), hazirla = () => { const ad = sira.shift(); if (!ad) return; tampon(ad); bosta(hazirla); }; bosta(hazirla); }
-  if (c.state === "suspended") c.resume();
+  if (c.state !== "running" && c.state !== "closed") c.resume(); // iPhone arama ya da kilitten sonra "interrupted" der
 }
+// Sayfa arkadayken ses motoru uyur; dönünce ilk dokunuş uyandırır
+export function sesUyu(uyu) { if (!c || c.state === "closed") return; if (uyu) c.suspend(); else c.resume(); }
 export function sesDurumu(a) { acik = a; if (cikis) cikis.gain.setTargetAtTime(a ? ANA : 0, c.currentTime, .02); }
 // onem 1: dokunuş gibi küçük ses, başka ses varken susar. onem 2: sonuç sesi, en çok bir sesin üstüne biner
 function oyna(ad, { hiz = 1, guc = .6, onem = 2, sonra = 0 } = {}) {

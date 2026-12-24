@@ -96,7 +96,7 @@ function sacYap(M, o, b, ince) {
     for (const x of [-1, 1]) for (let i = 0; i < 6; i++) L([B(x * (.62 + i * .3), .98, 1.1), B(x * (.98 + i * .3), .42, 1.17), B(x * (1.06 + i * .3), -.14, 1.2), B(x * (1.02 + i * .3), -.56 - (i ? .06 : 0), 1.17), B(x * (.88 + i * .3), -.76, 1.05)], .185, 18, .5); }
   else if (stil === "kivircik") { ust(() => 1.05); const N = ince ? 78 : 128, H = cizgi(...C), n = new T.Vector3(), t = new T.Vector3(), s = new T.Vector3(); // her bukle başın dışına doğru dönen kısa bir yay
     for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + .5) / N, a = i * 2.399963, R = Math.sqrt(1 - y * y), x = Math.sin(a) * R, z = Math.cos(a) * R; if (H(x, y, z) < .02) continue; const c = kafa(b, x, y, z); n.set(x, y, z); t.set(Math.cos(a), .3, -Math.sin(a)).normalize(); s.crossVectors(n, t).normalize(); const p = [], r = .1 + .025 * Math.sin(i * 1.7), y0 = i % 2 ? 1 : -1; for (let j = 0; j <= 6; j++) { const f = j / 6 * 2 * PI * 1.25 + i, u = r * (1.15 - .5 * j / 6), h = .0 + j / 6 * .17; p.push([0, 1, 2].map(k => c[k] * 1.03 + n.getComponent(k) * h + (t.getComponent(k) * Math.cos(f) + s.getComponent(k) * Math.sin(f) * y0) * u)); } g.add(serit(p, q => (ince ? .1 : .072) * (.55 + .45 * Math.sin(PI * (.15 + .8 * q))), m, ince ? 10 : 13, ince ? 5 : 6)); } }
-  else if (stil === "kel") { g.add(kabuk(m, b, (x, y, z) => Math.min((.14 - z) / .14, (.24 - y) / .12, (y + .52) / .12) + .3, (x, y, z) => 1.06 + .015 * Math.sin(Math.atan2(x, z) * 22), su, ince ? 24 : 38)); if (!ince) for (const x of [-1, 1]) for (let i = 0; i < 6; i++) L([B(x * (1.42 + i * .2), .2 + .06 * Math.cos(i * 2), 1.05), B(x * (1.5 + i * .2), .02, 1.09), B(x * (1.6 + i * .21), -.22, 1.05)], .085, 8, .5); }
+  else if (stil === "kel") { g.add(kabuk(m, b, (x, y, z) => Math.min((.14 - z) / .14, (.24 - y) / .12, (y + .52) / .12) + .3, (x, y, z) => 1.15 + .02 * Math.sin(Math.atan2(x, z) * 9), su, ince ? 24 : 38)); if (!ince) for (const x of [-1, 1]) for (let i = 0; i < 6; i++) L([B(x * (1.42 + i * .2), .2 + .06 * Math.cos(i * 2), 1.05), B(x * (1.5 + i * .2), .02, 1.09), B(x * (1.6 + i * .21), -.22, 1.05)], .085, 8, .5); }
   return g;
 }
 
@@ -107,7 +107,7 @@ const AY = -.52, GOZ = { x: .335, y: .1 }; // ağzın yeri; gözün yeri
 // g: gülüş payı (0-1)
 function yontu(b, o, X, Y, g = 0) { const ax = Math.abs(X), e = b.en; return .075 * g * can(Math.hypot(ax - .56 * e, (Y + .24) * 1.1), .17) + (o.gidi ? .08 * can(Math.hypot(ax - .5 * e, (Y + .72) * 1.1), .2) : 0); }
 function burunYap(M, o, b, renk, ince) {
-  const n = BURUN[o.burun ?? "top"], q = new T.SphereGeometry(1, ince ? 14 : 28, ince ? 10 : 20), p = q.attributes.position, z0 = yuzey(b, 0, n.by).z;
+  const n = BURUN[o.burun ?? "top"], q = new T.SphereGeometry(1, ince ? 10 : 28, ince ? 7 : 20), p = q.attributes.position, z0 = yuzey(b, 0, n.by).z;
   for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const a = (1 - y) / 2, k = n.ucu ? .62 + (.38 + n.ucu * .5) * ease(a * 1.15) : 1, on = Math.max(0, z); if (n.siv) { const d = 1 - .72 * on; x *= d; y *= d; }
     p.setXYZ(i, x * n.gx * k, y * n.gy - (n.egik ?? 0) * on * a * .6, z * n.gz * (n.ucu ? .5 + .62 * ease(a * 1.2) : 1)); }
   q.computeVertexNormals(); return koy(sekil(q, renk), 0, n.by, z0 - n.gz * .12);
@@ -161,7 +161,7 @@ const KAS = { duz: [[.13, .43], [.28, .465], [.45, .465], [.62, .4]], kavis: [[.
 export function basYap(M, o, ince) {
   const g = new T.Group(), b = bicim(o), sakin = new T.Color(o.ten), kizgin = new T.Color("#d8472c"), koyuTen = sakin.clone().lerp(new T.Color("#7a3320"), .3), kapakTen = sakin.clone().lerp(new T.Color(o.far ?? "#8a4a34"), o.far ? .6 : .2), burunTen = sakin.clone().lerp(new T.Color("#e0402a"), .2), su = ince ? 32 : 56, hex = c => "#" + c.getHexString();
   const ten = tenle(M(o.ten)), yuzM = tenle(M("#ffffff", { vertexColors: true })), icM = M(hex(koyuTen)), kapakM = tenle(M(hex(kapakTen))), burM = tenle(M(hex(burunTen))), koyu = M("#2a1916", { roughness: 1 }), S = new T.Group(); yuzM.color.copy(sakin); g.add(S); g.sabit = S;
-  const yuzD = ince ? deri(yuzM, b, o, 48, 36, true) : deri(yuzM, b, o, 124, 92); g.add(yuzD); if (!o.maske) g.add(burunYap(M, o, b, burM, ince));
+  const yuzD = ince ? deri(yuzM, b, o, 48, 36, true) : deri(yuzM, b, o, 124, 92); g.add(yuzD); if (!o.maske) S.add(burunYap(M, o, b, burM, ince));
   if (o.kupe) for (const x of [-1, 1]) S.add(koy(kure(.055, M(o.kupe, { metalness: .5, roughness: .3 })), x * b.en * 1.07, -.25, -.06));
   // gözler: küre yuvasında döner, kapak üstünden iner. Kapağın açısı dışarıdan -.62 (açık) ... .75 (kapalı) verilir; kişinin göz kısıklığı geometrinin içindedir
   const akM = M("#fffaf0", { emissive: "#fff1dc", emissiveIntensity: .22, roughness: 1 }), piM = ince ? akM : M("#ffffff", { emissive: "#ffffff", emissiveIntensity: .7 }), irM = M("#15100e", { roughness: 1 }), goz = [], bebek = [], kapak = [], altKapak = [], kas = [], gx = GOZ.x, gy = GOZ.y, R = .25 * (.5 + .5 * b.en) * (o.gozBoy ?? 1), n1 = ince ? 16 : 26, yuv = (rr, a) => { const q = new T.SphereGeometry(rr, n1, 7, 0, PI * 2, 0, a); q.rotateX(PI / 2); return q; }, KP = (o.kapak ?? 0) * .9;

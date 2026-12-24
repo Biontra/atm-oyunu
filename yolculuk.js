@@ -23,20 +23,17 @@ export const ORNEK = { eski: "mahalle", yeni: "meydan", gun: 9, kedi: true, icat
 const TUR = { duz: 0, ten: 1, kumas: 2, sac: 3, ak: 4, iris: 5, isik: 6, metal: 7, ahsap: 8, cila: 9 };
 const turu = m => { const y = m.userData.yuzey, u = m.userData.uvRenk; return u ? u === akRenk ? TUR.ak : TUR.iris : m.isMeshBasicMaterial ? TUR.isik : y === "ten" ? TUR.ten : y === "sac" ? TUR.sac : y ? TUR.kumas : m.metalness > .25 ? TUR.metal : m.roughness < .5 ? TUR.cila : dokuTuru("#" + m.color.getHexString()) === "ahsap" ? TUR.ahsap : TUR.duz; };
 function boyaYap() {
-  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .74 }); m.defines.TEN = ""; /* yüzler çizgisiz, yumuşak gölge */ m.onBeforeCompile = s => {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .74 }); m.defines.TEN = ""; /* yüzler çizgisiz, iki ton */ m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute float yz; varying float vY; varying vec3 vT; varying vec2 vU;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvT = position; vY = yz; vU = uv;");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vY; varying vec3 vT; varying vec2 vU;" + GURULTU + "\nfloat tr(float n){ return 1. - step(.5, abs(vY - n)); }")
+      .replace("#include <lights_physical_pars_fragment>", T.ShaderChunk.lights_physical_pars_fragment.replace("vec3 irradiance = dotNL * directLight.color;", "float nl = dot(geometryNormal, directLight.direction); vec3 irradiance = vec3(mix(saturate(nl), smoothstep(.13, .18, nl) * .84, saturate(tr(1.) + tr(2.) + tr(3.)))) * mix(directLight.color, mix(vec3(dot(directLight.color, vec3(.3, .55, .15))), directLight.color, .45), tr(1.));"))
       .replace("#include <color_fragment>", `#include <color_fragment>
 float tn = tr(1.), ks = tr(2.), sc = tr(3.), ak = tr(4.), ir = tr(5.), ys = tr(6.), mt = tr(7.), ah = tr(8.), cl = tr(9.), b1 = gn(vT * 3.1), b2 = gn(vT * 26.); vec3 dc = diffuseColor.rgb;
-dc *= mix(vec3(1.), vec3(.975, .95, .94) + vec3(.03, .06, .07) * b1 + .035 * b2, tn); dc = mix(dc, mix(vec3(dot(dc, vec3(.35, .5, .15))), dc, .86), tn); dc *= mix(1., .92 + .11 * b1 + .04 * b2, tr(0.));
-float kv = gn(vec3(vT.x * 4.4 + vT.y * 2.8, vT.y * 8.4 - vT.x * 4.8, vT.z * 5.2)); dc *= mix(1., .84 + .2 * (1. - abs(2. * kv - 1.)), ks);
-float t1 = gn(vec3(vU.x * 1.5, vU.y * 1.3, 3.)), tel = .5 + (t1 - .5) * .6 * (1. - smoothstep(.35, 1.1, fwidth(vU.x) * 1.5)); dc *= mix(1., .7 + .56 * tel, sc);
-dc *= mix(vec3(1.), mix(vec3(1.), vec3(.6, .5, .48), smoothstep(.58, 1., vU.y)) * mix(vec3(.96, .84, .8), vec3(1.), smoothstep(.1, .42, vU.y)), ak);
-float ry = 1. - vU.y; vec3 iz = mix(vec3(.012, .008, .007), dc * 1.2, smoothstep(.42, .48, ry)) * (1. - .75 * smoothstep(.83, .95, ry)); dc = mix(dc, iz, ir);
+/* çizgi film: ten, kumaş ve saç düz boya */ dc *= mix(vec3(1.), vec3(1., .985, .97), tn); dc *= mix(1., .965 + .05 * smoothstep(.44, .52, b1), tr(0.));
 float au = gn(vT * vec3(1.3, 7., 7.)); dc *= mix(1., .78 + .3 * (.5 + .5 * sin((vT.z * 11. + vT.y * 9. + au * 5.) * 3.2)), ah); diffuseColor.rgb = dc;`)
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor - tn * .14 + ks * .14 - sc * .2 - (ak + ir) * .54 - mt * .42 - cl * .46, .08, 1.);")
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (tn + ks + sc) * .26 - mt * .42 - cl * .46, .08, 1.);")
       .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor = mt * .5;")
-      .replace("#include <opaque_fragment>", "float kn = 1. - saturate(dot(normal, normalize(vViewPosition))); outgoingLight += diffuseColor.rgb * (vec3(1., .74, .6) * pow(kn, 3.) * .12 * tn + pow(kn, 2.4) * .3 * ks); outgoingLight = mix(outgoingLight, diffuseColor.rgb, ys);\n#include <opaque_fragment>");
+      .replace("#include <opaque_fragment>", "outgoingLight = mix(outgoingLight, diffuseColor.rgb, ys);\n#include <opaque_fragment>");
   }; m.customProgramCacheKey = () => "yolculuk-boya"; return m;
 }
 

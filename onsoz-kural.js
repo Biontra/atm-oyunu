@@ -11,11 +11,12 @@ export const PLAN = [
   { ad: "ses", sn: 2.8, soz: "Konuşan ATM'nin sesi de kayıt değil." },
   { ad: "pilot", sn: 3.2, soz: "Otomatik pilot iki gündür uyumadı." },
 ];
+export const HIZ = 1.35; // film bu hızla akar: 28 saniyelik hareket 21 saniyede biter
 export const ATLA_EN_AZ = .25; // hızlı çift dokunuş iki sahne atlamasın
 export const kur = () => ({ i: 0, t: 0, bitti: false });
 export const sahnesi = o => PLAN[Math.min(o.i, PLAN.length - 1)];
 const gecis = o => { o.t = 0; o.i++; if (o.i < PLAN.length) return [{ tur: "onsoz", i: o.i }]; o.i = PLAN.length - 1; o.t = PLAN[o.i].sn; o.bitti = true; return [{ tur: "onsoz_bitti" }]; };
-export function ilerle(o, dt) { if (o.bitti) return []; o.t += dt; return o.t >= PLAN[o.i].sn ? gecis(o) : []; }
+export function ilerle(o, dt) { if (o.bitti) return []; o.t += dt * HIZ; return o.t >= PLAN[o.i].sn ? gecis(o) : []; }
 export const atla = o => o.bitti || o.t < ATLA_EN_AZ ? [] : gecis(o);
 export function bitir(o) { if (o.bitti) return []; o.i = PLAN.length - 1; o.t = PLAN[o.i].sn; o.bitti = true; return [{ tur: "onsoz_bitti" }]; }
 

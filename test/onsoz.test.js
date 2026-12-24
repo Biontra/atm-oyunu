@@ -1,7 +1,7 @@
 import test from "node:test"; import assert from "node:assert/strict"; import { existsSync, readFileSync } from "node:fs";
 import * as O from "../onsoz-kural.js"; import { RAF, YUVA } from "../giris-kural.js"; const { equal: es, ok, deepEqual: des } = assert;
 const ATM = O.PLAN.filter(x => !["kule", "ses", "pilot"].includes(x.ad)).map(x => x.ad);
-test("film baştan sona 30 saniyeyi geçmez, her yazı okunacak kadar durur", () => { ok(O.PLAN.reduce((a, x) => a + x.sn, 0) <= 30); for (const x of O.PLAN) { ok(x.sn >= 1.4 + x.soz.split(" ").length * .2, `${x.ad}: ${x.sn}`); ok(x.soz.length <= 70, x.ad); } });
+test("film baştan sona 22 saniyeyi geçmez, her yazı okunacak kadar durur", () => { ok(O.PLAN.reduce((a, x) => a + x.sn, 0) / O.HIZ <= 22); for (const x of O.PLAN) { ok(x.sn / O.HIZ >= 1 + x.soz.split(" ").length * .13, `${x.ad}: ${x.sn}`); ok(x.soz.length <= 70, x.ad); } });
 test("sahneler sırayla gelir, sonunda bir tek bitti; kare hızı sonucu değiştirmez", () => { for (const k of [1 / 10, 1 / 30, 1 / 60]) { const o = O.kur(), L = []; for (let i = 0; i < 40 / k; i++) L.push(...O.ilerle(o, k)); des(L.map(x => x.i ?? x.tur), [1, 2, 3, 4, 5, 6, 7, 8, "onsoz_bitti"]); ok(o.bitti); } });
 test("dokunuş sıradaki sahneye geçer, hızlı çift dokunuş iki sahne atlamaz, sonda film biter", () => { const o = O.kur(); O.ilerle(o, .5); des(O.atla(o), [{ tur: "onsoz", i: 1 }]); des(O.atla(o), []); for (let i = 0; i < 20 && !o.bitti; i++) { O.ilerle(o, .3); O.atla(o); } ok(o.bitti); des(O.atla(o), []); des(O.ilerle(o, 1), []); });
 test("Geç her sahnede filmi bir kez bitirir", () => { for (let n = 0; n < O.PLAN.length; n++) { const o = O.kur(); o.i = n; des(O.bitir(o), [{ tur: "onsoz_bitti" }]); des(O.bitir(o), []); } });

@@ -23,23 +23,18 @@ const TUR = { duz: 0, ten: 1, kumas: 2, sac: 3, ak: 4, iris: 5, isik: 6, metal: 
 const turu = m => { const y = m.userData.yuzey, u = m.userData.uvRenk; return u ? (u === akRenk ? TUR.ak : TUR.iris) : m.isMeshBasicMaterial ? TUR.isik : y === "ten" ? TUR.ten : y === "sac" ? TUR.sac : y ? TUR.kumas : m.metalness > .25 ? TUR.metal : dokuTuru("#" + m.color.getHexString()) === "ahsap" ? TUR.ahsap : TUR.duz; };
 const KABART = "\nvec3 kabart(vec3 p, vec3 n, float h){ vec3 sx = dFdx(p), sy = dFdy(p), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1); vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2), k = abs(det) * n - g; return dot(k, k) > 1e-20 ? normalize(k) : n; }";
 function boyaYap() {
-  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .74 }); m.defines.TEN = ""; /* yüzler çizgisiz, yumuşak gölge */ m.onBeforeCompile = s => {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .74 }); m.defines.TEN = ""; /* yüzler çizgisiz, iki ton */ m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute float yz; varying float vY; varying vec3 vT; varying vec2 vU;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvT = position; vY = yz; vU = uv;");
     const isik = "vec3 irradiance = dotNL * directLight.color;", parca = T.ShaderChunk.lights_physical_pars_fragment;
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vY; varying vec3 vT; varying vec2 vU;" + GURULTU + KABART + "\nfloat tr(float n){ return 1. - step(.5, abs(vY - n)); }")
-      .replace("#include <lights_physical_pars_fragment>", parca.replace(isik, "vec3 sar = vec3(.24, .15, .11) * tr(1.), irradiance = saturate((dot(geometryNormal, directLight.direction) + sar) / (1. + sar)) * mix(directLight.color, mix(vec3(dot(directLight.color, vec3(.3, .55, .15))), directLight.color, .45), tr(1.));"))
+      .replace("#include <lights_physical_pars_fragment>", parca.replace(isik, "float nl = dot(geometryNormal, directLight.direction); vec3 irradiance = vec3(mix(saturate(nl), smoothstep(.13, .18, nl) * .84, saturate(tr(1.) + tr(2.) + tr(3.)))) * mix(directLight.color, mix(vec3(dot(directLight.color, vec3(.3, .55, .15))), directLight.color, .45), tr(1.));"))
       .replace("#include <color_fragment>", `#include <color_fragment>
 float tn = tr(1.), ks = tr(2.), sc = tr(3.), ak = tr(4.), ir = tr(5.), ys = tr(6.), mt = tr(7.), ah = tr(8.), b1 = gn(vT * 3.1), b2 = gn(vT * 26.); vec3 dc = diffuseColor.rgb;
-dc *= mix(vec3(1.), vec3(.975, .95, .94) + vec3(.03, .06, .07) * b1 + .035 * b2, tn); dc = mix(dc, mix(vec3(dot(dc, vec3(.35, .5, .15))), dc, .86), tn); dc *= mix(1., .93 + .1 * b1 + .04 * b2, tr(0.));
-vec3 kp = vT * 4.; float k1 = gn(vec3(kp.x * 1.1 + kp.y * .7, kp.y * 2.1 - kp.x * 1.2, kp.z * 1.3)), k2 = gn(vec3(kp.x * 2.6 - kp.y * 1.1, kp.y * 4.4 + kp.x * 1.6, kp.z * 2.4) + 5.), kv = (1. - abs(2. * k1 - 1.)) * .68 + (1. - abs(2. * k2 - 1.)) * .32, kw = 1. - smoothstep(.2, .7, fwidth(kp.y) * 34.), dk = (gn(kp * 34.) - .5) * kw; dc *= mix(1., .84 + .2 * kv + .12 * dk, ks);
-float t1 = gn(vec3(vU.x * 1.5, vU.y * 1.3, 3.)), t2 = gn(vec3(vU.x * 6., vU.y * 2.2, 9.)), w1 = 1. - smoothstep(.35, 1.1, fwidth(vU.x) * 1.5), w2 = 1. - smoothstep(.25, .8, fwidth(vU.x) * 6.), tel = .5 + (t1 - .5) * .6 * w1 + (t2 - .5) * .5 * w2; dc *= mix(1., .7 + .56 * tel, sc);
-dc *= mix(vec3(1.), mix(vec3(1.), vec3(.6, .5, .48), smoothstep(.58, 1., vU.y)) * mix(vec3(.96, .84, .8), vec3(1.), smoothstep(.1, .42, vU.y)), ak);
-float ry = 1. - vU.y, lif = gn(vec3(vU.x * 70., ry * 3., 2.)); vec3 iz = dc * (.75 + .7 * lif + .5 * smoothstep(.75, .5, ry) * step(ry, 1.)); iz = mix(vec3(.012, .008, .007), iz, smoothstep(.42, .48, ry)) * (1. - .75 * smoothstep(.83, .95, ry)); dc = mix(dc, iz, ir);
+/* çizgi film: ten, kumaş ve saç düz boya */ dc *= mix(vec3(1.), vec3(1., .985, .97), tn); dc *= mix(1., .965 + .05 * smoothstep(.44, .52, b1), tr(0.));
 float au = gn(vT * vec3(7., 7., 1.3)), a1 = .5 + .5 * sin((vT.x * 11. + vT.y * 9. + au * 5.) * 3.2); dc *= mix(1., .76 + .24 * a1 + .14 * gn(vT * vec3(70., 70., 5.)), ah); diffuseColor.rgb = dc;`)
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + tn * (-.14 + (b2 - .5) * .16) + ks * .14 + sc * (-.24 + (.5 - tel) * .5) - (ak + ir) * .54 - mt * .42, .08, 1.);")
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (tn + ks + sc) * .26 - mt * .42, .08, 1.);")
       .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor = mt * .5;")
-      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = kabart(-vViewPosition, normal, ks * (kv * .011 + dk * .0011) + sc * tel * .012);")
-      .replace("#include <opaque_fragment>", "float kn = 1. - saturate(dot(normal, normalize(vViewPosition))); outgoingLight += diffuseColor.rgb * (vec3(1., .74, .6) * pow(kn, 3.) * .1 * tn + pow(kn, 2.4) * .3 * ks); outgoingLight = mix(outgoingLight, diffuseColor.rgb, ys);\n#include <opaque_fragment>");
+      .replace("#include <opaque_fragment>", "outgoingLight = mix(outgoingLight, diffuseColor.rgb, ys);\n#include <opaque_fragment>");
   }; m.customProgramCacheKey = () => "acilis-boya"; return m;
 }
 
@@ -183,7 +178,7 @@ export function acilisKur(r, M) {
   // ---- İnsanlar
   function tabelaYap() { const g = new T.Group(), kr = M("#f3ead6"), ah = M("#8d5a34"); g.add(koy(silindir(.236, .236, .026, kr, 36), 0, 0, 0, PI / 2), sekil(new T.TorusGeometry(.236, .026, 5, 24), altin), koy(silindir(.026, .03, .32, ah, 12), 0, -.41, 0), koy(silindir(.036, .036, .05, altin, 14), 0, -.275, 0), koy(kure(.036, altin, 8), 0, -.575, 0)); g.traverse(x => x.userData.tam = true); return g; }
   // Seyreltme kareleri: göz ve küçük parça bozulmaz, gövde ve saç seyrelir
-  const AG = [AGIZ.gulus, AGIZ.uzgun, AGIZ.ac, AGIZ.o], YAKIN = (tur, b) => tur === TUR.ak || tur === TUR.iris ? .017 : tur === TUR.ten ? b < .13 ? .022 : .031 : tur === TUR.sac ? b < .055 ? .037 : Math.min(.054, Math.max(.031, b * .37)) : ufak(tur, b) || Math.min(.068, b * .3), UZAK = (tur, b) => tur === TUR.ak || tur === TUR.iris ? .046 : tur === TUR.ten ? .108 : tur === TUR.sac ? b < .075 ? .038 : .113 : tur === TUR.kumas ? b > .2 ? .16 : .115 : b < .025 ? -1 : Math.min(.12, b * .75);
+  const AG = [AGIZ.gulus, AGIZ.uzgun, AGIZ.ac, AGIZ.o], YAKIN = (tur, b) => tur === TUR.ak || tur === TUR.iris ? .019 : tur === TUR.ten ? b < .13 ? .027 : .034 : tur === TUR.sac ? b < .055 ? .037 : Math.min(.054, Math.max(.031, b * .37)) : ufak(tur, b) || Math.min(.068, b * .3), UZAK = (tur, b) => tur === TUR.ak ? .056 : tur === TUR.iris ? .024 : tur === TUR.ten ? b < .13 ? .04 : .108 : tur === TUR.sac ? b < .075 ? .038 : .113 : tur === TUR.kumas ? b > .2 ? .16 : .115 : b < .025 ? -1 : Math.min(.12, b * .75);
   function komsuYap(kim, no) {
     const k = { ...(kim ?? TIP[[0, 1, 4, 5][no]]), canta: 0 }, g = insan(M, k), v = g.govde, b = basYap(M, k, true); g.bacak.forEach(x => g.remove(x)); v.remove(g.bas); b.scale.setScalar(.272); v.add(koy(b, 0, .935, .01));
     b.kizar?.(0); // ten malzemesi ortaktır: başka sahnede kızarmış olabilir

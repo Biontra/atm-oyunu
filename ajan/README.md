@@ -30,6 +30,8 @@ Tam tanımlar [araclar.js](araclar.js) içinde. "Writing effective tools for age
 
 Ajan ile oyun arasında [onayla.js](onayla.js) duruyor. Ajanın onu çalıştırma yolu yok. Betik öneriyi gösterir, 24 yeni oyunla bağımsız ölçer, "evet" yazılmadan `ekonomi.json`'a dokunmaz, kararı ve kimin verdiğini önerinin dosyasına yazar. Öneri yazıldıktan sonra sayı elle değiştiyse uygulamaz.
 
+Aşağıdaki iki kararı, proje sahibinin gece yetki verdiği Claude Code oturumu verdi; dosyalarda öyle yazıyor. Proje sahibi aynı betikle geri alabilir ya da yeniden karar verebilir.
+
 ## İki çalışma, iki hata
 
 | | Ajan ne buldu | Ne önerdi | Karar |
@@ -37,8 +39,8 @@ Ajan ile oyun arasında [onayla.js](onayla.js) duruyor. Ajanın onu çalıştır
 | [1](kayit/01-ozet.md) | OTO'ya bırakan, oynayandan önce bitiriyor (86 ve 89 dk) | OTO her müşteride 0,5 yerine 6 saniye beklesin | **Reddedildi** |
 | [2](kayit/02-ozet.md) | Kural düzeldikten sonra fark hâlâ az (94 ve 89 dk) | OTO'nun payı 0,5 yerine 0,2 | **0,3 olarak uygulandı**, sonuç 98 ve 89 dk |
 
-**Hata 1: Belirtiyi tedavi etti.** İlk çalışmada OTO'nun payını sıfıra indirdi, sonuç neredeyse hiç değişmedi (89,1 dk). Bu, payın çoğu müşteride hiç uygulanmadığını gösteren bir işaretti. Ajan "demek ki neden prim değil" deyip beklemeyi uzatmayı önerdi. Oysa kodda bir hata vardı: işi çalışan yapınca pay kesiliyor, makine yapınca tam prim geliyordu. Hatayı insan tarafı buldu, [testi](../test/oto.test.js) yazıldı.
+**Hata 1: Belirtiyi tedavi etti.** İlk çalışmada OTO'nun payını sıfıra indirdi, sonuç neredeyse hiç değişmedi (89,1 dk). Bu, payın çoğu müşteride hiç uygulanmadığını gösteren bir işaretti. Ajan "demek ki neden prim değil" deyip beklemeyi uzatmayı önerdi. Oysa kodda bir hata vardı: işi çalışan yapınca pay kesiliyor, makine yapınca tam prim geliyordu. Hatayı ajan değil, kodu da okuyabilen Claude Code oturumu buldu, [testi](../test/oto.test.js) yazıldı.
 
-**Hata 2: Kalemi yanlış okudu.** İkinci çalışmada "OTO, payı yarı olduğu hâlde primin büyük kısmını alıyor" dedi. O primin çoğu OTO'dan değil, bölgenin kendi işinden geliyor (para bozma, kumbara): bunları makine bilmez, oyuncu eliyle yapar. Araç iki geliri aynı kalemde topluyordu, ajan da ayıramadı. Emin olmadığını kendisi yazdı.
+**Hata 2: Kalemi yanlış okudu.** İkinci çalışmada "OTO, payı yarı olduğu hâlde primin büyük kısmını alıyor" dedi. O primin çoğu OTO'dan değil, bölgenin kendi işinden geliyor (para bozma, kumbara): bunları makine bilmez, oyuncu eliyle yapar. Kendi ölçümünde bile görünüyordu: OTO'nun payı sıfırken Köy'de günlük primin 116 Lopa'sından 92'si yerinde kaldı. Araç iki geliri aynı kalemde topluyordu, ajan da ayıramadı. Emin olmadığını kendisi yazdı.
 
-**Öğrenilen:** Ajanın yanlışı çoğunlukla aracın sustuğu yerden geliyor. İlk çalışmadan sonra araca gelir kalemleri eklendi, ikinci öneri daha isabetli oldu. Ama araç yalnız sayıları gösterdiği sürece ajan koddaki hatayı göremez, yalnız sayıların tuhaflığını görebilir. O tuhaflığa "neden?" diye soran hâlâ insan.
+**Öğrenilen:** Ajanın yanlışı çoğunlukla aracın sustuğu yerden geliyor. İlk çalışmadan sonra araca gelir kalemleri eklendi, ikinci öneri daha isabetli oldu. Ama araç yalnız sayıları gösterdiği sürece ajan koddaki hatayı göremez, yalnız sayıların tuhaflığını görebilir. O tuhaflığa "neden?" diye sorup koda bakmak ajanın dışında kalıyor.

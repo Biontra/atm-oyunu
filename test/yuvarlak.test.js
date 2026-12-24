@@ -1,0 +1,5 @@
+// Hızlı yuvarlak kutu, three'nin kendi yuvarlak kutusuyla aynı yüzeyi verir
+import "./three-yolu.js"; import test from "node:test"; import { ok, strictEqual as es } from "node:assert";
+const { RoundedBoxGeometry: Hizli } = await import("../yuvarlak.js"), { RoundedBoxGeometry: Asil } = await import("../lib/RoundedBoxGeometry.js");
+test("her üçgenin köşesi, yönü ve doku yeri three'ninkiyle aynı", () => { for (const [w, h, d, n, r] of [[1, .5, .3, 3, .06], [.1, 2, .1, 1, .2], [6.8, .5, 1.3, 2, .08], [.17, .142, .035, 3, .016]]) { const a = new Asil(w, h, d, n, r), b = new Hizli(w, h, d, n, r); es(b.index.count, a.attributes.position.count); ok(b.attributes.position.count * 3 < a.attributes.position.count * 1.6);
+  for (const [ad, k] of [["position", 3], ["normal", 3], ["uv", 2]]) { const A = a.attributes[ad].array, B = b.attributes[ad].array, I = b.index.array; let fark = 0; for (let i = 0; i < I.length; i++) for (let j = 0; j < k; j++) fark = Math.max(fark, Math.abs(A[i * k + j] - B[I[i] * k + j])); ok(fark < 1e-5, `${ad} ${fark}`); } } });

@@ -15,7 +15,7 @@ export function mekanEkranKur({ $, sahne, cal, al, bolge, gorunus, konusuyor, so
   const kapat = () => { hal = null; no++; $("oyun").classList.remove("mekanda"); }, ac = () => { if (!hal || hal.acildi) return; hal.acildi = true; hal.ac(); sahne.gorevPanel(boy()); };
   async function gir(is) {
     kapat(); const n = no; hal = { ...is, acildi: false }; harita(false); $("gecis").classList.add("kapali");
-    try { await Promise.all([sahne.gorevHazirla("mekan"), bekle(sure.gecis)]); if (n !== no) return; $("oyun").classList.add("mekanda"); sahne.gorevBasla("mekan", veri(), 0, gorunus(al())); }
+    try { await Promise.all([(sahne.gorevAc ?? sahne.gorevHazirla)("mekan"), bekle(sure.gecis)]); if (n !== no) return; $("oyun").classList.add("mekanda"); sahne.gorevBasla("mekan", veri(), 0, gorunus(al())); }
     catch (e) { if (n !== no) return; console.warn("mekan", e?.message); kapat(); harita(true); if (is.once) is.once(is.ac); else is.ac(); return; }
     finally { $("gecis").classList.remove("kapali"); } if (hal.once) setTimeout(() => n === no && geldi(), sure.bekci ?? 0); else ac();
   }

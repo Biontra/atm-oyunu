@@ -75,8 +75,13 @@ export function girisKur(r, M) {
     const e = z * z * (3 - 2 * z), uzak = GOZ.length(); cam.position.lerpVectors(GOZ, v.set(adam.position.x - .3, KAT + 1.0, 4.6), e); v.set(BAK.x + (adam.position.x + .1 + sag - BAK.x) * e, BAK.y + (KAT + .72 - BAK.y) * e, 0); cam.lookAt(v);
     const m = cam.position.distanceTo(v), k = k0 * (1 + e * 1.2) * m / uzak * 1; cam.aspect = W / H; cam.fov = 2 * Math.atan(H / 2 / (k * uzak)) * 180 / PI; const kay = (H / 2 - y0) * (1 - e); cam.setViewOffset(W, H, 0, Math.round(kay), W, H); cam.updateProjectionMatrix();
   }
+  // Hasan anlatırken kamera anlattığı yere bakar: aynı açıdan yalnız yaklaşıp kayar
+  const od = { x: 0, y: 0, k: 0 }; let odakta = false; function odakla([x, y, k], dt) { const h = odakta ? 5.5 : 1e4; odakta = true; od.x = yaklas(od.x, x, h, dt || .001); od.y = yaklas(od.y, y, h, dt || .001); od.k = yaklas(od.k, k, h, dt || .001); v.set(od.x, od.y, 0); cam.position.copy(GOZ).sub(BAK).add(v); cam.lookAt(v); cam.aspect = W / H; cam.fov = 2 * Math.atan(H / 2 / (k0 * od.k * GOZ.distanceTo(BAK))) * 180 / PI; cam.setViewOffset(W, H, 0, Math.round(H / 2 - y0), W, H); cam.updateProjectionMatrix(); }
   return {
-    basla(d = {}, _, giy = {}) { veri = d; giyili = giy; adam.giydir(giy); girAn = -1; film?.kapat(); film = d.onsoz ? d.onsoz({ r, M, R, s, adam, X0, X1, ARKA, ON, KAT, UST, ORTA, EN, YAZI }) : null; if (d.kedi && !kediIste) kediIste = import("./kedi.js").then(x => { kedi = x.kediYap(M); kedi.g.scale.setScalar(.72); koy(kedi.g, 1.2, ALT + .41, -.34, 0, .5); s.add(kedi.g); }, () => {});
+    // İlk çizimde donmasın diye programlar arkada derlenir
+    async isit(f) { boyut(W || 390, H || 700); kamera(0); await f(s, cam); },
+    cerceve() { const k = film?.kutu?.(); if (!k) return null; let a = 1e9, b = -1e9, c = 1e9, e = -1e9; for (let i = 0; i < 8; i++) { v.set(k[i & 1][0], k[i >> 1 & 1][1], k[i >> 2][2]).project(cam); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); e = Math.max(e, y); } return [a, c, b - a, e - c]; },
+    basla(d = {}, _, giy = {}) { veri = d; giyili = giy; adam.giydir(giy); girAn = -1; film?.kapat(); odakta = false; film = d.onsoz ? d.onsoz({ r, M, R, s, adam, X0, X1, ARKA, ON, KAT, UST, ORTA, EN, YAZI }) : null; if (d.kedi && !kediIste) kediIste = import("./kedi.js").then(x => { kedi = x.kediYap(M); kedi.g.scale.setScalar(.72); koy(kedi.g, 1.2, ALT + .41, -.34, 0, .5); s.add(kedi.g); }, () => {});
       if (d.icat && d.icat !== icatAd) { icatAd = d.icat; import("./icat-model.js").then(x => { icat = x.icatModel(M, d.icat); icatOyna = x.icatOynat; icat.scale.setScalar(.95); koy(icat, 1.5, UST + .27, .1, 0, -.2); s.add(icat); }, () => {}); } },
     panel(h) { alt = h; }, isaret: () => [], onsozDurum: () => film?.durum() ?? null, onsozAtla: () => film?.atla() ?? [], onsozBitir: () => film?.bitir() ?? [], onsozKapat() { film?.kapat(); film = null; t = 0; }, durum: () => ({ t, gir: girAn }), gir() { film?.kapat(); film = null; girAn = 0; }, ANAHTAR: SIRA,
     guncelle(dt, w, h) {
@@ -92,6 +97,6 @@ export function girisKur(r, M) {
       // para
       notlar.forEach((m, i) => { m.visible = i === a.i && a.para !== "raf"; if (!m.visible) return; m.scale.setScalar(a.para === "adam" ? 1 : 1.35); if (a.para === "adam") koy(m, a.adam + a.yon * .4, KAT + zipla + .74, .22, .2, 0, 0); else if (a.para === "yuva") koy(m, YUVA - .34 - a.cikis * .82, YUVA_Y + .01, .1); else { kol.el.getWorldPosition(v); koy(m, v.x + .05, v.y - .02, v.z + .05, .3, .3, Math.sin(t * 9) * .1); } });
       koy(kus, (icat ? 1.04 : 1.62) + Math.sin(t * .37) * .08, UST + .27, .35, 0, Math.sin(t * .5) * 1.2, 0); kus.position.y += Math.max(0, Math.sin(t * 2.1)) ** 6 * .05; if (kedi) kedi.guncelle(dt, { poz: t % 21 < 15 ? "uyu" : "otur", kuyruk: .3, bak: [Math.sin(t * .7) * .6, .1] }); if (icat) icatOyna(icat, t, a.t > 4 && a.t < 5.6 ? 1 : 0);
-      ustIsik.intensity = 15 + Math.sin(t * 9) * .15 - (a.alarm && yan ? .8 : 0); if (girAn >= 0) girAn = Math.min(1, girAn + dt / .85); film ? kamera(a.yakin, a.sag) : kamera(Math.max(0, girAn)); r.render(s, cam); return ol; },
+      ustIsik.intensity = 15 + Math.sin(t * 9) * .15 - (a.alarm && yan ? .8 : 0); if (girAn >= 0) girAn = Math.min(1, girAn + dt / .85); film ? a.odak ? odakla(a.odak, dt) : kamera(a.yakin, a.sag) : kamera(Math.max(0, girAn)); r.render(s, cam); return ol; },
   };
 }

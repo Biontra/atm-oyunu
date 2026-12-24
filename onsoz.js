@@ -6,34 +6,30 @@ import * as V from "./evler.js";
 import * as O from "./onsoz-kural.js";
 import { insan } from "./insan.js";
 import { KONUSAN } from "./kisiler.js";
+import { kapakYap, senYap } from "./kapak.js";
 const { koy, kutu: yk, kure, silindir, sekil, cubuk, kablo, tuval } = P, PI = Math.PI, YAZI = "'Lopa',Helvetica,Arial", bx = (w, h, d, m) => sekil(new T.BoxGeometry(w, h, d), m);
 const yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt)), duz = map => new T.MeshBasicMaterial({ map }), levha = (w, h, m) => new T.Mesh(new T.PlaneGeometry(w, h), m), nokta = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
 
 export function onsozKur({ r, M, R, s, adam, X0, X1, ARKA, ON, KAT, UST, ORTA, EN }) {
   const o = O.kur(), g = new T.Group(); s.add(g);
-  // ---- Kapak: dışarıdan bakan bunu görür. Alt kenarından öne devrilir
-  const kapak = new T.Group(), W = EN + .3, H = UST - .06; koy(kapak, ORTA, .2, ON + .12); g.add(kapak);
-  kapak.add(koy(yk(W, H, .09, M("#2f7d5b"), .04), 0, H / 2, 0), koy(bx(W - .12, H - .12, .02, M("#a9763f")), 0, H / 2, -.05)); for (const x of [-1, 1]) for (const y of [.14, H - .14]) kapak.add(koy(silindir(.05, .05, .03, M("#d9a04a", { metalness: .5, roughness: .32 }), 14), x * (W / 2 - .13), y, .05, PI / 2));
-  const yuz = levha(W - .34, H - .34, new T.MeshStandardMaterial({ roughness: .7, map: tuval(760, 868, (c, w, h) => { c.fillStyle = "#256a4c"; c.fillRect(0, 0, w, h); c.strokeStyle = "#d9a04a"; c.lineWidth = 9; c.strokeRect(14, 14, w - 28, h - 28); c.fillStyle = "#1a2326"; c.beginPath(); c.roundRect(120, 92, w - 240, 372, 56); c.fill(); c.strokeStyle = "#d9a04a"; c.lineWidth = 12; c.stroke(); c.fillStyle = "#d9a04a"; c.fillRect(w / 2 - 7, 44, 14, 50); nokta(c, w / 2, 44, 20); c.textAlign = "center"; c.fillStyle = "#fff1cf"; c.font = `800 158px ${YAZI}`; c.fillText("YAPAY ZEKÂ", w / 2, 632, w - 90); c.font = `700 74px ${YAZI}`; c.fillStyle = "#f2c14e"; c.fillText("İÇİNDE KİMSE YOK", w / 2, 738, w - 120); }) })); kapak.add(koy(yuz, 0, H / 2, .052));
-  const isikli = new T.MeshBasicMaterial({ color: "#8ff0b0" }), px = (W - .34) / 760, gozler = [-1, 1].map(x => { const q = new T.Mesh(new T.CircleGeometry(.24, 30), isikli); kapak.add(koy(q, x * .43, H / 2 + (434 - 232) * px, .06)); return q; }), agiz = [-2, -1, 0, 1, 2].map(i => { const q = levha(.14, .1, isikli); kapak.add(koy(q, i * .19, H / 2 + (434 - 384) * px, .06)); return q; });
+  const kapak = kapakYap({ M, EN, UST, ON, ORTA }); g.add(kapak.g); // ön kapak: kapak.js, Hasan'ın anlattığı bölüm de bunu kullanır
   // ---- Faks: tavandan inen kâğıt
   const kagitM = new T.MeshBasicMaterial({ color: "#e9e2d2", side: T.DoubleSide, map: tuval(480, 640, (c, w, h) => { c.fillStyle = "#fbf7ea"; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 80) { c.fillStyle = "#e3eedd"; c.fillRect(0, y, w, 40); } c.fillStyle = "#5a4a40"; for (let y = 20; y < h; y += 40) for (const x of [18, w - 18]) nokta(c, x, y, 7); c.textAlign = "center"; c.fillStyle = "#31577a"; c.font = `800 56px ${YAZI}`; c.fillText("LOPA BANKASI", w / 2, 122); c.fillStyle = "#23262a"; c.font = `800 70px ${YAZI}`; ["YAPAY ZEKÂ", "PAHALI GELDİ.", "SENİ OTURTTUK."].forEach((y, i) => c.fillText(y, w / 2, 222 + i * 80)); c.fillStyle = "#a83e32"; c.font = `800 74px ${YAZI}`; ["MÜŞTERİ", "BİLMESİN!"].forEach((y, i) => c.fillText(y, w / 2, 500 + i * 80)); }) }); kagitM.map.wrapS = kagitM.map.wrapT = T.ClampToEdgeWrapping;
   const kagitG = new T.PlaneGeometry(.94, 1.26, 1, 12); kagitG.translate(0, -.63, 0); const kagit = new T.Mesh(kagitG, kagitM); kagit.castShadow = true; g.add(koy(kagit, 1.22, UST - .05, .42)); const faksAgiz = koy(yk(1.12, .12, .2, M("#26323a"), .03), 1.22, UST - .04, .42); g.add(faksAgiz);
-  // ---- "SEN": adamın tepesinde, onu gösteren etiket
-  const sen = new T.Sprite(new T.SpriteMaterial({ alphaTest: .5, map: tuval(256, 200, (c, w) => { c.fillStyle = "#23262a"; c.beginPath(); c.roundRect(14, 10, w - 28, 130, 16); c.fill(); c.beginPath(); c.moveTo(88, 138); c.lineTo(168, 138); c.lineTo(128, 194); c.fill(); c.fillStyle = "#fff6e4"; c.beginPath(); c.roundRect(24, 20, w - 48, 110, 10); c.fill(); c.beginPath(); c.moveTo(102, 128); c.lineTo(154, 128); c.lineTo(128, 178); c.fill(); c.fillStyle = "#a83e32"; c.textAlign = "center"; c.font = `800 104px ${YAZI}`; c.fillText("SEN", w / 2, 112); }) })); sen.renderOrder = 9; g.add(sen);
+  const sen = senYap(); g.add(sen.g);
 
   // ---- Öteki üç kişi, her biri kendi sahnesinde. Sıra gelmeden kurulup ısıtılır
   const KUR = { kule: kuleKur, ses: sesKur, pilot: pilotKur }, sira = Object.keys(KUR), sahneler = {}; let bekle = .8;
   const isit = dt => { if ((bekle -= dt) > 0 || !sira.length) return; const ad = sira.shift(); sahneler[ad] = KUR[ad](M, R); r.compile(sahneler[ad].s, sahneler[ad].cam); bekle = .8; };
   const ad = () => O.sahnesi(o).ad, api = {
     ilerle(dt) { const ol = O.ilerle(o, Math.min(dt, .05)); if (!KUR[ad()]) isit(dt); return ol; }, durum: () => ({ ...o }), atla: () => O.atla(o), bitir: () => O.bitir(o), poz: () => O.poz(ad(), o.t),
-    kapat() { s.remove(g); g.traverse(x => { x.geometry?.dispose(); }); for (const m of [yuz.material, kagitM, sen.material]) { m.map.dispose(); m.dispose(); } isikli.dispose(); for (const x of Object.values(sahneler)) x.s.traverse(q => { q.geometry?.dispose(); if (q.material?.userData?.film) { q.material.map?.dispose(); q.material.dispose(); } }); },
+    kapat() { s.remove(g); g.traverse(x => { x.geometry?.dispose(); }); kagitM.map.dispose(); kagitM.dispose(); kapak.birak(); sen.birak(); for (const x of Object.values(sahneler)) x.s.traverse(q => { q.geometry?.dispose(); if (q.material?.userData?.film) { q.material.map?.dispose(); q.material.dispose(); } }); },
     // Kule, Derya, Rıza: başka sahne çizildiyse true
     baska(dt, w, h, alt) { const n = ad(); if (!KUR[n]) return false; const q = sahneler[n] ??= KUR[n](M, R); q.oyna(o.t, dt); kadraj(q, o.t / O.sahnesi(o).sn, w, h, alt); r.render(q.s, q.cam); return true; },
     adam(a, dt) {
-      const z = o.t, tit = a.kapak < .02 && ad() === "kapak" ? Math.sin(z * 70) * .012 : 0; koy(kapak, ORTA + tit, .2, ON + .12, a.kapak * (PI / 2 - .015), 0, 0); const kirp = z % 1.9 < .12; gozler.forEach((q, i) => q.scale.set(1, kirp ? .12 : 1, 1)); agiz.forEach((q, i) => q.scale.y = a.basar || a.para === "yuva" ? .5 + 1.5 * Math.abs(Math.sin(z * 11 + i * 1.3)) : .5); isikli.color.set(a.kapak > .1 ? "#3a4f45" : "#8ff0b0");
+      const z = o.t, tit = a.kapak < .02 && ad() === "kapak" ? Math.sin(z * 70) * .012 : 0; kapak.guncelle(a.kapak, z, tit, !!a.basar || a.para === "yuva");
       kagit.visible = faksAgiz.visible = a.kagit > .01; if (kagit.visible) { kagit.scale.y = a.kagit; kagitM.map.repeat.y = a.kagit; kagit.rotation.z = Math.sin(z * 2.1) * .012 * a.kagit; }
-      sen.visible = a.sen > .01; if (sen.visible) { const k = a.sen * (1 + Math.sin(PI * a.sen) * .35); sen.scale.set(.66 * k, .52 * k, 1); sen.position.set(adam.position.x - .44, KAT + 1.56 + Math.abs(Math.sin(z * 4)) * .05, ON + .62); } /* derinliğe de yazar: arkadaki kenar çizgisi yazının üstünden geçmesin */
+      sen.guncelle(a.sen, z, adam.position.x, KAT, ON);
       if (a.bak === "biz") { adam.rotation.y = yaklas(adam.rotation.y, -.36, 9, dt); adam.bas.rotation.set(-.04, 0, Math.sin(z * 2) * .05); } else if (a.bak === "kagit") { adam.rotation.y = yaklas(adam.rotation.y, .95, 9, dt); adam.bas.rotation.set(-.26 + Math.sin(z * 5.5) * .04, .1, 0); }
       if (a.robot > .01) { const k = a.robot, adim = Math.floor(z * 3.4), yon = [-.5, -.95, -.5, -.05][adim % 4]; adam.rotation.set(0, yaklas(adam.rotation.y, yon, 40, dt), 0); adam.position.y = KAT; adam.bas.rotation.set(0, [0, -.3, 0, .3][adim % 4] * k, 0); adam.kollar.forEach((q, i) => { const y = i ? 1 : -1, ust = (adim + i) % 2; q.rotation.set(-.12 * k, 0, y * (.15 + 1.12 * k)); q.on.rotation.set(-.3 * (1 - k), 0, y * (ust ? 1.45 : -1.3) * k); }); adam.bacak.forEach(b => { b.rotation.x = 0; b.diz.rotation.x = 0; }); adam.bas.kirp?.(-.95); }
     },

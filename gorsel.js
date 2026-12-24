@@ -89,5 +89,11 @@ export function gorselKur(r) {
     { const k = (s.userData.kalin ?? 1.15) * r.getPixelRatio(); u.cp.value.set(k / w, k / h); } gec(sonM, null);
     r.info.autoReset = bilgi; r.shadowMap.autoUpdate = golge; r.info.render.calls = calls; r.info.render.triangles = triangles;
   };
-  return { golgeKapat() { golgesiz = true; r.shadowMap.enabled = false; }, duzey: () => duzey, dus() { duzey = Math.max(0, duzey - 1); if (!duzey) sil(); return duzey; }, ayar: sonM.uniforms, koy(n) { duzey = n; if (!n) sil(); } };
+  // Sahneyi çizmeden önce ekran kartı programlarını arkada derletir: ilk karede ekran donmaz. Ayarlar r.render ile aynı olmalı, yoksa başka program derlenir
+  const isit = async (s, cam) => {
+    if (s.environment === null && !s.userData.ortamsiz) { s.environment = ortam ??= (() => { const e = r.getRenderTarget(), t = ortamKur({ __proto__: r, render: asil }); r.setRenderTarget(e); return t; })(); s.environmentIntensity = s.userData.ortam ?? .30; }
+    r.getDrawingBufferSize(boy); if (duzey && (!kat || boy.x !== w || boy.y !== h)) { w = boy.x; h = boy.y; kur(); } const e = r.getRenderTarget(), L = []; r.setRenderTarget(duzey ? kat.ana : null); L.push(r.compileAsync(s, cam));
+    if (duzey) for (const [m, n] of [[aoM, kat.ao], [parlakM, kat.isi1], [yayM, kat.isi2], [sonM, null]]) { levha.material = m; r.setRenderTarget(n); L.push(r.compileAsync(ger, kam)); } r.setRenderTarget(e); await Promise.all(L);
+  };
+  return { isit, golgeKapat() { golgesiz = true; r.shadowMap.enabled = false; }, duzey: () => duzey, dus() { duzey = Math.max(0, duzey - 1); if (!duzey) sil(); return duzey; }, ayar: sonM.uniforms, koy(n) { duzey = n; if (!n) sil(); } };
 }

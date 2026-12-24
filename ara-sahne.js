@@ -5,7 +5,7 @@ export function araSahneKur({ $, E, sahne, cal, gorunus, al }) {
   const son = f => { hal = null; $("araDevam").hidden = true; f?.(); };
   async function ac(ad, veri, { hazir, bitti }) {
     const bu = hal = { ad, hazir, bitti }; $("araDevam").hidden = true;
-    try { await sahne.gorevHazirla(ad); if (hal !== bu) return; sahne.gorevBasla(ad, veri, 0, gorunus(al())); } catch (e) { console.warn("ara sahne", ad, e); if (hal === bu) hazir ? hazir() : son(bitti); }
+    try { await (sahne.gorevAc ?? sahne.gorevHazirla)(ad); if (hal !== bu) return; sahne.gorevBasla(ad, veri, 0, gorunus(al())); } catch (e) { console.warn("ara sahne", ad, e); if (hal === bu) hazir ? hazir() : son(bitti); }
   }
   $("araDevam").onclick = () => { cal("dokun"); if (hal) son(hal.bitti); };
   const yolVeri = (eski, yeni) => { const s = al(), k = E.subeler; return { eski: k[eski].kod, yeni: k[yeni].kod, gun: s.gun, kedi: !!s.kedi, icat: s.icat.canli?.fikir ?? null, ...kartpostal(E, s, eski) }; };

@@ -19,7 +19,7 @@ export const uykuYazi = (E, s) => `Uyu, sabah enerjin ${Math.round(Math.min(100,
 export function evimKur({ $, E, el, sahne, cal, yaz, ucur, al, isle, kaydet, gorunus, uyudu, cikti }) {
   let hal = null, yer = "yatak", bekci = 0; // hal: null, "gez", "uyku"
   const goster = v => { $("evim").hidden = !v; }, veri = uyu => ({ ev: E.yasam.evler[al().ev].kod, secim: Y.secim(al()), uyu, ruya: uyu ? al().ruya : "", kedi: !!al().kedi, panel: uyu ? 0 : $("evim").offsetHeight });
-  async function gir(uyu) { hal = uyu ? "uyku" : "gez"; goster(!uyu); if (uyu) ruyaGor(E, al()); try { await sahne.gorevHazirla("ev"); } catch { if (uyu) return kalk(); return cik(); } if (!hal) return; sahne.gorevBasla("ev", veri(uyu), 0, gorunus(al())); if (!uyu) ciz(); if (uyu) { cal("uyku"); clearTimeout(bekci); bekci = setTimeout(kalk, al().ruya ? 7600 : 5200); } }
+  async function gir(uyu) { hal = uyu ? "uyku" : "gez"; goster(!uyu); if (uyu) ruyaGor(E, al()); try { await (sahne.gorevAc ?? sahne.gorevHazirla)("ev"); } catch { if (uyu) return kalk(); return cik(); } if (!hal) return; sahne.gorevBasla("ev", veri(uyu), 0, gorunus(al())); if (!uyu) ciz(); if (uyu) { cal("uyku"); clearTimeout(bekci); bekci = setTimeout(kalk, al().ruya ? 7600 : 5200); } }
   function kalk() { if (hal !== "uyku") return; hal = null; clearTimeout(bekci); uyudu(); }
   function cik() { hal = null; goster(false); cikti(); }
   const yap = f => { const o = f?.(); if (!o?.length) return; isle(o); kaydet(); sahne.gorevBasla("ev", veri(), 0, gorunus(al())); ciz(); };

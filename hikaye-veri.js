@@ -87,7 +87,7 @@ const KARAR = (kim, ...x) => ({ sonra: x, yok: ["yardim_" + kim, "zarar_" + kim]
 export const SAHNELER = [
   // 1. Kutudaki adam: Çaycı Hasan
   SN("ilk", "mahalle", "acilis", {}, [["faks", "Müşteri tutarı yazar, parayı sen ver. Sesin duyulmasın. Öksürük dâhil."], ["sen", "Anlaşıldı. Yani, bip."]]),
-  SN("cayci", "mahalle", "harita", {}, [["cayci", "Ben Hasan, çaycı. Senden önce o ATM'de on bir yıl ben oturdum."], ["cayci", "Banka sokağa beş ATM istiyor, her birine bir adam. Paran oldukça kur."]], { etki: { sir: 1 } }),
+  SN("cayci", "mahalle", "harita", {}, [["cayci", "Ben Hasan, çaycı! İlk günü atlattın, aferin."], ["cayci", "Banka sokağa beş ATM istiyor, her birine bir adam. Paran oldukça kur."]], { etki: { sir: 1 } }),
   SN("m_karar", "mahalle", "harita", { atm: 2, ...KARAR("cayci", "cayci") }, [["faks", "Hasan'ın sildiği borçların listesini bul, yolla."], ["cayci", "Komşuların borcunu sildim, kovdular. Yollarsan kapılarına dayanırlar."]], { kapi: "kahve", secim: [
     { yazi: "Listeyi yolla (+60)", satirlar: [["cayci", "Bakkal Nuri de o listede. Yüzüne nasıl bakacağım şimdi?"]], etki: { para: 60, kir: 1, bayrak: "zarar_cayci" } },
     { yazi: "\"Liste yok\" yaz", satirlar: [["faks", "Liste yoksa alacak da yok."], ["cayci", "Hay yaşa evladım! Çaylar benden."]], etki: { hatir: 1, bayrak: "yardim_cayci", dost: { cayci: 2 } } }] }),

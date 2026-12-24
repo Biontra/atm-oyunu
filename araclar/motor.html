@@ -1,7 +1,7 @@
 <!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Görev oyunu denemesi</title>
 <link rel="stylesheet" href="../stil.css"><style>body{margin:0;background:#222}canvas{display:block;width:100vw;height:100vh;touch-action:none}#d{position:fixed;left:8px;top:8px;color:#fff;font:600 16px 'Lopa',Helvetica;text-shadow:0 1px 2px #000;white-space:pre}</style><canvas id="c"></canvas><div id="d"></div>
 <script>window.dene = { dur: false }; { const e = console.error; window.izler = []; console.error = (...a) => { window.izler.push(a.join(" ") + new Error().stack); e(...a); }; }</script>
-<script type="importmap">{"imports":{"three":"../lib/three.min.js","three/addons/geometries/RoundedBoxGeometry.js":"../lib/RoundedBoxGeometry.js"}}</script>
+<script type="importmap">{"imports":{"three":"../lib/three.min.js","three/addons/geometries/RoundedBoxGeometry.js":"/yuvarlak.js"}}</script>
 <script type="module">
 // Görev oyunlarını tek başına açar: ?m=kacis|eslestir|saklan|daire|ev &seviye=0 &veri={json}. window.dene ile sürülür
 // Dükkân içi: ?m=mekan&yer=mahalle.bakkal (ya da &veri={...}). dene.git("koy.degirmen") yer değiştirir

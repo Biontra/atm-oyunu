@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gişe sürprizleri denemesi</title>
 <link rel="stylesheet" href="../stil.css"><link rel="stylesheet" href="../surpriz.css">
-<script type="importmap">{"imports":{"three":"../lib/three.min.js","three/addons/geometries/RoundedBoxGeometry.js":"../lib/RoundedBoxGeometry.js"}}</script>
+<script type="importmap">{"imports":{"three":"../lib/three.min.js","three/addons/geometries/RoundedBoxGeometry.js":"/yuvarlak.js"}}</script>
 <main id="oyun"><canvas id="sahne"></canvas>
 <header><div class="para"><b>245</b> <span>Lopa</span></div><div class="hedef"><span>6. gün</span><i><u style="width:55%"></u></i></div></header>
 <div id="ucanlar"></div><p id="ipucu"><img alt=""><span>Örnek ipucu</span></p>
@@ -13,7 +13,7 @@ import * as T from "three"; import * as K from "../kurallar.js"; import { sahneK
 const $ = i => document.getElementById(i), q = new URLSearchParams(location.search), E = await (await fetch("../ekonomi.json")).json(); $("ipucu").hidden = true;
 await Promise.all(["600 40px", "800 40px"].map(f => document.fonts.load(`${f} 'Lopa'`, "0İş"))).catch(() => {});
 const s = K.yeniOyun(E, 11); Object.assign(s, { evre: "gun", asama: "hazir", gun: 6, subeGun: 6, gunKalan: 50, gunBoy: 75 }); s.kuyruk = [130, 70, 250].map((tutar, i) => ({ no: i + +(q.get("kisi") ?? 0), tur: "cek", tutar, sabir: 22, hal: "", onde: 5 }));
-const oyunda = [], sahne = sahneKur($("sahne"), E, i => oyunda.push(i)); sahne.kip("ic"); sahne.kenar(79, 92);
+const oyunda = [], sahne = await sahneKur($("sahne"), E, i => oyunda.push(i)); sahne.kip("ic"); sahne.kenar(79, 92);
 // sahne.js'teki kameranın aynısı: pencerenin ve ekranın tam kutusu (ana oturum bunu sahne.js'e koyacak)
 const cam = new T.PerspectiveCamera(46, 1, .1, 80), v = new T.Vector3(); function kamera() { const w = $("sahne").clientWidth, h = $("sahne").clientHeight, ust = 79, alt = 92; cam.position.set(0, 6.3, 12.6); cam.lookAt(0, 3.3, -1); cam.updateMatrixWorld(); const e = (y, z) => { v.set(0, y, z).applyMatrix4(cam.matrixWorldInverse); return v.y / -v.z; }, a = e(8.42, -2.05), b = e(1.72, 5.62), orta = (ust + h - alt) / 2, k = Math.min(w / 2 / .2, (h - ust - alt) / (a - b)); cam.aspect = w / h; cam.fov = 2 * Math.atan(h / 2 / k) * 180 / Math.PI; cam.setViewOffset(w, h, 0, -Math.round(orta - h / 2 + k * (a + b) / 2), w, h); cam.updateProjectionMatrix(); return [w, h]; }
 const kutuBul = (x, y0, y1, z0, z1 = z0) => { const [w, h] = kamera(); let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const X of [-x, x]) for (const [Y, Z] of [[y0, z0], [y1, z1]]) { v.set(X, Y, Z).project(cam); const u = (v.x + 1) / 2 * w, t = (1 - v.y) / 2 * h; a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, t); d = Math.max(d, t); } return [a, c, b - a, d - c]; };

@@ -15,7 +15,7 @@ export function denemeEkranKur({ $, E, sahne, cal, gorunus, al, kaydet, goster, 
     kart("Bu akşam müşteri sensin", `${ad()} gişede, sen kuyruktasın. Para doğru mu geldi, say. ${D.TUR} seferin ${D.GECER} tanesini bilirsen ${ad()} gündüz daha hızlı çalışır.`, "Kuyruğa gir", "Bu akşam olmaz", v); return true;
   }
   async function basla() {
-    const s = al(); D.basladi(s); kaydet(); $("denemeKart").hidden = true; hal = "hazir"; goster(false); /* sahne gelene kadar harita dokunuş almasın */ try { await sahne.gorevHazirla("deneme"); } catch (e) { console.warn("deneme", e); kapat(); return cikti(); } if (hal !== "hazir") return; perde(() => sahneAc(s));
+    const s = al(); D.basladi(s); kaydet(); $("denemeKart").hidden = true; hal = "hazir"; goster(false); /* sahne gelene kadar harita dokunuş almasın */ try { await (sahne.gorevAc ?? sahne.gorevHazirla)("deneme"); } catch (e) { console.warn("deneme", e); kapat(); return cikti(); } if (hal !== "hazir") return; perde(() => sahneAc(s));
   }
   function sahneAc(s) {
     hal = "oyna"; o = D.kur(E, { tohum: s.tohum + s.gun * 31, sube: s.sube, seviye: D.seviye(s) }); cizilen = ""; secilen = null; goster(false); $("oyun").classList.add("denemede"); $("denemeAd").textContent = ad(); $("deneme").hidden = false; $("denemeSoz").style.cssText = "min-height:52px;display:grid;align-content:center"; /* sonuçta iki satır, panel zıplamasın */ sahne.gorevBasla("deneme", { o, sube: s.sube }, 0, gorunus(s)); sahne.gorevPanel($("deneme").offsetHeight); cal("gun");

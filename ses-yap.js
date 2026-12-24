@@ -30,6 +30,9 @@ export const SESLER = {
   para: () => para(2, .4, .82), muhur: () => topla(.26, [gum(92, .22, 1)], [tahta(230, .5), .004]), makine: () => zarf(motor(.3, 84, 40, .6), (t, u) => Math.sin(Math.PI * u)),
   parcalandi: () => topla(.5, [motor(.4, 84, 46, .5), 0], [kagit(.4, { sik: 1800, parlak: 2200, hava: .1 }), .04, .8]), mufettis: () => topla(.6, [tahta(300, .9)], [tahta(300, .9), .16], [tahta(280, 1), .32]),
   hata: () => topla(.34, [tahta(196, .9)], [tahta(156, 1), .11]), ihtar: () => topla(.42, [gum(74, .34, 1)], [tahta(150, .7), .004]), calindi: () => topla(.4, [kagit(.16, { sik: 1500, parlak: 2300 })], [tahta(210, .8), .13]),
+  ortu: () => kagit(.5, { sik: 1300, parlak: 1700, hava: .3 }), davul: () => { const b = bos(.9); for (let i = 0; i < 13; i++) kat(b, gum(120, .12, .35 + i * .05), i * .062); return kat(b, gum(84, .1, 1), .8); },
+  // alkış: birbirini tutmayan kısa el sesleri
+  alkis: () => { const b = bos(1.25); for (let i = 0; i < 46; i++) { const t = r() ** .8 * 1.08; kat(b, zarf(suz(hisir(.045), "alt", 2600 + r() * 1500), x => Math.exp(-x / .011) * Math.min(1, x / .001)), t, (.3 + r() * .6) * (1 - t / 1.25)); } return b; },
   // saz: yalnız gerçekten iyi bir şey olunca
   tam: () => ezgi([[N.la, 0, .7], [N.RE, .07, 1]], .5), gun: () => ezgi([[N.re, 0, .8], [N.la, .1, 1]], .6), aksam: () => ezgi([[N.la, 0, .9], [N.fad, .14, .8], [N.re, .28, 1]], .9),
   yukseltme: () => ezgi([[N.re, 0, .8], [N.la, .1, .8], [N.RE, .2, 1]], .8), hedef: () => ezgi([[N.re, 0, .9], [N.fad, .12, .8], [N.la, .24, .9], [N.RE, .38, 1], [N.FAD, .4, .6]], 1.2),

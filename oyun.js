@@ -6,6 +6,7 @@ import { sesAc, sesDurumu, cal } from "./ses.js";
 import { anaEkranKur, bosHedef } from "./anaekran.js";
 import { yorum } from "./hoca.js"; import { gunNotlari, gunPuani } from "./notlar.js"; import { KISILER } from "./hikaye-veri.js"; import { ayar, bastan as bankaBastan, ornekKayit } from "./banka.js"; import * as B from "./bolge-is.js"; import { isPanelKur } from "./is-panel.js"; import { KART as KART_ISI, KUMBARA, SES_KURALLARI } from "./is-veri.js"; import { paraCiz } from "./bozukluk.js";
 import { azikYe, gorunus, halsiz, kiralar } from "./yasam.js";
+import { FIKIRLER } from "./icat-veri.js"; import { dolu as icatDolu } from "./icat-kural.js";
 import { depoKur, KAYIT, YEDEK, SES } from "./depo.js";
 const $ = i => document.getElementById(i), soru = new URLSearchParams(location.search), DEMO = soru.has("demo"), PERDE2 = soru.has("perde2");
 const yaz = x => Math.floor(x + 1e-6).toLocaleString("tr-TR"), EK = { 200: "lük", 100: "lük", 50: "lik", 20: "lik", 10: "luk" }, lik = i => `${E.banknotlar[i]}'${EK[E.banknotlar[i]]}`;
@@ -24,11 +25,11 @@ let calisiyor = false, dersSuresi = 0; const kaydet = () => depo.koy(KAYIT, K.pa
 const sahne = sahneKur($("sahne"), E, dokunuldu), kenar = () => sahne.kenar(document.querySelector("header").offsetHeight, !$("perde").hidden ? $("perde").firstElementChild.offsetHeight + 20 : !$("ana").hidden ? document.querySelector(".altlik").offsetHeight : document.querySelector("footer").offsetHeight || 90); kenar(); addEventListener("resize", kenar); new ResizeObserver(kenar).observe(document.querySelector("header"));
 const oynanir = () => calisiyor && !dalis && s.evre === "gun" && $("ders").hidden && !ana.konusuyor();
 const panel = isPanelKur({ $, E, al: () => s, isle: o => isle(o), oynanir, yuz: i => sahne.yuz(i) }); let lafSn = 0; const soyle = y => { if (!y) return; $("laf").textContent = y; $("laf").hidden = false; lafSn = 3.2; };
-function dokunuldu(i, ne) { if (ne === "yer") return ana.yer(i); if (ne === "vardi") return ana.vardi(i); if (ne === "oyun") return ana.oyunOlay(i); if (ne === "gorev") { (ana.evim.acik() ? ana.evim : ana.mekan.acik() ? ana.mekan : ana.gorev).olay(i); return; } if (ne === "yol") { s.yolOgrendi = true; return isle(K.yolDokun(E, s, i)); } if (!oynanir()) return; if (ne === "el") { s.geriOgrendi = true; return isle(K.geriKoy(E, s, i)); } if (ne === "alet") return K.elleBak(E, s); isle(K.banknotEkle(E, s, i)); }
+function dokunuldu(i, ne) { if (ne === "yer") return ana.yer(i); if (ne === "vardi") return ana.vardi(i); if (ne === "oyun") return ana.oyunOlay(i); if (ne === "gorev") { (ana.icat.acik() ? ana.icat : ana.evim.acik() ? ana.evim : ana.mekan.acik() ? ana.mekan : ana.gorev).olay(i); return; } if (ne === "yol") { s.yolOgrendi = true; return isle(K.yolDokun(E, s, i)); } if (!oynanir()) return; if (ne === "el") { s.geriOgrendi = true; return isle(K.geriKoy(E, s, i)); } if (ne === "alet") return K.elleBak(E, s); isle(K.banknotEkle(E, s, i)); }
 
 function ucur(yazi, sinif, yer, kay = 0) { const [x, y] = Array.isArray(yer) ? yer : sahne.yer(yer), e = document.createElement("span"); e.textContent = yazi; e.className = sinif; $("ucanlar").append(e); if (!x && x !== 0) return e.remove(); const yari = e.offsetWidth / 2 + 8; e.style.cssText = `left:${Math.max(yari, Math.min($("oyun").clientWidth - yari, x))}px;top:${y + kay}px`; setTimeout(() => e.remove(), 1350); }
 
-function isle(olaylar) {
+function isle(olaylar) { let gecikme = 0;
   for (const o of olaylar) {
     const yolYer = o.tur === "calindi" || o.tur === "ayip" ? sahne.yolYeri() : o.tur === "kovdu" ? sahne.yolYeri(o.no) : null; sahne.olay(o); const son = o.tur === "islem" ? o : null;
     if (o.tur === "banknot") cal("banknot", s.el.length); else if (son) islemYaz(o); else if (o.tur === "stajyer_bitti") { cal("stajyer"); ucur(`+${yaz(o.prim)}`, "kucuk", "stajyer"); } else if (o.tur === "makine") cal("makine", o.n); else cal(o.tur);
@@ -40,11 +41,17 @@ function isle(olaylar) {
     else if (o.tur === "yakalandi") ucur(o.neden === "eksik" ? "Param eksik!" : "Bu para sahte!", "kotu", "pencere"); else if (o.tur === "uyandi") ucur("Müşteri fark etti", "kotu kucuk", "pencere"); else if (o.tur === "mufettis") ucur("Müfettiş geliyor!", "kotu", "pencere", -30);
     else if (o.tur === "yakildi") { s.yakOgrendi = true; ucur("Kanıt kalmadı", "mor", "adam"); } else if (o.tur === "denetim") ucur(o.bulundu ? o.alinan ? `Cebindeki para gitti, ceza ${yaz(o.ceza)}` : "Zulandaki paralar gitti" : "Kasa temiz", o.bulundu ? "kotu" : "iyi", "pencere");
     else if (o.tur === "sube") ucur(`Öbür ATM'ler +${yaz(o.tutar)}`, "kucuk", "sol", -150); else if (o.tur === "aksam") { sayfa = "hesap"; kaydet(); const ac = () => $("ders").hidden ? ekran() : setTimeout(ac, 120); setTimeout(ac, 900); }
+    else if (o.tur === "icat_emek") balon(IS_RENK[o.is], gecikme++ * 140); else if (o.tur === "icat_puruz") balon("", 0, true); else if (o.tur === "icat_duzeldi") ucur("Bir pürüz gitti", "iyi kucuk", "adam", 78); else if (o.tur === "icat_doldu") { setTimeout(() => ucur("İcadın hazır!", "iyi", "pencere", 60), 1000); cal("hedefe"); }
     else if (o.tur === "isaret") s.isaretOgrendi = true; else if (o.tur === "zulaya") s.zulaOgrendi = true;
     else if (o.tur === "sersem") { if (!s.gordu.includes("tencere")) s.gordu.push("tencere"); } else if (o.tur === "kovdu") ucur("Kaçtı!", "iyi", yolYer ?? [200, 300]); else if (o.tur === "calindi") ucur(`Hırsız kaptı -${yaz(o.tutar)}`, "kotu", yolYer); else if (o.tur === "ayip") ucur(`Yanlış kişiyi kovdun -${yaz(o.tutar)}`, "kotu", yolYer);
     else if (o.tur === "banka") { sayfa = "mahalle"; kaydet(); ana.haber(o.calinan >= 1 || o.geri ? `Yolda ${yaz(o.calinan)} Lopa gitti${o.geri ? `, sigorta ${yaz(o.geri)} geri verdi` : ""}. ${o.kovulan} hırsız kovdun.` : `Çanta eksiksiz ulaştı! +${yaz(o.bonus)} Lopa ikramiye, +${o.altin} altın${o.seviye > o.onceki ? ". Hırsızlar bir dahaki sefere daha kurnaz olacak" : ""}`, o.calinan >= 1); gecis(ekran); }
   }
 }
+// İcada giden emek: veznedarın üstünden kalkan baloncuk üstteki tahta kutuya uçar
+const IS_RENK = ["#d98a2b", "#4f8fc4", "#5fa85a"];
+function balon(renk, gec = 0, puruz) { const e = document.createElement("i"), [x, y] = sahne.yer("adam"), k = $("icatKutu"), hx = k.offsetLeft + 18, hy = k.offsetTop + 20; if (!x && x !== 0) return; e.className = "balon" + (puruz ? " puruz" : ""); e.style.setProperty("--r", renk); $("ucanlar").append(e); const d = puruz ? " rotate(45deg)" : "", a = e.animate([{ transform: `translate(${x - 13}px,${y - 20}px) scale(.2)${d}`, opacity: 0 }, { transform: `translate(${x - 13 + (Math.random() * 50 - 25)}px,${y - 86}px) scale(1.15)${d}`, opacity: 1, offset: .35, easing: "ease-in" }, { transform: `translate(${hx}px,${hy}px) scale(.6)${d}`, opacity: 1 }], { duration: 950, delay: gec, fill: "both", easing: "ease-out" }); a.onfinish = () => { e.remove(); k.classList.remove("hop"); void k.offsetWidth; k.classList.add("hop"); cal(puruz ? "icat_puruz" : "icat_emek"); }; }
+let icatIm = "";
+function icatKutuCiz() { const p = s.icat.proje, ac = !!p && s.evre === "gun" && !disarida() && !dalis && !s.yol; $("icatKutu").hidden = !ac; if (!ac) return; const im = p.fikir + p.dolu + p.puruz; if (im === icatIm) return; icatIm = im; const k = $("icatKutu"); k.children[0].src = sahne.icatResmi(p.fikir); [...k.children[1].children].forEach((u, i) => u.style.width = p.dolu[i] / p.hedef * 100 + "%"); k.children[2].textContent = p.puruz || ""; k.classList.toggle("tamam", icatDolu(p) >= p.hedef && !p.puruz); }
 // Bölge işlerinin sonucu: ne oldu, ne kazandırdı
 function isYaz(o) {
   const arti = (x, y = 44) => ucur(`+${yaz(x)}`, "kucuk", "adam", y); if (o.is === "kumbara" || o.is === "kart") soyle(o.soz);
@@ -119,7 +126,7 @@ const metin = x => typeof x === "function" ? x() : x;
 let sayfa = "hesap", dalis = false;
 function hesapCiz() {
   const h = s.hesap, sat = [["Sen", h.prim + h.odul + h.bahsis + h.mesai, h.bahsis >= 1 ? `bahşiş ${yaz(h.bahsis)}` : ""]];
-  if (h.ekip) sat.push([S().calisan, h.ekip, ""]); if (h.sube) sat.push(["Öbür ATM'ler", h.sube, ""]); if (h.reklam) sat.push(["Reklam panosu", h.reklam, ""]); if (h.temiz) sat.push(["Temiz gün", h.temiz, s.temizSeri > 1 ? `${s.temizSeri} gün üst üste` : ""]); if (h.cep) sat.push(["Cepten", h.cep, "kimse görmedi", "mor"]);
+  if (h.ekip) sat.push([S().calisan, h.ekip, ""]); if (h.sube) sat.push(["Öbür ATM'ler", h.sube, ""]); if (h.reklam) sat.push(["Reklam panosu", h.reklam, ""]); if (h.icat >= 1 && s.icat.canli) sat.push(["İcadın", h.icat, FIKIRLER[s.icat.canli.fikir].makine]); if (h.temiz) sat.push(["Temiz gün", h.temiz, s.temizSeri > 1 ? `${s.temizSeri} gün üst üste` : ""]); if (h.cep) sat.push(["Cepten", h.cep, "kimse görmedi", "mor"]);
   if (h.kesinti + h.dolum >= 1 || h.ihtar) sat.push(["Kesinti", -(h.kesinti + h.dolum), h.ihtar ? `${h.ihtar} ihtar` : "kaset dolumu"]);
   $("aksamBaslik").textContent = `${s.gun}. gün bitti`;
   // Önce müşterilerin notları tek tek yapışır, sonra hesap açılır (sıra stil.css'te). Aynı gün yeniden çizilince baştan oynamaz
@@ -231,7 +238,7 @@ if (!DEMO && depo.al(YEDEK) && s.gun <= 3) { const y = K.ac(E, depo.al(YEDEK), D
 let sesAcik = depo.al(SES) !== "0"; const sesCiz = () => { $("ses").setAttribute("aria-pressed", sesAcik); $("ses").setAttribute("aria-label", sesAcik ? "Sesi kapat" : "Sesi aç"); sesDurumu(sesAcik); }; $("ses").onclick = () => { sesAcik = !sesAcik; depo.koy(SES, sesAcik ? "1" : "0"); sesCiz(); }; sesCiz();
 
 const kutlanan = new Set(); let evrakIm = ""; const koyYazi = (id, y) => { if ($(id).textContent !== y) $(id).textContent = y; };
-function arayuz() {
+function arayuz() { icatKutuCiz();
   const mo = ana.durum(), dis = disarida(); koyYazi("para", mo ? String(mo.puan) : yaz(s.yol ? s.canta - s.yol.calinan : s.para)); koyYazi("paraBirim", mo ? mo.birim : s.yol ? "çantada" : "Lopa"); document.querySelector("footer").hidden = !!s.yol || !!mo || dis || dalis; $("altinSay").hidden = !!mo || !dis || !s.altin; koyYazi("altinYazi", String(s.altin)); document.querySelector("header").hidden = !calisiyor; const g = s.genelge, maas = s.maas > 0, hk = document.querySelector(".hedef"); hk.classList.toggle("maas", maas); hk.classList.toggle("yasak", !maas && (g.yasak !== undefined || !!g.enAz));
   const enerjili = !mo && dis && !s.yol && s.evre === "aksam"; hk.classList.toggle("enerji", enerjili); $("gunCubuk").parentElement.hidden = mo ? mo.kalan === null : dis && !s.yol && !enerjili; koyYazi("gunYazi", mo ? mo.kalan === null ? mo.ad : `${mo.ad}, ${Math.ceil(mo.kalan)} sn` : s.yol ? "Bankaya kalan yol" : enerjili ? `${s.gun}. gün akşamı, enerji ${Math.round(s.enerji)}` : dis ? `${S().ad}, ${s.gun}. gün` : maas ? `Maaş günü! ${Math.ceil(s.maas)} sn` : s.sonMusteri && s.evre === "gun" ? "Son müşteri" : `${s.gun}. gün${g.yasak !== undefined ? `, ${lik(g.yasak)} yasak` : g.enAz ? `, en az ${g.enAz} banknot` : ""}`); $("gunCubuk").style.width = (enerjili ? s.enerji / 100 : mo ? (mo.kalan ?? 0) / mo.toplam : s.yol ? Math.max(0, 1 - s.yol.t / (K.yolSuresi(E, s) + s.yol.varis)) : s.gunKalan / s.gunBoy) * 100 + "%";
   // Sıradaki hedef: hep yakın bir tane görünür, varınca haber verir

@@ -1,5 +1,5 @@
 // Kuralları (kurallar.js), sahneyi (sahne.js) ve ekranları birbirine bağlar.
-import * as K from "./kurallar.js";
+import { bosYer } from "./yazi-yeri.js"; import * as K from "./kurallar.js";
 import { sahneKur } from "./sahne.js";
 import { banknotDoku, KUSUR, aletliCiz } from "./parca.js";
 import { sesAc, sesDurumu, cal } from "./ses.js";
@@ -27,7 +27,7 @@ const oynanir = () => calisiyor && !dalis && s.evre === "gun" && $("ders").hidde
 const panel = isPanelKur({ $, E, al: () => s, isle: o => isle(o), oynanir, yuz: i => sahne.yuz(i) }); let lafSn = 0; const soyle = y => { if (!y) return; $("laf").textContent = y; $("laf").hidden = false; lafSn = 3.2; };
 function dokunuldu(i, ne) { if (ne === "yer") return ana.yer(i); if (ne === "vardi") return ana.vardi(i); if (ne === "oyun") return ana.oyunOlay(i); if (ne === "gorev") { (ana.icat.acik() ? ana.icat : ana.evim.acik() ? ana.evim : ana.mekan.acik() ? ana.mekan : ana.gorev).olay(i); return; } if (ne === "yol") { s.yolOgrendi = true; return isle(K.yolDokun(E, s, i)); } if (!oynanir()) return; if (ne === "kedi") return isle(K.kediOksa(E, s)); if (ne === "el") { s.geriOgrendi = true; return isle(K.geriKoy(E, s, i)); } if (ne === "alet") return K.elleBak(E, s); isle(K.banknotEkle(E, s, i)); }
 
-function ucur(yazi, sinif, yer, kay = 0) { const [x, y] = Array.isArray(yer) ? yer : sahne.yer(yer), e = document.createElement("span"); e.textContent = yazi; e.className = sinif; $("ucanlar").append(e); if (!x && x !== 0) return e.remove(); const yari = e.offsetWidth / 2 + 8; e.style.cssText = `left:${Math.max(yari, Math.min($("oyun").clientWidth - yari, x))}px;top:${y + kay}px`; setTimeout(() => e.remove(), 1350); }
+function ucur(yazi, sinif, yer, kay = 0) { const [x, y] = Array.isArray(yer) ? yer : sahne.yer(yer), e = document.createElement("span"); e.textContent = yazi; e.className = sinif; $("ucanlar").append(e); if (!x && x !== 0) return e.remove(); const yari = e.offsetWidth / 2 + 8; const X = Math.max(yari, Math.min($("oyun").clientWidth - yari, x)), dolu = [...$("ucanlar").children].filter(q => q !== e && q.yer).map(q => ({ ...q.yer, y: q.getBoundingClientRect().top - $("oyun").getBoundingClientRect().top + q.yer.boy / 2 })); e.yer = { x: X, y: y + kay, en: e.offsetWidth, boy: e.offsetHeight * .86 }; e.yer.y = bosYer(e.yer, dolu, 90, $("oyun").clientHeight - 60); e.style.cssText = `left:${X}px;top:${e.yer.y}px`; setTimeout(() => e.remove(), 1350); }
 
 function isle(olaylar) { let gecikme = 0;
   for (const o of olaylar) {

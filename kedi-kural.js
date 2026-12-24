@@ -4,7 +4,7 @@ import { rastgele } from "./rastgele.js";
 export const SURE = 9, ARA = [45, 70], GETIR = 3, HIZ = .2; // yatış, iki yatış arası (sn), kaç okşamada bir para, saniyede kabinin kaçta kaçı
 const ISLER = ["dolas", "otur", "yala", "uyu", "geril", "pati", "git", "zipla", "yat", "in", "mirla", "getir", "kork"], MESGUL = ["git", "zipla", "yat", "in", "mirla", "getir", "kork"], ZIPLA = 1.05;
 const sayi = x => typeof x === "number" && Number.isFinite(x), kis = (x, a, b) => Math.max(a, Math.min(b, x)), ara = (k, a, b) => a + rastgele(k) * (b - a);
-export const yeniKedi = (tohum = 1903) => ({ tohum: tohum | 0, is: "otur", kalan: 4, x: .5, hedef: .5, yon: 1, kaset: -1, yer: -1, son: -1, yatis: 55, ogrendi: false, oksa: 0, getir: 0 });
+export const yeniKedi = (tohum = 1903) => ({ tohum: tohum | 0, is: "otur", kalan: 4, x: .86, hedef: .86, yon: 1, kaset: -1, yer: -1, son: -1, yatis: 55, ogrendi: false, oksa: 0, getir: 0 });
 export const kasetYeri = (i, n) => (i + .5) / Math.max(1, n); // kedinin x'i 0-1 arası: kabinin solu, sağı
 // kaset: yatıp kapattığı; yer: üstünde durduğu (kalkınca kaset açılır ama kedi bir an daha tepededir)
 export const kapaliKaset = k => k.is === "yat" ? k.kaset : -1; // o anda kapalı kaset; -1: hepsi açık
@@ -15,7 +15,7 @@ const yuruyus = (k, is, hedef) => { gec(k, is, 20); k.hedef = kis(hedef, .04, .9
 const kur = (k, enerji = 100) => { k.yatis = enerji < 25 ? ARA[1] : ara(k, ...ARA); };
 function yeniIs(k, gun) { // uykudan sonra gerinir; aynı işi üst üste yapmaz, akşam daha çok uyur
   if (k.is === "uyu") return gec(k, "geril", 2.2); const L = [["dolas", 4], ["otur", 3], ["yala", 2], ["uyu", gun ? 1.2 : 5], ["pati", gun ? 1 : .4]].filter(([ad]) => ad !== k.is); let r = rastgele(k) * L.reduce((t, a) => t + a[1], 0), is = L[0][0]; for (const [ad, p] of L) { is = ad; if ((r -= p) < 0) break; }
-  if (is === "dolas") return yuruyus(k, is, k.x + (k.x > .5 ? -1 : 1) * ara(k, .2, .5)); gec(k, is, ara(k, ...{ otur: [4, 9], yala: [4, 7], uyu: [12, 22], pati: [2.5, 4] }[is]));
+  if (is === "dolas") return yuruyus(k, is, k.x > .5 ? ara(k, .05, .24) : ara(k, .76, .95)); /* camın ortasında durup müşterinin yüzünü kapatmaz */ gec(k, is, ara(k, ...{ otur: [4, 9], yala: [4, 7], uyu: [12, 22], pati: [2.5, 4] }[is]));
 }
 const kalk = (k, odul, kendi) => { const e = { tur: "kedi_kalkti", kaset: k.kaset, odul, kendi }; k.kaset = -1; return e; };
 const adimla = (k, dt) => { const d = k.hedef - k.x, y = HIZ * dt; if (Math.abs(d) <= y) { k.x = k.hedef; return true; } k.x += Math.sign(d) * y; return false; };

@@ -6,7 +6,7 @@ import { el as elYap } from "./el.js"; import { canKur } from "./can.js";
 import { yolKur } from "./yol.js";
 import { mahalleKur } from "./mahalle.js";
 import { salonKur } from "./salon.js";
-import { insan } from "./insan.js";
+import { insan, birles } from "./insan.js";
 import { COCUK, KISILER, KONUSAN, MUFETTIS } from "./kisiler.js";
 const HAVA = 3, CALISAN = [{ stajyer: true }, { stajyer: true, renk: KONUSAN.selim }, { stajyer: true, kadin: true }, { stajyer: true, kadin: true }, { stajyer: true, kadin: true, renk: KONUSAN.zeliha }]; // Tolga, Selim, Ece, Nermin, Zeliha
 import { inceleKur } from "./incele.js"; import { sokakManzarasi } from "./manzara.js"; import { dokula, dokuTuru, gorselKur, uzakta } from "./gorsel.js";
@@ -39,21 +39,22 @@ export function sahneKur(canvas, E, dokunuldu) {
   let isinma = 0; const manzaralar = [], manzara = i => manzaralar[i] ??= sokakManzarasi(r, M, i), arka = koy(new T.Mesh(new T.PlaneGeometry(14, 7), uzakta(new T.MeshBasicMaterial())), 0, 3.6, -13); s.add(arka);
   const ucak = new T.Group(), ak = new T.MeshBasicMaterial({ color: "#fbf8f0" }), kirmizi = new T.MeshBasicMaterial({ color: "#c4473a" }); ucak.add(koy(kapsul(.34, 2.4, ak), 0, 0, 0, 0, 0, Math.PI / 2), koy(kutu(.7, .08, 3, ak, .03), .1, -.05, 0), koy(kutu(.5, .85, .09, kirmizi, .04), 1.35, .5, 0, 0, 0, -.3), koy(kutu(.4, .06, 1.1, kirmizi, .03), 1.4, .1, 0)); ucak.scale.setScalar(.5); ucak.visible = false; s.add(ucak);
 
-  // Duvarlar
-  s.add(koy(kutu(9, .4, 16, MT("#6a645c", .6)), 0, -.2, 3)); for (let i = 0; i < 9; i++) s.add(koy(kutu(8.6, .03, .05, M("#23201d"), .01), 0, .01, -2.6 + i * 1.2));
-  for (const x of [-1, 1]) { s.add(koy(kutu(.3, 14, 16, MT("#365d7c")), x * 3.4, 6.8, 3)); for (let i = 0; i < 7; i++) for (let j = 0; j < 3; j++) s.add(koy(kure(.07, MT("#8d999b")), x * 3.22, 1.2 + i * 1.5, -2 + j * 1.6)); }
+  // Duvarlar: yerinden kıpırdamayan parçalar tek ağda toplanır
+  const oda = new T.Group(); s.add(oda);
+  oda.add(koy(kutu(9, .4, 16, MT("#6a645c", .6)), 0, -.2, 3)); for (let i = 0; i < 9; i++) oda.add(koy(kutu(8.6, .03, .05, M("#23201d"), .01), 0, .01, -2.6 + i * 1.2));
+  for (const x of [-1, 1]) { oda.add(koy(kutu(.3, 14, 16, MT("#365d7c")), x * 3.4, 6.8, 3)); for (let i = 0; i < 7; i++) for (let j = 0; j < 3; j++) oda.add(koy(kure(.07, MT("#8d999b")), x * 3.22, 1.2 + i * 1.5, -2 + j * 1.6)); }
   const W = MT("#4d7fa6"), W2 = MT("#3f6c90"), z = Z_DUVAR;
-  s.add(koy(kutu(7, .95, .4, W2), 0, .45, z), koy(kutu(1.6, 1, .4, W), -2.7, 1.42, z), koy(kutu(1.6, 1, .4, W), 2.7, 1.42, z), koy(kutu(7, .85, .4, W), 0, 2.32, z), koy(kutu(.75, 3.6, .4, W), -3.1, 4.5, z), koy(kutu(.75, 3.6, .4, W), 3.1, 4.5, z), koy(kutu(7, 5, .4, W), 0, 8.75, z));
-  const pirinc = MT("#c98f3c", .3); for (const [w, h, x, y] of [[5.9, .16, 0, 2.75], [5.9, .16, 0, 6.25], [.16, 3.6, -2.75, 4.5], [.16, 3.6, 2.75, 4.5], [3.9, .13, 0, .92], [3.9, .13, 0, 1.92]]) s.add(koy(kutu(w, h, .2, pirinc, .05), x, y, z + .25));
-  ["#b8402f", "#31577a", "#c9a13b"].forEach((q, i) => s.add(kablo([[-3.15, 12, -1 + i * .4], [-3.0 + i * .1, 7, -1.4 + i * .5], [-3.15, 3.8, -.6 + i * .5], [-3.05, .1, .2 + i * .5]], .07, M(q))));
-  s.add(cubuk([2.5, 7.3, -1.9], [2.5, 14, -1.9], .035, M("#1b1a19"))); s.add(koy(silindir(.12, .16, .26, pirinc), 2.5, 7.2, -1.9)); s.add(koy(kure(.22, duz("#ffe2a0")), 2.5, 6.92, -1.9));
+  oda.add(koy(kutu(7, .95, .4, W2), 0, .45, z), koy(kutu(1.6, 1, .4, W), -2.7, 1.42, z), koy(kutu(1.6, 1, .4, W), 2.7, 1.42, z), koy(kutu(7, .85, .4, W), 0, 2.32, z), koy(kutu(.75, 3.6, .4, W), -3.1, 4.5, z), koy(kutu(.75, 3.6, .4, W), 3.1, 4.5, z), koy(kutu(7, 5, .4, W), 0, 8.75, z));
+  const pirinc = MT("#c98f3c", .3); for (const [w, h, x, y] of [[5.9, .16, 0, 2.75], [5.9, .16, 0, 6.25], [.16, 3.6, -2.75, 4.5], [.16, 3.6, 2.75, 4.5], [3.9, .13, 0, .92], [3.9, .13, 0, 1.92]]) oda.add(koy(kutu(w, h, .2, pirinc, .05), x, y, z + .25));
+  ["#b8402f", "#31577a", "#c9a13b"].forEach((q, i) => oda.add(kablo([[-3.15, 12, -1 + i * .4], [-3.0 + i * .1, 7, -1.4 + i * .5], [-3.15, 3.8, -.6 + i * .5], [-3.05, .1, .2 + i * .5]], .07, M(q))));
+  oda.add(cubuk([2.5, 7.3, -1.9], [2.5, 14, -1.9], .035, M("#1b1a19"))); oda.add(koy(silindir(.12, .16, .26, pirinc), 2.5, 7.2, -1.9)); oda.add(koy(kure(.22, duz("#ffe2a0")), 2.5, 6.92, -1.9));
   // Tabela yükseltmesi: pencerenin çevresindeki ampuller seviyeyle yanar
   const sonuk = M("#4b3f30"), yanik = duz("#ffd36b"), tabela = [];
   for (let i = 0; i < 12; i++) { const a = koy(new T.Mesh(new T.SphereGeometry(.1, 14, 10), sonuk), -2.64 + (i % 6) * 1.056, i < 6 ? 6.52 : 2.5, z + .34); tabela.push(a); s.add(a); }
 
   // Ekran
   const ek = document.createElement("canvas"); ek.width = 768; ek.height = 320; const ekDoku = new T.CanvasTexture(ek); ekDoku.colorSpace = T.SRGBColorSpace; let ekSon = "";
-  s.add(koy(kutu(3.7, 1.62, .22, MT("#2c3436"), .08), 0, 7.62, -2.2, .1)); s.add(koy(new T.Mesh(new T.PlaneGeometry(3.42, 1.42), new T.MeshBasicMaterial({ map: ekDoku, toneMapped: false })), 0, 7.63, -2.07, .1)); for (const x of [-1.3, 1.3]) s.add(cubuk([x, 8.4, -2.3], [x, 13, -2.3], .04, M("#1b1a19")));
+  oda.add(koy(kutu(3.7, 1.62, .22, MT("#2c3436"), .08), 0, 7.62, -2.2, .1)); s.add(koy(new T.Mesh(new T.PlaneGeometry(3.42, 1.42), new T.MeshBasicMaterial({ map: ekDoku, toneMapped: false })), 0, 7.63, -2.07, .1)); for (const x of [-1.3, 1.3]) oda.add(cubuk([x, 8.4, -2.3], [x, 13, -2.3], .04, M("#1b1a19")));
   function ekranCiz(buyuk, kucuk, sabir, renk) {
     const n = Math.ceil(sabir * 24), a = buyuk + kucuk + n + renk; if (a === ekSon) return; ekSon = a; const g = ek.getContext("2d"), w = 768, h = 320;
     g.fillStyle = "#0d1c18"; g.fillRect(0, 0, w, h); g.fillStyle = "#15291f"; for (let y = 0; y < h; y += 8) g.fillRect(0, y, w, 2);
@@ -90,8 +91,10 @@ export function sahneKur(canvas, E, dokunuldu) {
     g.font = "800 92px 'Barlow Condensed',Helvetica,Arial"; g.fillText(k.d, 96, 76); g.font = "600 40px 'Barlow Condensed',Helvetica,Arial"; if (yasak) { g.fillStyle = "#c2261a"; g.fillRect(0, 80, 192, 46); g.fillStyle = "#fff"; } g.fillText(yasak ? "YASAK" : adet ? adet + " adet" : "bitti", 96, yasak ? 117 : 114); k.doku.needsUpdate = true;
   }
 
+  birles(oda); // düğme, perçin gibi ufaklar gölge düşürmez
+  const ufakGolge = g => g.traverse(x => { if (!x.isMesh) return; x.geometry.boundingSphere ?? x.geometry.computeBoundingSphere(); if (x.geometry.boundingSphere.radius < .085) x.castShadow = false; });
   // Çalışanlar
-  const adam = P.adam(M); adam.scale.setScalar(1.5); koy(adam, 0, 0, Z_ADAM); s.add(adam);
+  const adam = P.adam(M); adam.scale.setScalar(1.5); ufakGolge(adam); koy(adam, 0, 0, Z_ADAM); s.add(adam);
   const calisanlar = CALISAN.map(k => P.adam(M, k)); calisanlar.forEach(c => { c.scale.setScalar(1.35); koy(c, ST_X, 0, Z_ADAM); c.visible = false; s.add(c); }); let stajyer = calisanlar[0];
   // Alınan yükseltmeler odada durur
   const esyalar = {}, esyaKoy = (k, x, y, zz, b, ry = 0, kap = s) => { const g = P.esya(M, k); g.scale.setScalar(b); koy(g, x, y, zz, 0, ry); g.userData.b = b; g.visible = false; kap.add(g); esyalar[k] = g; return g; };
@@ -108,7 +111,7 @@ export function sahneKur(canvas, E, dokunuldu) {
     icatCalis = Math.max(0, icatCalis - dt); if (icatG) icatlar.icatOynat(icatG, t, icatCalis > 0 ? 1 : 0);
   }
   // Dekont: pencere pervazında dolaşır, arada kasete atlar. Modeli ancak gelince yüklenir
-  let kedi = null, kediIste = null, kediMod = null; const kediYukle = () => kediMod ? Promise.resolve() : import("./kedi.js").then(x => { kediMod = x; }, () => {}); const kediYol = { x0: -.95, x1: 1.0, y: 2.93, z: -2.18, kasetler: [] }, kediK = {}, kediD = {};
+  let kedi = null, kediIste = null, kediMod = null; const kediYukle = () => kediMod ? Promise.resolve() : import("./kedi.js").then(x => { kediMod = x; }, () => {}); const kediYol = { x0: -.95, x1: 1.85, y: 2.93, z: -2.18, kasetler: [] }, kediK = {}, kediD = {};
   function kediOyna(d, dt) {
     if (!d?.kedi) { if (kedi) kedi.g.visible = false; return; } if (!kedi) { kediIste ??= kediYukle().then(() => { if (!kediMod) return; kedi = kediMod.kediYap(M); kedi.g.scale.setScalar(1.95); golgesiz(kedi.g); s.add(kedi.g); }); return; }
     kedi.g.visible = true; desteler.forEach((_, i) => { const v = kediYol.kasetler[i] ??= [0, 0, 0], w = tepe(i); v[0] = w.x; v[1] = w.y + .02; v[2] = w.z; }); const p = kediYeri(d.kedi, kediK, kediYol, dt); kedi.g.position.set(p.x, p.y, p.z); kedi.g.rotation.y = p.aci; kedi.guncelle(dt, kediDurum(d.kedi, kediD, kediYol.x1 - kediYol.x0));

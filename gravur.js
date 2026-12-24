@@ -18,7 +18,13 @@ const TARAMA = `
   #else
   float gvL = GV_LEKE;
   #endif
+  #ifdef TEN
+  gvL = GV_LEKE * .4; // yüzde sert leke kir gibi durur
+  #endif
   outgoingLight *= mix(1., gvQ / max(gvI, .02), gvL); float gvK = 1. - smoothstep(.12, .60, gvI);
+  #ifdef TEN
+  gvK *= .12;
+  #endif
   float gc = dot(vGr, vec3(.30, 1., .22)), gf = max(fwidth(gc), 1e-5), go = log2(gf * GV_ARALIK), gi = floor(go), gt = go - gi, gp = exp2(gi);
   float g1 = abs(fract(gc / gp) - .5) * 2., g2 = abs(fract(gc / (gp * 2.)) - .5) * 2., gl = mix(g1, g2, gt), ga = gf / gp * 2.;
   float gn = smoothstep(1. - gvK * .62 - ga, 1. - gvK * .62 + ga, gl) * smoothstep(.02, .2, gvK) * (1. - smoothstep(.5, 1.6, gf / gp * 3.));

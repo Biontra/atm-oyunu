@@ -9,10 +9,10 @@ const DIZ = `
 { float ab = max(dot(diffuseColor.rgb, vec3(.35, .5, .15)), .02) * RECIPROCAL_PI, is = dot(reflectedLight.directDiffuse, vec3(.35, .5, .15)) / ab * RECIPROCAL_PI, kis = is * .87; kis *= kis; kis = 1. / sqrt(sqrt(1. + kis * kis));
   reflectedLight.directDiffuse *= kis; reflectedLight.directSpecular *= .42 * kis; reflectedLight.indirectSpecular *= .55; }`;
 const MAT = "\nvec3 tvn = diffuseColor.rgb * .5 + .014; reflectedLight.directSpecular = min(reflectedLight.directSpecular, tvn); reflectedLight.indirectSpecular = min(reflectedLight.indirectSpecular, tvn);"; // saç ve kumaş: arkadan gelen ışık tepeyi beyaza boyamasın
-const tenYap = (c, ek = "") => { c.roughness = .74; c.onBeforeCompile = s => {
+const tenYap = (c, ek = "") => { c.roughness = .74; c.defines = { ...c.defines, TEN: "" }; c.onBeforeCompile = s => {
   YER(s); const D = "vec3 irradiance = dotNL * directLight.color;", parca = T.ShaderChunk.lights_physical_pars_fragment;
   s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vT;" + GURULTU + KABART)
-    .replace("#include <lights_physical_pars_fragment>", parca.replace(D, "vec3 sar = vec3(.21, .125, .095), irradiance = gvB(saturate((dot(geometryNormal, directLight.direction) + sar) / (1. + sar))) * mix(vec3(dot(directLight.color, vec3(.3, .55, .15))), directLight.color, .4);"))
+    .replace("#include <lights_physical_pars_fragment>", parca.replace(D, "vec3 sar = vec3(.15), irradiance = gvB(saturate((dot(geometryNormal, directLight.direction) + sar) / (1. + sar))) * mix(vec3(dot(directLight.color, vec3(.3, .55, .15))), directLight.color, .4);"))
     .replace("#include <color_fragment>", "#include <color_fragment>\nfloat b1 = gn(vT * 3.1), b2 = gn(vT * 26.), b3 = 1. - smoothstep(.3, 1.1, fwidth(vT.x + vT.y) * 40.); diffuseColor.rgb *= vec3(.98, .945, .93) + vec3(.03, .07, .08) * .5; diffuseColor.rgb = max(vec3(0.), mix(vec3(dot(diffuseColor.rgb, vec3(.35, .5, .15))), diffuseColor.rgb, .98));" + ek)
     .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (b2 - .5) * .16, .05, 1.);")
     .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = kabart(-vViewPosition, normal, 0.);")

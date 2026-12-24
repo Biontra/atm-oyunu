@@ -23,18 +23,18 @@ export function govdeKur({ M, MT, W, W2, tezgah }) {
   // ---- Arka duvar: pencerenin çevresi büyük paneller, araları derz
   const panel = (w, h, x, y, m = W, kal = .36) => { P(kutu(w - .05, h - .05, kal, m, .07), x, y, Z); P(new T.Mesh(new T.PlaneGeometry(w + .1, h + .1), siyah), x, y, Z + .02); // arkadaki levha derzi karartır
     for (const u of [-1, 1]) for (const v of [-1, 1]) if (w > .5) P(silindir(.055, .055, .06, celik, 8), x + u * (w / 2 - .17), y + v * (h / 2 - .17), Z + kal / 2 + .01, PI / 2); };
-  panel(7, .92, 0, .42, W2); panel(1.32, 1.12, -2.78, 1.42); panel(1.32, 1.12, 2.78, 1.42); panel(7, .72, 0, 2.31, W2); panel(.66, 3.7, -3.12, 4.5); panel(.66, 3.7, 3.12, 4.5); panel(2.3, 2.1, -2.36, 7.36); panel(2.3, 2.1, 2.36, 7.36); panel(2.42, 2.1, 0, 7.36, W2); panel(3.5, 3.2, -1.76, 10); panel(3.5, 3.2, 1.76, 10);
+  panel(7, .92, 0, .42, W2); panel(1.5, 1.4, -2.72, 1.56); panel(1.5, 1.4, 2.72, 1.56); panel(7, .42, 0, 2.46, W2); panel(.66, 3.7, -3.12, 4.5); panel(.66, 3.7, 3.12, 4.5); panel(2.3, 2.1, -2.36, 7.36); panel(2.3, 2.1, 2.36, 7.36); panel(2.42, 2.1, 0, 7.36, W2); panel(3.5, 3.2, -1.76, 10); panel(3.5, 3.2, 1.76, 10);
   // havalandırma yarıkları ve uyarı levhası
-  for (let i = 0; i < 5; i++) P(kutu(.78, .085, .12, koyu, .03), -2.78, 1.12 + i * .15, Z + .22, .5);
-  P(new T.Mesh(new T.PlaneGeometry(.92, .345), M("#ffffff", { map: levha(["DİKKAT", "EL SIKIŞIR"]), roughness: .7 })), 2.72, 1.1, Z + .2, 0, 0, .03);
+  for (let i = 0; i < 5; i++) P(kutu(.62, .085, .12, koyu, .03), -2.56, 1.2 + i * .15, Z + .22, .5);
+  P(new T.Mesh(new T.PlaneGeometry(.64, .24), M("#ffffff", { map: levha(["DİKKAT", "EL SIKIŞIR"]), roughness: .7 })), 2.5, 1.12, Z + .21, 0, 0, .03);
   // ---- Camın ağzı: siyah conta ve üstünde cıvatalar (metal ağız bölgenin pervazında)
   P(agiz(5.86, 3.86, .5, 5.36, 3.38, .42, .22, lastik, .04), 0, 4.5, Z + .12);
   // ---- Para yuvası: kalın çene, uyarı şeridi, iki merdane, ışık
-  P(agiz(4.62, 1.62, .34, 3.86, .98, .2, .30, koyu, .06), 0, 1.42, Z + .16);
-  for (const [y, d] of [[.79, 0], [2.05, PI]]) P(new T.Mesh(new T.PlaneGeometry(3.9, .15), M("#ffffff", { map: serit(780, 30, 26), roughness: .6 })), 0, y, Z + .54, 0, 0, d);
-  const isikM = new T.MeshBasicMaterial({ color: "#1f5a44", toneMapped: false }), isik = koy(new T.Mesh(new T.BoxGeometry(3.5, .05, .05), isikM), 0, 1.875, Z + .5); oynar.add(isik);
-  const merdane = y => { const g = new T.Group(); g.add(koy(silindir(.075, .075, 3.8, celik, 12), 0, 0, 0, 0, 0, PI / 2)); for (let i = 0; i < 7; i++) { const x = -1.62 + i * .54; g.add(koy(silindir(.145, .145, .2, i % 2 ? lastik : sari, 18), x, 0, 0, 0, 0, PI / 2), koy(kutu(.205, .05, .05, celik, .01), x, .135, 0)); } birles(g, true); g.traverse(x => { x.castShadow = false; }); return koy(g, 0, y, Z + .1); };
-  const m1 = merdane(1.83), m2 = merdane(1.01); oynar.add(m1, m2);
+  P(agiz(4.16, 1.66, .34, 3.46, 1.04, .2, .30, koyu, .06), 0, 1.62, Z + .16);
+  for (const [y, d] of [[.97, 0], [2.27, PI]]) P(new T.Mesh(new T.PlaneGeometry(3.5, .15), M("#ffffff", { map: serit(780, 30, 26), roughness: .6 })), 0, y, Z + .54, 0, 0, d);
+  const isikM = new T.MeshBasicMaterial({ color: "#1f5a44", toneMapped: false }), isik = koy(new T.Mesh(new T.BoxGeometry(3.1, .05, .05), isikM), 0, 2.1, Z + .5); oynar.add(isik);
+  const merdane = y => { const g = new T.Group(); g.add(koy(silindir(.075, .075, 3.5, celik, 12), 0, 0, 0, 0, 0, PI / 2)); for (let i = 0; i < 7; i++) { const x = -1.62 + i * .54; g.add(koy(silindir(.145, .145, .2, i % 2 ? lastik : sari, 18), x, 0, 0, 0, 0, PI / 2), koy(kutu(.205, .05, .05, celik, .01), x, .135, 0)); } birles(g, true); g.traverse(x => { x.castShadow = false; }); return koy(g, 0, y, Z + .1); };
+  const m1 = merdane(2.06), m2 = merdane(1.18); oynar.add(m1, m2);
   // ---- Üstte dişliler: ekranın iki yanında döner
   const D = [[.62, 13, -2.86, 7.62, 1], [.40, 9, -2.42, 6.78, -1.44], [.66, 14, 2.94, 7.5, -.93]].map(([R, n, x, y, h]) => { const g = disli(R, n, .13, sari, koyu); birles(g, true); g.traverse(q => { q.castShadow = false; }); oynar.add(koy(g, x, y, Z + .24)); return [g, h]; });
   for (const [, , x, y] of [[0, 0, -2.86, 7.62], [0, 0, 2.94, 7.5]]) P(silindir(.86, .9, .06, koyu, 32), x, y, Z + .2, PI / 2);

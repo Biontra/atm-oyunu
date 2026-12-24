@@ -35,12 +35,12 @@ export function oyna(o, tohum, enCokGun = 120, E = E0) {
       for (const k of Y.kiralar(E, s)) if (Y.kiraOde(E, s, k.i)[0]?.tur === "kira") { c.kira = (c.kira ?? 0) + k.borc; t += 3; }
       if (s.enerji < 60) { const y = Y.yemekler(E, s, "sofra")[0] ?? Y.yemekler(E, s, "azik")[0]; if (y && s.para > y.fiyat * 2) { Y.yemekAl(E, s, y.ad); t += 4; } }
       for (;;) { const a = K.atmSirada(E, s), k = K.kartlar(E, s); if (k && o.yalniz && !k.secenek.some(x => o.yalniz.includes(x))) { s.basamak++; continue; }
-        const kartOnce = k && (!a || k.fiyat <= a.fiyat); if (kartOnce ? !K.kartAl(E, s, k.secenek[o.sag ? k.secenek.length - 1 : 0]).length : !a || !K.atmKur(E, s).length) break; gunler.at(-1).alis++; }
+        const kartOnce = k && (!a || k.fiyat <= a.fiyat); if (kartOnce ? !K.kartAl(E, s, k.secenek[o.sag ? k.secenek.length - 1 : 0]).length : !a || !K.atmKur(E, s).length) break; gunler.at(-1).alis++; (c.alis ??= []).push(t / 60); }
       if (K.terfiDurumu(E, s) === "hazir") { K.terfi(E, s); (c.bolge ??= []).push([gunler.length, t / 60]); if (s.mudur) break; } else K.sabahGec(E, s);
       no = -1; plan = null; t += 8; continue;
     }
     if (s.evre === "sabah") { K.gunBasla(E, s); t += 8; continue; }
-    if ((t += dt) > (o.oynamaz ? 1800 : 30000)) break; if (o.oto && K.otoVar(s) && !s.oto) K.otoBas(E, s); K.ilerle(E, s, dt); const m = s.kuyruk[0]; if (o.birak && K.otoYapar(E, s, m) && !m.benim) continue; if (o.oynamaz && !m?.ogretici || !m || m.tur === "mufettis" || s.evre !== "gun" || s.asama === "gidis" || s.ikmal || (bekle -= dt) > 0) continue;
+    if ((t += dt) > (o.enCok ?? (o.oynamaz ? 1800 : 30000))) break; if (o.oto && K.otoVar(s) && !s.oto) K.otoBas(E, s); K.ilerle(E, s, dt); const m = s.kuyruk[0]; if (o.birak && K.otoYapar(E, s, m) && !m.benim) continue; if (o.oynamaz && !m?.ogretici || !m || m.tur === "mufettis" || s.evre !== "gun" || s.asama === "gidis" || s.ikmal || (bekle -= dt) > 0) continue;
     if (m.no !== no) { no = m.no; plan = null; bekle = o.oku + (m.evrak ? o.evrak * m.evrak.satirlar.length : 0) + (m.tur === "yatir" ? 0 : !K.biliniyor(s, m) ? o.cevir * (m.borc ? .6 : 1) : 0); if (K.sorun(m) && (z() >= o.evrakKacir * .4 ** K.ozellik(E, s).dikkat)) m.gordu = true; continue; }
     // Bölgenin kendi işi
     if (m.is === "ses" || m.is === "veresiye") { if (s.asama !== "hazir") continue; const i = m.is === "ses" ? m.secenek.findIndex(x => x.tur === (z() < o.hata ? "yanlis" : "makine")) : 1; if (B.cevapla(E, s, i)[0]?.tur === "yetmez") B.cevapla(E, s, 0); continue; }
@@ -62,7 +62,7 @@ export function oyna(o, tohum, enCokGun = 120, E = E0) {
     if (plan.length) { K.banknotEkle(E, s, plan.shift()); bekle = o.dokunus; continue; } if (s.asama !== "hazir") continue;
     if (!s.el.length) { plan = null; continue; } if (h && ["cebe", "sahte"].includes(h.tur) && o.hile.includes(m.hal)) K.hileYap(E, s); else { const r = K.ver(E, s); if (r[0]?.tur === "eksik") plan = null; }
   }
-  return { s, kira: c.kira ?? 0, bolge: c.bolge ?? [], gunler, t: t / 60, para: Math.round(s.para), altin: s.altin };
+  return { s, kira: c.kira ?? 0, bolge: c.bolge ?? [], alis: c.alis ?? [], gunler, t: t / 60, para: Math.round(s.para), altin: s.altin };
 }
 const orta = a => a.map(x => x ?? Infinity).sort((x, y) => x - y)[a.length >> 1], yaz = (x, n = 1) => Number.isFinite(x) ? x.toFixed(n) : "varamadı";
 if (import.meta.url.endsWith(process.argv[1]?.split("/").pop())) {

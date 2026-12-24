@@ -25,3 +25,7 @@ test("Hasan: müdür olunca önce bankayı söyler; çantada yiyecek varken yeme
   const sozler = new Set([6, 7, 8, 9].map(gun => yorum(E, aksam({ gun, hesap: { ...K.yeniOyun(E, 1).hesap, rekor: true, net: 120 } })))); ok(sozler.size >= 3, [...sozler].join(" | "));
 });
 test("yemek yenen ve kapısından girilen dükkân haritada hep renkli durur", () => { E.subeler.forEach((S, n) => { for (const [yer, ne] of Object.entries(E.yasam.hizmet[S.kod])) if (ne.includes("sofra")) { const b = KROKI[n].bina.find(b => b.ozel === yer); ok(!b || b.zone === 9 || b.hep, `${S.kod} ${yer} zone ${b?.zone}`); } }); });
+test("düğmeye verilen her renk sınıfı stilde de tanınır: tanınmayan sınıf basılabilir düğmeyi gri gösterir", async () => {
+  const { readFileSync } = await import("node:fs"), css = readFileSync(new URL("../stil.css", import.meta.url), "utf8"), js = readFileSync(new URL("../oyun.js", import.meta.url), "utf8"), kural = css.match(/footer button(:not\([^)]+\))+/)[0];
+  const siniflar = [...js.matchAll(/\$\("(?:parcala|kartYok|say)"\)\.className = [^;]*?"([a-z]+)"/g)].map(m => m[1]); ok(siniflar.length >= 4, siniflar.join()); for (const k of new Set(siniflar)) ok(kural.includes(`:not(.${k})`), k);
+});

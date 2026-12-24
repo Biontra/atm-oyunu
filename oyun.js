@@ -268,7 +268,7 @@ function arayuz() { icatKutuCiz();
   if (m?.isaret !== undefined && s.asama !== "gidis") { b = "GERİ ÇEVİR"; alt = `${m.evrak.satirlar[m.isaret].ad} tutmuyor`; sinif = "ret"; acik = hazir; }
   else if (m?.tur === "evrak" && s.asama !== "gidis") { b = { havale: "GÖNDER", sifre: "DEĞİŞTİR", bakiye: "FİŞ VER", kontor: "YÜKLE" }[m.evrak.is]; sinif = "al"; acik = hazir; }
   else if (m?.bakilan !== undefined && s.asama !== "gidis") { b = "KASAYA"; sinif = "al"; acik = hazir; }
-  else if (cocukta()) { b = el ? `VER ${yaz(el)}` : "PARASINI AL"; alt = el ? "" : "ayıp olur"; sinif = el ? "acik" : ""; acik = hazir; }
+  else if (cocukta()) { b = el ? `VER ${yaz(el)}` : "PARASINI AL"; alt = el ? "" : "ayıp olur"; sinif = el ? "acik" : hazir ? "bak" : ""; acik = hazir; }
   else if (m?.is === "boz" && s.asama !== "gidis") { const n = s.el.length ? B.bozSart(E, m, s.el) : ""; b = el ? `VER ${yaz(el)}` : "VER"; alt = n; sinif = n ? "" : "tam"; acik = hazir && !!el && !n; }
   else if (m?.kumbara && !m.kumbara.dizildi && s.asama !== "gidis") { b = "SAYDIR"; sinif = "al"; acik = hazir; }
   else if (m?.is === "kart" && s.asama !== "gidis") { b = "KARTI VER"; alt = m.secili === null ? "önce kart seç" : ""; sinif = "al"; acik = hazir && m.secili !== null; }

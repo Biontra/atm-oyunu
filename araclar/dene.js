@@ -1,6 +1,6 @@
 // Tarayıcı denemesi için: ?dene ile açılan sayfada `await import("/araclar/dene.js")`. Kaydı yazmaz, sekme arkadayken de kareler akar
 globalThis.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 16); Storage.prototype.setItem = () => {}; Storage.prototype.getItem = () => null; // sekme arkadan dönünce diskteki eski deneme açılmasın
-export const w = ms => new Promise(r => setTimeout(r, ms)), hatalar = new Set(); addEventListener("error", e => hatalar.add(e.message + " " + (e.error?.stack ?? "").split("\n").slice(1, 4).join(" "))); addEventListener("unhandledrejection", e => hatalar.add(String(e.reason))); const eski = console.error; console.error = (...x) => { hatalar.add(x.map(String).join(" ").slice(0, 200)); eski(...x); };
+export const w = ms => new Promise(r => setTimeout(r, ms)), hatalar = Object.assign(new Set(), { toJSON() { return [...this]; } }); addEventListener("error", e => hatalar.add(e.message + " " + (e.error?.stack ?? "").split("\n").slice(1, 4).join(" "))); addEventListener("unhandledrejection", e => hatalar.add(String(e.reason))); const eski = console.error; console.error = (...x) => { hatalar.add(x.map(String).join(" ").slice(0, 200)); eski(...x); };
 const $ = i => document.getElementById(i);
 export async function basla() { if ($("ses").getAttribute("aria-pressed") === "true") $("ses").click(); if (!$("perde").hidden) $("basla").click(); await w(400); await gec(); }
 export async function gec() { for (let i = 0; i < 40 && !$("konusma").hidden && $("secim").hidden; i++) { $("konusma").click(); await w(30); } }

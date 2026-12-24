@@ -168,7 +168,7 @@ export function sahneKur(canvas, E, dokunuldu) {
   // Çocuğun avucundaki harçlık; "al" dersen veznedara gider
   const harclik = new T.Mesh(nGeo, notMat[4]); harclik.visible = false; s.add(harclik); let harclikNo = null;
   function harclikKoy(m, gidiyor, dt) {
-    if (!m) { harclik.visible = false; harclikNo = null; return; } if (harclikNo !== m.no) { harclikNo = m.no; harclik.material = notMat[m.harclik]; harclik.scale.set(.62, .02, .62); harclik.position.set(el.position.x, el.position.y + .4, -4.6); }
+    if (!m) { harclik.visible = false; harclikNo = null; return; } if (harclikNo !== m.no) { harclikNo = m.no; harclik.material = notMat[m.harclik] ?? notMat[4]; harclik.scale.set(.62, .02, .62); harclik.position.set(el.position.x, el.position.y + .4, -4.6); }
     harclik.visible = el.visible || gidiyor; if (gidiyor && m.karar === "al") { gecici.copy(adam.position); gecici.y += 1.4; } else gecici.set(el.position.x - .05, el.position.y + .24, el.position.z + .95); harclik.position.lerp(gecici, 1 - Math.exp(-(gidiyor ? 6 : 16) * dt)); harclik.rotation.set(.62, .16, .07);
   }
   const TUS = "7391048265#*", rastTus = t => { const n = Math.floor(t * 6.5); let y = ""; for (let i = 4; i >= 0; i--) y += TUS[Math.abs((n - i) * 7919 + ((n - i) * (n - i)) % 31) % 12]; return y; }; // ekranda akan anlamsız tuşlar

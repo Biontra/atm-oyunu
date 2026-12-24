@@ -179,11 +179,17 @@ function makineYurut(E, s, m, o) {
 }
 
 // ---- Çalışan senin yerine çalışır, kendi çekmecesinden verir
+// Çalışanın vereceği banknotlar. Yasak banknotla sıkışan kaset birlikte bazı tutarları kurdurmaz (50 yasak, 10 sıkışık: 130), o zaman null
+function calisanPlani(E, s, m) {
+  if (sorun(m) || m.tur === "evrak" || m.tur === "cocuk") return []; if (m.tur !== "cek") return m.deste.filter(x => !ayrilmali(s, x)).map(x => x.i);
+  const kasa = yasaksiz(s, E.banknotlar.map(() => 40)), tutar = istenen(E, s, m); return denklestir(E, kasa, tutar, s.genelge.enAz) ?? denklestir(E, kasa, tutar);
+}
 function calisanIsAl(E, s, o) {
-  const arka = s.kuyruk.map((m, j) => j).filter(j => j > 0 && !s.kuyruk[j].kim && bilir(s, s.kuyruk[j])), on = s.kuyruk[0];
-  const onuAl = otoAcik(s) && on && bilir(s, on) && !on.benim && !yakacak(E, s) && !s.el.length && !s.makine && s.asama !== "gidis" && !s.ikmal; if (onuAl && (on.onde < E.oto.devral_sn || s.asama !== "hazir")) return; const j = onuAl ? 0 : arka.find(j => !s.kuyruk[j].hal) ?? arka.at(-1) ?? -1; // başladığın işi elinden almaz
+  const alir = m => bilir(s, m) && !!calisanPlani(E, s, m); // parasını şu an kuramayacağı müşteri sırada bekler, kaset açılınca alınır
+  const arka = s.kuyruk.map((m, j) => j).filter(j => j > 0 && alir(s.kuyruk[j])), on = s.kuyruk[0];
+  const onuAl = otoAcik(s) && on && alir(on) && !on.benim && !yakacak(E, s) && !s.el.length && !s.makine && s.asama !== "gidis" && !s.ikmal; if (onuAl && (on.onde < E.oto.devral_sn || s.asama !== "hazir")) return; const j = onuAl ? 0 : arka.find(j => !s.kuyruk[j].hal) ?? arka.at(-1) ?? -1; // başladığın işi elinden almaz
   if (j < 0) return; const [m] = s.kuyruk.splice(j, 1), T = deger(E, s, "islem_sn"), tutar = m.tur === "cek" ? istenen(E, s, m) : 0;
-  const ret = !!sorun(m), plan = ret || m.tur === "evrak" || m.tur === "cocuk" ? [] : m.tur === "cek" ? denklestir(E, yasaksiz(s, E.banknotlar.map(() => 40)), tutar, s.genelge.enAz) ?? denklestir(E, yasaksiz(s, E.banknotlar.map(() => 40)), tutar) : m.deste.filter(x => !ayrilmali(s, x)).map(x => x.i);
+  const ret = !!sorun(m), plan = calisanPlani(E, s, m);
   const prim = (m.tur === "cocuk" ? E.cocuk.odul : ret ? E.isler.ret_odulu : m.tur !== "yatir" ? isPrimi(E, m, tutar || m.tutar) : topla(E, plan) * E.yatirma.prim_orani + m.deste.filter(x => x.sahte !== undefined).length * E.yatirma.yakalama_odulu) * (j ? E.ekip : E.oto).prim_payi * (m.doviz === undefined ? 1 : E.doviz.prim_carpani);
   s.stajyer = { no: m.no, yatir: m.tur === "yatir", tutar, prim, asama: "say", el: [], adim: T * .45 / (plan.length || 1), plan, kalan: T * (plan.length ? .15 : .6), sure: T * (plan.length ? .15 : .6), T }; o.push({ tur: "stajyer_aldi", no: m.no });
 }

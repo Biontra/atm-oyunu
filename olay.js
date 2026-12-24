@@ -6,7 +6,7 @@ export const OLAYLAR = [
   O("ruhsat", s => s.icat.sayi >= 1, [["faks", "ATM'nin içinde izinsiz bir eşya görülmüş. Fotoğrafını yollayın."], ["sen", "Ne yollasam?"]],
     S("Süpürge fotoğrafı yolla", {}, [["sen", "Süpürgenin fotoğrafını yolladım. Güzel çıktı."]], { gun: 2, satirlar: [["faks", "Süpürge uygun bulundu. Bütün ATM'lere bir süpürge yolluyoruz."], ["cayci", "Bakkal da istiyor, bir tane fazla gelirse al."]], etki: { merakli: 8 } }),
     S("Gerçeği yaz", { sir: 1 }, [["sen", "\"İçinde ben varım, icadı da ben yaptım\" yazdım."]], { gun: 2, satirlar: [["faks", "Şaka yazmayın. Makinenin içinde kimse olamaz."], ["sen", "Gerçeği yazdım, inanmadılar."]], etki: { altin: 1 } })),
-  O("gazeteci", s => s.icat.tuttu >= 2, [["gazeteci", "Ben gazeteci Ece. Bu ATM'yi herkes konuşuyor."], ["gazeteci", "Fişe yaz: bunu nasıl yapıyorsun?"]],
+  O("gazeteci", s => s.icat.tuttu >= 2, [["gazeteci", "Ben gazeteci Aslı. Bu ATM'yi herkes konuşuyor."], ["gazeteci", "Fişe yaz: bunu nasıl yapıyorsun?"]],
     S("\"Yapay zekâ\" yaz", { merakli: 10 }, [["gazeteci", "Demek yapay zekâ. Yarınki gazeteye yetişir."]], { gun: 2, satirlar: [["faks", "Gazetede bizi övmüşler. Yapay zekâmız aferin aldı."], ["sen", "Aferini yapay zekâ aldı, işi ben yaptım."]], etki: { para: .8 } }),
     S("\"Söyleyemem\" yaz", { merakli: 25 }, [["gazeteci", "Söyleyemez mi? Bu daha güzel bir haber!"]], { gun: 2, satirlar: [["gazeteci", "Başlığı attım: \"ATM'nin sırrı ne?\" Kapağı yoklayan çok."], ["sen", "Bugün kapağı içeriden tuttum."]], etki: { merakli: 15, suphe: 1 } })),
   O("kopya", s => s.icat.tuttu >= 3, [["cayci", "Karşı banka senin icadının aynısını yapmış."], ["cayci", "Kapısına da \"ilk bizde\" yazmış."]],

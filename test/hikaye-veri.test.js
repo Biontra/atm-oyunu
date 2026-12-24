@@ -13,7 +13,7 @@ const hepsi = (x, yol = "") => typeof x === "string" ? [[yol, x]] : x && typeof 
 test("her metin kısa, uzun tire yok, konuşan herkesin adı ve görünüşü belli", () => {
   for (const [yol, x] of hepsi({ ...V })) { ok(!/[—–]/.test(x), yol); ok(x.length <= (/^\.(BOLUMLER|TEMEL)/.test(yol) ? 95 : 70), `${yol}: ${x.length} ${x}`); ok(x === x.trim() && x, yol); }
   for (const [ad, kim, soz] of satirlar) { ok(Object.hasOwn(V.KISILER, kim), `${ad}: ${kim}`); }
-  const hazir = ["sen", "faks", "sahip", "tolga", "derya", "nermin", "cayci", "mufettis", "mudur", "dekont"]; for (const k of Object.keys(V.KISILER)) ok(hazir.includes(k) || V.GORUNUS[k]?.ust && V.GORUNUS[k].ten && V.GORUNUS[k].stil, "görünüş yok: " + k); for (const k of Object.keys(V.GORUNUS)) ok(V.KISILER[k], k);
+  const hazir = ["sen", "faks", "sahip", "tolga", "ece", "derya", "nermin", "cayci", "mufettis", "mudur", "dekont"]; for (const k of Object.keys(V.KISILER)) ok(hazir.includes(k) || V.GORUNUS[k]?.ust && V.GORUNUS[k].ten && V.GORUNUS[k].stil, "görünüş yok: " + k); for (const k of Object.keys(V.GORUNUS)) ok(V.KISILER[k], k);
   const STIL = ["kisa", "dik", "topuz", "at", "cifte", "uzun", "kut", "kivircik", "kel"]; for (const [k, g] of Object.entries(V.GORUNUS)) ok(STIL.includes(g.stil), k);
 });
 test("eski kayıt: açılış, Hasan ve final aynı adla durur; değişen sahnelere eski ad verilmez, görülmüş sayılıp atlanmasın", () => { for (const k of ["ilk", "cayci", "son", "kutu"]) ok(sahne[k], k); for (const k of ["salon", "tolga", "yegen", "sahile", "derya", "cay", "dilekce", "nermin", "pilot", "m_defter", "durak", "s_sorun", "k_sorun", "d_son_a", "d_son_b", "s_son_a", "s_son_b", "h_riza"]) ok(!sahne[k], k); });

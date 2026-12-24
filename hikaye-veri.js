@@ -3,14 +3,14 @@ export * from "./is-veri.js";
 // Kira sahibinin kodu = haritadaki yer anahtarı = ekonomi.json atmler[].sahip. "cayci" hem mahalledeki kahvenin hem sahildeki çay bahçesinin sahibi Hasan.
 export const KISILER = {
   sen: "Sen", faks: "Banka, faks", sahip: "Yeni sahip, faks", cayci: "Çaycı Hasan", derya: "Derya", riza: "Pilot Rıza", anne: "Annen Hatice", mudur: "Genel Müdür", mufettis: "Müfettiş", yeni: "Yeni gelen",
-  tolga: "Tolga", selim: "Selim", nermin: "Nermin", zeliha: "Zeliha",
+  tolga: "Tolga", selim: "Selim", ece: "Ece", nermin: "Nermin", zeliha: "Zeliha",
   talip: "Talip", cetin: "Çetin", tuncer: "Tuncer", kutucu: "Takım elbiseli adam",
   bakkal: "Bakkal Nuri", okul: "Kantinci Sevim", firin: "Fırıncı Zehra", park: "Bekçi Cemal", berber: "Berber Kemal", asci: "Aşçı Bahri", tezgah: "Tezgâhçı Şerif", emlakci: "Emlakçı Sedat",
   saatci: "Saatçi Vahit", cicekci: "Çiçekçi Nazlı", lokanta: "Lokantacı Mesut", belediye: "Memur Fahri", terzi: "Terzi Nihat", bufe: "Büfeci Şenol", kuafor: "Kuaför Levent", magaza: "Mağazacı Suna",
   iskele: "Kaptan Yusuf", balikci: "Balıkçı İdris", dondurma: "Dondurmacı Perihan", plaj: "Cankurtaran Cem",
   ichat: "Güvenlik Sami", taksici: "Taksici Orhan", otopark: "Otoparkçı Turgut", otel: "Otelci Mualla", dishat: "Gümrükçü Meral", bufeci: "Büfeci Kadir", butik: "Butikçi Handan",
   muhtar: "Muhtar Satılmış", degirmen: "Değirmenci Hamdi", saglik: "Ebe Hacer", kooperatif: "Emine Hala", yayla: "Çoban Durmuş", kahveci: "Kahveci Rasim",
-  postaci: "Postacı Şükrü", muzeyyen: "Müzeyyen Teyze", calgici: "Çalgıcı Rüştü", gulbahar: "Temizlikçi Gülbahar", gazeteci: "Gazeteci Ece", yonetmen: "Yönetmen Suat", dekont: "Kedi",
+  postaci: "Postacı Şükrü", muzeyyen: "Müzeyyen Teyze", calgici: "Çalgıcı Rüştü", gulbahar: "Temizlikçi Gülbahar", gazeteci: "Gazeteci Aslı", yonetmen: "Yönetmen Suat", dekont: "Kedi",
 };
 // Kapıyı kim açar: kira sahibi olmayan yerler ve anahtarı kişisinden farklı olanlar. Burada yoksa kapının anahtarı kişinin kodudur
 export const KAPIDA = {

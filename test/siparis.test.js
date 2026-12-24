@@ -27,3 +27,17 @@ test("kayıttan dönünce söz ve kapıdaki kişi durur, bozuk kayıt oyunu bozm
   for (const b of [{ kim: "x" }, 5, { ...gunde().siparis, dilek: "constructor" }, { ...gunde().siparis, tutar: 7 }]) es(K.ac(E, K.paketle(gunde({ siparis: b }), 0), 0).s.siparis, null);
   const e = gunde(); delete e.siparis; delete e.sozGun; delete e.sozTuttu; const q = K.ac(E, K.paketle(e, 0), 0).s; es(q.siparis, null); es(q.sozGun, 0);
 });
+test("kasete sığmayan istek çıkmaz: derin kaset yokken en çok altı banknot", () => {
+  for (let t = 1; t <= 120; t++) for (const b of [0, 2, 3]) { const q = P.teklif(E, aksam({ sube: b, acikBolge: 4, atm: [5, 5, 5, 5, 5] }, t)), i = P.DILEK[q.dilek].kaset; if (q.dilek !== "ikion") ok(q.tutar / E.banknotlar[i] <= E.kaset_adedi, JSON.stringify(q)); }
+  let buyuk = 0; for (let t = 1; t <= 120; t++) { const q = P.teklif(E, aksam({ takili: { kaset: true } }, t)); if (q.tutar / E.banknotlar[P.DILEK[q.dilek].kaset] > E.kaset_adedi) buyuk++; } ok(buyuk > 3, "derin kasetle büyük istek de gelir");
+  ok(!gelsin(gunde({ siparis: { ...gunde().siparis, tutar: 160 }, gunKalan: 30 })), "kaset küçüldüyse gelmez"); 
+});
+test("OTO'ya basılsa da söz verilen müşteriyi çalışan ya da makine almaz", () => {
+  for (const takili of [{ ekip: true }, { ekip: true, makine: true, basamakGordu: true }, { ekip: true, dedektor: true, okuyucu: true, makine: true }]) for (const once of [true, false]) { const s = gunde({ takili, oto: once, turler: [] }), m = gelsin(s); s.kuyruk = [m]; s.gelecek = 999; if (!once) K.otoBas(E, s); const o = []; for (let i = 0; i < 200; i++) o.push(...K.ilerle(E, s, .05)); ok(m.benim); ok(!o.some(x => /stajyer_aldi|makine/.test(x.tur)), JSON.stringify(o)); es(s.kuyruk[0], m); }
+});
+test("gün biterken gelmiş olan söz müşterisi kapıda kalır; sabrı biterse akşam notunda yazar", () => {
+  const s = gunde(), m = gelsin(s); s.kuyruk = [{ no: 900, tur: "cek", tutar: 50, sabir: 80, hal: "", onde: 1 }, { no: 901, tur: "cek", tutar: 50, sabir: 80, hal: "", onde: 0 }, m]; s.gelecek = 999; s.gunKalan = .01; K.ilerle(E, s, .05); ok(s.kuyruk.includes(m)); ok(!s.kuyruk.some(x => x.no === 901));
+  s.kuyruk = [m]; m.sabir = .01; const o = K.ilerle(E, s, .05); ok(o.some(x => x.tur === "soz_bitti" && !x.tuttu && x.soz)); des(s.hesap.soz, { kim: "firin", tuttu: false }); ok(!gelsin(gunde({ gunKalan: 12 })), "günün son anında gelmez, ertesi güne kalır");
+});
+test("istek satırın kendisinde de yazar, kira gecikmişken bile görülür", () => { for (let g = 6; g < 40; g++) { const s = aksam({ gun: g }), t = P.teklif(E, s), x = satirlar(E, s, t.yer).at(-1); ok(x.alt.includes(`${t.tutar} Lopa`)); ok(x.alt.length <= 52, x.alt); } });
+test("banknot doğru ama tutar yanlışsa esnaf banknotu suçlamaz", () => { const s = gunde(); s.siparis = null; s.hesap = s.hesap ?? {}; const m = { kim: "firin", dilek: "yirmi", tutar: 100 }; const a = P.bitir(s, m, [3, 3, 3], false), b = P.bitir(s, m, [1], true); assert.notEqual(a.soz, b.soz); ok(!/yirmilik/.test(a.soz)); });

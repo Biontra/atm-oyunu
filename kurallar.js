@@ -169,8 +169,8 @@ export function otoBas(E, s) {
 }
 const basladi = m => !!m.deste?.some(x => x.ayrildi || x.bakti); // yarım desteyi çalışan devralmaz, dedektör kaldığı yerden sürdürür
 const yakacak = (E, s) => hileDurum(E, s)?.tur === "yak"; // müfettiş sırada, cep dolu: OTO bekler ki cebi boşaltabilesin
-const bilir = (s, m) => { const t = s.takili, A = otoAcik(s); return !m.is && !!t.ekip && !m.ogretici && !basladi(m) && !!(m.tur === "cocuk" || m.tur === "cek" ? m.borc ? t.evrak : m.doviz === undefined || t.dil : m.tur === "evrak" ? m.evrak.is === "bakiye" || t.evrak || A && t.okuyucu : m.tur === "yatir" && (t.kurs || A && t.dedektor)); };
-const makineYapar = (s, m) => { const t = s.takili; return !m.is && !!(m.tur === "yatir" ? t.dedektor : m.ogretici ? false : m.tur === "evrak" ? t.okuyucu : m.tur === "cek" && t.makine && biliniyor(s, m) && (!m.evrak || t.okuyucu)); };
+const bilir = (s, m) => { const t = s.takili, A = otoAcik(s); return !m.is && !m.kim && !!t.ekip && !m.ogretici && !basladi(m) && !!(m.tur === "cocuk" || m.tur === "cek" ? m.borc ? t.evrak : m.doviz === undefined || t.dil : m.tur === "evrak" ? m.evrak.is === "bakiye" || t.evrak || A && t.okuyucu : m.tur === "yatir" && (t.kurs || A && t.dedektor)); };
+const makineYapar = (s, m) => { const t = s.takili; return !m.is && !m.kim && !!(m.tur === "yatir" ? t.dedektor : m.ogretici ? false : m.tur === "evrak" ? t.okuyucu : m.tur === "cek" && t.makine && biliniyor(s, m) && (!m.evrak || t.okuyucu)); };
 export const otoYapar = (E, s, m) => otoAcik(s) && !!m && (bilir(s, m) || makineYapar(s, m)); // yapamıyorsa ekranda "bu sende" yazar
 // Çalışan başka işteyken öndekini makineler yürütür: okur, sayar, düğmeye basar
 function makineYurut(E, s, m, o) {
@@ -216,7 +216,7 @@ export function ilerle(E, s, dt) {
   if (s.genelge.maas && !s.maas && s.gunKalan <= E.maas_gunu.sure_sn && s.gunKalan > 0) { s.gelecek = Math.min(s.gelecek, .5); o.push({ tur: "maas_basladi" }); } s.maas = s.genelge.maas && s.gunKalan <= E.maas_gunu.sure_sn ? s.gunKalan : s.genelge.maas ? 0 : s.maas;
   if (s.boru > 0 && s.gunKalan <= s.gunBoy * s.boru / (E.boru.gunde + 1)) { s.boru--; const tutar = digerGelir(E, s) / E.boru.gunde; gelir(s, "sube", tutar); o.push({ tur: "sube", tutar }); } // öbür ATM'lerin parası
   if (s.gunKalan > 0 && (s.gelecek -= dt) <= 0) { s.gelecek = deger(E, s, "musteri_araligi_sn") * (.6 + .8 * rastgele(s)) * (s.maas > 0 ? E.maas_gunu.gelis_carpani : 1); if (s.kuyruk.length < E.kuyruk_en_fazla) o.push(musteriGelsin(E, s)); if (s.gelen < E.ilk_tutarlar.length) s.gelecek = 1.5; }
-  if (s.gunKalan <= 0 && !s.sonMusteri) { s.sonMusteri = true; const kalan = s.kuyruk.filter((m, j) => !j || m.tur === "mufettis"); kalan.forEach(m => m.sabir = Math.min(m.sabir, E.son_musteri_sabri_sn)); o.push({ tur: "son_musteri", giden: s.kuyruk.filter(m => !kalan.includes(m)).map(m => m.no) }); s.kuyruk = kalan; }
+  if (s.gunKalan <= 0 && !s.sonMusteri) { s.sonMusteri = true; const kalan = s.kuyruk.filter((m, j) => !j || m.tur === "mufettis" || m.kim); kalan.forEach(m => m.sabir = Math.min(m.sabir, E.son_musteri_sabri_sn)); o.push({ tur: "son_musteri", giden: s.kuyruk.filter(m => !kalan.includes(m)).map(m => m.no) }); s.kuyruk = kalan; }
   if (s.ikmal > 0 && (s.ikmal -= dt) <= 0) { s.ikmal = 0; s.kasa = s.kasa.map(() => deger(E, s, "kaset_adedi")); o.push({ tur: "doldu" }); }
   surprizGez(E, s, dt, o); if (s.kedi) kediGez(E, s, dt, o);
   if (s.makineBekle > 0) s.makineBekle = Math.max(0, s.makineBekle - dt);
@@ -226,7 +226,7 @@ export function ilerle(E, s, dt) {
   } else if (on?.tur === "mufettis") {
     if (s.asama !== "gidis" && (on.sayim = (on.sayim ?? E.hile.denetim_sn) - dt) <= 0) { const alinan = s.cep, bulundu = alinan > 0 || s.zula.length > 0; s.cep = 0; s.zula = []; s.suphe = 0; const ceza = gider(s, "kesinti", Math.min(alinan, E.hile.ceza_tavani) * cezaPayi(E, s)); s.kuyruk.shift(); o.push({ tur: "denetim", alinan, ceza, bulundu, no: on.no }); if (bulundu) ihtar(E, s, o, "mufettis", 0, { alinan, ceza }); }
   } else if (on && s.asama !== "gidis" && !s.ikmal) {
-    on.onde += dt; if (!on.ogretici && !SP.surprizMesgul(s.surpriz) && (on.sabir -= dt * E.kisisel.karizma_sabir ** ozellik(E, s).karizma * (on.tur === "yatir" || on.kumbara && !on.kumbara.dizildi ? E.yatirma.bakarken_sabir : 1)) <= 0) if (on.tur === "cocuk") { s.kuyruk.shift(); kasayaKoy(s); o.push({ tur: "cocuk_gitti", no: on.no }); } else { s.kuyruk.shift(); s.kacan++; s.hesap.kacan++; if (s.hesap.giden.length < 6) s.hesap.giden.push(on.is ?? on.tur); s.seri = 0; s.makine = null; kasayaKoy(s); o.push({ tur: "kacti", no: on.no }); }
+    on.onde += dt; if (!on.ogretici && !SP.surprizMesgul(s.surpriz) && (on.sabir -= dt * E.kisisel.karizma_sabir ** ozellik(E, s).karizma * (on.tur === "yatir" || on.kumbara && !on.kumbara.dizildi ? E.yatirma.bakarken_sabir : 1)) <= 0) if (on.tur === "cocuk") { s.kuyruk.shift(); kasayaKoy(s); o.push({ tur: "cocuk_gitti", no: on.no }); } else { s.kuyruk.shift(); s.kacan++; s.hesap.kacan++; if (s.hesap.giden.length < 6) s.hesap.giden.push(on.is ?? on.tur); s.seri = 0; s.makine = null; kasayaKoy(s); o.push({ tur: "kacti", no: on.no }); if (on.kim) o.push(SZ.bitir(s, on, [], false)); }
     else if ((on.hal === "uykulu" || on.hal === "telefon") && on.sabir < E.musteri_sabri_sn / 2) { on.hal = ""; o.push({ tur: "uyandi", no: on.no }); }
     if (on === s.kuyruk[0]) { if (on.tur === "yatir") desteIlerle(E, s, on, dt, o); else if (s.takili.okuyucu && otoAcik(s) && !on.benim && on.evrak && !on.ogretici && !on.okundu && on.onde >= E.okuyucu.sn) { on.okundu = true; const j = on.evrak.satirlar.findIndex(x => x.sorun); if (j >= 0) on.isaret = j; o.push({ tur: "okundu", sorun: j >= 0, no: on.no }); } }
   }

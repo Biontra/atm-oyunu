@@ -18,7 +18,7 @@ export function satirlar(E, s, yer, gece = null) {
   }
   if (gece) L.push({ tur: "gorev", ad: gece.g.ad, alt: gece.olmaz ?? `${gece.kisi} için gece işi`, etiket: "Konuş", yeter: !gece.olmaz, yap: null, g: gece.g });
   if (h.includes("berber")) L.push({ tur: "berber", ad: "Koltuğa otur", alt: "Saç, bıyık, renk", fiyat: Y.berberFiyat(E, s), yeter: s.para >= Y.berberFiyat(E, s), yap: null });
-  if (SZ.teklif(E, s)?.yer === yer) L.push({ tur: "soz", ad: "Söz ver", alt: "Yarın gelince bir daha söylemez, aklında tut", etiket: "Tamam", yeter: true, yap: () => SZ.sozVer(E, s) });
+  if (SZ.teklif(E, s)?.yer === yer) L.push({ tur: "soz", ad: "Söz ver", alt: SZ.kisaca(SZ.teklif(E, s)), etiket: "Tamam", yeter: true, yap: () => SZ.sozVer(E, s) });
   return L;
 }
 

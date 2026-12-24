@@ -6,7 +6,7 @@ import * as V from "./evler.js";
 import * as O from "./onsoz-kural.js";
 import { insan } from "./insan.js";
 import { KONUSAN } from "./kisiler.js";
-const { koy, kutu: yk, kure, silindir, sekil, cubuk, kablo, tuval } = P, PI = Math.PI, YAZI = "'Barlow Condensed',Helvetica,Arial", bx = (w, h, d, m) => sekil(new T.BoxGeometry(w, h, d), m);
+const { koy, kutu: yk, kure, silindir, sekil, cubuk, kablo, tuval } = P, PI = Math.PI, YAZI = "'Lopa',Helvetica,Arial", bx = (w, h, d, m) => sekil(new T.BoxGeometry(w, h, d), m);
 const yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt)), duz = map => new T.MeshBasicMaterial({ map }), levha = (w, h, m) => new T.Mesh(new T.PlaneGeometry(w, h), m), nokta = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
 
 export function onsozKur({ r, M, R, s, adam, X0, X1, ARKA, ON, KAT, UST, ORTA, EN }) {

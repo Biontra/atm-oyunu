@@ -5,7 +5,7 @@ Oyunun kendi üstümüzde yaptığımız denetimi, 24 Aralık 2026. "Slop": haz�
 | # | Soru | Bulduğumuz | Şimdi |
 |---|---|---|---|
 | 1 | Fikir başka oyunun kopyası mı? | Rapordaki simülatörlerde oyuncu dükkânın sahibi, ATM olanlarda müşteri | Oyuncu makinenin **içindeki** adam. Ekonomi iskeleti türün ortak kalıbı (kazan, geliştir, otomatikleştir), bunu saklamıyoruz |
-| 2 | Hazır görsel paketi var mı? | Yok | Bütün modeller kodla çiziliyor. Dışarıdan gelen yalnız three.js ve Barlow Condensed yazı tipi |
+| 2 | Hazır görsel paketi var mı? | Yok | Bütün modeller kodla çiziliyor. Dışarıdan gelen yalnız three.js ile Grandstander ve Caveat Brush yazı tipleri |
 | 3 | Düğmeler her yerde aynı parlak kutu mu? | İlk sürümde öyleydi, geri bildirim geldi | Gişede ATM tuşu, haritada tabela, dükkânda etiket |
 | 4 | Sesler yapay mı? | İlk ses seti bip sesiydi, "çok gürültü" denildi | Kâğıt, metal ve yay sesleri yeniden üretildi, sayısı azaltıldı. Son hâlini kulakla dinleyip onaylamadık |
 | 5 | Metinler kalıp mı? | Hikâye 100 sahneydi, karışıktı | 35 sahne, konuşmalar en çok iki kısa cümle. Emoji ve uzun tire yok |

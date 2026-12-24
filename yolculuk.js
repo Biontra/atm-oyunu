@@ -12,7 +12,7 @@ import { akRenk } from "./ten.js";
 import { GURULTU, dokuTuru } from "./gorsel.js";
 import { BLOK, KOSU, sadelestir, tepeler } from "./sokak.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-const { koy, sekil, tuval } = P, PI = Math.PI, { sin, cos, abs, max, min } = Math, YAZI = "'Barlow Condensed',Helvetica,Arial";
+const { koy, sekil, tuval } = P, PI = Math.PI, { sin, cos, abs, max, min } = Math, YAZI = "'Lopa',Helvetica,Arial";
 const G = (...l) => { const g = new T.Group(); if (l.length) g.add(...l); return g; };
 const yk = (w, h, d, m, r = .06, n = 2) => sekil(new RoundedBoxGeometry(w, h, d, n, min(r, w / 2.1, h / 2.1, d / 2.1)), m), bx = (w, h, d, m) => sekil(new T.BoxGeometry(w, h, d), m), kure = (r, m, n = 14) => sekil(new T.SphereGeometry(r, n, n * .7 | 0), m);
 const sil = (a, b, h, m, n = 18) => sekil(new T.CylinderGeometry(a, b, h, n), m), simit = (r, k, m, yay = PI * 2, n = 24, q = 8) => sekil(new T.TorusGeometry(r, k, q, n, yay), m), tup = (l, r, m, n = 20) => sekil(new T.TubeGeometry(new T.CatmullRomCurve3(l.map(q => new T.Vector3(...q))), n, r, 6), m);

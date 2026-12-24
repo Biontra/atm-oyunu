@@ -2,7 +2,7 @@
 import * as T from "three"; import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import * as P from "./parca.js"; import * as E from "./evler.js"; import { insan, adimAt } from "./insan.js"; import { pisirHepsi, hafifInsan } from "./pisir.js"; import { TIP } from "./kisiler.js"; import * as K from "./daire-kural.js";
 import { golgeBirak } from "./bellek.js";
-const { koy, kure, kapsul, silindir, sekil, cubuk, kablo, tuval } = P, PI = Math.PI, YAZI = "'Barlow Condensed',Helvetica,Arial";
+const { koy, kure, kapsul, silindir, sekil, cubuk, kablo, tuval } = P, PI = Math.PI, YAZI = "'Lopa',Helvetica,Arial";
 const kutu = (w, h, d, m) => sekil(new T.BoxGeometry(w, h, d), m), yum = (w, h, d, m, r = .05) => sekil(new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.1, h / 2.1, d / 2.1)), m), halka = (r, k, m, yay = PI * 2) => sekil(new T.TorusGeometry(r, k, 8, 28, yay), m);
 const yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt)), ara = (a, b, u) => a + (b - a) * u, sik = x => Math.max(0, Math.min(1, x)), yavas = x => { x = sik(x); return x * x * (3 - 2 * x); };
 const pis = (...m) => { const g = new T.Group(); g.add(...m.flat()); return pisirHepsi(g); };

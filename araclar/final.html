@@ -6,7 +6,7 @@
 import * as T from "three"; import { gorselKur } from "../gorsel.js"; import { finalKur, ORNEK } from "../final.js";
 const q = new URLSearchParams(location.search), c = document.getElementById("c"), r = new T.WebGLRenderer({ canvas: c, antialias: true }); r.setPixelRatio(Math.min(2, devicePixelRatio)); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.12; if (!q.has("duz")) gorselKur(r); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
 const bel = {}, M = (renk, o) => o ? new T.MeshStandardMaterial({ color: renk, roughness: .72, ...o }) : bel[renk] ??= new T.MeshStandardMaterial({ color: renk, roughness: .72 }); if (q.has("kutu")) document.getElementById("kutu").style.display = "block";
-await Promise.all(["600 40px", "800 40px"].map(f => document.fonts.load(`${f} 'Barlow Condensed'`, "0İş"))).catch(() => {});
+await Promise.all(["600 40px", "800 40px"].map(f => document.fonts.load(`${f} 'Lopa'`, "0İş"))).catch(() => {});
 const veri = { ...ORNEK, son: q.get("son") ?? "koltuk", kedi: q.get("kedi") !== "0", icat: q.get("icat") === "yok" ? null : q.get("icat") ?? ORNEK.icat }, giyili = JSON.parse(q.get("giyili") ?? "{}"), x = finalKur(r, M), olaylar = [], isler = []; let w = 0, h = 0, dur = q.has("dur");
 const boy = () => { if (innerWidth !== w || innerHeight !== h) { w = innerWidth; h = innerHeight; r.setSize(w, h, false); } }; boy(); for (let bitti = false; !bitti;) { const a = performance.now(); bitti = x.hazirla(veri, giyili); isler.push(Math.round(performance.now() - a)); await new Promise(f => setTimeout(f)); } x.basla(veri, 0, giyili);
 for (const [o, t] of [["pointerdown", "in"], ["pointerup", "kalk"]]) c.addEventListener(o, e => olaylar.push(...x.isaret(t, e.clientX, e.clientY)));

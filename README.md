@@ -76,4 +76,4 @@ Belgeler:
 - Deneme: [oyuncu testi](docs/oyuncu-testi.md), [kırma denemesi](docs/kirma-testi.md), [slop denetimi](docs/slop-denetimi.md)
 - Yapay zekâ: [denge ajanı](ajan/README.md), [ekrandan arayüz okuma](goruntu/README.md)
 
-Kullanılan hazır parçalar: [three.js](https://threejs.org) (MIT), Barlow Condensed yazı tipi (OFL). Lisansları `lib/` içinde.
+Kullanılan hazır parçalar: [three.js](https://threejs.org) (MIT), Grandstander ve Caveat Brush yazı tipleri (OFL). Lisansları `lib/` içinde.

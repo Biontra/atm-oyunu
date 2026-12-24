@@ -1,6 +1,6 @@
 // "Müşteri sensin": ATM'nin önü. Paralar yuvadan çıkıp tepsiye dizilir, üstteki pencerede yardımcın durur. Kural deneme-kural.js'te, düğmeler deneme-ekran.js'te
 import * as T from "three"; import * as P from "./parca.js"; import { SURE, cevapla, evreSn, ilerle } from "./deneme-kural.js"; import { canKur } from "./can.js"; import { CALISAN } from "./kisiler.js"; import { kagitGeo, yuzMalzeme } from "./banknot.js"; import { birles } from "./insan.js"; import { golgeBirak } from "./bellek.js"; import { denklestir } from "./kurallar.js"; import { tente } from "./evler.js";
-const { koy, kutu, kure, silindir, sekil, tuval } = P, YAZI = "'Barlow Condensed',Helvetica,Arial", PI = Math.PI, yumusak = q => (q = Math.max(0, Math.min(1, q))) * q * (3 - 2 * q), sinir = (x, a, b) => Math.max(a, Math.min(b, x));
+const { koy, kutu, kure, silindir, sekil, tuval } = P, YAZI = "'Lopa',Helvetica,Arial", PI = Math.PI, yumusak = q => (q = Math.max(0, Math.min(1, q))) * q * (3 - 2 * q), sinir = (x, a, b) => Math.max(a, Math.min(b, x));
 const DUVAR = ["#b98a68", "#9d7f86", "#8fa9a6", "#8d93a8", "#c2a277"], TENTE = [["#2f7d5b", "#f3ead6"], ["#7a2f38", "#ead9b4"], ["#2f5f8c", "#fbf6ea"], ["#27527f", "#ffd98a"], ["#a5503c", "#f3e2b4"]];
 // Görünmesi gereken çerçeve: x eni, y altı ve üstü (dünya birimi)
 const KADRAJ = { en: 2.62, alt: -.12, ust: 3.98 }, UZAK = 9, PEN = { y: 3.0, en: 1.66, boy: .92 }, YUVA = { y: 1.62, z: .36 }, NOT = { en: .92, boy: .46 };

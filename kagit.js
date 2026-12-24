@@ -1,7 +1,7 @@
 // Krokinin kâğıdı: sokaklar, adaları, sokak adları ve bankaya giden kesik çizgi tek resme çizilir. Açılmamış adalar kurşun kalem taslağı kalır.
 import { KAGIT, KALDIRIM, yolX, yolZ } from "./kroki.js";
 export const PX = 84, BOYUT = [KAGIT.x * 2, KAGIT.z1 - KAGIT.z0];
-const yaziTipi = b => `800 ${b}px 'Barlow Condensed',Helvetica,Arial`, zGore = (y, z) => yolX(y, z);
+const yaziTipi = b => `800 ${b}px 'Lopa',Helvetica,Arial`, zGore = (y, z) => yolX(y, z);
 // Banknot baskısı: koyu mürekkep çizgi, gişenin yeşil mavisiyle akraba yollar, krem kaldırım, canlı adalar
 const INK = "#241d2e", BOS = "#dfe6d2", BOSC = "#a9bda6";
 // Adanın rengi kroki.js'te sakin yazılıdır; burada doygunlaşır

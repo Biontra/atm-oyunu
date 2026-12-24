@@ -10,7 +10,7 @@ import * as K from "./kacis-kural.js";
 import { KOSU, BLOK, bolgeBul, sadelestir, tepeler, cepheHazir, cepheSil } from "./sokak.js";
 export const ORNEK = { topla: "banknot", hedef: 40, kovalayan: "kopek", boy: 420, varis: "BANKA", gece: false };
 export const SERIT = 1.25; // iki izin ortası arası
-const { koy, kure, kapsul, silindir, sekil, cubuk, kablo, tuval } = P, PI = Math.PI, yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt)), YAZI = "'Barlow Condensed',Helvetica,Arial";
+const { koy, kure, kapsul, silindir, sekil, cubuk, kablo, tuval } = P, PI = Math.PI, yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt)), YAZI = "'Lopa',Helvetica,Arial";
 const BIRIM = { banknot: "banknot", simit: "simit", mektup: "mektup", cay: "çay" }, KIM = { kopek: "Köpek", hirsiz: "Hırsız", zabita: "Zabıta" };
 const UZAK = 64, ARA = [[2.4, 2.1, 1.8, .75], [2.9, 2.0, 1.25, .75]], YAN = .92; // görüş, kovalayanın çarpma sayısına göre uzaklığı: insan, hayvan; insanın kameranın ortasından yana açıklığı
 const HAVA = {

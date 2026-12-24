@@ -6,7 +6,7 @@
 import * as T from "three"; import { gorselKur } from "../gorsel.js"; import { acilisKur, ORNEK } from "../acilis.js";
 const q = new URLSearchParams(location.search), c = document.getElementById("c"), r = new T.WebGLRenderer({ canvas: c, antialias: true }); r.setPixelRatio(Math.min(2, devicePixelRatio)); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.12; if (!q.has("duz")) gorselKur(r); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
 const bel = {}, M = (renk, o) => o ? new T.MeshStandardMaterial({ color: renk, roughness: .72, ...o }) : bel[renk] ??= new T.MeshStandardMaterial({ color: renk, roughness: .72 });
-await Promise.all(["600 40px", "800 40px"].map(f => document.fonts.load(`${f} 'Barlow Condensed'`, "0İş"))).catch(() => {});
+await Promise.all(["600 40px", "800 40px"].map(f => document.fonts.load(`${f} 'Lopa'`, "0İş"))).catch(() => {});
 const KOTU = { ...ORNEK, juri: ORNEK.juri.map((j, i) => ({ ...j, puan: [4, 3, 5, 2][i], soz: ["Fena değil ama bana değil.", "Bunu geçen hafta görmüştük.", "Biraz daha uğraşsaydın olurdu evladım.", "Dört kere bozuldu, çayı ayağıma döktü, çorabım hâlâ ıslak."][i] })), toplam: 3.5, sonuc: "olmadi", rekor: false, merakli: 12 };
 const veri = { ...(q.get("hal") === "kotu" ? KOTU : ORNEK), bolge: q.get("bolge") ?? "mahalle" }, t0 = performance.now(), x = acilisKur(r, M), olaylar = []; let w = 0, h = 0, dur = q.has("dur");
 const boy = () => { if (innerWidth !== w || innerHeight !== h) { w = innerWidth; h = innerHeight; r.setSize(w, h, false); } }; boy(); const im = q.get("icat"); if (im) { const m = await import("../icat-model.js"); x.setIcat(m.icatModel(M, im), m.icatOynat); veri.fikir = im; } x.basla(veri, 0, {}); const kurma = performance.now() - t0;

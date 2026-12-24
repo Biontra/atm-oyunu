@@ -3,7 +3,7 @@ import * as T from "three";
 import * as P from "./parca.js"; import * as V from "./evler.js";
 import { insan, adimAt, birles } from "./insan.js"; import { pisir, pisirHepsi } from "./pisir.js";
 import * as K from "./saklan-kural.js"; import { KESIT } from "./kesit.js"; import { bolgeBul, cepheHazir, cepheSil } from "./sokak.js";
-const { koy, kutu, kure, kapsul, silindir, sekil, cubuk, kablo, tuval } = P, PI = Math.PI, yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt)), YAZI = "'Barlow Condensed',Helvetica,Arial";
+const { koy, kutu, kure, kapsul, silindir, sekil, cubuk, kablo, tuval } = P, PI = Math.PI, yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt)), YAZI = "'Lopa',Helvetica,Arial";
 // veri: { polis: 1 | 2, boy: 36-90 (sokağın uzunluğu), esya: "çanta" | "defter" | "çaydanlık", varis: sondaki yapının adı, bolge: mahalle | meydan | sahil | hava | koy }
 export const ORNEK = { polis: 1, boy: 54, esya: "çanta", varis: "ÇAYCI" };
 const YOL_Z = .6, POLIS_Z = 1.35, ON = 2.3, GIZLI_Z = { cop: -.85, agac: -.85, kulube: -.22, simit: -.85, kapi: -1.05 }, EGIL = { cop: .06, agac: .06, kulube: .16, simit: .02, kapi: .18 }, BAS = -14, UZUN = 122; // yürüyüş çizgileri, kesitin ön yüzü, saklanınca nereye geçilir ve ne kadar çöker

@@ -59,5 +59,5 @@ export function manzara(c, w, h, bolge, ufuk = .34, r = Math.random) {
 }
 // Kutuya sığan, ortalanmış yazı
 export function yazi(c, L, renk, A, B, oran = .74, kalin = 800, x = A / 2, y = B / 2) {
-  let q = B * oran / L.length; const f = s => `${kalin} ${s}px 'Barlow Condensed',Helvetica,Arial`; c.fillStyle = renk; c.textAlign = "center"; c.textBaseline = "middle"; c.font = f(q); const en = Math.max(...L.map(s => c.measureText(s).width)); if (en > A * .88) q *= A * .88 / en; c.font = f(q); L.forEach((s, i) => c.fillText(s, x, y + (i - (L.length - 1) / 2) * q * 1.02 + q * .05));
+  let q = B * oran / L.length; const f = s => `${kalin} ${s}px 'Lopa',Helvetica,Arial`; c.fillStyle = renk; c.textAlign = "center"; c.textBaseline = "middle"; c.font = f(q); const en = Math.max(...L.map(s => c.measureText(s).width)); if (en > A * .88) q *= A * .88 / en; c.font = f(q); L.forEach((s, i) => c.fillText(s, x, y + (i - (L.length - 1) / 2) * q * 1.02 + q * .05));
 }

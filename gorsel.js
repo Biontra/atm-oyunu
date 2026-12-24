@@ -8,9 +8,9 @@ float gz(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 
 float gn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(gz(i), gz(i + vec3(1,0,0)), f.x), mix(gz(i + vec3(0,1,0)), gz(i + vec3(1,1,0)), f.x), f.y), mix(mix(gz(i + vec3(0,0,1)), gz(i + vec3(1,0,1)), f.x), mix(gz(i + vec3(0,1,1)), gz(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
 const DOKU = {
   // boya: lekeli ve hafif pürüzlü; metal: fırça izi ve çizik; ahsap: damar
-  boya: "float d1 = gn(vG * 2.3), d2 = gn(vG * 19.); diffuseColor.rgb *= .93 + .1 * d1 + .06 * d2; pr = (d2 - .5) * .22;",
-  metal: "float d1 = gn(vG * vec3(1.1, .8, 1.1)), d2 = gn(vG * vec3(46., 2.2, 46.)), d3 = smoothstep(.80, .86, gn(vG * vec3(9., 31., 9.) + 7.)); diffuseColor.rgb *= .84 + .2 * d1 + .1 * d2; diffuseColor.rgb += d3 * .035; pr = (d2 - .5) * .34 - d3 * .15;",
-  ahsap: "float u = gn(vG * vec3(1.3, 7., 7.)), d1 = .5 + .5 * sin((vG.y * 9. + vG.z * 8. + u * 5.) * 3.2), d2 = gn(vG * vec3(5., 70., 70.)); diffuseColor.rgb *= .74 + .26 * d1 + .16 * d2; pr = (d2 - .4) * .3;",
+  boya: "float d1 = gn(vG * 1.6); diffuseColor.rgb *= .965 + .05 * smoothstep(.44, .52, d1);",
+  metal: "float d1 = gn(vG * vec3(1.1, .8, 1.1)), d2 = gn(vG * vec3(46., 2.2, 46.)), d3 = 0.; diffuseColor.rgb *= .9 + .14 * smoothstep(.42, .52, d1); pr = 0.;",
+  ahsap: "float u = gn(vG * vec3(1.3, 7., 7.)), d1 = .5 + .5 * sin((vG.y * 9. + vG.z * 8. + u * 5.) * 3.2), d2 = 0.; diffuseColor.rgb *= .82 + .2 * smoothstep(.38, .5, d1);",
 };
 export function dokula(m, tur = "boya") {
   m.onBeforeCompile = s => {

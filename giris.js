@@ -5,7 +5,7 @@ import * as V from "./evler.js";
 import { insan, adimAt } from "./insan.js";
 import { KONUSAN } from "./kisiler.js";
 import { RAF, YUVA, SURE, SIRA, an } from "./giris-kural.js";
-const { koy, kutu: yk, kure, silindir, sekil, cubuk, kablo, tuval } = P, PI = Math.PI, YAZI = "'Barlow Condensed',Helvetica,Arial", bx = (w, h, d, m) => sekil(new T.BoxGeometry(w, h, d), m);
+const { koy, kutu: yk, kure, silindir, sekil, cubuk, kablo, tuval } = P, PI = Math.PI, YAZI = "'Lopa',Helvetica,Arial", bx = (w, h, d, m) => sekil(new T.BoxGeometry(w, h, d), m);
 const yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt)), PARA = [200, 100, 50, 20, 10];
 const X0 = -.62, X1 = 1.95, ARKA = -.78, ON = .74, ALT = .16, KAT = 1.46, UST = 3.2, YUVA_Y = KAT + .7, ORTA = (X0 + X1) / 2, EN = X1 - X0; // kabinin iç ölçüsü
 

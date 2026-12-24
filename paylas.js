@@ -4,7 +4,7 @@ export function satirla(olc, soz, en) { const L = []; let s = ""; for (const k o
 export const fisYazi = ({ ad, kime, gun, r, juri }) => ({ ust: ["İşlem: İcat", `${gun}. gün`], ad, kime: `${kime} için`, puan: String(r.toplam.toFixed(1)).replace(".", ","), damga: { tuttu: "TUTTU!", idare: "İDARE EDER", olmadi: "TUTMADI" }[r.sonuc], renk: { tuttu: "#2f8650", idare: "#b7791f", olmadi: "#c4473a" }[r.sonuc], juri: juri.map(j => ({ puan: j.puan, soz: j.soz, ad: j.ad })), son: "Makinenin içindeki insan sayısı" });
 // resim: icadın kare resmi (saydam zemin)
 export function fisCiz(tuval, y, resim) {
-  tuval.width = EN; tuval.height = BOY; const g = tuval.getContext("2d"), F = (b, k = 800) => g.font = `${k} ${b}px 'Barlow Condensed',Helvetica,Arial`, X = 170, W = EN - 2 * X, SG = X + W;
+  tuval.width = EN; tuval.height = BOY; const g = tuval.getContext("2d"), F = (b, k = 800) => g.font = `${k} ${b}px 'Lopa',Helvetica,Arial`, X = 170, W = EN - 2 * X, SG = X + W;
   // ATM'nin yeşil kapağı ve fişin çıktığı yarık
   const z = g.createLinearGradient(0, 0, 0, BOY); z.addColorStop(0, "#1f6b52"); z.addColorStop(1, "#123d31"); g.fillStyle = z; g.fillRect(0, 0, EN, BOY); g.fillStyle = "#ffffff0a"; for (let i = 0; i < EN; i += 12) g.fillRect(i, 0, 5, BOY);
   g.fillStyle = "#c98f3c"; g.beginPath(); g.roundRect(X - 74, 46, W + 148, 64, 18); g.fill(); g.fillStyle = "#14191b"; g.beginPath(); g.roundRect(X - 44, 66, W + 88, 24, 12); g.fill();

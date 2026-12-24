@@ -12,7 +12,7 @@ import { GURULTU, dokuTuru } from "./gorsel.js";
 import { TIP, KONUSAN } from "./kisiler.js";
 import * as K from "./final-kural.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-const { koy, silindir, sekil, tuval } = P, PI = Math.PI, YAZI = "'Barlow Condensed',Helvetica,Arial";
+const { koy, silindir, sekil, tuval } = P, PI = Math.PI, YAZI = "'Lopa',Helvetica,Arial";
 const yk = (w, h, d, m, r = .06, n = 2) => sekil(new RoundedBoxGeometry(w, h, d, n, Math.min(r, w / 2.1, h / 2.1, d / 2.1)), m), bx = (w, h, d, m) => sekil(new T.BoxGeometry(w, h, d), m), kure = (r, m, n = 12) => sekil(new T.SphereGeometry(r, n, n * .7 | 0), m), halkaG = (r, k, m, a = PI * 2, n = 16) => sekil(new T.TorusGeometry(r, k, 6, n, a), m), kaps = (r, l, m, n = 12) => sekil(new T.CapsuleGeometry(r, l, 4, n), m);
 const yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt)), ara = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), yum = (x, a = 0, b = 1) => { x = ara((x - a) / (b - a)); return x * x * (3 - 2 * x); }, kar = (a, b, k) => a + (b - a) * k, tepe = x => x > 0 && x < 1 ? Math.sin(x * PI) : 0;
 export const ORNEK = { son: "koltuk", kedi: true, icat: "cay", banka: "Açık Kapak Bankası", tanidik: ["anne", "cayci", "saatci", "riza"] };

@@ -12,7 +12,7 @@ import { TIP, KONUSAN } from "./kisiler.js";
 import { BLOK, KOSU, tepeler } from "./sokak.js";
 import * as K from "./acilis-kural.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-const { koy, silindir, sekil, tuval } = P, PI = Math.PI, YAZI = "'Barlow Condensed',Helvetica,Arial";
+const { koy, silindir, sekil, tuval } = P, PI = Math.PI, YAZI = "'Lopa',Helvetica,Arial";
 // parca.js ile aynı biçimler, burada her şey uzaktan göründüğü için daha az üçgenle
 const yk = (w, h, d, m, r = .06) => sekil(new RoundedBoxGeometry(w, h, d, 1, Math.min(r, w / 2.1, h / 2.1, d / 2.1)), m), bx = (w, h, d, m) => sekil(new T.BoxGeometry(w, h, d), m), kure = (r, m, n = 10) => sekil(new T.SphereGeometry(r, n, n * .7 | 0), m), halkaG = (r, k, m, a = PI * 2, n = 14) => sekil(new T.TorusGeometry(r, k, 5, n, a), m);
 const yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt)), ara = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), yum = (x, a = 0, b = 1) => { x = ara((x - a) / (b - a)); return x * x * (3 - 2 * x); };

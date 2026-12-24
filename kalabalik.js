@@ -117,7 +117,7 @@ function kisiYap(h, isik, b, o, i) {
 // ---- Süsler
 const YAZI = { tabela: [0, .345, 1, .655], simit: [0, 0, .78, .3] };
 const yaziKagidi = () => tuval(512, 384, (c, w, h) => {
-  const yaz = (s, x, y, b, renk, golge) => { c.font = `800 ${b}px 'Barlow Condensed',Helvetica,Arial`; c.fillStyle = renk; if (golge) { c.shadowColor = golge; c.shadowBlur = 16; } c.fillText(s, x, y); c.shadowBlur = 0; }; c.fillStyle = "#fff"; c.fillRect(0, 0, w, h); c.fillStyle = "#2a0f16"; c.fillRect(0, 0, 512, 252); c.strokeStyle = "#7d2a26"; c.lineWidth = 7; c.strokeRect(24, 22, 464, 208); c.textAlign = "center";
+  const yaz = (s, x, y, b, renk, golge) => { c.font = `800 ${b}px 'Lopa',Helvetica,Arial`; c.fillStyle = renk; if (golge) { c.shadowColor = golge; c.shadowBlur = 16; } c.fillText(s, x, y); c.shadowBlur = 0; }; c.fillStyle = "#fff"; c.fillRect(0, 0, w, h); c.fillStyle = "#2a0f16"; c.fillRect(0, 0, 512, 252); c.strokeStyle = "#7d2a26"; c.lineWidth = 7; c.strokeRect(24, 22, 464, 208); c.textAlign = "center";
   yaz("HERKES", 256, 122, 116, "#ffe39a", "#ff9a3c"); yaz("BURADA", 256, 218, 112, "#ffe39a", "#ff9a3c"); c.fillStyle = "#c4473a"; c.fillRect(0, 268, 400, 116); yaz("SİMİT", 200, 366, 118, "#fff3d6"); });
 const TABELA = { en: 1.5, boy: .76, egim: -.62 }, ALCAK = 2.44, YUKSEK = 3.06;
 function susYap(h, isik, k) {

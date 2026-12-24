@@ -56,7 +56,7 @@ export async function oyna({ sn = 40, hiz = .5, cep = .15 } = {}) {
       else if (m.tur === "cek") {
         const h = K.hileDurum(E, s); if (h && (h.tur === "yak" || ["uykulu", "telefon"].includes(m.hal))) { $("hile").click(); await w(60); continue; }
         const kalan = K.istenen(E, s, m) - K.eldeki(E, s), kasa = s.kasa.map((n, i) => i === s.genelge.yasak ? 0 : n), p = kalan > 0 ? K.denklestir(E, kasa, kalan, Math.max(0, (s.genelge.enAz ?? 0) - s.el.length)) : null;
-        if (kalan <= 0) $("ver").click(); else if (p?.length) isle(K.banknotEkle(E, s, p[0])); else if (s.el.length) isle(K.geriKoy(E, s, s.el[0])); else if (acik("doldur")) $("doldur").click(); else isle(K.kasetDoldur(E, s));
+        if (kalan <= 0) $("ver").click(); else if (p?.length) { const o = K.banknotEkle(E, s, p[0]); isle(o[0]?.tur === "kedi_ustunde" ? K.kediOksa(E, s) : o); } else if (s.el.length) isle(K.geriKoy(E, s, s.el[0])); else if (acik("doldur")) $("doldur").click(); else isle(K.kasetDoldur(E, s));
       }
     }
     isle(K.ilerle(E, s, hiz)); await w(45);

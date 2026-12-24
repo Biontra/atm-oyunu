@@ -12,7 +12,7 @@ export const uykuYazi = (E, s) => `Uyu, sabah enerjin ${Math.round(Math.min(100,
 // ---- Ekran. uyudu: sabah olunca çağrılır
 export function evimKur({ $, E, el, sahne, cal, yaz, ucur, al, isle, kaydet, gorunus, uyudu, cikti }) {
   let hal = null, yer = "yatak", bekci = 0; // hal: null, "gez", "uyku"
-  const goster = v => { $("evim").hidden = !v; }, veri = uyu => ({ ev: E.yasam.evler[al().ev].kod, secim: Y.secim(al()), uyu, panel: uyu ? 0 : $("evim").offsetHeight });
+  const goster = v => { $("evim").hidden = !v; }, veri = uyu => ({ ev: E.yasam.evler[al().ev].kod, secim: Y.secim(al()), uyu, kedi: !!al().kedi, panel: uyu ? 0 : $("evim").offsetHeight });
   async function gir(uyu) { hal = uyu ? "uyku" : "gez"; goster(!uyu); try { await sahne.gorevHazirla("ev"); } catch { if (uyu) return kalk(); return cik(); } if (!hal) return; sahne.gorevBasla("ev", veri(uyu), 0, gorunus(al())); if (!uyu) ciz(); if (uyu) { cal("uyku"); clearTimeout(bekci); bekci = setTimeout(kalk, 5200); } }
   function kalk() { if (hal !== "uyku") return; hal = null; clearTimeout(bekci); uyudu(); }
   function cik() { hal = null; goster(false); cikti(); }

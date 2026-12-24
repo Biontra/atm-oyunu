@@ -115,11 +115,13 @@ export function anaEkranKur({ $, E, sahne, cal, yaz, ucur, al, isle, kaydet, met
   function hikaye(nerede, sonra) { const x = H.siradaki(E, al(), nerede); if (x) konusAc(x, sonra); else sonra?.(); }
   // Final sahneleri arka arkaya oynar
   function final(sonra) { const x = H.siradaki(E, al(), "final"); if (x) konusAc(x, () => final(sonra)); else sonra?.(); }
+  // Dekont'un geldiği akşam
+  function kediGeldi() { if (!K.kediGelir(al())) return false; bugun.olay = true; cal("kedi_yatti"); konusAc({ satirlar: [["sen", "Makinenin içinde bir ses var. Biri miyavlıyor."], ["sen", "Boynuna fiş dolanmış bir kedi. Adı Dekont olsun."], ["cayci", "Kasetin üstüne yatarsa okşa, kalkar. Kediye laf anlatılmaz."]] }, () => { K.kediAl(al()); haber("Dekont artık seninle çalışıyor"); cal("kedi_mirladi"); kaydet(); hikayeSn = 1.5; }); return true; }
   // İcadın başına gelenler: önce sonucu dönen, sonra yeni olay. Ne değiştiği haber şeridinde yazar
   const degisti = r => { const x = [r.para ? `${r.para > 0 ? "+" : "-"}${yaz(Math.abs(r.para))} Lopa` : "", r.merakli ? `${r.merakli > 0 ? "+" : "-"}${Math.abs(r.merakli)} meraklı` : "", r.altin ? `+${r.altin} altın` : ""].filter(Boolean); if (x.length) { haber(x.join(", "), r.para < 0 || r.merakli < 0); cal(r.para < 0 || r.merakli < 0 ? "hata" : "para"); } kaydet(); };
   function olayAc() { const s = al(), x = OL.siradaki(E, s); if (!x) return false; bugun.olay = true; if (x.sonuc) konusAc({ satirlar: x.satirlar }, () => { degisti(OL.sonuc(E, al(), x.sonuc)); hikayeSn = 1.5; }); else konusAc({ satirlar: x.satirlar, sec: x.secim, secince: i => { const r = OL.sec(E, al(), x.yeni, i); degisti(r); return r.satirlar; } }, () => hikayeSn = 1.5); return true; }
   // Haritada kendiliğinden: bir akşamda en çok bir hikâye sahnesi, sonra Hasan'ın yeni bir öğüdü varsa o
-  function haritaSozu() { const s = al(); if (bugun.gun !== s.gun) bugun = { gun: s.gun, hoca: false }; if (H.siradaki(E, s, "harita")) return hikaye("harita", () => hikayeSn = 1.2); if (!bugun.olay && olayAc()) return; if (bugun.hoca || s.gun < 2) return; const o = kendiliginden(E, s, isaretler(), bankam.durum()); if (o) { bugun.hoca = true; hocaKonus(o); } }
+  function haritaSozu() { const s = al(); if (bugun.gun !== s.gun) bugun = { gun: s.gun, hoca: false }; if (H.siradaki(E, s, "harita")) return hikaye("harita", () => hikayeSn = 1.2); if (!bugun.olay && kediGeldi()) return; if (!bugun.olay && olayAc()) return; if (bugun.hoca || s.gun < 2) return; const o = kendiliginden(E, s, isaretler(), bankam.durum()); if (o) { bugun.hoca = true; hocaKonus(o); } }
 
   function goster(v) { if (v && !acik) { etiketIm = ""; hikayeSn = 1.1; } acik = v; $("ana").hidden = !v; if (v) { const y = $("hoca").firstElementChild; if (y && !y.src) y.src = sahne.portre("cayci"); } else hedef = null; }
   return {

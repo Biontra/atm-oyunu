@@ -36,6 +36,7 @@ export function oyna(o, tohum, enCokGun = 120, E = E0) {
       if (s.enerji < 60) { const y = Y.yemekler(E, s, "sofra")[0] ?? Y.yemekler(E, s, "azik")[0]; if (y && s.para > y.fiyat * 2) { Y.yemekAl(E, s, y.ad); t += 4; } }
       for (;;) { const a = K.atmSirada(E, s), k = K.kartlar(E, s); if (k && o.yalniz && !k.secenek.some(x => o.yalniz.includes(x))) { s.basamak++; continue; }
         const kartOnce = k && (!a || k.fiyat <= a.fiyat); if (kartOnce ? !K.kartAl(E, s, k.secenek[o.sag ? k.secenek.length - 1 : 0]).length : !a || !K.atmKur(E, s).length) break; gunler.at(-1).alis++; (c.alis ??= []).push(t / 60); }
+      if (K.kediGelir(s)) K.kediAl(s);
       if (K.terfiDurumu(E, s) === "hazir") { K.terfi(E, s); (c.bolge ??= []).push([gunler.length, t / 60]); if (s.mudur) break; } else K.sabahGec(E, s);
       no = -1; plan = null; t += 8; continue;
     }
@@ -59,7 +60,7 @@ export function oyna(o, tohum, enCokGun = 120, E = E0) {
       if (!plan) { K.kasetDoldur(E, s); continue; } if (!K.biliniyor(s, m) ? z() < o.hata * 1.5 : z() < o.hata) plan.push(4);
       if (o.hile?.includes(m.hal) && s.hileAcik && m.doviz === undefined && !m.ogretici && plan.length > 1) for (let f = 0, b; plan.length > 1 && (f += b = E.banknotlar[plan.at(-1)]) <= Math.min(m.tutar * E.hile.en_cok_oran, 40);) plan.pop(); if (s.takili.eldiven && K.biliniyor(s, m)) plan = [...new Set(plan)]; continue;
     }
-    if (plan.length) { K.banknotEkle(E, s, plan.shift()); bekle = o.dokunus; continue; } if (s.asama !== "hazir") continue;
+    if (plan.length) { if (K.banknotEkle(E, s, plan[0])[0]?.tur === "kedi_ustunde") K.kediOksa(E, s); else plan.shift(); bekle = o.dokunus; continue; } if (s.asama !== "hazir") continue;
     if (!s.el.length) { plan = null; continue; } if (h && ["cebe", "sahte"].includes(h.tur) && o.hile.includes(m.hal)) K.hileYap(E, s); else { const r = K.ver(E, s); if (r[0]?.tur === "eksik") plan = null; }
   }
   return { s, kira: c.kira ?? 0, bolge: c.bolge ?? [], alis: c.alis ?? [], gunler, t: t / 60, para: Math.round(s.para), altin: s.altin };

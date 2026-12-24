@@ -290,6 +290,8 @@ export function evKur(r, M) {
   function kur(veri, giyili) {
     if (S) { temizle(S.kok); S.kok.traverse(x => x.isInstancedMesh && x.dispose()); } o = K.kur((Math.random() * 2 ** 31) | 0, 0, veri); const e = K.evi(o.ev), c = RENK[o.ev], p0 = K.plan(o.ev), p = { ...p0, pencere: { x: c.pen.x } }; S = { kok: new T.Group(), canli: [], geceler: [], yer: {}, gun: 9, poz: null, gecis: 0, faz: 0, selam: 0 }; s.add(S.kok);
     const d = DIS[e.kod](e, c, p), dis = ekle(new T.Group(), d.g); kaynat(dis); S.dis = d; S.kok.add(kaynat(kabuk(e, c)), dis); for (const ad of K.YERLER) yerKur(ad); S.adam = adamKur(giyili); S.kok.add(S.adam); S.sir = MISAFIR[e.sir.ad](e, c, p); S.sir.g.visible = false; S.kok.add(S.sir.g);
+    // Dekont evde yatağın ucunda uyur, arada gerinir
+    if (veri?.kedi) { const bu = S; import("./kedi.js").then(x => { if (S !== bu) return; const q = p0.yatak, kd = x.kediYap(M); kd.g.ayri = true; kd.g.scale.setScalar(1.15); koy(kd.g, q.x + q.en / 2 + .34, 0, q.z + q.der / 2 - .28, 0, -.5); S.kok.add(kd.g); const dr = { poz: "uyu", kuyruk: .2, bak: [0, 0], hiz: 0 }; S.canli.push((dt, t) => { const u = t % 26; dr.poz = u < 17 ? "uyu" : u < 19.5 ? "geril" : u < 24 ? "yala" : "otur"; kd.guncelle(dt, dr); }); }, () => {}); }
     S.ay = ayri(golgesiz(G(kr(.24, "*#fff3c9", 0, 0, 0, 1, 1, .3, 20)))); S.gunesTop = ayri(golgesiz(G(kr(.3, "*#ffc65a", 0, 0, 0, 1, 1, .3, 20)))); S.kok.add(S.ay, S.gunesTop); kadrajAni = "";
   }
 

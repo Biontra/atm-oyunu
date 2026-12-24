@@ -1,0 +1,97 @@
+{
+ "tarih": "2026-12-24",
+ "oyun": 24,
+ "arac": "N=24 node araclar/strateji.js --json",
+ "once": {
+  "Hiç dokunmayan": {
+   "ilkHedef": 1.7,
+   "ucuncu": 7.7,
+   "bolge": [
+    21.1,
+    47.4,
+    83.8,
+    133,
+    175
+   ]
+  },
+  "OTO'ya bırakan": {
+   "ilkHedef": 1.2,
+   "ucuncu": 3.3,
+   "bolge": [
+    8.1,
+    19.2,
+    37.4,
+    58.9,
+    87.6
+   ]
+  },
+  "Makul oynayan": {
+   "ilkHedef": 1.2,
+   "ucuncu": 3.3,
+   "bolge": [
+    7.9,
+    17.3,
+    35.3,
+    59.8,
+    88.9
+   ]
+  },
+  "Optimum oynayan": {
+   "ilkHedef": 1.1,
+   "ucuncu": 1.1,
+   "bolge": [
+    5.5,
+    12.2,
+    25.8,
+    44.1,
+    69.2
+   ]
+  }
+ },
+ "sonra": {
+  "Hiç dokunmayan": {
+   "ilkHedef": 1.7,
+   "ucuncu": 7.7,
+   "bolge": [
+    21.1,
+    47.4,
+    83.8,
+    133,
+    175
+   ]
+  },
+  "OTO'ya bırakan": {
+   "ilkHedef": 1.2,
+   "ucuncu": 3.3,
+   "bolge": [
+    8.1,
+    20.2,
+    38.9,
+    65.7,
+    98.2
+   ]
+  },
+  "Makul oynayan": {
+   "ilkHedef": 1.2,
+   "ucuncu": 3.3,
+   "bolge": [
+    7.9,
+    17.3,
+    35.3,
+    59.8,
+    88.9
+   ]
+  },
+  "Optimum oynayan": {
+   "ilkHedef": 1.1,
+   "ucuncu": 1.1,
+   "bolge": [
+    5.5,
+    12.2,
+    25.8,
+    44.1,
+    69.2
+   ]
+  }
+ }
+}

@@ -40,7 +40,7 @@
 
 **Bankaya yol:** Çanta 80 Lopa'yı geçince yolu yürürsün. Yanaşan hırsıza dokunursun, kaçar. Masuma dokunursan özür parası ödersin. Kaptırmadıkça hırsızlar hızlanır ve kurnazlaşır: kimi gazeteyle saklanır, kimi başına tencere takar, iki kez dokunmak gerekir. Çok kaptırırsan kolaylaşır.
 
-**OTO düğmesi:** Çalışanın ya da dedektörün varsa duvarda durur. Kapalıyken öndeki müşteri hep senindir, istersen cebe de atarsın; çalışan arkadakilere bakar. Açıkken öndekini de çalışan ve makineler alır, ama payı azdır: kendin yapmak daha kârlıdır. Paraya dokunduğun müşteri senin kalır.
+**OTO düğmesi:** Çalışanın ya da dedektörün varsa duvarda durur. Kapalıyken öndeki müşteri hep senindir, istersen cebe de atarsın; çalışan arkadakilere bakar. Açıkken öndekini de çalışan ve makineler alır, ama payın onda üçe iner ve düğmede yazar: kendin yapmak daha kârlıdır. Paraya dokunduğun müşteri senin kalır.
 
 ## Mahalle: akşamki ana ekran
 
@@ -137,7 +137,8 @@ Bütün sayılar [ekonomi.json](../ekonomi.json) dosyasında.
 | Döviz | tutarın %15'i |
 | Üst üste 5 doğru | 10 Lopa bahşiş |
 | Mesai | dakikada 20 Lopa |
-| Stajyerin işi | primin dörtte üçü, OTO'da öndekinden yarısı |
+| Stajyerin işi | primin dörtte üçü |
+| OTO'nun yaptığı iş | primin onda üçü, bahşiş serisi ilerlemez |
 | Oyun kapalıyken | saatte 100 Lopa, en çok 2 saat |
 
 | Bölge | Yeni ATM fiyatları | Alet fiyatları | Kira (dükkân başına, her akşam) |
@@ -152,16 +153,18 @@ Evler 180, 650, 1600 ve 4200 Lopa. Üç akşam üst üste hiçbir şeye parası 
 
 ### Hedeflere kaç dakika?
 
-| Oyuncu | Mahalle biter | Meydan | Sahil | Havalimanı | Köy, müdür olur |
-|---|---|---|---|---|---|
-| Yeni başlayan | 6. gün, 12 dk | 27 dk | 52 dk | 84 dk | 51. gün, **120 dk** |
-| Makul oynayan | 4. gün, 8 dk | 17 dk | 35 dk | 60 dk | 38. gün, **89 dk** |
-| Usta | 3. gün, 6 dk | 14 dk | 26 dk | 46 dk | 31. gün, **71 dk** |
-| Hiç oynamayan, OTO açık | 4. gün, 8 dk | 19 dk | 36 dk | 60 dk | 38. gün, 88 dk |
-| Herkese hile yapan | 4. gün, 8 dk | 19 dk | 40 dk | 67 dk | 43. gün, 99 dk |
-| Dersten sonra hiç bakmayan | 11. gün, 21 dk | bitmiyor | | | |
+![Dört oyuncu tipi beş bölgeyi kaçıncı dakikada bitiriyor](ekonomi-grafik.svg)
 
-[hesap.js](../araclar/hesap.js) ile 20'şer oyunun ortancası, oyunun gerçek kurallarıyla. Yalnız gişe, yol ve kısa akşam duraklamaları sayılır: gece işi, konuşma, mini oyun, ev ve gezme dahil değil. Oyuncunun okuma ve dokunma hızı varsayım, gerçek oyuncuyla ölçülmedi. Ardından kendi bankasının dokuz bölümü gerçek saatle 32-48 saate yayılır.
+| Oyuncu | İlk satın alma | 3. yükseltme | Mahalle biter | Meydan | Sahil | Havalimanı | Köy, müdür olur |
+|---|---|---|---|---|---|---|---|
+| Hiç dokunmayan | 1,7 dk | 7,7 dk | 21 dk | 47 dk | 84 dk | 133 dk | **175 dk** |
+| OTO'ya bırakan | 1,2 dk | 3,3 dk | 8 dk | 20 dk | 39 dk | 66 dk | **98 dk** |
+| Makul oynayan | 1,2 dk | 3,3 dk | 8 dk | 17 dk | 35 dk | 60 dk | **89 dk** |
+| Optimum oynayan | 1,1 dk | 1,1 dk | 6 dk | 12 dk | 26 dk | 44 dk | **69 dk** |
+
+Hiç dokunmayan bile takılıp kalmıyor, hiçbir yol iki dakikada bitmiyor. "Hiç dokunmayan" ilk dersteki üç müşteriye bakar, sonra gişeye elini sürmez, yalnız akşam alışverişini yapar. "OTO'ya bırakan" makinenin bilmediği işleri kendi yapar.
+
+[strateji.js](../araclar/strateji.js) ile 24'er oyunun ortancası, oyunun gerçek kurallarıyla. Yalnız gişe, yol ve kısa akşam duraklamaları sayılır: gece işi, konuşma, mini oyun, ev ve gezme dahil değil. **Oyuncunun okuma ve dokunma hızı varsayım, gerçek oyuncuyla ölçülmedi.** Ardından kendi bankasının dokuz bölümü gerçek saatle 32-48 saate yayılır.
 
 ### Önce ve sonra
 
@@ -172,6 +175,7 @@ Evler 180, 650, 1600 ve 4200 Lopa. Üç akşam üst üste hiçbir şeye parası 
 | Araçlar çok kolay alınıyordu | İlk akşam 6 alışveriş | İlk akşam 3 alışveriş, araç fiyatları iki üç kat |
 | Makineler oyuncunun önüne atlıyordu | Dedektör alınca sahte zulaya atılamıyordu | OTO kapalıyken karışmaz, açınca hepsini yapar |
 | Hiç oynamamak oynamak kadar kazandırıyordu | 3. gün 223 ve 273 Lopa | 213 ve 282 Lopa |
+| OTO'ya bırakmak oynamaktan hızlıydı | Beş bölge OTO ile 88 dk, makul oynayarak 89 dk | 98 ve 89 dk. Nedeni bir kural hatasıydı: makinenin yaptığı iş tam prim alıyordu. [Denge ajanı](../ajan/README.md) ölçerken çıktı |
 | Kıyafete para harcamak zarardı | Hızına harcayan ortalama 14,2 dk, harcamayan 12,9 dk | 12,8 ve 12,9 dk |
 | Çocuklar gelince oyun uzadı | Makul oyuncu 14,1 dk | 12,9 dk (daha seyrek geliyorlar, göndermenin ödülü 2 yerine 6 Lopa) |
 | Büyüteç her yeni parada yüzün üstünde açılıyordu | Her parada yeniden sürüklemek gerekiyordu | Köşede bekliyor, küçük yazıda bırakılırsa sıradaki parada da orada kalıyor. Sahteye oyuncu karar veriyor |

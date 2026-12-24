@@ -25,7 +25,7 @@ export function sozVer(E, s) { const t = teklif(E, s); if (!t) return []; s.sipa
 export function sirada(E, s, kapali = []) { const p = s.siparis, D = DILEK[p?.dilek]; if (!p || p.sube !== s.sube || p.gun > s.gun || s.gunKalan >= s.gunBoy * .82 || kapali.includes(D.kaset)) return false; return p.dilek === "ikion" || p.tutar / E.banknotlar[D.kaset] >= (s.genelge.enAz ?? 0); }
 export const eskidi = s => !!s.siparis && s.gun > s.siparis.gun + 2; // gelemediği günler uzarsa vazgeçer
 export function uret(s) { const { kim, dilek, tutar } = s.siparis; s.siparis = null; return { tur: "cek", tutar, kim, dilek, benim: true }; } // benim: yardımcın karışmaz, söz senin
-export const KARSILA = "Ben geldim. Dün konuştuğumuz gibi.";
+export const KARSILA = "Ben geldim. Konuştuğumuz gibi olsun.";
 // İşlem bitince: { tuttu, kim, soz, bahsis }
 export function bitir(s, m, el, tam) {
   const tuttu = tam && DILEK[m.dilek].tut(el), bahsis = tuttu ? Math.max(6, Math.round(m.tutar * .12)) : 0; if (tuttu) { s.dost[m.kim] = (s.dost[m.kim] ?? 0) + 2; s.sozTuttu++; }

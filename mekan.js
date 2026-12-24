@@ -42,8 +42,14 @@ export function mekanKur(r, M) {
 
   // ---- Kamera: oda başlıkla sayfa arasındaki boşluğa sığar. Berber koltuğunda yaklaşır
   function kadraj() {
-    const { V, a } = S, alt = Math.max(UST + 130, yuk - (panel > 1 ? panel + 4 : 30)), h = alt - UST, orta = UST + h / 2, f = 1.04 * Math.min(gen, h * 1.02), D = V.en * (V.uzak ?? 1.2), u = yumusak(S.yakin), bak = V.bak ?? 1.28, k = V.koltuk ?? [a.x, a.z]; cam.fov = 2 * Math.atan(yuk / 2 / f) * 180 / PI; cam.aspect = gen / yuk;
-    const sal = Math.sin(t * .35) * .035 + a.x * .045; cam.position.set(sal + (k[0] * .85 - sal) * u, (V.goz ?? 2.02) + (1.72 - 2.02) * u, AR + D + (k[1] + 2.35 - AR - D) * u); cam.lookAt(sal * .3 + (k[0] - sal * .3) * u, bak + (1.28 - bak) * u, AR + 1.1 + (k[1] - AR - 1.1) * u); cam.setViewOffset(gen, yuk, 0, Math.round(yuk / 2 - orta), gen, yuk); cam.updateMatrixWorld();
+    const { V, a } = S, alt = Math.max(UST + 130, yuk - (panel > 1 ? panel + 4 : 30)), h = alt - UST, orta = UST + h / 2, u = yumusak(S.yakin), D = V.en * (V.uzak ?? 1.2), bak = V.bak ?? (V.dis ? 1.06 : 1.16), goz = V.goz ?? (V.dis ? 2.4 : V.bak ? 2.02 : 2.1), k = V.koltuk ?? [a.x, a.z];
+    const f = 1.04 * Math.min(gen * (1 + (V.dis ? .13 : .07) * (1 - u) * (panel > 250 ? 0 : 1)), h * 1.02);
+    // yaklaşma yalnız yer varken: sayfa açıkken oda eskisi gibi sığar
+    cam.fov = 2 * Math.atan(yuk / 2 / f) * 180 / PI; cam.aspect = gen / yuk;
+    const sal = Math.sin(t * .35) * .035 + a.x * .045; cam.position.set(sal + (k[0] * .85 - sal) * u, goz + (1.72 - goz) * u, AR + D + (k[1] + 2.35 - AR - D) * u); cam.lookAt(sal * .3 + (k[0] - sal * .3) * u, bak + (1.28 - bak) * u, AR + 1.1 + (k[1] - AR - 1.1) * u);
+    const cy = Math.round(yuk / 2 - orta); cam.setViewOffset(gen, yuk, 0, cy, gen, yuk); cam.updateMatrixWorld();
+    // Kapalı yerde tavan payı az: arka duvarın üstü yukarıda dursun, görüntü kaydırılır
+    if (!V.dis) { const kay = sinir(ekran(0, V.boy, AR)[1] - UST - h * .08, 0, h * .16) * (1 - u); if (kay > .5) { cam.setViewOffset(gen, yuk, 0, cy + Math.round(kay), gen, yuk); cam.updateMatrixWorld(); } }
   }
   const ekran = (x, y, z) => { v.set(x, y, z).project(cam); return [(v.x + 1) / 2 * gen, (1 - v.y) / 2 * yuk]; };
   // Dokunma alanı: ortası, yarı eni, yarı boyu. Parmak için en az 44 piksel

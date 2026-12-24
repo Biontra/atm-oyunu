@@ -1,6 +1,6 @@
 // Dükkân içlerinin parça kiti: duvar, zemin, kapı, pencere, raf, tezgâh, lamba, ürün. Odalar mekan-yerler.js'te, ölçüler mekan-veri.js'te.
 // Her oda kendi kitini kurar; oda kapanınca çizdiği dokular da gider. Uzunluklar metre, arka duvar z = AR, önü açık
-import * as T from "three"; import * as P from "./parca.js"; import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js"; import { AR } from "./mekan-veri.js"; import { DESEN, manzara, yazi } from "./mekan-doku.js"; import { dokula } from "./gorsel.js";
+import * as T from "three"; import * as P from "./parca.js"; import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js"; import { AR } from "./mekan-veri.js"; import { DESEN, manzara, yazi, ton } from "./mekan-doku.js"; import { dokula } from "./gorsel.js";
 const { koy, tuval } = P, PI = Math.PI;
 export const tohumlu = t => () => (t = t * 16807 % 2147483647) / 2147483647;
 export const golgesiz = g => { g.traverse(x => { x.castShadow = false; }); return g; };
@@ -45,7 +45,7 @@ export function kitKur(M, O, V, bolge) {
   const oynar = [], ayri = (...x) => { const g = x.length === 1 && x[0].isGroup ? x[0] : G(x); kaynat(O, g); g.ayri = true; oynar.push(g); return g; };
   // ---- Dokular. Metre ölçülü desen ve bütün afişlerin sığdığı tek pano
   const doku = (w, h, ciz) => { const t = tuval(w, h, ciz); dokular.push(t); return t; };
-  const desen = ([ad, ...renk], olc = 1) => { const [en, boy, ciz] = DESEN[ad], px = 190, t = doku(Math.round(en * px), Math.round(boy * px), (c, w, h) => ciz(c, w, h, renk, tohumlu(V.tohum * 31 + 7))); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1 / en / olc, 1 / boy / olc); return new T.MeshStandardMaterial({ map: t, roughness: /mermer|fayans|parlak/.test(ad) ? .32 : .82 }); };
+  const desen = ([ad, ...renk], olc = 1) => { const [en, boy, ciz] = DESEN[ad], px = 190, t = doku(Math.round(en * px), Math.round(boy * px), (c, w, h) => ciz(c, w, h, renk, tohumlu(V.tohum * 31 + 7))); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1 / en / olc, 1 / boy / olc); return new T.MeshStandardMaterial({ map: t, roughness: ad === "mermer" ? .56 : /fayans|parlak/.test(ad) ? .36 : .82 }); };
   const metre = (g, w, h) => { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * w, u.getY(i) * h); return g; };
   const yuzey = (w, h, m, x, y, z, a = 0, b = 0) => { const q = koy(new T.Mesh(metre(new T.PlaneGeometry(w, h), w, h), m), x, y, z, a, b); return q; };
   let pano = null; const afisM = {};
@@ -61,12 +61,16 @@ export function kitKur(M, O, V, bolge) {
   const duman = (x, y, z, s = 1) => { dumanlar.push([x, y, z, s]); };
   const ates = (x, y, z, s = 1) => { const g = dizi(3, i => { const q = ayri(golgesiz(G(kn(.09 * s * (1 - i * .24), .34 * s * (1 - i * .2), ["*#ff7a2a", "*#ffb23a", "*#ffe58a"][i], 0, .15 * s * (1 - i * .2), i * .012, 0, 0, 0, 7)))); koy(q, x, y, z); return q; }); canli.push((dt, t) => g.forEach((q, i) => { q.scale.set(1 + Math.sin(t * 9 + i * 2 + x * 5) * .16, .85 + Math.sin(t * 13 + i * 1.7 + x * 9) * .24, 1); })); return g; };
 
+  const tavanRengi = c => { const q = new T.Color(c); return "*#" + (q.getHSL({}).l > .5 ? q.multiply(new T.Color().setRGB(.66, .58, .48)) : q.multiplyScalar(1.6)).getHexString(); };
   // ---- Oda: arka duvar (kapı ve pencere delikli), yan duvarlar, tavan, zemin, süpürgelik, dışarısı
   function oda() {
     const L = [], dm = desen(V.duvar), [kx, kt, kc = "#7a4a2b"] = V.kapi, KW = 1.04, KH = V.kapiBoy ?? 2.28, s = new T.Shape(); s.moveTo(-W, 0); s.lineTo(W, 0); s.lineTo(W, H); s.lineTo(-W, H); s.closePath();
     const kes = (x, y, w, h, kemer) => { const q = new T.Path(); q.moveTo(x - w / 2, y); q.lineTo(x + w / 2, y); if (kemer) { q.lineTo(x + w / 2, y + h - w / 2); q.absarc(x, y + h - w / 2, w / 2, 0, PI, false); } else { q.lineTo(x + w / 2, y + h); q.lineTo(x - w / 2, y + h); } q.closePath(); s.holes.push(q); };
     const kemerli = /kemer|tas/.test(kt); kes(kx, .001, KW, KH, kemerli); for (const [x, y, w, h, k] of V.pencere ?? []) kes(x, y, w, h, k); L.push(koy(new T.Mesh(new T.ShapeGeometry(s, 12), dm), 0, 0, AR)); const yanM = V.yan ? desen(V.yan) : dm; for (const q of [-1, 1]) L.push(yuzey(5.6, H, yanM, q * W, H / 2, AR + 2.8, 0, -q * PI / 2));
-    L.push(yuzey(V.en, 8.6, desen(V.zemin), 0, 0, AR + 4.3, -PI / 2), kb(KW, .02, 1.3, "#6f6258", kx, -.012, AR - .65)); if (V.tavan) L.push(V.tavan[0] === "#" ? (() => { const q = koy(sekil(new T.PlaneGeometry(V.en, 5.6), V.tavan), 0, H, AR + 2.8, PI / 2); q.castShadow = false; return q; })() : yuzey(V.en, 5.6, desen(V.tavan), 0, H, AR + 2.8, PI / 2));
+    L.push(yuzey(V.en, 8.6, desen(V.zemin), 0, 0, AR + 4.3, -PI / 2), kb(KW, .02, 1.3, "#6f6258", kx, -.012, AR - .65)); if (V.tavan) L.push(V.tavan[0] === "#" ? (() => { // düz renk tavan: boya dokusu binmesin diye ışık almayan boya
+      const q = koy(sekil(new T.PlaneGeometry(V.en, 5.6), tavanRengi(V.tavan)), 0, H, AR + 2.8, PI / 2); return q; })() : yuzey(V.en, 5.6, desen(V.tavan), 0, H, AR + 2.8, PI / 2));
+    // düz tavan boş durmasın: duvar birleşiminde kartonpiyer, iki gömme ışık
+    if (V.tavan?.[0] === "#") L.push(kb(V.en, .09, .1, V.pervaz ?? V.supur ?? "#fbf3e2", 0, H - .045, AR + .05), [-1, 1].flatMap(q => [sl(.2, .2, .02, "!#c9b98f", q * W * .46, H - .012, AR + .75, 0, 0, 0, 16), sl(.15, .15, .026, "*#fff3d6", q * W * .46, H - .014, AR + .75, 0, 0, 0, 16)]));
     // koyulaşan köşeler, süpürgelik, lambri
     for (const q of [-1, 1]) L.push(koy(boyaliDuzlem(5.6, H, "#ffffff", O.kose), q * (W - .006), H / 2, AR + 2.8, 0, -q * PI / 2)); L.push(koy(boyaliDuzlem(V.en, H, "#ffffff", O.kose), 0, H / 2, AR + .006));
     const supur = V.supur ?? "#6d4a2a", parcali = (y, h, d, c, m) => { const a = kx - KW / 2 - .07, b = kx + KW / 2 + .07, f = (x0, x1) => x1 - x0 > .05 && L.push(m ? koy(new T.Mesh(metre(new T.PlaneGeometry(x1 - x0, h), x1 - x0, h), m), (x0 + x1) / 2, y, AR + d) : kb(x1 - x0, h, d, c, (x0 + x1) / 2, y, AR + d / 2)); f(-W, a); f(b, W); for (const q of [-1, 1]) L.push(m ? yuzey(5.6, h, m, q * (W - d), y, AR + 2.8, 0, -q * PI / 2) : kb(d, h, 5.6, c, q * (W - d / 2), y, AR + 2.8)); };
@@ -90,6 +94,19 @@ export function kitKur(M, O, V, bolge) {
     else if (tur === "perde") { cerceve(pv); for (const s of [-1, 1]) kanat([dizi(5, i => kp(.055, h - .3, c, s * (.06 + i * .1), h / 2, Math.sin(i * 2) * .02))], x - s * w / 2, s); L.push(cb([x - w / 2 - .1, h + .02, z + .12], [x + w / 2 + .1, h + .02, z + .12], .022, "!#d9a04a")); }
     return L;
   }
+
+  // Ayna: odanın bulanık görüntüsü (küçük çizilip büyütülür) ve çapraz iki ışık çizgisi. yuvarlak: daire ayna
+  const ayna = (w, h, x, y, z, { duvar = "#9fb8b4", yer = "#5d5350", esya = ["#b8392f", "#7a4a2b", "#e9c98a", "#4f8f6a"], yuvarlak = false, ry = 0 } = {}) => {
+    const q = afis(w, h, (c, A, B) => {
+      const k = document.createElement("canvas"), W0 = k.width = Math.max(8, Math.round(w * 17)), H0 = k.height = Math.max(8, Math.round(h * 17)), g = k.getContext("2d"), kutu = (a, b, e, f, renk) => { g.fillStyle = renk; g.fillRect(a * W0, b * H0, e * W0, f * H0); };
+      kutu(0, 0, 1, 1, duvar); kutu(0, 0, 1, .2, ton(duvar, .3)); kutu(0, .7, 1, .3, yer); for (let i = 0; i < 6; i++) kutu(i / 6, .7 + (i % 2) * .15, 1 / 6, .15, ton(yer, .35));
+      kutu(.08, .24, .22, .5, esya[1]); kutu(.12, .29, .14, .42, "#e8b98a"); kutu(.42, .5, .2, .28, esya[0]); kutu(.46, .36, .12, .18, esya[0]); kutu(.7, .3, .2, .2, esya[2]); kutu(.72, .32, .16, .16, "#d9c9a0"); kutu(.78, .55, .1, .22, esya[3]); kutu(.53, .08, .05, .12, "#d9b878");
+      c.imageSmoothingEnabled = true; c.drawImage(k, 0, 0, A, B); c.fillStyle = "rgba(150,196,214,.14)"; c.fillRect(0, 0, A, B);
+      c.strokeStyle = "rgba(230,244,250,.34)"; for (const [a, kal] of [[.22, .09], [.4, .03]]) { c.lineWidth = A * kal; c.beginPath(); c.moveTo(A * (a - .14), B * .88); c.lineTo(A * (a + .2), B * .12); c.stroke(); }
+    }, x, y, z, 0, ry, 0, true);
+    if (yuvarlak) { const u = q.geometry.attributes.uv, u0 = u.getX(2), v0 = u.getY(2), du = u.getX(1) - u0, dv = u.getY(1) - v0; q.geometry.dispose(); const g = new T.CircleGeometry(w / 2, 30), v = g.attributes.uv; for (let i = 0; i < v.count; i++) v.setXY(i, u0 + v.getX(i) * du, v0 + v.getY(i) * dv); q.geometry = g; }
+    return q;
+  };
 
   // ---- Eşya
   // Rafta duran bir sıra mal. tur: kutu, konserve, sise, kavanoz, kitap, dosya, kumas, ekmek, ilac, cicek, ayakkabi, bavul, saat, tabak, bardak, koli, peynir, karisik
@@ -149,5 +166,5 @@ export function kitKur(M, O, V, bolge) {
   const oyna = (x, y, z, w, h, d, ses, f) => { oyuncak.push({ k: [x, y, z, w, h, d], ses, f }); };
   const acikta = () => oynar.filter(g => !g.parent); // listeye yazılması unutulan oynar parça odaya yine girsin
   const bosalt = () => { for (const t of dokular) t.dispose(); for (const m of Object.values(belek)) m.dispose(); };
-  return { T, V, W, H, r, sec, dizi, G, ekle, koy, mal, sekil, kb, yk, sl, kr, hk, kn, kp, cb, kablo, dondur, ayri, golgesiz, desen, yuzey, afis, levha, hale, golge, duman, ates, oda, sira, demet, raf, tezgah, vitrin, masa, sandalye, tabure, cuval, kasa, bitki, sarkit, saat, cerceve, yazar, terazi, semaver, kedi, oyna, doku, canli, dumanlar, oyuncak, acikta, bosalt, kapi: v => { for (const { g, yon } of kanatlar) g.rotation.y = v * yon * 1.9; }, kaynat: (g, d) => kaynat(O, g, d) };
+  return { T, V, W, H, r, sec, dizi, G, ekle, koy, mal, sekil, kb, yk, sl, kr, hk, kn, kp, cb, kablo, dondur, ayri, golgesiz, desen, yuzey, afis, levha, hale, golge, duman, ates, oda, sira, demet, raf, tezgah, vitrin, masa, sandalye, tabure, cuval, kasa, bitki, sarkit, saat, cerceve, ayna, yazar, terazi, semaver, kedi, oyna, doku, canli, dumanlar, oyuncak, acikta, bosalt, kapi: v => { for (const { g, yon } of kanatlar) g.rotation.y = v * yon * 1.9; }, kaynat: (g, d) => kaynat(O, g, d) };
 }

@@ -2,7 +2,7 @@
 import * as T from "three";
 import * as P from "./parca.js"; import * as V from "./evler.js";
 import { adimAt, birles } from "./insan.js"; import { pisir, pisirHepsi } from "./pisir.js";
-import { kur, ilerle, birak, cevir, yakinlik, ibre, SURE } from "./oyun-kural.js"; import { ikiYuz } from "./gorsel.js";
+import { kur, ilerle, birak, cevir, yakinlik, ibre, SURE, KULE_EN, kuleUzaklik } from "./oyun-kural.js"; import { ikiYuz } from "./gorsel.js";
 const { koy, kutu, kure, kapsul, silindir, sekil, cubuk, kablo, tuval } = P, PI = Math.PI, yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt)), rast = (a, b) => a + Math.random() * (b - a), D = [200, 100, 50, 20, 10];
 export function salonKur(r, M) {
   const IS = c => new T.MeshBasicMaterial({ color: c }), v = new T.Vector3(), sahneler = {}; let S = null, o = null, t = 0, gen = 1, yuk = 1;
@@ -57,9 +57,10 @@ export function salonKur(r, M) {
   }
 
   // ---- Deste kulesi: vinçteki veznedar desteleri üst üste bırakır
-  const GEN = 2.7, BOYU = .56, DER = 1.5;
+  const GEN = KULE_EN, BOYU = .56, DER = 1.5;
   const bosalt = x => x.geometry?.dispose(); // kaybolan destenin ekran kartındaki yeri
-  const desteYap = (en, d) => { const g = new T.Group(), kr = M("#f6efd9"), rn = M(P.RENK[d]); g.add(koy(kutu(en * GEN, BOYU - .03, DER, kr, Math.min(.03, en * .3)), 0, 0, 0)); for (let i = 1; i < 5; i++) g.add(koy(kutu(en * GEN + .012, .012, DER + .012, M("#d8cba8"), .003), 0, -BOYU / 2 + i * BOYU / 5, 0)); const ust = koy(new T.Mesh(new T.PlaneGeometry(en * GEN * .985, DER * .97), notMat(d)), 0, BOYU / 2 - .008, 0, -PI / 2); g.add(ust); const b = Math.min(.42, en * GEN * .4); g.add(koy(kutu(b, BOYU + .012, DER + .03, rn, .01), 0, 0, 0)); g.traverse(x => { if (x.isMesh) x.castShadow = x.receiveShadow = true; }); return g; };
+  // Bant yüzle rakamın arasında durur, ikisini de kapatmaz
+  const desteYap = (en, d) => { const g = new T.Group(), kr = M("#f6efd9"), rn = M(P.RENK[d]); g.add(koy(kutu(en * GEN, BOYU - .03, DER, kr, Math.min(.03, en * .3)), 0, 0, 0)); for (let i = 1; i < 5; i++) g.add(koy(kutu(en * GEN + .012, .012, DER + .012, M("#d8cba8"), .003), 0, -BOYU / 2 + i * BOYU / 5, 0)); const ust = koy(new T.Mesh(new T.PlaneGeometry(en * GEN * .985, DER * .97), notMat(d)), 0, BOYU / 2 - .008, 0, -PI / 2); g.add(ust); const b = Math.min(.34, en * GEN * .126); g.add(koy(kutu(b, BOYU + .012, DER + .03, rn, .01), -en * GEN * .062, 0, 0)); g.traverse(x => { if (x.isMesh) x.castShadow = x.receiveShadow = true; }); return g; };
   // Kulenin arkası: gerçek apartmanlar, dükkânlar, ağaçlar. Bir kez kurulur, sonraki oyunlarda aynısı kullanılır
   let GOK = null, SOKAK = null; const EVLER = [
     { renk: "#d98f6b", kat: 2, balkon: 1, dukkan: { ad: "FIRIN", zemin: "#7a4a2b", yazi: "#ffe9b8", mal: "firin", tente: ["#c4473a", "#fbf3e2"] } }, { renk: "#efd9a6", kat: 4, balkon: 0, cati: "kiremit" }, { renk: "#9fc0b7", kat: 3, balkon: 2, dukkan: { ad: "TERZİ", zemin: "#5b3b73", yazi: "#ffd9ec", mal: "terzi", tente: ["#8a63a8", "#fbf3e2"] } },
@@ -69,7 +70,7 @@ export function salonKur(r, M) {
     for (let i = 0; i < 8; i++) g.add(koy(V.apartman(R, { en: 3.3, der: 2.4, kat: 5 + Math.floor(arka() * 4), renk: ["#cfa98d", "#b9c4b4", "#d8c7a2", "#c3a7ae"][i % 4], tohum: 60 + i * 5, balkon: i % 3 }), -13 + i * 3.7, -.7, -14.5)); // arka sıra yükselir, kule uzadıkça onlar görünür
     for (const x of [-4.4, 4.9]) V.agac(R, g, x, -5.4, -.7, 1.15); V.lamba(R, g, -2.3, -5.6, -.7); V.lamba(R, g, 2.6, -5.6, -.7, -1); g.add(koy(kutu(40, .12, 2.6, M("#b9b2a2"), .02), 0, -.68, -5.9)); return V.pisirBina(g);
   }
-  const KAY = 1.45, KASNAK = new T.Vector3(), EL = new T.Vector3(), YUKARI = new T.Vector3(0, 1, 0); // KAY: kule ekranda ne kadar aşağıda dursun
+  const KAY = 3, KASNAK = new T.Vector3(), EL = new T.Vector3(), YUKARI = new T.Vector3(0, 1, 0); // KAY: kule ekranda ne kadar aşağıda dursun
   // paletin çevresi: parke taşları, saçılmış para, çuval, sandıkta çay, saksılar
   function zeminYap() {
     const g = new T.Group(), taslar = new T.Group(), rs = V.tohumlu(9), t1 = M("#bba983"), t2 = M("#d9c8a0"), ah = M("#a9764a"), ah2 = M("#7a4a2b"), yesil = M("#4f8a4a");
@@ -88,15 +89,15 @@ export function salonKur(r, M) {
     s.add(koy(kutu(60, .4, 40, M("#cdbf9c"), .02), 0, -.9, -8)); s.add(SOKAK ??= sokakYap());
     const bulut = []; for (let i = 0; i < 7; i++) { const g = new T.Group(); for (const [x, y, q] of [[0, 0, .7], [-.8, -.1, .5], [.8, -.12, .55]]) { const k = kure(q, M("#fffaf0")); k.scale.y = .7; g.add(koy(k, x, y, 0)); } koy(g, rast(-6, 6), 7 + i * 4.5, -7 - (i % 3)); s.add(g); bulut.push(g); }
     s.add(koy(kutu(3.6, .16, 2.1, M("#a9764a"), .03), 0, -.38, 0)); for (const x of [-1.4, 0, 1.4]) s.add(koy(kutu(.4, .3, 2.0, M("#7a4a2b"), .03), x, -.6, 0));
-    const vinc = new T.Group(), sari = M("#f2c14e"), koyu = M("#26323a"); vinc.add(koy(kutu(1.5, .16, .5, sari, .05), 0, .95, 0), koy(silindir(.03, .03, 12, koyu, 8), 0, 7, 0)); for (const x of [-.62, .62]) vinc.add(koy(cubuk([x, .9, 0], [x * 1.05, .38, .2], .035, koyu), 0, 0, 0)); for (const x of [-.62, .62]) { const c = cubuk([x, .92, 0], [x * 1.1, .34, 0], .045, koyu); vinc.add(c); } const adam = P.adam(M); adam.scale.setScalar(.82); koy(adam, 0, .66, .05); adam.bacak.forEach((b, i) => { b.rotation.x = -1.45; b.diz.rotation.x = 1.35; }); vinc.add(adam); s.add(vinc); const taban = desteYap(1, 200); koy(taban, 0, 0, 0); s.add(taban);
+    const vinc = new T.Group(), sari = M("#f2c14e"), koyu = M("#26323a"); vinc.add(koy(kutu(1.5, .16, .5, sari, .05), 0, .95, 0), koy(silindir(.03, .03, 12, koyu, 8), 0, 7, 0)); const kancalar = [-1, 1].map(y => { const k = new T.Group(); k.add(cubuk([0, .9, 0], [y * .04, .3, .3], .035, koyu), cubuk([0, .9, 0], [y * .04, .3, -.3], .035, koyu)); k.yan = y; vinc.add(k); return k; }); const adam = P.adam(M); adam.scale.setScalar(.82); koy(adam, 0, .66, .05); adam.bacak.forEach((b, i) => { b.rotation.x = -1.45; b.diz.rotation.x = 1.35; }); vinc.add(adam); s.add(vinc); const taban = desteYap(1, 200); koy(taban, 0, 0, 0); s.add(taban);
     vinc.traverse(x => { if (x.isMesh) x.castShadow = true; });
     // yerde ipi çeken adam: ip yukarıdaki kasnağa gider
     s.add(zeminYap()); const ipci = kemikPisir(P.adam(M)); ipci.scale.setScalar(.95); koy(ipci, -1.5, -.7, 1.55, 0, .55); s.add(ipci); const ip = boru(.028, .028, 1, M("#7a5a38"), 6); ip.castShadow = false; s.add(ip);
-    return { s, cam, adam, ipci, ip, ipSure: 0, ipTur: 1, vinc, bulut, katlar: [taban], tasinan: null, dusen: [], kamY: 0, sars: 0, sevinc: 0 };
+    return { s, cam, adam, ipci, ip, ipSure: 0, ipTur: 1, vinc, kancalar, bulut, katlar: [taban], tasinan: null, dusen: [], kamY: 0, sars: 0, sevinc: 0 };
   }
-  function kuleTasinan() { if (S.tasinan) S.vinc.remove(S.tasinan); S.tasinan = o.bitti ? null : koy(desteYap(o.en, D[(o.puan + 1) % 5]), 0, 0, 0); if (S.tasinan) S.vinc.add(S.tasinan); }
+  function kuleTasinan() { if (S.tasinan) S.vinc.remove(S.tasinan); S.tasinan = o.bitti ? null : koy(desteYap(o.en, D[(o.puan + 1) % 5]), 0, 0, 0); if (S.tasinan) S.vinc.add(S.tasinan); for (const k of S.kancalar) k.position.x = k.yan * Math.min(.62, Math.max(.07, o.en * GEN / 2 - .06)); } // kancalar daralan desteyi kenarından tutar
   function kuleOlay(ol) {
-    for (const e of ol) { const n = o.puan, y = n * BOYU; if (e.tur === "kat") { const k = o.katlar.at(-1), g = desteYap(k.en, D[n % 5]); koy(g, k.x * GEN, y + .5, 0); g.inis = y; S.s.add(g); S.katlar.push(g); S.ipSure = e.kesik ? .9 : 1.2; S.ipTur = e.kesik ? -1 : 1; if (e.kesik) { const c = desteYap(e.kesik.en, D[n % 5]); koy(c, e.kesik.x * GEN, y, 0); S.s.add(c); S.dusen.push({ g: c, v: new T.Vector3(e.kesik.yan * 1.6, .6, .5), d: e.kesik.yan }); } else { S.sevinc = 1; sac(S.s, k.x * GEN, y + .4, .8, 8); } if (S.katlar.length > 16) S.s.remove(S.katlar.shift()); kuleTasinan(); }
+    for (const e of ol) { const n = o.puan, y = n * BOYU; if (e.tur === "kat") { const k = o.katlar.at(-1), g = desteYap(k.en, D[n % 5]); koy(g, k.x * GEN, y + .5, 0); g.inis = y; S.s.add(g); S.katlar.push(g); S.ipSure = e.kesik ? .9 : 1.2; S.ipTur = e.kesik ? -1 : 1; if (e.kesik) { const c = desteYap(e.kesik.en, D[n % 5]); koy(c, e.kesik.x * GEN, y, 0); S.s.add(c); S.dusen.push({ g: c, v: new T.Vector3(e.kesik.yan * 1.6, .6, .5), d: e.kesik.yan }); } else { S.sevinc = 1; sac(S.s, k.x * GEN, y + .4, .8, 8); } if (S.katlar.length > 16) { const alt = S.katlar.shift(); S.s.remove(alt); alt.traverse(bosalt); } kuleTasinan(); }
       else if (e.tur === "bosa") { const g = desteYap(e.en, D[(n + 1) % 5]); koy(g, e.x * GEN, (n + 1) * BOYU, 0); S.s.add(g); S.dusen.push({ g, v: new T.Vector3(Math.sign(e.x) * 1.2, 0, .4), d: Math.sign(e.x) }); S.sars = 1; S.ipSure = 1.4; S.ipTur = -1; kuleTasinan(); } }
   }
   // ipi çeker; deste oturunca zıplayıp sevinir, taşınca geri kaykılıp ürker
@@ -104,13 +105,13 @@ export function salonKur(r, M) {
     const { ipci, ip } = S; S.ipSure = Math.max(0, S.ipSure - dt); const k = Math.min(1, S.ipSure * 2.5), sev = S.ipTur > 0 ? k : 0, urk = S.ipTur < 0 ? k : 0, cek = Math.sin(t * 3.2);
     ipci.position.set(-1.5 - urk * .15, -.7 + Math.abs(Math.sin(t * 11)) * .28 * sev + cek * .012, 1.55); ipci.rotation.set(-.12 - urk * .3 + cek * .04, .55, Math.sin(t * 34) * .06 * urk);
     ipci.kollar.forEach((q, i) => { const y = i ? 1 : -1, x = -1.75 + y * cek * .28; q.rotation.set(x + (-2.85 - x) * Math.max(sev, urk), 0, y * (-.3 + sev * .55 + urk * 1.2)); }); ipci.bas.rotation.x = -.15 - urk * .1;
-    ipci.updateMatrixWorld(); EL.set(.04, .95, .42).applyMatrix4(ipci.matrixWorld); KASNAK.set(-2.7, S.kamY + 9, 0).sub(EL); const boy = KASNAK.length(); ip.scale.y = boy; ip.quaternion.setFromUnitVectors(YUKARI, KASNAK.divideScalar(boy)); ip.position.copy(EL).addScaledVector(KASNAK, boy / 2);
+    ipci.updateMatrixWorld(); EL.set(.04, .95, .42).applyMatrix4(ipci.matrixWorld); KASNAK.set(-4.1, S.kamY + 20, 0).sub(EL); const boy = KASNAK.length(); ip.scale.y = boy; ip.quaternion.setFromUnitVectors(YUKARI, KASNAK.divideScalar(boy)); ip.position.copy(EL).addScaledVector(KASNAK, boy / 2);
   }
   function kuleCiz(dt) {
     const ust = o.puan * BOYU, { cam, vinc, adam } = S; S.kamY = yaklas(S.kamY, ust, 4, dt); if (!o.bitti) { vinc.position.x = o.x * GEN; vinc.rotation.z = yaklas(vinc.rotation.z, -o.yon * .05, 5, dt); } vinc.position.y = yaklas(vinc.position.y, ust + BOYU + 1.0 + (o.bitti ? 1.5 : 0), 7, dt); S.sevinc = Math.max(0, S.sevinc - dt * 1.6); adam.kollar.forEach((k, i) => { k.rotation.set(S.sevinc > 0 ? -2.9 + Math.sin(t * 16 + i) * .2 : -.75, 0, (i ? 1 : -1) * .2); k.on.rotation.x = -.5; }); adam.bas.rotation.x = .32; adam.bacak.forEach((b, i) => { b.diz.rotation.x = 1.2 + Math.sin(t * 3 + i * PI) * .22; });
     for (const g of S.katlar) if (g.inis !== undefined && g.position.y > g.inis) { g.hiz = (g.hiz ?? 0) + 42 * dt; g.position.y = Math.max(g.inis, g.position.y - g.hiz * dt); if (g.position.y === g.inis) g.ezil = 1; } else if (g.ezil > 0) { g.ezil = Math.max(0, g.ezil - dt * 5); g.scale.y = 1 - Math.sin(g.ezil * PI) * .16; }
     for (let i = S.dusen.length - 1; i >= 0; i--) { const q = S.dusen[i]; q.v.y -= 14 * dt; q.g.position.addScaledVector(q.v, dt); q.g.rotation.z -= q.d * dt * 2.6; q.g.rotation.x += dt; if (q.g.position.y < ust - 14) { S.s.remove(q.g); q.g.traverse(bosalt); S.dusen.splice(i, 1); } }
-    S.s.l.position.set(-4, 9 + S.kamY, 8); S.s.l.target.position.set(0, S.kamY, 0); S.s.l.target.updateMatrixWorld(); S.bulut.forEach((b, i) => { b.position.x += dt * (.12 + i * .02); if (b.position.x > 9) b.position.x = -9; if (b.position.y < S.kamY - 8) b.position.y += 31; }); S.sars = Math.max(0, S.sars - dt * 2.2); S.uzak = yaklas(S.uzak ?? 0, o.bitti ? 1 : 0, 2.4, dt); const g = S.uzak * Math.min(ust, 16 * BOYU), z = (cam.aspect < .62 ? 14.6 * (.46 / cam.aspect) ** .8 : 12.5) + g * 1.75; cam.position.set(1.6 + Math.sin(t * 50) * .14 * S.sars + g * .3, S.kamY + 3.3 + KAY - g * .3, z); cam.lookAt(0, S.kamY + .55 + KAY - g * .5, 0); ipciCiz(dt);
+    S.s.l.position.set(-4, 9 + S.kamY, 8); S.s.l.target.position.set(0, S.kamY, 0); S.s.l.target.updateMatrixWorld(); S.bulut.forEach((b, i) => { b.position.x += dt * (.12 + i * .02); if (b.position.x > 9) b.position.x = -9; if (b.position.y < S.kamY - 8) b.position.y += 31; }); S.sars = Math.max(0, S.sars - dt * 2.2); S.uzak = yaklas(S.uzak ?? 0, o.bitti ? 1 : 0, 2.4, dt); const g = S.uzak * Math.min(ust, 16 * BOYU), z = kuleUzaklik(cam.aspect) + g * 1.75; cam.position.set(1.6 + Math.sin(t * 50) * .14 * S.sars + g * .3, S.kamY + 3.3 + KAY - g * .3, z); cam.lookAt(0, S.kamY + .55 + KAY - g * .5, 0); ipciCiz(dt);
   }
 
   // ---- Çelik kasa: kadranı çevir, ibre yükselince dur

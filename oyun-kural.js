@@ -10,7 +10,10 @@ const UC = {
 };
 export const ayar = (tur, seviye) => { const z = Math.max(0, Math.min(1, seviye / EN_ZOR)); return Object.fromEntries(Object.entries(UC[tur]).map(([k, [a, b]]) => [k, a * (b / a) ** z])); };
 export const sonrakiSeviye = (seviye, derece) => Math.max(0, Math.min(EN_ZOR, seviye + [-1, 0, 0, 1][derece]));
-const PUAN = { not: 1, altin: 3, sahte: -3 }, BOY = 1.5; // kulede destenin gidip geldiği yarı yol
+const PUAN = { not: 1, altin: 3, sahte: -3 }, BOY = .85, KULE_EN = 2.7; // kulede destenin gidip geldiği yarı yol (deste eni 1), sahnedeki deste eni
+// Kulenin kamerası: salınan destenin ucu en dar telefonda da ekranda kalsın. oran: genişlik / yükseklik, 38 derecelik kamera
+export const kuleUzaklik = oran => Math.max(12.5, (BOY + .5) * KULE_EN / 1.08 / (Math.tan(19 * Math.PI / 180) * oran));
+export { BOY, KULE_EN };
 
 export function kur(tur, tohum, seviye = 0) {
   const o = { tur, tohum, seviye, z: ayar(tur, seviye), t: 0, puan: 0, bitti: false };

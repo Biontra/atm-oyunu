@@ -6,7 +6,7 @@ import { esnafMi, esnafKur } from "./esnaf.js";
 import { bankaEkranKur } from "./banka-ekran.js"; import { anlatti, kendiliginden, ogut, ozet } from "./hoca.js"; import { geceCikabilir } from "./yasam.js"; import { evimKur } from "./evim.js"; import { icatEkranKur } from "./icat-ekran.js"; import { denemeEkranKur } from "./deneme-ekran.js"; import * as OL from "./olay.js"; import { gorevKur } from "./gorev.js"; import { bosYer } from "./etiket.js"; import { mekanEkranKur, evindeMi, SAYFA } from "./mekan-ekran.js";
 const OYUN = {
   yagmur: { ad: "Para yağmuru", nasil: "Para borusu patladı. Parmağını sağa sola kaydır, düşen paraları topla. Damgalı sahte paralardan kaç.", birim: "para", bitis: ["Boru kurudu", "Kasa doldu", "Sel gibi topladın", "Neredeyse hiç kaçırmadın"] },
-  kule: { ad: "Deste kulesi", nasil: "Deste sağa sola gidip gelir. Kulenin tam üstüne gelince dokun. Taşan kısmı kesilir.", birim: "kat", bitis: ["Kule yıkıldı", "Fena durmuyor", "Komşular fotoğraf çekiyor", "Belediye ruhsat soruyor"] },
+  kule: { ad: "Deste kulesi", nasil: "Deste sağa sola gidip gelir. Kulenin tam üstüne gelince dokun. Taşan kısmı kesilir.", birim: "kat", bitis: ["Deste boşa düştü", "Fena durmuyor", "Komşular fotoğraf çekiyor", "Belediye ruhsat soruyor"] },
   kasa: { ad: "Çelik kasa", nasil: "Kadranı parmağınla çevir. İbre yükseliyorsa doğru yöndesin, yeşile gelince dur.", birim: "kilit", bitis: ["Kasa açılmadı", "Bir kilit açıldı", "Az kaldı", "Kapı açıldı!"] },
 };
 // Üst şerit. Akşam: parası yeten şeyi fiyatıyla söyler. Gündüz alışveriş olmadığı için sıradakine kaç kaldığını yazar

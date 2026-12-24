@@ -31,7 +31,7 @@ const S = {
   kedi_yatti: orta("miyav", { guc: .3 }), kedi_kalkti: kucuk("mir", { guc: .5 }), kedi_mirladi: kucuk("mir", { guc: .5 }), kedi_getirdi: orta("para", { guc: .5 }), kedi_ustunde: kucuk("mir", { guc: .4 }), hapsu: orta("hapsu", { guc: .55 }), surpriz_basladi: orta("ihtar", { guc: .4 }), surpriz_bitti: () => {},
   icat_emek: kucuk("dokun", { hiz: 1.35, guc: .3 }), icat_puruz: kucuk("geri", { hiz: .8 }), ortu: orta("ortu"), davul: orta("davul", { guc: .5 }), tabela: x => oyna("muhur", { guc: .55, hiz: 1 + (Number.isFinite(x) ? x : 5) * .02 }), alkis: buyuk("alkis"), olmadi: orta("hata", { guc: .5 }),
   // yol, mahalle, mini oyunlar
-  yolculuk: orta("muhur"), kovdu: orta("muhur"), sersem: orta("dokun"), calindi: orta("calindi"), banka: orta("yukseltme"), insa: buyuk("hedef"), bozuk: kucuk("para"), konus: kim => { if (kim === "faks") oyna("makine", { guc: .4 }); },
+  yolculuk: orta("muhur"), kovdu: orta("muhur"), sersem: orta("dokun"), calindi: orta("calindi"), banka: orta("yukseltme"), insa: buyuk("hedef"), banka_buyudu: buyuk("hedef"), bozuk: kucuk("para"), konus: kim => { if (kim === "faks") oyna("makine", { guc: .4 }); },
   oyun: o => o.derece > 2 ? oyna("hedef", { guc: .8 }) : oyna(o.derece ? "yukseltme" : "hata"), yakala: ne => ne === "sahte" ? oyna("hata") : oyna(ne === "altin" ? "para" : "banknot", { guc: .45, onem: 1 }), kat: n => n ? oyna("tam", { hiz: 2 ** (Math.min(n, 12) / 24) }) : oyna("muhur", { guc: .5 }), bosa: orta("hata"), kilit: orta("muhur"), kadran: kucuk("tik"),
 };
 export function cal(ad, x) { if (c && acik && c.state === "running") S[ad]?.(x); }

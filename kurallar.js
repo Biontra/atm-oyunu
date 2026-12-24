@@ -1,7 +1,7 @@
 // Oyunun bütün kuralları. Çizim, ses ve ekran bilmez; tarayıcı da hesap betiği de bunu kullanır.
 // Her işlev olan biteni [{ tur, ... }] listesi olarak döndürür, sahne buna göre canlandırır.
 // Gün döngüsü (s.evre): "sabah" genelge okunur, "gun" oynanır, "aksam" hesap görülür. Yalnız "gun" içinde zaman akar.
-import { gunNotlari, gunPuani } from "./notlar.js"; import * as Y from "./yasam.js"; import * as I from "./icat-kural.js"; import * as F from "./fis.js"; import * as OL from "./olay.js"; import * as DN from "./deneme-kural.js"; import * as KD from "./kedi-kural.js"; import * as SP from "./surpriz-kural.js"; import * as KR from "./karne.js"; import * as SZ from "./siparis.js";
+import * as BY from "./banka-boy.js"; import { gunNotlari, gunPuani } from "./notlar.js"; import * as Y from "./yasam.js"; import * as I from "./icat-kural.js"; import * as F from "./fis.js"; import * as OL from "./olay.js"; import * as DN from "./deneme-kural.js"; import * as KD from "./kedi-kural.js"; import * as SP from "./surpriz-kural.js"; import * as KR from "./karne.js"; import * as SZ from "./siparis.js";
 import { YENI, dogrula as anlatiDogrula } from "./anlati.js";
 import { EN_ZOR, sonrakiSeviye } from "./oyun-kural.js";
 import { rastgele, sec } from "./rastgele.js"; import { havaSec } from "./pencere-kural.js";
@@ -11,7 +11,7 @@ import * as B from "./bolge-is.js"; import { dogrula as bankaDogrula, gunBitti, 
 export const hava = (s, sonra = 0) => havaSec(s.havaTohum, s.gun + sonra, s.sube);
 const topla = (E, el) => el.reduce((t, i) => t + E.banknotlar[i], 0);
 const kasayaKoy = s => { s.el.forEach(i => s.kasa[i]++); s.el = []; };
-const bosHesap = () => ({ neden: [], giden: [], prim: 0, odul: 0, bahsis: 0, mesai: 0, ekip: 0, sube: 0, temiz: 0, cep: 0, reklam: 0, icat: 0, kesinti: 0, fazla: 0, dolum: 0, kira: 0, ihtar: 0, hile: 0, islem: 0, kacan: 0, sahte: 0, calinan: 0, net: 0 });
+const bosHesap = () => ({ neden: [], giden: [], prim: 0, odul: 0, bahsis: 0, mesai: 0, ekip: 0, sube: 0, temiz: 0, cep: 0, reklam: 0, icat: 0, banka: 0, kesinti: 0, fazla: 0, dolum: 0, kira: 0, ihtar: 0, hile: 0, islem: 0, kacan: 0, sahte: 0, calinan: 0, net: 0 });
 
 // Şubenin tabanı ile takılı kartların etkisi
 export function deger(E, s, ad) {
@@ -243,7 +243,7 @@ export function ilerle(E, s, dt) {
 function aksamOl(E, s, o) {
   kasayaKoy(s); const h = s.hesap; if (s.cep) { gelir(s, "cep", s.cep); s.cep = 0; }
   if (s.hileAcik) { if (h.hile) { s.temizSeri = 0; B.sayac(E, s, "kir"); } else { s.temizSeri++; gelir(s, "temiz", (h.prim + h.odul) * Math.min(E.temiz_gun.tavan, E.temiz_gun.ilk + E.temiz_gun.artis * (s.temizSeri - 1))); } }
-  const hv = hava(s).ad; gelir(s, "icat", I.aksamGeliri(s, hv)); if (h.icat && I.havaKati(hv, s.icat.canli.fikir) !== 1) h.icatHava = hv; Y.kiraYaz(E, s); h.net = h.prim + h.odul + h.bahsis + h.mesai + h.ekip + h.sube + h.reklam + h.icat + h.temiz + h.cep - h.kesinti - h.dolum;
+  const hv = hava(s).ad; gelir(s, "icat", I.aksamGeliri(s, hv)); gelir(s, "banka", BY.gelir(s)); if (h.icat && I.havaKati(hv, s.icat.canli.fikir) !== 1) h.icatHava = hv; Y.kiraYaz(E, s); h.net = h.prim + h.odul + h.bahsis + h.mesai + h.ekip + h.sube + h.reklam + h.icat + h.banka + h.temiz + h.cep - h.kesinti - h.dolum;
   h.rekor = s.gun > 1 && h.net > s.rekor; const puan = gunPuani(gunNotlari(E, s)); h.puanRekor = s.gun > 1 && puan > s.enPuan; s.enPuan = Math.max(s.enPuan, puan); s.rekor = Math.max(s.rekor, h.net); KR.yaz(s); Object.assign(s, { evre: "aksam", asama: "hazir", kalan: 0, ikmal: 0, stajyer: null, makine: null, maas: 0, kuyruk: [], jeton: 1 }); o.push({ tur: "aksam" });
   if (s.gun > 1 && h.net >= E.yol.en_az && !s.takili.zirhli) { s.canta = Math.min(h.net, s.para); s.para -= s.canta; } // çok para birikti: bankaya sen götüreceksin
 }

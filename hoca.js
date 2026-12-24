@@ -1,5 +1,5 @@
 // Akıl hocası Çaycı Hasan. O makinede on bir yıl oturmuş: sıradaki işi söyler, yerini gösterir, hikâyeyi özetler, akşam güne yorum yapar
-import * as K from "./kurallar.js";
+import { boy, siradaki as siradakiBoy } from "./banka-boy.js"; import * as K from "./kurallar.js";
 import { kiralar } from "./yasam.js";
 import { hal } from "./anlati.js"; import * as I from "./icat-kural.js"; import { KIME } from "./icat-veri.js";
 import { bekleyen as hikayede } from "./hikaye.js";
@@ -13,6 +13,7 @@ export function ogut(E, s, i = {}, b = null) {
   const S = E.subeler[s.sube], son = s.sube === E.subeler.length - 1, L = kiralar(E, s), gec = L.filter(k => k.gecik).sort((a, b) => b.gecik - a.gecik)[0], bekleyen = Object.keys(i).filter(y => i[y] === "hikaye"), ver = (kod, yer, ...satirlar) => ({ kod, yer, satirlar }), benMi = yer => kisi(E, s, yer) === KISILER.cayci;
   if (b?.acik) return son ? ver("banka", "banka", "Bankanın önünde bekleyenler var.", "Kapıyı aç, dinle, sonra karar ver.") : ver("banka", "otobus", "Bankanda seni bekleyenler var.", "Otobüse bin, Köy'e git.");
   if (s.mudur && !s.banka) return ver("banka_kur", son ? "banka" : "otobus", "Köy'deki eski şube artık senin.", son ? "Git, kendi bankanı kur. Adını da sen koy." : "Otobüse bin, Köy'e git. Kendi bankanı kur.");
+  const by = !s.canta && siradakiBoy(s); if (!gec && by && s.para >= by.fiyat) return ver("banka_boy" + (boy(s) + 1), son ? "banka" : "otobus", `Bankan büyüyebilir. ${by.ad} için ${yaz(by.fiyat)} Lopa yeter.`, son ? "Kapıdan gir, ustalar bir gecede bitirir." : "Otobüse bin, Köy'e git.");
   if (gec) return ver("kira_gec", gec.sahip, `${gec.ad} kirası ${gec.gecik + 1} akşamdır bekliyor.`, "Üç akşam ödemezsen ATM'nin fişini çekerler. Önce oraya uğra.");
   if (K.terfiDurumu(E, s) === "hazir") return ver("otobus", "otobus", son ? "Beş ATM tamam. Otobüse dokun, Genel Müdürlüğe git." : `Beş ATM tamam. Otobüse dokun, sırada ${E.subeler[s.sube + 1].ad} var.`, ...(bekleyen.length ? [benMi(bekleyen[0]) ? "Ama önce çay ocağına uğra, konuşalım." : `Ama önce ${kisi(E, s, bekleyen[0])} ile konuş.`] : []));
   if (I.yeterli(s.icat.proje)) return ver("icat_hazir", "atm0", I.dolu(s.icat.proje) >= s.icat.proje.hedef ? "İcadın bitti. ATM'ye git, örtüyü çek." : "İcadın yarıyı geçti. Açabilirsin ama biraz daha emek iyi gelir.", "Komşular sabırsız, ben de öyle.");

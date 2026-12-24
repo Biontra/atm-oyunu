@@ -51,6 +51,7 @@ function isle(olaylar) { let gecikme = 0;
     else if (o.tur === "icat_emek") balon(IS_RENK[o.is], gecikme++ * 140); else if (o.tur === "icat_puruz") balon("", 0, true); else if (o.tur === "icat_duzeldi") ucur("Bir pürüz gitti", "iyi kucuk", "adam", 78); else if (o.tur === "icat_doldu") { setTimeout(() => ucur("İcadın hazır!", "iyi", "pencere", 60), 1000); cal("hedefe"); }
     else if (o.tur === "isaret") s.isaretOgrendi = true; else if (o.tur === "zulaya") s.zulaOgrendi = true;
     else if (o.tur === "sersem") { if (!s.gordu.includes("tencere")) s.gordu.push("tencere"); } else if (o.tur === "kovdu") ucur("Kaçtı!", "iyi", yolYer ?? [200, 300]); else if (o.tur === "calindi") kapti(o.tutar, yolYer); else if (o.tur === "ayip") ucur(`Yanlış kişiyi kovdun -${yaz(o.tutar)}`, "kotu", yolYer);
+    else if (o.tur === "banka_buyudu") ana.haber(`${o.ad} hazır! Bankan her akşam ${yaz(o.gelir)} Lopa getirecek.`);
     else if (o.tur === "banka") { sayfa = "mahalle"; kaydet(); ana.haber(o.calinan >= 1 || o.geri ? `Yolda ${yaz(o.calinan)} Lopa gitti${o.geri ? `, sigorta ${yaz(o.geri)} geri verdi` : ""}. ${o.kovulan} hırsız kovdun.` : `Çanta eksiksiz ulaştı! +${yaz(o.bonus)} Lopa ikramiye, +${o.altin} altın${o.seviye > o.onceki ? ". Hırsızlar bir dahaki sefere daha kurnaz olacak" : ""}`, o.calinan >= 1); gecis(ekran); }
   }
 }
@@ -143,7 +144,7 @@ const metin = x => typeof x === "function" ? x() : x;
 let sayfa = "hesap", dalis = false;
 function hesapCiz() {
   const h = s.hesap, sat = [["Sen", h.prim + h.odul + h.bahsis + h.mesai, h.bahsis >= 1 ? `bahşiş ${yaz(h.bahsis)}` : ""]];
-  if (h.ekip) sat.push([S().calisan, h.ekip, ""]); if (h.sube) sat.push(["Öbür ATM'ler", h.sube, ""]); if (h.reklam) sat.push(["Reklam panosu", h.reklam, ""]); if (h.icat >= 1 && s.icat.canli) sat.push(["İcadın", h.icat, FIKIRLER[s.icat.canli.fikir].ad + (h.icatHava ? havaKati(h.icatHava, s.icat.canli.fikir) > 1 ? ", hava yaradı" : ", hava yaramadı" : "")]); if (h.temiz) sat.push(["Temiz gün", h.temiz, s.temizSeri > 1 ? `${s.temizSeri} gün üst üste` : ""]); if (h.cep) sat.push(["Cepten", h.cep, "kimse görmedi", "mor"]);
+  if (h.ekip) sat.push([S().calisan, h.ekip, ""]); if (h.sube) sat.push(["Öbür ATM'ler", h.sube, ""]); if (h.banka) sat.push(["Bankan", h.banka, ""]); if (h.reklam) sat.push(["Reklam panosu", h.reklam, ""]); if (h.icat >= 1 && s.icat.canli) sat.push(["İcadın", h.icat, FIKIRLER[s.icat.canli.fikir].ad + (h.icatHava ? havaKati(h.icatHava, s.icat.canli.fikir) > 1 ? ", hava yaradı" : ", hava yaramadı" : "")]); if (h.temiz) sat.push(["Temiz gün", h.temiz, s.temizSeri > 1 ? `${s.temizSeri} gün üst üste` : ""]); if (h.cep) sat.push(["Cepten", h.cep, "kimse görmedi", "mor"]);
   const fazla = h.fazla ?? 0, ceza = Math.max(0, h.kesinti - fazla); if (h.ihtar || ceza >= 1) sat.push(["İhtar", -ceza, h.ihtar > 1 ? `${h.ihtar} ihtar, ilki bedava` : "ilk ihtar bedava"]); if (fazla >= 1) sat.push(["Fazla verdiğin", -fazla, ""]); if (h.dolum >= 1) sat.push(["Kaset dolumu", -h.dolum, ""]);
   $("aksamBaslik").textContent = `${s.gun}. gün bitti`;
   // Önce müşterilerin notları tek tek yapışır, sonra hesap açılır (sıra stil.css'te). Aynı gün yeniden çizilince baştan oynamaz

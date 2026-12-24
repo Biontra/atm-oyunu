@@ -216,3 +216,4 @@ footer:has(#say:not([hidden])) #ver::after{display:none}
 @keyframes tabela{0%,100%{filter:none}38%{filter:brightness(.35)}44%{filter:none}50%{filter:brightness(.35)}58%{filter:none}}
 @media(prefers-reduced-motion:reduce){#perde.bekle::after{animation:none}}
 body.kopuk #oyun::after{content:"Ekran geri geliyor";position:absolute;inset:0;z-index:99;display:grid;place-items:center;background:#0b0e0f;color:var(--krem);font-size:26px;font-weight:800}
+.buyuBas{color:#f2c14e!important;font-weight:800;margin-top:16px!important}#bankamGovde .buyu{color:var(--krem);border-color:#46534f}#bankamGovde .buyu p{color:#b9c1bb}#bankamGovde .buyu p+p{color:#8ff0b0}#bankamGovde .buyu:disabled{opacity:1}#bankamGovde .buyu:disabled p+p{color:#b9c1bb}#bankamGovde .buyu:disabled .fiyat{filter:saturate(.25) brightness(.8)}

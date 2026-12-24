@@ -1,10 +1,10 @@
 // İkinci perde: kendi bankan. Bölümler gerçek saatle açılır, aralarda kredi masası, sonunda dört son. Çizim bilmez, saati dışarıdan alır
-import { BANKA, BOLUMLER, GOREVLER, KARARLAR, KISILER, KREDILER, SAHNELER, SONLAR } from "./hikaye-veri.js";
+import { boySaglam } from "./banka-boy.js"; import { BANKA, BOLUMLER, GOREVLER, KARARLAR, KISILER, KREDILER, SAHNELER, SONLAR } from "./hikaye-veri.js";
 import { etkile, hal, sart, yardim } from "./anlati.js";
 const SAAT = 3600e3, B = BANKA.bolumler, KARAR = ["olmaz", "az", "ver"], sayi = Number.isFinite;
 export const ayar = { hiz: 1 }; // ?perde2 denemesinde saat hızlı akar
 export const kurulur = s => s.mudur && !s.banka && s.bayrak.includes("banka_acik");
-export function kur(E, s, ad, simdi) { if (!kurulur(s) || !(ad in BANKA.adlar)) return []; s.banka = { ad, t0: simdi, enGec: simdi, bolum: -1, sahne: -1, kisalan: 0, kat: 1, krediler: [] }; return [{ tur: "banka_kuruldu", ad: BANKA.adlar[ad] }]; }
+export function kur(E, s, ad, simdi) { if (!kurulur(s) || !(ad in BANKA.adlar)) return []; s.banka = { ad, t0: simdi, enGec: simdi, bolum: -1, sahne: -1, kisalan: 0, kat: 1, boy: 0, krediler: [] }; return [{ tur: "banka_kuruldu", ad: BANKA.adlar[ad] }]; }
 export const adi = s => BANKA.adlar[s.banka?.ad] ?? "";
 // Sıradaki bölüm açık mı, değilse kaç ms kaldı. Telefonun saati geri alınırsa zaman geri gitmez
 export function durum(s, simdi) { const b = s.banka; if (!b) return null; b.enGec = Math.max(b.enGec, simdi); const n = b.bolum + 1, gecen = (b.enGec - b.t0) * ayar.hiz, kalan = n < B.length ? Math.max(0, B[n].saat * SAAT - gecen) / ayar.hiz : 0; return { n, bitti: n >= B.length, acik: n < B.length && kalan <= 0, kalan, saat: gecen / SAAT }; }
@@ -64,5 +64,5 @@ export const sayacli = (s, secim) => secim?.map(c => c.etki?.sir ? { ...c, yazi:
 export function sonSec(E, s, kod) { const x = sonlar(E, s).find(x => x.kod === kod); if (!x?.acik) return null; if (!s.sonlar.includes(kod)) s.sonlar.push(kod); return x; }
 export function dogrula(s, ham) {
   s.sonlar = Array.isArray(ham.sonlar) ? ham.sonlar.filter(k => SONLAR.some(x => x.kod === k)) : []; const b = ham.banka;
-  s.banka = b && typeof b === "object" && b.ad in BANKA.adlar && [b.t0, b.enGec, b.bolum].every(sayi) && b.bolum >= -1 && b.bolum < B.length && Array.isArray(b.krediler) ? { ad: b.ad, t0: b.t0, enGec: b.enGec, bolum: Math.floor(b.bolum), sahne: sayi(b.sahne) ? Math.floor(b.sahne) : -1, kisalan: sayi(b.kisalan) ? b.kisalan : 0, kat: sayi(b.kat) ? Math.max(1, Math.min(KAT.tavan, Math.floor(b.kat))) : 1, krediler: b.krediler.filter(x => bul(x?.kod) && KARAR.includes(x.c) && sayi(x.tutar) && x.tutar >= 0) } : null;
+  s.banka = b && typeof b === "object" && b.ad in BANKA.adlar && [b.t0, b.enGec, b.bolum].every(sayi) && b.bolum >= -1 && b.bolum < B.length && Array.isArray(b.krediler) ? { ad: b.ad, t0: b.t0, enGec: b.enGec, bolum: Math.floor(b.bolum), sahne: sayi(b.sahne) ? Math.floor(b.sahne) : -1, kisalan: sayi(b.kisalan) ? b.kisalan : 0, kat: sayi(b.kat) ? Math.max(1, Math.min(KAT.tavan, Math.floor(b.kat))) : 1, boy: boySaglam(b.boy), krediler: b.krediler.filter(x => bul(x?.kod) && KARAR.includes(x.c) && sayi(x.tutar) && x.tutar >= 0) } : null;
 }

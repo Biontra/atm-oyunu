@@ -1,7 +1,7 @@
 // Rastgele oynayan: kurallardaki her hareketi olur olmaz anlarda dener. Çökme, bozuk sayı ya da kaybolan para arar.
 // node araclar/karistir.js [tohum sayısı] [adım]   varsayılan 60 tohum, 6000 adım
 import { readFileSync } from "node:fs"; import { pathToFileURL } from "node:url";
-import * as K from "../kurallar.js"; import * as Y from "../yasam.js"; import * as B from "../bolge-is.js"; import * as I from "../icat-kural.js"; import * as OL from "../olay.js"; import * as SZ from "../siparis.js"; import { FIKIRLER, KIME } from "../icat-veri.js";
+import * as K from "../kurallar.js"; import * as Y from "../yasam.js"; import * as B from "../bolge-is.js"; import * as I from "../icat-kural.js"; import * as OL from "../olay.js"; import * as SZ from "../siparis.js"; import * as N from "../banka.js"; import * as BY from "../banka-boy.js"; import { FIKIRLER, KIME } from "../icat-veri.js";
 const E = JSON.parse(readFileSync(new URL("../ekonomi.json", import.meta.url)));
 const GIRDI = ["vur", "ov", "bas", "birak", "bip", "yaz", "ver", "yak"];
 // Her hareket: ad, ne sıklıkla, ne yapar
@@ -16,7 +16,7 @@ const AKSAM = [
   ["yol", s => { if (!s.canta) return; K.yolBasla(E, s, s.gun % 3 === 0); for (let i = 0; s.yol && i < 4000; i++) { K.yolIlerle(E, s, .05); if (i % 40 === 0) for (const k of s.yol?.kisiler ?? []) K.yolDokun(E, s, k.no); } }],
   ["kira", (s, r) => { for (const k of Y.kiralar(E, s)) Y.kiraOde(E, s, k.i); }], ["cirak", s => Y.cirakGonder(E, s)], ["kart", (s, r) => { const k = K.kartlar(E, s); if (k) K.kartAl(E, s, k.secenek[r(k.secenek.length)]); }], ["atm", s => K.atmKur(E, s)], ["terfi", s => K.terfi(E, s)], ["git", (s, r) => K.git(E, s, r(5))],
   ["esya", (s, r) => { const L = Object.keys(E.kisisel.esyalar), k = L[r(L.length)]; K.esyaAl(E, s, k); K.giy(E, s, L[r(L.length)]); }], ["reklam", s => K.reklamAl(E, s)], ["magaza", (s, r) => K.magazaAl(E, s, Object.keys(E.magaza)[r(Object.keys(E.magaza).length)])],
-  ["yemek", (s, r) => { for (const t of ["sofra", "azik"]) { const L = Y.yemekler(E, s, t); if (L.length) Y.yemekAl(E, s, L[r(L.length)].ad); } }], ["berber", (s, r) => Y.berberYap(E, s, ["sac", "renk", "biyik"][r(3)], r(5))], ["ev", (s, r) => { Y.evAl(E, s, r(5)); Y.evTasin(E, s, r(5)); }], ["soz", s => SZ.sozVer(E, s)],
+  ["yemek", (s, r) => { for (const t of ["sofra", "azik"]) { const L = Y.yemekler(E, s, t); if (L.length) Y.yemekAl(E, s, L[r(L.length)].ad); } }], ["berber", (s, r) => Y.berberYap(E, s, ["sac", "renk", "biyik"][r(3)], r(5))], ["ev", (s, r) => { Y.evAl(E, s, r(5)); Y.evTasin(E, s, r(5)); }], ["soz", s => SZ.sozVer(E, s)], ["bankaKur", (s, r) => N.kur(E, s, r(4), 1e12)], ["bankaBuyut", s => BY.buyut(s)],
   ["icat", (s, r) => { if (s.icat.proje) return void I.ac(E, s); const f = Object.keys(FIKIRLER), k = Object.keys(KIME); I.basla(E, s, { fikir: f[r(f.length)], kime: k[r(k.length)], emek: [r(4), r(4), r(4)] }); }], ["olay", (s, r) => { const x = OL.siradaki(E, s); if (x) OL.sec(E, s, x.kod ?? x, r(2)); }],
 ];
 const TOPLAM = HAREKET.reduce((t, h) => t + h[1], 0);
@@ -27,7 +27,7 @@ export function saglam(s) { // bozuk bir şey varsa ne olduğunu söyler
 }
 export function karistir(tohum, adim = 6000, bolge = tohum % 5, sayac = null) {
   let z = tohum * 48271 % 2147483647 || 1; const rs = () => (z = z * 48271 % 2147483647) / 2147483647, r = n => Math.floor(rs() * n); let s = K.yeniOyun(E, tohum); const iz = [], koy = (ad, f) => { iz.push(ad); if (iz.length > 12) iz.shift(); const o = f(s, r); if (sayac && (Array.isArray(o) ? o.length : o)) sayac[ad] = (sayac[ad] ?? 0) + 1; if (sayac && ad === "ilerle") for (const x of o) sayac["· " + x.tur] = (sayac["· " + x.tur] ?? 0) + 1; const b = saglam(s); if (b) throw new Error(b); };
-  if (bolge) Object.assign(s, { sube: bolge, acikBolge: bolge, atm: E.subeler.map((S, i) => i <= bolge ? S.atmler.length : 0), gun: 10 + bolge * 8, subeGun: 3, para: 400 + r(3000), takili: Object.fromEntries(Object.keys(E.kartlar).filter(() => rs() < .6).map(k => [k, true])) });
+  if (bolge) Object.assign(s, { sube: bolge, acikBolge: bolge, atm: E.subeler.map((S, i) => i <= bolge ? S.atmler.length : 0), gun: 10 + bolge * 8, subeGun: 3, para: 400 + r(3000), takili: Object.fromEntries(Object.keys(E.kartlar).filter(() => rs() < .6).map(k => [k, true])) }); if (bolge === 4 && tohum % 2) Object.assign(s, { mudur: true, bayrak: ["banka_acik"], para: 30000 }); // son perde: kendi bankası
   if (rs() < .5) K.kediAl(s); let gun = 0;
   try {
     for (let i = 0; i < adim; i++) {

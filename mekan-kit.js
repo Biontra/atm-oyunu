@@ -50,7 +50,7 @@ export function kitKur(M, O, V, bolge) {
   const yuzey = (w, h, m, x, y, z, a = 0, b = 0) => { const q = koy(new T.Mesh(metre(new T.PlaneGeometry(w, h), w, h), m), x, y, z, a, b); return q; };
   let pano = null; const afisM = {};
   const afis = (w, h, ciz, x = 0, y = 0, z = 0, a = 0, b = 0, e = 0, isikli = false, px = 200) => {
-    if (!pano) { const c = document.createElement("canvas"); c.width = c.height = 1024; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; dokular.push(t); pano = { c: c.getContext("2d"), t, x: 0, y: 0, h: 0 }; afisM.mat = new T.MeshStandardMaterial({ map: t, roughness: .86 }); afisM.isik = new T.MeshBasicMaterial({ map: t }); }
+    if (!pano) { const c = document.createElement("canvas"); c.width = c.height = 1024; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.userData.ortak = true; dokular.push(t); pano = { c: c.getContext("2d"), t, x: 0, y: 0, h: 0 }; afisM.mat = new T.MeshStandardMaterial({ map: t, roughness: .86 }); afisM.isik = new T.MeshBasicMaterial({ map: t }); }
     const k = Math.min(1, 500 / (w * px), 500 / (h * px)), A = Math.max(8, Math.round(w * px * k)), B = Math.max(8, Math.round(h * px * k)); if (pano.x + A > 1024) { pano.x = 0; pano.y += pano.h + 2; pano.h = 0; } const X = pano.x, Y = pano.y; pano.x += A + 2; pano.h = Math.max(pano.h, B);
     const c = pano.c; c.save(); c.translate(X, Y); c.beginPath(); c.rect(0, 0, A, B); c.clip(); ciz(c, A, B); c.restore(); const g = new T.PlaneGeometry(w, h), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (X + 1 + u.getX(i) * (A - 2)) / 1024, 1 - (Y + 1 + (1 - u.getY(i)) * (B - 2)) / 1024); return koy(new T.Mesh(g, isikli ? afisM.isik : afisM.mat), x, y, z, a, b, e);
   };
@@ -165,6 +165,6 @@ export function kitKur(M, O, V, bolge) {
   // Dokununca zıplayan ya da ses çıkaran şey
   const oyna = (x, y, z, w, h, d, ses, f) => { oyuncak.push({ k: [x, y, z, w, h, d], ses, f }); };
   const acikta = () => oynar.filter(g => !g.parent); // listeye yazılması unutulan oynar parça odaya yine girsin
-  const bosalt = () => { for (const t of dokular) t.dispose(); for (const m of Object.values(belek)) m.dispose(); };
+  const bosalt = () => { for (const t of dokular) t.dispose(); for (const m of [...Object.values(belek), ...Object.values(afisM)]) m.dispose(); };
   return { T, V, W, H, r, sec, dizi, G, ekle, koy, mal, sekil, kb, yk, sl, kr, hk, kn, kp, cb, kablo, dondur, ayri, golgesiz, desen, yuzey, afis, levha, hale, golge, duman, ates, oda, sira, demet, raf, tezgah, vitrin, masa, sandalye, tabure, cuval, kasa, bitki, sarkit, saat, cerceve, ayna, yazar, terazi, semaver, kedi, oyna, doku, canli, dumanlar, oyuncak, acikta, bosalt, kapi: v => { for (const { g, yon } of kanatlar) g.rotation.y = v * yon * 1.9; }, kaynat: (g, d) => kaynat(O, g, d) };
 }

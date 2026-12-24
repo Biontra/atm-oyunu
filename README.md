@@ -12,7 +12,7 @@ Beş yer var, her birinin işi ve hikâyesi başka: Mahalle, Meydan, Sahil, Hava
 
 ## Nasıl oynanır
 
-1. Ekranda yazan tutarı okuyup kasetlerdeki banknotlara dokun, **VER**'e bas.
+1. Ekranda yazan tutarı okuyup kasetlerdeki banknotlara dokun. Elindeki paraya iki kez dokun ya da **VER**'e bas.
 2. Para yatırana bak: LAPO yazıyorsa sahtedir, **PARÇALA**. Kartta, şifrede, IBAN'da uymayan satırı işaretle.
 3. Akşam çantayı bankaya götür, yolda hırsızın üstüne dokun.
 4. Haritada yeni ATM kur, makineni geliştir, stajyer al. Bir yer dolunca otobüs seni sonrakine götürür.

@@ -129,7 +129,9 @@ Seçimler üç sayaçta birikir: seni sevenler, sırrını bilenler, kirli işle
 
 **Reklam:** Günde bir kez, 5 saniye, uydurma marka. Süre ve ödül düğmede yazıyor, istenirse vazgeçiliyor. Çalınan parayı geri getirir ya da primin yarısı kadar ek para verir. Gerçek reklam ağı ve gerçek ödeme yok.
 
-**Kontrol:** Oyuncu yalnız dokunur, adam kendi yürür. Parayı parmakla sürüklemek konuşuldu, dokunmalı kalması seçildi (23 Aralık).
+**Kontrol:** Adam kendi yürür, oyuncu dokunur. Eldeki paraya bir dokunuş geri koyar, iki dokunuş verir. İncelenen banknot sürüklenip parçalayıcıya ya da kasetlere bırakılabilir. Aynı işlerin düğmeleri de durur, ikisi de çalışır.
+
+**Giriş hikâyesi:** İlk kez gelen oyuncuya 27 saniyelik film oynar: herkes ATM'yi yapay zekâ sanıyor, kapak düşüyor, içinde sen varsın. Dokununca sıradaki kareye geçer, "Geç" bitirir. Kapaktaki "Hikâyeyi izle" ile yeniden açılır.
 
 ## İlk 5 dakika
 

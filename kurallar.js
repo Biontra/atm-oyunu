@@ -455,9 +455,10 @@ function besYereTasi(E, s) {
 export function ac(E, yazi, simdi) {
   const yok = { s: null, cevrimdisi: 0 }; let k; try { k = JSON.parse(yazi); } catch { return yok; }
   const ornek = yeniOyun(E), sayi = x => Number.isFinite(x) && x >= 0, dizi = Array.isArray, nesne = x => x && typeof x === "object" && !dizi(x);
-  if (k?.surum === 3 && nesne(k.s)) k = { ...k, surum: 4, s: besYereTasi(E, k.s) }; if (k?.surum !== 4 || !nesne(k.s) || !sayi(k.s.para) || ![k.s.kasa, k.s.kuyruk, k.s.el].every(dizi)) return yok;
+  if (k?.surum === 3 && nesne(k.s)) k = { ...k, surum: 4, s: besYereTasi(E, k.s) }; if (k?.surum !== 4 || !nesne(k.s) || !sayi(k.s.para)) return yok;
+  if (!dizi(k.s.el)) k.s.el = []; if (!dizi(k.s.kuyruk)) k.s.kuyruk = []; if (!dizi(k.s.kasa)) k.s.kasa = [...ornek.kasa]; // tek bozuk liste bütün ilerlemeyi silmesin
   const s = { ...ornek, ...k.s }, banknotMu = i => Number.isInteger(i) && i in E.banknotlar, sahteMi = k => E.sahte_sirasi.includes(k) || gizliMi(E, k);
-  for (const a in ornek) if (typeof ornek[a] === "number" && a !== "tohum" && a !== "havaTohum" && !sayi(s[a])) s[a] = ornek[a]; for (const a of ["tohum", "havaTohum"]) if (!Number.isFinite(s[a])) s[a] = 1;
+  for (const a in ornek) if (typeof ornek[a] === "number" && a !== "tohum" && a !== "havaTohum" && !sayi(s[a])) s[a] = ornek[a]; if (!s.gunBoy) s.gunBoy = Math.max(ornek.gunBoy, s.gunKalan); for (const a of ["tohum", "havaTohum"]) if (!Number.isFinite(s[a])) s[a] = 1;
   s.sube = Math.min(E.subeler.length - 1, Math.floor(s.sube)); s.mudur = s.mudur === true; s.eskiMudur = s.eskiMudur === true; s.acikBolge = s.mudur ? E.subeler.length - 1 : Math.min(E.subeler.length - 1, Math.max(s.sube, Math.floor(s.acikBolge)));
   s.yerler = Object.fromEntries(E.subeler.flatMap((S, i) => { const y = nesne(k.s.yerler) && Object.hasOwn(k.s.yerler, i) ? k.s.yerler[i] : null; return i <= s.acikBolge && nesne(y) && sayi(y.basamak) ? [[i, { subeGun: Math.max(1, Math.floor(sayi(y.subeGun) ? y.subeGun : 1)), basamak: Math.min(S.basamaklar.length, Math.floor(y.basamak)), takili: yerel(E, nesne(y.takili) ? y.takili : {}) }]] : []; }));
   s.atm = E.subeler.map((S, i) => i > s.acikBolge ? 0 : i < s.acikBolge ? S.atmler.length : Math.min(S.atmler.length, Math.max(1, Math.floor(sayi(k.s.atm?.[i]) ? k.s.atm[i] : 1))));

@@ -85,7 +85,7 @@ export function sahneKur(canvas, E, dokunuldu) {
   });
   const Mx = new T.Matrix4(), Qx = new T.Quaternion(), Vx = new T.Vector3(), Sx = new T.Vector3(), yukari = new T.Vector3(0, 1, 0);
   function desteCiz(k, adet, tavan, yasak) {
-    const a = adet + "/" + tavan + yasak; if (k.son === a) return; k.son = a; const h = katYuksek(tavan); k.n.count = Math.min(adet, 64); k.b.count = Math.max(0, k.n.count - 1); // en üstteki bantsız durur, sayısı okunsun
+    const a = adet + "/" + tavan + yasak; if (k.son === a) return; k.son = a; const h = katYuksek(Math.max(adet, tavan)); k.n.count = Math.min(adet, 64); k.b.count = Math.max(0, k.n.count - 1); // en üstteki bantsız durur, sayısı okunsun
     for (let i = 0; i < k.n.count; i++) k.n.setMatrixAt(i, Mx.compose(Vx.set(Math.sin(i * 7.3) * .016, .03 + h * (i + .5), -.1 + Math.cos(i * 4.1) * .014), Qx.setFromAxisAngle(yukari, Math.sin(i * 3.7) * .045), Sx.set(EN * .95, h * 1.02, 1.42))), k.b.setMatrixAt(i, Mx.compose(Vx, Qx, Sx.set(EN * .2, h * .97, 1.44)));
     k.n.instanceMatrix.needsUpdate = k.b.instanceMatrix.needsUpdate = true; k.tepe = yiginUst(adet, tavan); const g = k.c.getContext("2d"); g.fillStyle = adet ? k.renk : "#4a4541"; g.fillRect(0, 0, 192, 150); g.fillStyle = "#fffaf0"; g.textAlign = "center";
     g.font = "800 92px 'Barlow Condensed',Helvetica,Arial"; g.fillText(k.d, 96, 76); g.font = "600 40px 'Barlow Condensed',Helvetica,Arial"; if (yasak) { g.fillStyle = "#c2261a"; g.fillRect(0, 80, 192, 46); g.fillStyle = "#fff"; } g.fillText(yasak ? "YASAK" : adet ? "x" + adet : "bitti", 96, yasak ? 117 : 114); k.doku.needsUpdate = true;

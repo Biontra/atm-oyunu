@@ -9,8 +9,8 @@ export function kagitGeo(en, boy, kal, { yatik = false, bukum = BUKUM * en } = {
   for (let i = 0; i < p.count; i++) { const h = kivrim(p.getX(i) / en, bukum); if (yatik) p.setY(i, p.getY(i) + h); else p.setZ(i, p.getZ(i) + h); }
   g.computeVertexNormals(); return g;
 }
-// Kasetteki yığın: az banknot da kalın dursun, dolu kaset ekranı kapatmasın
-export const katYuksek = tavan => Math.min(.088, .76 / Math.min(tavan, 64)), yiginUst = (adet, tavan) => .05 + katYuksek(tavan) * Math.min(adet, 64);
+// Kasetteki yığın: az banknot da kalın dursun, dolu kaset adamı ve müşterinin elini kapatmasın
+export const katYuksek = tavan => Math.min(.088, .53 / Math.min(tavan, 64)), yiginUst = (adet, tavan) => .05 + katYuksek(Math.max(adet, tavan)) * Math.min(adet, 64);
 // Yığının yanından görünen kâğıt kenarları
 export function kenarDoku() {
   const c = document.createElement("canvas"); c.width = 128; c.height = 32; const g = c.getContext("2d"); g.fillStyle = "#efe6cd"; g.fillRect(0, 0, 128, 32);

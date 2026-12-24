@@ -1,5 +1,5 @@
 // İcatlar: ATM'nin içindeki insanın makineye gizlice eklediği şeyler. Sayılar icat-kural.js'te
-export const ISLER = [{ kod: "el", ad: "El işi", ne: "Kesmek, dikmek, süslemek" }, { kod: "soz", ad: "Söz", ne: "Ne diyeceğini yazmak" }, { kod: "tamir", ad: "Tamir", ne: "Vida, boru, motor" }];
+export const ISLER = [{ kod: "el", ad: "El işi", ne: "Kes, dik, süsle" }, { kod: "soz", ad: "Söz", ne: "Ne diyeceğini yaz" }, { kod: "tamir", ad: "Tamir", ne: "Vida, boru, motor" }];
 export const KIME = { ogrenci: "Öğrenciler", esnaf: "Esnaf", yasli: "Yaşlılar", cocuk: "Çocuklar", yolcu: "Yolcular" };
 // uyum: 3 tam onlara göre, 2 iyi gider, 1 olsa da olur, 0 yanlış seçim. is: 6 emeğin en iyi dağılımı (el işi, söz, tamir); ipucu bunu düz sözle anlatır
 const F = (ad, makine, bolge, is, uyum, ipucu, sev, olmaz, der) => ({ ad, makine, bolge, is, uyum, ipucu, sev, olmaz, der });

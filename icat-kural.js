@@ -3,6 +3,12 @@
 import { FIKIRLER, HAVADA, KIME, UNVAN } from "./icat-veri.js";
 import { rastgele } from "./rastgele.js";
 export const EMEK = 6, UYUM_PUANI = [3, 5, 8, 10], DAGILIM_PUANI = [10, 8, 6, 4, 3, 2, 1], PURUZ_TAVANI = 5;
+// Defterdeki artı ve eksi: dağıtacak emek kalmadıysa artı, öbürlerinin en dolusundan bir tane alır
+export function emekVer(emek, i, n) {
+  const e = [...emek]; if (n < 0) { if (e[i]) e[i]--; return e; }
+  if (e.reduce((a, b) => a + b) >= EMEK) { const k = e.map((x, j) => j === i ? 0 : x).reduce((en, x, j, L) => x > L[en] ? j : en, i ? 0 : 1); if (!e[k] || k === i) return e; e[k]--; }
+  e[i]++; return e;
+}
 const kis = (x, a, b) => Math.max(a, Math.min(b, x)), sayi = (x, a, b, y) => Number.isFinite(x) ? kis(x, a, b) : y;
 export const yeni = () => ({ proje: null, canli: null, sayi: 0, tuttu: 0, merakli: 0, cita: 5, defter: {}, son: [], moda: null, raf: [] });
 export const acikMi = (E, s) => s.gun >= E.icat.ilk_gun;

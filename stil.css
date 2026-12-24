@@ -196,3 +196,4 @@ footer:has(#say:not([hidden])) #ver::after{display:none}
 #sabahGun{display:inline-flex;align-items:center;gap:6px}#sabahGun .havaResmi{margin:-6px 0}#maddeler .havaMadde{position:relative;padding-left:68px;min-height:60px}#maddeler .havaMadde .havaResmi{position:absolute;left:4px;top:4px}
 .havaNot{display:flex;align-items:center;gap:6px;color:#245f86;font-weight:600}.havaNot .havaResmi{flex:none;margin:-3px 0}
 .dokunGec{margin-top:10px;color:#7a6f58;font-size:17px;font-weight:600;opacity:0;animation:belir .3s .6s forwards}@keyframes belir{to{opacity:1}}
+#araDevam{position:absolute;left:14px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));width:auto;max-width:440px;margin:auto;z-index:2;animation:belir .3s forwards}

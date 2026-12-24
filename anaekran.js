@@ -1,5 +1,5 @@
 // Ana ekranın arayüzü: binaların üstündeki etiketler, açılan sayfalar, mini oyun kartları ve konuşmalar.
-import * as K from "./kurallar.js";
+import { araSahneKur } from "./ara-sahne.js"; import * as K from "./kurallar.js";
 import * as H from "./hikaye.js"; import { KONUSAN } from "./kisiler.js";
 import { gorunus, kiralar, cirakVar, cirakGonder } from "./yasam.js";
 import { esnafMi, esnafKur } from "./esnaf.js";
@@ -27,7 +27,8 @@ export function anaEkranKur({ $, E, sahne, cal, yaz, ucur, al, isle, kaydet, met
   // Haritanın görünüşü: akşam alacası, gece işinden dönünce gece; görevi veren kapıda bekler
   let harIm = null, harSn = 0;
   function harita(dt) { const s = al(); if (!harIm || (harSn -= dt) <= 0 || Object.getPrototypeOf(harIm) !== s) { harSn = .4; const I = H.isaretler(E, s); harIm = Object.assign(Object.create(s), { gece: s.evre !== "aksam" ? 0 : s.geceGun === s.gun ? 1 : .5, karart: s.geceGun === s.gun, isaretler: I, kisiler: Object.keys(I).filter(y => I[y] === "gorev").map(y => ({ yer: y, kim: KONUSAN[H.gorev(E, s, y)?.veren] })).filter(x => x.kim) }); } return harIm; }
-  const isaretler = () => H.isaretler(E, al()), bankam = bankaEkranKur({ $, E, H, el, sahne, cal, yaz, al, isle, kaydet, gorunus, konus: (x, sonra) => konusAc(x, sonra), adlandi: () => bankayaGir() }), bankayaGir = () => gir("banka", { kim: bankam.bekleyen() ?? "derya", sayfa: "bankam", tabela: () => bankam.adi(), ac: bankam.ac });
+  const ara = araSahneKur({ $, E, sahne, cal, gorunus, al });
+  const isaretler = () => H.isaretler(E, al()), bankam = bankaEkranKur({ $, E, H, el, sahne, cal, yaz, al, isle, kaydet, gorunus, konus: (x, sonra) => konusAc(x, sonra), adlandi: () => bankayaGir(), sonSahnesi: (kod, hazir) => { mekan.birak(); goster(false); ara.final(kod, bankam.adi(), hazir); }, sonBitti: () => { if (!ara.acik()) return false; ara.kapat(); eylem.mahalleye(); return true; } }), bankayaGir = () => gir("banka", { kim: bankam.bekleyen() ?? "derya", sayfa: "bankam", tabela: () => bankam.adi(), ac: bankam.ac });
   // Konuşan kişi kutunun üstünde durur; seçim düğmeleri gelince kutu uzar, yüz de çıkar
   if (globalThis.ResizeObserver) new ResizeObserver(([x]) => $("konusma").style.setProperty("--kutu", x.target.offsetHeight + "px")).observe($("soz").parentElement);
   // Çaycı Hasan: düğmesine basınca sıradaki işi söyler, yerini ok gösterir
@@ -42,7 +43,7 @@ export function anaEkranKur({ $, E, sahne, cal, yaz, ucur, al, isle, kaydet, met
     if (k?.secenek.length && s.para >= k.fiyat) L.push({ ad: "dukkan", yazi: `Geliştir ${yaz(k.fiyat)}`, sinif: "yap", ust: 3.3 }); if (s.jeton > 0) L.push({ ad: "salon", yazi: "1 jeton", sinif: "jeton", ust: 3.0 });
     { const x = icat.etiket(); if (x) L.push({ ad: "atm0", yazi: x.yazi, sinif: x.sinif, ust: 2.2 }); }
     for (const k of kiralar(E, s)) L.push({ ad: k.sahip, yazi: `Kira ${yaz(k.borc)}`, sinif: k.gecik ? "kira gec" : "kira", ust: 2.6 });
-    if (R) L.push({ ad: "pano", yazi: s.sahip.reklamsiz ? `Ödülü al +${yaz(R.tutar)} Lopa` : `Reklam izle (${E.reklam.izleme_sn} sn) +${yaz(R.tutar)} Lopa`, sinif: "", ust: 2.3 }); if (K.terfiDurumu(E, s) === "hazir") L.push({ ad: "otobus", yazi: s.sube === E.subeler.length - 1 ? "Merkeze git" : `${E.subeler[s.sube + 1].ad} bölgesi`, sinif: "yap", ust: 2.1 }); else if (K.gidilebilir(E, s).length) L.push({ ad: "otobus", yazi: s.mudur ? "Başka bölgeye git" : "Otobüs", sinif: "", ust: 2.1 }); return kapilar(L);
+    if (R) L.push({ ad: "pano", yazi: s.sahip.reklamsiz ? `Ödülü al +${yaz(R.tutar)} Lopa` : `Reklam izle (${E.reklam.izleme_sn} sn) +${yaz(R.tutar)} Lopa`, sinif: "", ust: 2.3 }); if (K.terfiDurumu(E, s) === "hazir" && s.sube < E.subeler.length - 1) ara.isit(s.sube, s.sube + 1); if (K.terfiDurumu(E, s) === "hazir") L.push({ ad: "otobus", yazi: s.sube === E.subeler.length - 1 ? "Merkeze git" : `${E.subeler[s.sube + 1].ad} bölgesi`, sinif: "yap", ust: 2.1 }); else if (K.gidilebilir(E, s).length) L.push({ ad: "otobus", yazi: s.mudur ? "Başka bölgeye git" : "Otobüs", sinif: "", ust: 2.1 }); return kapilar(L);
   }
   const icat = icatEkranKur({ $, E, el, sahne, cal, yaz, al, isle, kaydet, gorunus, konus: (x, f) => konusAc(x, f), goster: v => goster(v), cikti: () => { eylem.mahalleye(); hikayeSn = 2; } });
   // Kapıda bekleyen: hikâye ünlem, gece işi ay. Aynı kapıda kira da varsa tek etikette birleşir
@@ -126,7 +127,7 @@ export function anaEkranKur({ $, E, sahne, cal, yaz, ucur, al, isle, kaydet, met
   function goster(v) { if (v && !acik) { etiketIm = ""; hikayeSn = 1.1; } acik = v; $("ana").hidden = !v; if (v) { const y = $("hoca").firstElementChild; if (y && !y.src) y.src = sahne.portre("cayci"); } else hedef = null; }
   return {
     goster, yer, oyunOlay, vardi: ad => { if (![...document.querySelectorAll(".panel,#dolap,#reklam")].some(x => !x.hidden)) yer(ad); }, // yürürken panel açıldıysa varınca bir şey açılmaz, para harcanmaz
-    haber, harita, hikaye, final, bankam, sirada: n => !!H.siradaki(E, al(), n), konusuyor: () => !!konus, acikMi: () => acik, icat, oyunda: () => oyun || icat.acik() || evim.acik() || gorev.acik() || mekan.acik(), evim, gorev, mekan, dukkanCiz,
+    haber, harita, hikaye, final, bankam, sirada: n => !!H.siradaki(E, al(), n), konusuyor: () => !!konus, acikMi: () => acik, icat, ara, oyunda: () => oyun || ara.acik() || icat.acik() || evim.acik() || gorev.acik() || mekan.acik(), evim, gorev, mekan, dukkanCiz,
     // ilk iki akşam nereye bakacağını gösteren ok
     ok() { const s = al(); if (!acik || konus) return null; if (hedef) { const x = etiketler.find(x => x.ad === hedef), q = sahne.mahalle.yer(hedef, x?.ust ?? 2.4), y = q[1] - (x ? 44 : 8); return q.disarida || y < document.querySelector("header").offsetHeight + 24 ? null : [q[0], y]; } if (s.gun > 2 || s.sube) return null; const L = etiketler, x = L.find(x => x.sinif === "yap" && x.ad === "dukkan") ?? L.find(x => x.sinif === "yap") ?? (s.gun === 2 && s.jeton ? L.find(x => x.ad === "salon") : null); if (!x) return null; const [a, b] = sahne.mahalle.yer(x.ad, x.ust); return [a, b - 44]; },
     kare(dt) {

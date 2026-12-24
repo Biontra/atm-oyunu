@@ -8,7 +8,8 @@ export const yeni = () => ({ proje: null, canli: null, sayi: 0, tuttu: 0, merakl
 export const acikMi = (E, s) => s.gun >= E.icat.ilk_gun;
 // Bölge açıldıkça yeni fikirler gelir
 export const fikirler = s => Object.keys(FIKIRLER).filter(k => FIKIRLER[k].bolge <= s.acikBolge);
-export const malzeme = (E, s) => s.icat.sayi ? E.icat.malzeme[s.sube] : 0; // ilk semaver Hasan'dan
+const taban = (E, s) => E.icat.malzeme[Math.max(s.sube, s.acikBolge)]; // eski bölgeye dönmek ucuzlatmaz
+export const malzeme = (E, s) => s.icat.sayi ? taban(E, s) : 0; // ilk semaver Hasan'dan
 export const hedefEmek = s => Math.min(14, 7 + s.icat.sayi);
 export const uzaklik = (a, b) => a.reduce((t, x, i) => t + Math.abs(x - b[i]), 0) / 2;
 export const unvan = n => UNVAN.filter(([x]) => n >= x).at(-1)[1];
@@ -40,7 +41,7 @@ export const kat = (toplam, cita) => toplam >= cita ? 1.6 + Math.max(0, toplam -
 export function ac(E, s) {
   const I = s.icat, p = I.proje; if (s.evre !== "aksam" || s.canta || !yeterli(p)) return []; const r = puanla(s, p), cita = I.cita, sonuc = r.toplam >= cita ? "tuttu" : r.toplam >= cita - 1.5 ? "idare" : "olmadi", modali = I.moda === p.kime;
   const rekor = I.sayi > 0 && r.toplam > Math.max(...I.raf.map(x => x.puan), 0), once = I.merakli, gelen = sonuc === "tuttu" ? Math.round((r.toplam - 4) * 4) * (modali ? 2 : 1) : sonuc === "idare" ? 3 : -Math.floor(I.merakli * .1), un = unvan(once);
-  I.merakli = Math.max(0, once + gelen); const toplam = E.icat.malzeme[s.sube] * kat(r.toplam, cita) * (1 + Math.min(1, I.merakli / E.icat.merakli_tam)); I.canli = { fikir: p.fikir, kime: p.kime, puan: r.toplam, gelir: E.icat.gunler.map(x => Math.round(toplam * x)), gun: 0 };
+  I.merakli = Math.max(0, once + gelen); const toplam = taban(E, s) * kat(r.toplam, cita) * (1 + Math.min(1, I.merakli / E.icat.merakli_tam)); I.canli = { fikir: p.fikir, kime: p.kime, puan: r.toplam, gelir: E.icat.gunler.map(x => Math.round(toplam * x)), gun: 0 };
   const D = I.defter[p.fikir] ??= { kime: {}, is: null, az: -1 }; D.kime[p.kime] = r.u; if (r.az < 0) { D.is = true; D.az = -1; } else if (!D.is) { D.az = r.az; D.emek = [...p.emek]; }
   I.cita = kis(I.cita + (sonuc === "tuttu" ? .5 : sonuc === "olmadi" ? -.5 : 0), 4, 8); I.sayi++; if (sonuc === "tuttu") I.tuttu++; I.son = [...I.son, p.fikir].slice(-3); I.raf = [...I.raf, { fikir: p.fikir, kime: p.kime, puan: r.toplam }].slice(-40); I.proje = null; const yeniUn = unvan(I.merakli); if (yeniUn !== un && I.merakli > once) s.altin += E.icat.unvan_altin;
   return [{ tur: "icat_acildi", fikir: p.fikir, kime: p.kime, ...r, cita, sonuc, rekor, merakli: gelen, modali, kazanc: I.canli.gelir.reduce((a, b) => a + b, 0), unvan: yeniUn !== un && I.merakli > once ? yeniUn : null }];

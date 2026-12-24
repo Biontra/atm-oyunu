@@ -33,7 +33,7 @@ export function bankaEkranKur({ $, E, H, el, sahne, cal, yaz, al, isle, kaydet, 
   // Bankanı büyüt: alınca karşına biri çıkar, kapıdan çıkınca yeni binayı görürsün
   function buyume() {
     const s = al(), x = BY.siradaki(s), g = BY.gelir(s); if (!x) return [yazi(`${BY.BOYLAR.at(-1).ad} oldun. Bankan her akşam ${yaz(g)} Lopa getiriyor.`, "buyuBas")];
-    const b = el("button", "urun buyu"), sp = el("span"), az = BY.eksik(s); sp.append(el("h3", "", x.ad), el("p", "", x.ne), el("p", "", `Her akşam ${g ? `${yaz(g)} yerine ` : ""}${yaz(x.gelir)} Lopa${az ? `, ${yaz(az)} Lopa eksiğin var` : ""}`)); b.append(sp, el("b", "fiyat", yaz(x.fiyat))); b.disabled = !!az;
+    const b = el("button", "urun buyu"), sp = el("span"), az = BY.eksik(s); sp.append(el("h3", "", x.ad), el("p", "", x.ne), el("p", "", `Her akşam ${g ? `${yaz(g)} yerine ` : ""}${yaz(x.gelir)} Lopa${az ? `, ${yaz(az)} Lopa eksiğin var` : ""}`)); b.append(sp, el("b", "fiyat", yaz(x.fiyat))); b.disabled = !!az || !!s.canta;
     b.onclick = () => { const o = BY.buyut(s); if (!o.length) return; isle(o); kaydet(); $("bankam").hidden = true; konus({ satirlar: x.sahne }, kapat); }; return [el("p", "buyuBas", "Bankanı büyüt"), b];
   }
   function bekle(d) { // yaşanan son iki bölüm, sıradaki, gerisi tek satır: büyütme düğmesi ekranın altında kalmasın

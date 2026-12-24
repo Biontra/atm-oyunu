@@ -21,3 +21,10 @@ test("el hızına göre yerleşir: acemi kaybetmeden oynar, usta zorlanır", () 
   const otur = (el, n = 14) => { const s = yolda(0, 77); s.yol = null; let kacan = 0; for (let i = 0; i < n; i++) { s.canta = 200; K.yolBasla(E, s); const o = yururEl(E, s, YURUR[el], i * 7 + 3); if (i >= n - 6) kacan += o.kacan / 6; } return { seviye: s.yolSeviye, kacan }; };
   const a = otur("acemi"), u = otur("usta"); ok(u.seviye >= a.seviye + 2, JSON.stringify([a, u])); ok(a.seviye >= 1, JSON.stringify(a)); ok(a.kacan < 3 && u.kacan > .2, JSON.stringify([a, u]));
 });
+test("arka sokak: beşinci günden sonra seçilir, kısa ve kalabalıktır, eksiksiz varana ikramiyeyi katlar", () => {
+  const s = yolda(2, 5, { gun: 4 }); s.yol = null; ok(!K.arkaVar(E, s)); K.yolBasla(E, s, true); ok(!s.yol.arka, "günü gelmeden cadde"); s.yol = null; s.gun = 6; ok(K.arkaVar(E, s)); es(K.arkaVar(E, { ...s, canta: 0 }), false);
+  const git = arka => { let n = 0, sure = 0, t = 0; for (let i = 1; i <= 20; i++) { const s = yolda(4, i * 31, { gun: 6 }); s.yol = null; K.yolBasla(E, s, arka); const g = new Set(), T = K.yolSuresi(E, s); sure = T; const once = s.para, o = yuru(s, (s, o) => { for (const k of s.yol.kisiler) if (k.tur === "hirsiz") g.add(k.no); kov(s, o); }), b = o.find(x => x.tur === "banka"); n += g.size / T; t += b.calinan ? 0 : b.bonus; } return { sik: n / 20, sure, t }; };
+  const c = git(false), a = git(true); ok(a.sure < c.sure); ok(a.sik > c.sik * 1.3, `${a.sik} ${c.sik}`); ok(a.t > c.t * 1.8, `${a.t} ${c.t}`);
+  const z = yolda(4, 9, { gun: 6 }); z.yol = null; const [cadde, arka] = [K.yolIkramiye(E, z, false), K.yolIkramiye(E, z, true)]; K.yolBasla(E, z, true); const b = yuru(z, kov).find(x => x.tur === "banka"); if (!b.calinan) ok(Math.abs(b.bonus - arka) < .01); ok(arka > cadde * 1.8);
+});
+test("arka sokakta yarıda kalan kayıt arka sokakta sürer", () => { const s = yolda(3, 5, { gun: 7 }); s.yol = null; K.yolBasla(E, s, true); for (let i = 0; i < 40; i++) K.yolIlerle(E, s, .05); const y = K.ac(E, K.paketle(s, 0), 0).s; ok(y.yol?.arka); });

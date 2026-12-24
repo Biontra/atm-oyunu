@@ -35,7 +35,7 @@ export const anlatti = (s, o) => { if (!s.gordu.includes("hoca-" + o.kod)) s.gor
 const SAKIN = ["İyi bir gündü. Otur, çayını iç.", "Bugün kimse kapağa vurmadı. İyi saklandın.", "Kuyruk bitti. Şimdi biraz dinlen.", "Fena değil. Ben ilk haftamda her gün ihtar yerdim.", "Elin alışmış. Paraları artık bakmadan sayıyorsun.", "Yarın yine gelirler. Erken yat."];
 export function yorum(E, s) {
   const h = s.hesap; if (h.ihtar > 1) return `${h.ihtar} ihtar yemişsin. Önce oku, sonra bas.`; if (h.cep > 0) return `Cebine ${yaz(h.cep)} Lopa atmışsın. Müfettiş görürse hepsini alır.`;
-  if (h.rekor) return [`En iyi günün bu, ${yaz(h.net)} Lopa. Çayın benden.`, "Ben on bir yılda böyle bir gün görmedim.", "Bu gidişle Genel Müdürlük senden korkacak.", "Makineye değil, içindekine para ödemeliler."][s.gun % 4]; if (h.ihtar) return "Bir ihtardan bir şey olmaz. Yarın iki kere bak."; if (h.net < 0) return "Bugün kazandığından çok harcamışsın. Yarın toparlarsın."; if (s.enerji < 35) return "Ayakta uyuyorsun. Yemek ye, erken yat.";
+  if (h.rekor) return ["Kasa hiç bu kadar gülmemişti. Çayın benden.", "Ben on bir yılda böyle bir gün görmedim.", "Bu gidişle Genel Müdürlük senden korkacak.", "Makineye değil, içindekine para ödemeliler."][s.gun % 4]; if (h.ihtar) return "Bir ihtardan bir şey olmaz. Yarın iki kere bak."; if (h.net < 0) return "Bugün kazandığından çok harcamışsın. Yarın toparlarsın."; if (s.enerji < 35) return "Ayakta uyuyorsun. Yemek ye, erken yat.";
   if (s.temizSeri > 2) return `${s.temizSeri} gündür hiç hata yapmadın. Makine olsa bozulurdu.`; return SAKIN[s.gun % SAKIN.length];
 }
 // "Şimdiye kadar" sayfası: biten bölümler oyuncunun kendi kararına göre tek cümle, sonra sıradaki bölüm

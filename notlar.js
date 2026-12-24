@@ -3,7 +3,7 @@ import { KAPIDA, KISILER } from "./hikaye-veri.js";
 const SOZ = {
   hiz: { iyi: ["Hiç beklemedim, param hemen geldi.", "Sıra çok hızlı ilerledi.", "İki dakikada işimi bitirdim."], orta: ["Biraz bekledim ama paramı aldım.", "Sıra bugün yavaştı."], kotu: ["Çok bekledim, sonunda vazgeçtim.", "Sıra bir türlü ilerlemedi."] },
   dogru: { iyi: ["Param tam çıktı, eksiği yok.", "Saydım, kuruşu kuruşuna doğru.", "Bu makine hiç hata yapmıyor."], orta: ["Bir yanlışlık oldu ama düzeldi.", "Makine bugün bir kere hata yaptı."], kotu: ["Makine bugün sürekli hata yaptı.", "Bu makineye güvenim kalmadı."] },
-  kasa: { rekor: ["Bugüne kadarki en iyi günün!"], iyi: ["Bugün iyi kazandın.", "Kazancın yerinde, böyle devam et."], orta: ["Fena değil, daha iyisi olabilir."], kotu: ["Bugün az kazandın.", "Yarın daha hızlı çalışmalısın."], zarar: ["Bugün zarar ettin."] },
+  kasa: { rekor: ["Şubeler listesinde yükseldin.", "Raporun müdürün masasında.", "Hesaplar kuruşu kuruşuna tutuyor."], iyi: ["Bugün iyi kazandın.", "Kazancın yerinde, böyle devam et."], orta: ["Fena değil, daha iyisi olabilir."], kotu: ["Bugün az kazandın.", "Yarın daha hızlı çalışmalısın."], zarar: ["Bugün zarar ettin."] },
 };
 // Hata ya da giden müşteri varsa not o gün gerçekten olanı söyler
 const HATA = { gercek: "Gerçek paramı sahte sanıp parçaladı!", sahte: "Bu makineden bana sahte para çıktı.", yasak: "Yasak denilen banknottan verdi.", enAz: "Az banknot verdi, hâlbuki kural belli.", haksizRet: "Belgem doğruydu, yine de geri çevirdi.", evrak: "Belgede yanlış vardı, hiç fark etmedi.", cocukAldi: "Çocuğun parasını almış, olacak iş mi?", cocukVerdi: "Oyun oynayan çocuğa para vermiş!", zula: "Paramın bir kısmı ortadan kayboldu.", kart: "Kartları karıştırdı, işim yarım kaldı." };

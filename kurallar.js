@@ -393,9 +393,12 @@ export function dikkatCeken(E, s) {
 // ---- Bankaya yol: hırsıza dokun kaçsın, masuma dokunma. Çantadan çalınan geri gelmez
 // Zorluk oyuncuya göre: hiç kaptırmayan için bir sonraki yol zorlaşır, çok kaptıran için kolaylaşır
 export const ACILIR = .5; // gazeteli hırsız yolun yarısında kendini belli eder
-export const yolAyar = (E, s) => { const z = Math.max(0, Math.min(1, s.yolSeviye / EN_ZOR)); return Object.fromEntries(Object.entries(E.yol.kolay).map(([k, a]) => [k, a + (E.yol.zor[k] - a) * z])); };
-export const yolSuresi = (E, s) => E.yol.sure_sn * E.kisisel.hiz_yol ** ozellik(E, s).hiz;
-export function yolBasla(E, s) { if (s.evre !== "aksam" || !s.canta || s.yol) return []; s.yol = { t: 0, gelecek: 1, no: 0, kisiler: [], calinan: 0, kovulan: 0, kacan: 0, varis: yolAyar(E, s).varis }; return [{ tur: "yol" }]; }
+export const yolAyar = (E, s) => { const z = Math.max(0, Math.min(1, s.yolSeviye / EN_ZOR)), A = Object.fromEntries(Object.entries(E.yol.kolay).map(([k, a]) => [k, a + (E.yol.zor[k] - a) * z])); return s.yol?.arka ? { ...A, aralik: A.aralik * E.yol.arka.aralik, gizli: Math.min(.8, A.gizli + E.yol.arka.gizli) } : A; };
+export const yolSuresi = (E, s) => E.yol.sure_sn * E.kisisel.hiz_yol ** ozellik(E, s).hiz * (s.yol?.arka ? E.yol.arka.sure : 1);
+// İki yol: cadde uzun ama sakin. Arka sokak kısa, hırsızı bol; çantayı eksiksiz götürene ikramiyesi katlı
+export const arkaVar = (E, s) => s.evre === "aksam" && s.canta > 0 && s.gun >= E.yol.arka.gun;
+export const yolIkramiye = (E, s, arka = !!s.yol?.arka) => s.canta * (E.yol.temiz_bonus + E.yol.zor_bonus * s.yolSeviye) * (arka ? E.yol.arka.kat : 1);
+export function yolBasla(E, s, arka = false) { if (s.evre !== "aksam" || !s.canta || s.yol) return []; s.yol = { ...(arka && arkaVar(E, s) && { arka: true }), t: 0, gelecek: 1, no: 0, kisiler: [], calinan: 0, kovulan: 0, kacan: 0, varis: yolAyar(E, s).varis }; return [{ tur: "yol" }]; }
 export function yolIlerle(E, s, dt) {
   const y = s.yol, Y = E.yol, o = [], A = yolAyar(E, s), T = yolSuresi(E, s); if (!y) return o; y.t += dt;
   if (y.t < T && (y.gelecek -= dt) <= 0) {
@@ -404,7 +407,7 @@ export function yolIlerle(E, s, dt) {
   }
   y.kisiler = y.kisiler.filter(k => { if ((k.kalan -= dt) > 0) return true; if (k.tur === "hirsiz") { const x = Math.min(s.canta - y.calinan, s.canta * Y.pay * E.kisisel.guc_pay ** ozellik(E, s).guc); y.calinan += x; y.kacan++; o.push({ tur: "calindi", no: k.no, tutar: x }); } else o.push({ tur: "gecti", no: k.no }); return false; });
   if (y.t >= T && !y.kisiler.length) {
-    const geri = s.sahip.sigorta ? y.calinan / 2 : 0, calinan = y.calinan - geri, bonus = y.calinan ? 0 : s.canta * (Y.temiz_bonus + Y.zor_bonus * s.yolSeviye), altin = y.calinan ? 0 : E.altin.temiz_yol, tutar = s.canta - calinan + bonus;
+    const geri = s.sahip.sigorta ? y.calinan / 2 : 0, calinan = y.calinan - geri, bonus = y.calinan ? 0 : yolIkramiye(E, s), altin = y.calinan ? 0 : E.altin.temiz_yol, tutar = s.canta - calinan + bonus;
     s.para += tutar; s.altin += altin; s.hesap.calinan = calinan; s.canta = 0; s.yol = null; const onceki = s.yolSeviye; s.yolSeviye = Math.max(0, Math.min(EN_ZOR, onceki + (y.kacan > 3 ? -1 : y.kacan || y.calinan ? 0 : 2))); o.push({ tur: "banka", tutar, calinan, geri, bonus, altin, kovulan: y.kovulan, onceki, seviye: s.yolSeviye });
   }
   return o;

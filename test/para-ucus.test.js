@@ -1,0 +1,4 @@
+import test from "node:test"; import assert from "node:assert/strict"; import { kacPara, yaklas } from "../para-ucus.js";
+test("büyük kazançta daha çok para uçar, ama altıyı geçmez", () => { assert.equal(kacPara(0), 0); assert.equal(kacPara(-5), 0); assert.ok(kacPara(3) >= 1); assert.ok(kacPara(80) > kacPara(5)); assert.equal(kacPara(1e6), 6); });
+test("sayaç bir saniyede gerçek paraya varır, üstüne çıkmaz ve altına inmez", () => { for (const [a, b] of [[100, 170], [900, 120], [0, 5000]]) { let g = a; for (let i = 0; i < 75; i++) { const y = yaklas(g, b, 1 / 60); assert.ok(a < b ? y >= g && y <= b : y <= g && y >= b); g = y; } assert.equal(Math.round(g), b); } });
+test("uzun aradan ya da ilk açılıştan sonra doğrudan gerçek para yazılır", () => { assert.equal(yaklas(NaN, 340, .016), 340); assert.equal(yaklas(undefined, 340, .016), 340); assert.equal(yaklas(10, 340, 2), 340); });

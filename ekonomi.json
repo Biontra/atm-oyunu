@@ -73,6 +73,7 @@
     "arka": { "gun": 5, "sure": 0.8, "aralik": 0.62, "gizli": 0.12, "kat": 2.2 },
     "kolay": { "aralik": 0.85, "varis": 2.6, "olasilik": 0.62, "gizli": 0.15, "ikili": 0.04, "tencere": 0 },
     "zor": { "aralik": 0.42, "varis": 1.25, "olasilik": 0.6, "gizli": 0.7, "ikili": 0.34, "tencere": 0.42 } },
+  "hizli": { "sure_sn": 60, "ek_sn": 1, "ek_en_cok_sn": 30, "sabir_sn": 12, "kuyruk": 3, "basamak": [3, 8, 16, 26] },
   "reklam": { "kat": 0.5, "pano": 2, "izleme_sn": 5 },
   "altin": { "temiz_yol": 1, "bolge": 3 },
   "oyunlar": {

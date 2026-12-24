@@ -1,7 +1,7 @@
 // Gişede parmağın dili: paraya iki kez dokunmak "ver", bakılan parayı sürükleyip bırakmak "parçala" ya da "kasaya koy" demektir. Çizim bilmez, ölçüler ekran pikselidir
-const SURE = 320, YAKIN = 46, BASLA = 11, PAY = 14;
+const SURE = 320, YAKIN = 46, AYNI = 14, BASLA = 11, PAY = 14;
 // Kısa arayla aynı yere ikinci dokunuşta true. unut(): araya başka iş girdi
-export function ciftKur() { let x0 = 0, y0 = 0, t0 = -1e9; const f = (x, y, t) => { const ok = t - t0 < SURE && Math.hypot(x - x0, y - y0) < YAKIN; x0 = x; y0 = y; t0 = ok ? -1e9 : t; return ok; }; f.unut = () => { t0 = -1e9; }; return f; }
+export function ciftKur() { let x0 = 0, y0 = 0, t0 = -1e9; const f = (x, y, t) => { const ok = t - t0 < SURE && Math.hypot(x - x0, y - y0) < YAKIN; x0 = x; y0 = y; t0 = ok ? -1e9 : t; return ok; }; f.unut = () => { t0 = -1e9; }; f.ayniYer = (x, y) => Math.hypot(x - x0, y - y0) < AYNI; /* para yelpazede kayarken parmak yerinden oynamadıysa niyet aynıdır */ return f; }
 export const CIFT_BEKLE = SURE; // tek dokunuşun işi bu kadar bekletilir ki ikincisi yetişsin
 export const basladi = (x0, y0, x, y) => Math.hypot(x - x0, y - y0) > BASLA;
 const icinde = ([x, y, w, h], px, py, pay = 0) => px >= x - pay && px <= x + w + pay && py >= y - pay && py <= y + h + pay;

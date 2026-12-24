@@ -58,11 +58,13 @@ const KISI = [
   { yer: [-.98, 2.7], is: "simit", boy: 1.05, ten: "#d9a27c", ust: "#5b8c4a", ic: "#fbf3e2", pan: "#3a4350", sac: "#4a3126", stil: "kasket", sapka: "#a83e32", biyik: 1 },
 ];
 
+// Dizi parçalama ([x = 0, y = 0, ... sy = sx]) burada Safari motorunu düşürüyordu: yerler sırayla okunur
+const HIC = [];
 // ---- Ağ toplayıcı: her parça kemiğinin kendi ekseninde, rengi köşesinde. bolum: hangi kademede açıldığı
 const mx = new T.Matrix4(), q0 = new T.Quaternion(), e0 = new T.Euler(), v0 = new T.Vector3(), v1 = new T.Vector3(), n0 = new T.Matrix3(), r0 = new T.Color(), BEYAZ = [.94, .19];
 function toplayici() { const h = { p: [], n: [], c: [], u: [], k: [], ana: [[], [], [], [], [], []], vekil: [[], [], [], [], [], []], say: 0 };
   // renk: tek renk ya da (x, y, z) -> renk. uv: [x, y, en, boy] resim kâğıdındaki yer
-  h.ek = (geo, renk, kemik, bolum, [x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx] = [], { vekil, uv, alt = 1, parla = 1 } = {}) => {
+  h.ek = (geo, renk, kemik, bolum, d = HIC, { vekil, uv, alt = 1, parla = 1 } = {}) => { const x = d[0] ?? 0, y = d[1] ?? 0, z = d[2] ?? 0, rx = d[3] ?? 0, ry = d[4] ?? 0, rz = d[5] ?? 0, sx = d[6] ?? 1, sy = d[7] ?? sx, sz = d[8] ?? sx;
     mx.compose(v0.set(x, y, z), q0.setFromEuler(e0.set(rx, ry, rz)), v1.set(sx, sy, sz)); n0.getNormalMatrix(mx); const P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv; geo.computeBoundingBox(); const { min: a, max: b } = geo.boundingBox; r0.set(renk);
     for (let i = 0; i < P.count; i++) { const t = (P.getY(i) - a.y) / (b.y - a.y || 1), g = (alt + (1 - alt) * t) * parla; /* alt < 1: aşağısı koyulaşır */ v0.fromBufferAttribute(P, i).applyMatrix4(mx); h.p.push(v0.x, v0.y, v0.z); v0.fromBufferAttribute(N, i).applyMatrix3(n0).normalize(); h.n.push(v0.x, v0.y, v0.z); h.c.push(r0.r * g, r0.g * g, r0.b * g); h.k.push(kemik, 0, 0, 0); if (uv) h.u.push(uv[0] + U.getX(i) * uv[2], uv[1] + U.getY(i) * uv[3]); else h.u.push(...BEYAZ); }
     const L = (vekil ? h.vekil : h.ana)[bolum]; if (geo.index) for (const i of geo.index.array) L.push(i + h.say); else for (let i = 0; i < P.count; i++) L.push(i + h.say); h.say += P.count; geo.dispose(); return h; };
@@ -88,7 +90,7 @@ function kisiYap(h, isik, b, o, i) {
   ek(lat([[.21, .69], [.23 + g * .06, .82], [.226 + g * .075, .95], [.238 + g * .02, 1.1], [.212, 1.25], [.13, 1.335], [.085, 1.37]].map(([r, y]) => [r * en, y]), 11), o.ust, k, [0, 0, 0, 0, 0, 0, 1, 1, .84], { alt: .8 });
   if (o.ic) ek(bx(.11, .5, .03), o.ic, k, [0, 1.02, .19 + g * .05, -.04]); ek(sil(.1, .13, .06, 10, true), o.yaka ?? o.ic ?? o.ust, k, [0, 1.345, 0], { parla: .92 }); ek(sil(.08, .085, .12, 7, true), ten, k, [0, 1.41, 0], { parla: .85 });
   // baş: ortası (0,0,0)
-  const s = o.bas ?? 1, y = (geo, renk, [x = 0, yy = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx] = [], ek2) => ek(geo, renk, bs, [x * s, yy * s, z * s, rx, ry, rz, sx * s, sy * s, sz * s], ek2);
+  const s = o.bas ?? 1, y = (geo, renk, d = HIC, ek2) => { const sx = d[6] ?? 1; return ek(geo, renk, bs, [(d[0] ?? 0) * s, (d[1] ?? 0) * s, (d[2] ?? 0) * s, d[3] ?? 0, d[4] ?? 0, d[5] ?? 0, sx * s, (d[7] ?? sx) * s, (d[8] ?? sx) * s], ek2); };
   y(kur(.265, 12, 8), ten, [0, 0, 0, 0, 0, 0, .95, 1.05, .95], { alt: .92 }); y(kur(.042, 6, 4), koyuTen, [0, -.03, .262, 0, 0, 0, 1, .9, .9], { parla: 1.06 }); if (o.is !== "foto") for (const x of [-1, 1]) { y(dn(.05, 9), "#fffaf0", [x * .093, .035, .243, -.1, x * .36, 0, .92, 1.15]); y(dn(.031, 7), "#1d1714", [x * .09, .032, .249, -.1, x * .36, 0, .95, 1.15]); y(bx(.095, .022, .02), o.sac, [x * .097, .118, .232, -.3, x * .36, x * -.12]); }
   for (const x of [-1, 1]) { y(dn(.045, 7), koyuTen, [x * .155, -.062, .212, .1, x * .65]); if (o.stil !== "ortu") y(kur(.055, 5, 3), koyuTen, [x * .25, -.01, 0, 0, 0, 0, .5, 1, .75]); }
   if (o.agiz) y(new T.CircleGeometry(.062, 8, PI, PI), "#7a1f24", [0, -.085, .249, .22]).ek(new T.CircleGeometry(.04, 5, PI, PI), "#e8707a", bs, B, [0, -.1 * s, .252 * s, .22, 0, 0, s, s * .7, s]); else if (!o.biyik) y(new T.RingGeometry(.05, .068, 7, 1, PI + .4, PI - .8), "#8c2f2a", [0, -.06, o.sakal ? .275 : .252, .2]);

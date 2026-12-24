@@ -215,7 +215,7 @@ export function sahneKur(canvas, E, dokunuldu) {
       else if (o.tur === "gun") ktYan = 1.6;
       else if (o.tur === "st_banknot") banknotAt(o.i, gecici.copy(stajyer.position).add(new T.Vector3(.7, .9, .5))).kim = stajyer; // kendi çekmecesinden
       else if (o.tur === "maas_basladi") mesaj = { b: "MAAŞ GÜNÜ", k: "PRİMLER 1,5 KAT", t: 1.7, r: "#ffc861" };
-      else if (o.tur === "son_musteri") { const v = d2?.kuyruk[0]; mesaj = v ? { b: "SON MÜŞTERİ", k: "GİŞE KAPANIYOR", t: 1.3, r: "#ffc861" } : null; }
+      else if (o.tur === "son_musteri") { const v = d2?.kuyruk[0]; mesaj = v ? { b: d2.kuyruk.length > 1 ? "SON MÜŞTERİLER" : "SON MÜŞTERİ", k: "GİŞE KAPANIYOR", t: 1.3, r: "#ffc861" } : null; }
       else if (o.tur === "gercek") { const k = kartlar.find(k => k.j === o.j && k.tur === "dur"); if (k) { inc.kapat(); k.tur = "kasa"; k.t = 0; desteler[k.i].zipla = 1; } }
       else if (o.tur === "parcalandi" || o.tur === "zulaya") { const k = kartlar.find(k => k.j === o.j && k.tur === "dur"), x = d2?.kuyruk[0]?.deste?.[o.j]; if (!k) return; k.t = 0; if (o.tur === "zulaya") { inc.kapat(); k.tur = "cebe"; cebeAt = 1; } else if (x && x.i === d2.genelge.yasak) { inc.kapat(); k.tur = "yuva"; } else { inc.kiy(k); s.remove(k.m); kartlar.splice(kartlar.indexOf(k), 1); } }
       else if (o.tur === "lamba") supheYan = 1.6;

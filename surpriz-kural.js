@@ -4,8 +4,8 @@ import { rastgele } from "./rastgele.js";
 export const SIRA = ["cekisme", "karanlik", "sikisma", "hapsirik", "robot"], ILK_GUN = 2; // ilki kart işinin öğrenildiği gün: oyuna beş dakika bakan da görsün
 export const AYAR = {
   bekle: 1.2, // müşteri geldikten sonra bu kadar durulur, olay kimsenin üstüne binmez
-  pay: 4, // olay bitince günden en az bu kadar kalmalı
-  sure: { karanlik: 16, sikisma: 15, hapsirik: 13, robot: 17, cekisme: 16 }, // en uzun hâlleri
+  pay: 3, // olay bitince günden en az bu kadar kalmalı
+  sure: { karanlik: 12, sikisma: 15, hapsirik: 13, robot: 17, cekisme: 16 }, // en uzun hâlleri
   sikisma: { vurus: .34, sizma: .1, ara: .07, soluk: 1.2 },
   hapsirik: { gidik: 5, tut: 7.5, basta: .4, dokunus: .3, bakar: [1.4, 2.2], uyari: .35, kacar: [1, 1.3], pay: .22, not: 4, sabir: 3 },
   // Kart çekişmesi. asil: müşterinin asıldığı süre, soluk: gevşediği süre, haber: asılmadan önceki kıpırtı. cek, kac: kartın saniyede aldığı yol. ger: basılıyken gerilimin artışı (gevşekken, asılınca), bosal: bırakınca azalışı
@@ -40,14 +40,14 @@ export function duzenli(v, T) {
 const siradaki = d => d.gorulen < SIRA.length ? SIRA[d.gorulen] : (() => { const s = SIRA.filter(a => a !== d.once); return s[Math.floor(rastgele(d) * s.length)]; })();
 function yeniGun(d, gun) {
   d.gun = gun; d.bekle = 0; d.aday = ""; if (gun < ILK_GUN) { d.saat = 2; return; }
-  const olur = !d.gorulen || d.bos > 0 || rastgele(d) < .62; d.bos = olur ? 0 : d.bos + 1; d.saat = olur ? d.gorulen ? .22 + rastgele(d) * .3 : .1 + rastgele(d) * .1 : 2; // ilki erken aranır, o gün kaçmasın
+  const olur = !d.gorulen || d.bos > 0 || rastgele(d) < .62; d.bos = olur ? 0 : d.bos + 1; d.saat = olur ? d.gorulen ? .12 + rastgele(d) * .22 : .1 + rastgele(d) * .1 : 2; // ilki erken aranır, o gün kaçmasın
 }
 function kapat(d, o, iyi, sube = 0, ek = {}) {
   const ad = d.k.ad, bahsis = !iyi ? 0 : N(d.odul) ? d.odul : 6 + 4 * Math.max(0, Math.min(9, N(sube) ? sube | 0 : 0)); d.son = { no: d.k.no, ad, iyi, bahsis, ...ek }; d.k = null; o.push({ tur: "surpriz_bitti", ad, iyi, bahsis, ...ek }); return o;
 }
 function basla(d, or, o) {
   const ad = d.aday, k = d.k = { no: ++d.no, ad, t: 0, sube: or.sube ?? 0 };
-  if (ad === "karanlik") Object.assign(k, { sure: 12 + rastgele(d) * 4, is: 0, asama: or.asama, yazi: "", yaziT: 0 });
+  if (ad === "karanlik") Object.assign(k, { sure: 9 + rastgele(d) * 3, is: 0, asama: or.asama, yazi: "", yaziT: 0 });
   else if (ad === "sikisma") { const dolu = (or.kasa ?? [1, 1, 1, 1, 1]).map((x, i) => x > 0 ? i : -1).filter(i => i >= 0); Object.assign(k, { kaset: dolu.length ? dolu[Math.floor(rastgele(d) * dolu.length)] : 0, guc: 0, vurus: 0, son: 0 }); }
   else if (ad === "hapsirik") Object.assign(k, { guc: .12, basili: false, basT: 0, goz: "bakiyor", gozKalan: arasi(d, AYAR.hapsirik.bakar), gozPay: 0, gozNo: 0 });
   else if (ad === "cekisme") Object.assign(k, { yer: .42, gerilim: 0, basili: false, faz: "soluk", fazKalan: AYAR.cekisme.ilk, haber: false });

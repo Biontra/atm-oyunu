@@ -29,7 +29,7 @@ export function cirakGonder(E, s) {
 
 // ---- Enerji: gişe ve gece işi yorar, yemek ve uyku toparlar. Yorgunluk yavaşlatır, oyunu durdurmaz
 export const halsiz = (E, s) => s.enerji < E.yasam.enerji.yorgun / 2 ? 2 : s.enerji < E.yasam.enerji.yorgun ? 1 : 0;
-export const yavaslik = (E, s) => [1, 1.2, 1.4][halsiz(E, s)];
+export const yavaslik = (E, s) => [1, 1.5, 1.95][halsiz(E, s)];
 const enerji = (s, x) => s.enerji = Math.max(0, kucuk(100, s.enerji + x));
 export const yor = (E, s, oran) => enerji(s, -E.yasam.enerji.gun * oran);
 export const yemekler = (E, s, tur) => E.yasam.yemekler.filter(y => y.tur === tur && y.yer.includes(E.subeler[s.sube].kod));

@@ -38,7 +38,8 @@ export function oyna(o, tohum, enCokGun = 120, E = E0) {
       if (s.canta) { K.yolBasla(E, s); while (s.yol) { t += .05; K.yolIlerle(E, s, .05); for (const k of s.yol?.kisiler ?? []) if (!k.bakti && k.kalan < k.sure * .5) { k.bakti = true; if (z() < (k.tur === "hirsiz" ? o.yol : .05)) K.yolDokun(E, s, k.no); } } }
       if (o.giyim) { const [ad, x] = Object.entries(E.kisisel.esyalar).filter(([a, x]) => x.fiyat && !s.dolap[a] && x[o.giyim] > (E.kisisel.esyalar[s.giyili[x.yer]]?.[o.giyim] ?? 0)).sort((a, b) => a[1].fiyat - b[1].fiyat)[0] ?? []; if (ad && x.fiyat < s.para * .5) { K.esyaAl(E, s, ad); t += 3; } }
       if (o.reklam) { K.reklamAl(E, s); t += 6; }
-      gunler.push({ sube: s.sube, net: Math.round(s.hesap.net), calinan: Math.round(s.hesap.calinan), ihtar: s.hesap.ihtar, cep: Math.round(s.hesap.cep), alis: 0, kalem: Object.fromEntries(["prim", "odul", "bahsis", "ekip", "sube", "mesai", "reklam", "icat"].map(k => [k, s.hesap[k] || 0])) });
+      gunler.push({ islem: s.hesap.islem, kacan: s.hesap.kacan, gelen: s.gelen - (c.gelenOnce ?? 0), giden: c.giden ?? 0, ekipIs: c.ekipIs ?? 0, sn: s.sure - (c.sureOnce ?? 0), sube: s.sube, net: Math.round(s.hesap.net), calinan: Math.round(s.hesap.calinan), ihtar: s.hesap.ihtar, cep: Math.round(s.hesap.cep), alis: 0, kalem: Object.fromEntries(["prim", "odul", "bahsis", "ekip", "sube", "mesai", "reklam", "icat"].map(k => [k, s.hesap[k] || 0])) });
+      Object.assign(c, { gelenOnce: s.gelen, sureOnce: s.sure, giden: 0, ekipIs: 0 });
       // Akşam: kiralar kapı kapı, enerji düşükse yemek
       for (const k of Y.kiralar(E, s)) if (Y.kiraOde(E, s, k.i)[0]?.tur === "kira") { c.kira = (c.kira ?? 0) + k.borc; t += 3; }
       if (s.enerji < 60) { const y = Y.yemekler(E, s, "sofra")[0] ?? Y.yemekler(E, s, "azik")[0]; if (y && s.para > y.fiyat * 2) { Y.yemekAl(E, s, y.ad); t += 4; } }
@@ -49,7 +50,7 @@ export function oyna(o, tohum, enCokGun = 120, E = E0) {
       no = -1; plan = null; t += 8; continue;
     }
     if (s.evre === "sabah") { K.gunBasla(E, s); t += 8; continue; }
-    if ((t += dt) > (o.enCok ?? (o.oynamaz ? 1800 : 30000))) break; if (o.oto && K.otoVar(s) && !s.oto) K.otoBas(E, s); K.ilerle(E, s, dt); const m = s.kuyruk[0]; if (o.birak && K.otoYapar(E, s, m) && !m.benim) continue; if (o.oynamaz && !m?.ogretici || !m || m.tur === "mufettis" || s.evre !== "gun" || s.asama === "gidis" || s.ikmal || (bekle -= dt) > 0) continue;
+    if ((t += dt) > (o.enCok ?? (o.oynamaz ? 1800 : 30000))) break; if (o.oto && K.otoVar(s) && !s.oto) K.otoBas(E, s); for (const q of K.ilerle(E, s, dt)) { if (q.tur === "stajyer_bitti") c.ekipIs = (c.ekipIs ?? 0) + 1; else if (q.tur === "son_musteri") c.giden = q.giden.length; } const m = s.kuyruk[0]; if (o.birak && K.otoYapar(E, s, m) && !m.benim) continue; if (o.oynamaz && !m?.ogretici || !m || m.tur === "mufettis" || s.evre !== "gun" || s.asama === "gidis" || s.ikmal || (bekle -= dt) > 0) continue;
     if (m.no !== no) { no = m.no; plan = null; bekle = o.oku + (m.evrak ? o.evrak * m.evrak.satirlar.length : 0) + (m.tur === "yatir" ? 0 : !K.biliniyor(s, m) ? o.cevir * (m.borc ? .6 : 1) : 0); if (K.sorun(m) && (z() >= o.evrakKacir * .4 ** K.ozellik(E, s).dikkat)) m.gordu = true; continue; }
     // Bölgenin kendi işi
     if (m.is === "not") { if (s.asama === "hazir") B.cevapla(E, s, 0); continue; } if (m.is === "ses" || m.is === "veresiye") { if (s.asama !== "hazir") continue; const i = m.is === "ses" ? m.secenek.findIndex(x => x.tur === (z() < o.hata ? "yanlis" : "makine")) : 1; if (B.cevapla(E, s, i)[0]?.tur === "yetmez") B.cevapla(E, s, 0); continue; }

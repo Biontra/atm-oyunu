@@ -52,6 +52,11 @@ export function bozSart(E, m, el) { // eldeki para neyi tutmuyor, tutuyorsa ""
   const S = m.boz.sart, t = el.reduce((a, i) => a + E.banknotlar[i], 0); if (el.includes(deg(E, m.tutar)) && !S.yasak?.includes(m.tutar)) return "Aynısını geri verme"; for (const x of S.yasak ?? []) if (say(E, el, x)) return `${x} istemiyor`;
   if (t !== m.tutar) return t < m.tutar ? `${m.tutar - t} eksik` : `${t - m.tutar} fazla`; for (const [x, n] of Object.entries(S.enAz ?? {})) if (say(E, el, +x) < n) return `En az ${n} tane ${x} olmalı`; if (S.adet && el.length !== S.adet) return `${el.length} kâğıt koydun, ${S.adet} istiyor`; if (S.enCok && el.length > S.enCok) return `En çok ${S.enCok} kâğıt`; return "";
 }
+// Elde ne kalırsa kalsın iş tutmuyorsa geri konacak kâğıt: önce istemediği, sonra bozdurduğunun aynısı, sonra çıkınca işi kurtaran
+export function fazlasi(E, s, m, el) {
+  const y = el.find(i => m.boz.sart.yasak?.includes(E.banknotlar[i]) || E.banknotlar[i] === m.tutar); if (y !== undefined) return y;
+  return el.find((x, j) => cozum(E, s, m, el.filter((_, k) => k !== j))) ?? el.at(-1);
+}
 export const bozYazi = S => [S.adet && `Tam ${S.adet} kâğıt`, S.enCok && `En çok ${S.enCok} kâğıt`, ...Object.entries(S.enAz ?? {}).map(([x, n]) => `En az ${n} tane ${x}`), S.yasak?.length && `${[...S.yasak].sort((a, b) => b - a).join(" ve ")} yok`].filter(Boolean);
 export function uret(E, s, is = isi(E, s), ders = false) {
   s.bolgeIsi[is] = (s.bolgeIsi[is] ?? 0) + 1; const Q = E.bolge_isi, m = { is, ...(ders && { ogretici: true }) };

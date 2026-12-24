@@ -46,7 +46,7 @@ export const ARA = 3; // iki yeni olay arası en az üç akşam
 const M = (E, s) => E.icat.malzeme[Math.max(s.sube, s.acikBolge)];
 function uygula(E, s, e = {}) {
   const x = s.icat, once = x.merakli; if (e.senlik) x.merakli += Math.round(e.senlik * Math.max(...x.raf.map(r => r.puan), 5)); if (e.merakli) x.merakli = Math.max(0, x.merakli + e.merakli); if (e.cita) x.cita = Math.max(4, Math.min(8, x.cita + e.cita)); if (e.moda) x.moda = e.moda; if (e.suphe && s.hileAcik) s.suphe = Math.min(E.hile.lamba - 1, s.suphe + e.suphe);
-  const para = e.para ? Math.round(e.para * M(E, s)) : 0; etkile(E, s, { hatir: e.hatir, sir: e.sir, kir: e.kir, altin: e.altin, enerji: e.enerji, para }); return { merakli: x.merakli - once, para, altin: e.altin ?? 0 };
+  const para = e.para ? Math.round(e.para * M(E, s)) : 0; const en = s.enerji; etkile(E, s, { hatir: e.hatir, sir: e.sir, kir: e.kir, altin: e.altin, enerji: e.enerji, para }); return { merakli: x.merakli - once, para, altin: e.altin ?? 0, enerji: Math.round(s.enerji - en) };
 }
 // Bu akşam anlatılacak: önce günü gelen sonuç, sonra yeni olay
 export function siradaki(E, s) {

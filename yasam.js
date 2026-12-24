@@ -6,6 +6,8 @@ const serbest = s => s.evre === "aksam" && !s.canta; // akşam işleri: gün bit
 // ---- Kira: çalıştığın bölgedeki her ATM'nin yeri bir esnafın. Akşam borç yazılır, dükkânında ödenir
 const ad = (b, i) => `${b}:${i}`;
 export const kiralar = (E, s, b = s.sube) => E.subeler[b].atmler.slice(0, s.atm[b]).flatMap((a, i) => { const k = s.kira[ad(b, i)]; return k?.borc > 0 ? [{ i, ad: a.ad, sahip: a.sahip, borc: k.borc, gecik: k.gecik }] : []; });
+// Bu gece ödenmezse gecikecek, parası da yeten kiralar: uyumadan önce bir kez hatırlatılır
+export const gecikecek = (E, s) => { const L = kiralar(E, s).sort((a, b) => a.borc - b.borc); let p = s.para; return L.filter(k => (p -= k.borc) >= 0); };
 export const kapali = (s, b, i) => i > 0 && (s.kira[ad(b, i)]?.gecik ?? 0) >= 3; // üç akşam ödenmeyen yer kapanır; kendi çalıştığın ATM kapanmaz
 export function kiraYaz(E, s) { E.subeler[s.sube].atmler.slice(0, s.atm[s.sube]).forEach((a, i) => { const k = s.kira[ad(s.sube, i)] ??= { borc: 0, gecik: 0 }; if (!kapali(s, s.sube, i)) { const kira = s.kiraOzel[a.sahip] ?? a.kira; k.borc = kucuk(k.borc + kira, kira * 6); } }); }
 // Sabaha ödenmeden kalan borç biraz büyür

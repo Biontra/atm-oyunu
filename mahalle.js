@@ -45,7 +45,7 @@ export function mahalleKur(r, M, veznedar) {
   const pinM = {}, igne = (k, hal) => { const ad = k + hal; if (!pinM[ad]) { const c = document.createElement("canvas"); igneCiz(c, k + 1, hal); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; pinM[ad] = new T.SpriteMaterial({ map: t, depthTest: false }); } const p = new T.Sprite(pinM[ad]); p.center.set(.5, .04); p.scale.set(.62, .785, 1); p.renderOrder = 8; return p; };
   const acikSay = d => { let n = d.atm[d.sube]; for (let k = 1; k < n; k++) if (yerler["atm" + k]?.dus >= 0) n = Math.min(n, k); return n; }; let acikKac = 0;
   const zemin = () => { kagitCiz(resim, B, z => z < acikKac); doku?.dispose(); doku = new T.CanvasTexture(resim); doku.colorSpace = T.SRGBColorSpace; doku.anisotropy = 8; kagitM.map = doku; kagitM.needsUpdate = true; };
-  const zoneAcik = b => b.zone === undefined || b.zone === 9 || b.zone < acikKac;
+  const zoneAcik = b => b.hep || b.zone === undefined || b.zone === 9 || b.zone < acikKac;
   function bolgeKur(i, ad, renk) {
     bolge = i; B = KROKI[i]; izler = yolIzleri(B); gunRenk.set(GUNES[i]); for (const b of binalar) { birak(b.g); if (yerler[b.b.ozel] === b.g) delete yerler[b.b.ozel]; } for (const ad in yerler) if (ad.startsWith("gizli")) delete yerler[ad]; binalar.length = 0; birak(canli); s.add(canli = new T.Group()); canli.hareket = [];
     const susler = new Map(); for (const tur of ["agac", "palmiye", "cam"]) for (const [x, z, zone] of B[tur] ?? []) { const ad = zone + "/" + Math.floor(z / 9); if (!susler.has(ad)) susler.set(ad, { sus: [], zone }); susler.get(ad).sus.push([x, z, tur]); } // dokuz birimlik şeritler: ekranda görünmeyen ağaç çizilmez
@@ -161,7 +161,7 @@ export function mahalleKur(r, M, veznedar) {
     dokun(x, y) { return isinAt(x, y).intersectObjects(dokunma.filter(m => m.ad === "otobus" ? yerler.otobus.visible : !/^atm[1-4]/.test(m.ad) || atmler[m.ad[3] - 1] !== "bos"))[0]?.object.ad ?? null; },
     // Haritaya basıldı: bina ise kapısına, boş yer ise oraya yürür. Giderken aynı binaya ikinci kez basılırsa beklemeden açılır
     bas(x, y) { if (!yerler.otobus) return null; /* harita daha kurulmadı */ const ad = this.dokun(x, y); if (ad) { if (gez.hedef === ad) { gez.hedef = null; return ad; } yuru(kapiOnu(B, ad), ad); return null; } this.surukle(x, y); return null; },
-    surukle(x, y) { const n = isinAt(x, y).ray.intersectPlane(yerDuz, v); if (!n) return; const pist = pistte(B, n.x, n.z); yuru([n.x, n.z]); if (pist && (balonSn <= 0 || balonKim !== gez.g)) soyle(gez.g, "Piste girilmez!"); }, indir() { inecek = true; }, dur() { gez.hedef = null; }, geziyor: () => gez.disari, soz(ad, y) { soyle({ position: { x: B.yer[ad][0], y: .75, z: B.yer[ad][1] + .3 } }, y); }, gezYeri: () => gez.g.position.toArray(),
+    surukle(x, y) { const n = isinAt(x, y).ray.intersectPlane(yerDuz, v); if (!n) return; const pist = pistte(B, n.x, n.z); yuru([n.x, n.z]); if (pist && (balonSn <= 0 || balonKim !== gez.g)) soyle(gez.g, "Piste girilmez!"); }, indir() { inecek = true; }, dur() { gez.hedef = null; }, geziyor: () => gez.disari, gidiyor: () => !!gez.hedef && gez.yol.length > 0, soz(ad, y) { soyle({ position: { x: B.yer[ad][0], y: .75, z: B.yer[ad][1] + .3 } }, y); }, gezYeri: () => gez.g.position.toArray(),
     // yalnız deneme sayfası: adamı verilen yere koyar
     dene: { koy(x, z) { disariCik(x, z); gez.yol = []; gez.hedef = null; gez.bos = 9; kameraAt = true; } },
     // denetim için: şu an kim nerede

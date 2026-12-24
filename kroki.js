@@ -15,7 +15,7 @@ export const meydanda = (B, x, z) => !!B.meydan && x > B.meydan.k[0] - .1 && x <
 const kuzey = (y, x, der, bosluk = KALDIRIM + .12) => { const [z, a] = sokakZ(y, x); return { x, z: z - y.en / 2 - bosluk - der / 2 - Math.abs(Math.sin(a)) * 1.1, ry: -a }; };
 const ev = (y, x, en, zone, o, der = 1.45) => ({ tip: "konut", ...kuzey(y, x, der), en, der, zone, o }), ozel = (y, x, ad, en = 2.3, der = 1.5, ek = {}) => ({ tip: ad, ozel: ad, ...kuzey(y, x, der), en, der, ...ek });
 // Kapısı çalınan dükkân: her birinin çizimi carsi.js'te kendi adıyla durur, kapı sağda. ev: senin evin, sade bir apartman
-const dk = (y, x, en, zone, ad, { der = 1.55, ...o } = {}) => ({ ...ev(y, x, en, zone, o, der), ...(ad !== "ev" && { tip: ad }), ozel: ad, kapiX: ad === "ev" ? .12 : en * .3 });
+const dk = (y, x, en, zone, ad, { der = 1.55, hep = false, ...o } = {}) => ({ ...ev(y, x, en, zone, o, der), hep, ...(ad !== "ev" && { tip: ad }), ozel: ad, kapiX: ad === "ev" ? .12 : en * .3 });
 const yapi = (y, x, tip, ad, en, der, zone, ek = {}) => ({ tip, ...(ad && { ozel: ad }), ...kuzey(y, x, der), en, der, zone, ...ek });
 const atm = (y, x) => { const k = kuzey(y, x, .95, KALDIRIM + .06); return [k.x, k.z, k.ry]; }, yerler = (bina, geri) => ({ ...Object.fromEntries(bina.filter(b => b.ozel).map(b => [b.ozel, [b.x, b.z, b.ry ?? 0]])), ...geri });
 
@@ -37,7 +37,7 @@ function mahalle() {
 function meydan() {
   const cadde = { ad: "Cumhuriyet Caddesi", en: 1.75, n: [[1.2, -14], [1.35, -8.5], [3.85, -1.8], [4.0, 4], [3.85, 9.6], [1.9, 14], [.9, 18], [.6, 26]], yazi: [3, .3], serit: true }, s0 = { ad: "Postane Sokak", en: 1.35, n: [[-14, -7.9], [14, -7.3]], yazi: [0, .36] }, s1 = { ad: "Belediye Yolu", en: 1.35, n: [[-14, -1.5], [14, -1.2]], yazi: [0, .5], tur: "tas" }, s2 = { ad: "Çarşı Sokak", en: 1.35, n: [[-14, 9.9], [14, 9.4]], yazi: [0, .36], tur: "tas" }, s3 = { ad: "Terziler Sokak", en: 1.35, n: [[-14, 15.3], [14, 15.7]], yazi: [0, .36] }, s4 = { ad: "Kestane Sokak", en: 1.35, n: [[-14, 21.1], [14, 20.6]], yazi: [0, .64] };
   const bina = [ozel(s0, -4.35, "banka", 2.9, 1.7), ev(s0, -1.7, 1.95, 9, { kat: 5, renk: "#d9cbb8", cati: "duz", tohum: 4 }), ozel(s0, 4.0, "dolap", 2.2, 1.5, { sinif: "magaza" }), ev(s0, 5.75, 1.1, 9, { kat: 5, renk: "#cbd3d9", cati: "duz", tohum: 44 }),
-    yapi(s1, -4.6, "belediye", "belediye", 3.2, 1.8, 3), dk(s1, -.62, 1.95, 2, "lokanta", { der: 1.5 }),
+    yapi(s1, -4.6, "belediye", "belediye", 3.2, 1.8, 3), dk(s1, -.62, 1.95, 2, "lokanta", { der: 1.5, hep: true }),
     { tip: "saatkulesi", ozel: "saatci", x: -2.0, z: 3.7, en: 1.3, der: 1.3, zone: 0 }, { tip: "havuz", x: -4.75, z: 5.9, en: 2.1, der: 1.6, zone: 0, alcak: true, dolu: true }, { tip: "cicekci", ozel: "cicekci", x: .8, z: 6.85, en: 1.5, der: 1.0, zone: 1, alcak: true, dolu: true }, { tip: "bufe", ozel: "bufe", x: -5.15, z: 1.75, en: 1.4, der: 1.0, zone: 9 },
     dk(s3, -.75, 2.1, 4, "terzi"), dk(s3, -4.45, 2.25, 9, "kahve"), dk(s3, 5.2, 1.95, 9, "berber"),
     dk(s4, -1.75, 2.1, 9, "ev", { kat: 4, renk: "#e6dac2", kepenk: "#4f7f74", tohum: 37 }), ozel(s4, -4.4, "dukkan", 2.25), ozel(s4, 3.5, "salon"), ev(s4, 5.5, 1.35, 4, { kat: 4, renk: "#c3cdb8", cati: "duz", tohum: 47 })];
@@ -54,7 +54,7 @@ function sahil() {
     ozel(s1, -4.75, "salon"), dk(s1, -2.35, 2.05, 3, "dondurma", { der: 1.45 }),
     ozel(s2, -4.95, "dolap", 2.15, 1.5, { sinif: "magaza" }), ozel(s2, -2.55, "dukkan", 2.25), ev(s2, -.98, 0.82, 1, { kat: 2, renk: "#f6efe0", kepenk: "#4f8fa8", tohum: 31 }),
     ev(s3, -5.55, 2.0, 1, { kat: 3, renk: "#f0e2bc", kepenk: "#4f8fa8", cati: "duz", tohum: 14 }), dk(s3, -3.3, 2.1, 1, "cayci", { der: 1.45 }),
-    { tip: "iskele", ozel: "iskele", x: 5.35, z: 6.6, en: 2.7, der: 1.2, zone: 0, alcak: true, kapi: [3.72, 6.4], kisi: [3.5, 5.35] }, { tip: "balikci", ozel: "balikci", x: 3.95, z: 1.35, en: .95, der: 1.3, zone: 2, alcak: true, dolu: true, kapi: [3.25, 2.35] }, { tip: "plaj", ozel: "plaj", x: 4.1, z: -7.85, en: 2.2, der: 3.0, zone: 4, alcak: true, kapi: [3.2, -6.15] },
+    { tip: "iskele", ozel: "iskele", x: 5.35, z: 6.6, en: 2.7, der: 1.2, zone: 0, alcak: true, kapi: [3.72, 6.4], kisi: [3.5, 5.35] }, { tip: "balikci", ozel: "balikci", hep: true, x: 3.95, z: 1.35, en: .95, der: 1.3, zone: 2, alcak: true, dolu: true, kapi: [3.25, 2.35] }, { tip: "plaj", ozel: "plaj", x: 4.1, z: -7.85, en: 2.2, der: 3.0, zone: 4, alcak: true, kapi: [3.2, -6.15] },
     dk(s4, -.85, 2.15, 9, "ev", { kat: 3, renk: "#fbf6ea", pervaz: "#5f93ad", kepenk: "#3f7f9c", tohum: 61 }), ev(s4, -3.15, 2.0, 1, { kat: 2, renk: "#f0d6b8", kepenk: "#4f8fa8", tohum: 66 }), ev(s4, -5.25, 1.75, 1, { kat: 3, renk: "#d3e0dc", cati: "duz", tohum: 70 }),
     ev(s5, -1.0, 1.95, 3, { kat: 3, renk: "#f1e3cc", kepenk: "#b8748a", tohum: 74 }), ev(s5, -3.2, 2.05, 3, { kat: 2, renk: "#cadde0", tohum: 78 }), ev(s5, -5.3, 1.75, 3, { kat: 3, renk: "#eecfc8", cati: "duz", tohum: 83 }), { tip: "fener", x: 3.95, z: 18.3, en: .95, der: .95, zone: 0 }];
   return { kod: "sahil", ad: "SAHİL", yollar: [kordon, s0, s1, s2, s3, s4, s5], bina, cerceve: [-5.95, -11.2, 5.95, 21.9], deniz: [[4.9, -13], [4.95, -9], [4.45, -5.5], [4.0, -2], [3.75, 1], [3.95, 5], [4.3, 8], [5.1, 13], [5.0, 18], [4.4, 25]],
@@ -69,7 +69,7 @@ function havalimani() {
   const bina = [{ tip: "terminal", ozel: "ichat", ...kuzey(s0, -3.8, 1.8), en: 3.7, der: 1.8, zone: 0, o: { ad: "İÇ HATLAR", renk: "#2f7d8f" } }, { tip: "terminal", ozel: "dishat", ...kuzey(s0, 4.2, 1.8), en: 3.3, der: 1.8, zone: 4, o: { ad: "DIŞ HATLAR", renk: "#c4473a" } }, { tip: "kule", x: .15, z: -7.95, en: 1.2, der: 1.2, zone: 4 },
     ozel(s1, -4.15, "banka", 2.9, 1.7), ozel(s1, 2.45, "salon"), dk(s1, 4.95, 2.1, 9, "bufe", { der: 1.45 }),
     ozel(s2, -2.6, "dukkan", 2.25), ozel(s2, -5.0, "dolap", 2.15, 1.5, { sinif: "butik" }), { tip: "taksiler", ozel: "taksici", x: 4.75, z: 5.85, en: 2.9, der: 2.0, zone: 1, alcak: true, dolu: true }, { tip: "otopark", ozel: "otopark", x: 4.75, z: 10.4, en: 3.1, der: 2.1, zone: 2, alcak: true, dolu: true },
-    dk(s3, -2.7, 2.6, 3, "otel", { der: 1.6 }),
+    dk(s3, -2.7, 2.6, 3, "otel", { der: 1.6, hep: true }),
     yapi(s4, -3.75, "hangar", null, 3.8, 2.0, 4), yapi(s4, 3.1, "kargo", null, 2.5, 1.6, 2), ev(s4, 5.45, 1.5, 3, { kat: 3, renk: "#d3dade", cati: "duz", tohum: 88 })];
   return { kod: "hava", ad: "HAVALİMANI", yollar: [yol, s0, s1, s2, s3, s4], bina, cerceve: [-5.95, -11.4, 5.95, 21.9], pist: { n: [[-14, -11.6], [14, -9.9]], en: 1.9 },
     yer: yerler(bina, { atm0: atm(s0, -1.15), atm1: atm(s2, 2.3), atm2: [2.35, 10.45, 0], atm3: atm(s3, -4.95), atm4: atm(s0, 1.75), pano: [-2.0, -2.6, 0], otobus: [.35, 4.9, -.03] }), zirhli: [-5.1, 1.62, 0], gizli: [{ ad: "gizli-hava-0", x: 1.75, z: 12.35, ne: "bavul" }, { ad: "gizli-hava-1", x: -6.0, z: 17.0, ne: "kagitucak" }],

@@ -8,6 +8,9 @@ const SOZ = {
 // Hata ya da giden müşteri varsa not o gün gerçekten olanı söyler
 const HATA = { gercek: "Gerçek paramı sahte sanıp parçaladı!", sahte: "Bu makineden bana sahte para çıktı.", yasak: "Yasak denilen banknottan verdi.", enAz: "Az banknot verdi, hâlbuki kural belli.", haksizRet: "Belgem doğruydu, yine de geri çevirdi.", evrak: "Belgede yanlış vardı, hiç fark etmedi.", cocukAldi: "Çocuğun parasını almış, olacak iş mi?", cocukVerdi: "Oyun oynayan çocuğa para vermiş!", zula: "Paramın bir kısmı ortadan kayboldu.", kart: "Kartları karıştırdı, işim yarım kaldı." };
 const GIDEN = { cek: "Para çekecektim, beklemekten vazgeçtim.", yatir: "Paramı yatıramadan gittim.", evrak: "Belgeme bakan olmadı, çıktım gittim.", boz: "Paramı bozduramadan gittim." };
+// Akşam hesabı ekrana tam sayı iner: küsurat en büyük satıra eklenir, satırların toplamı Net'i tutar
+const tam = x => Math.sign(x) * Math.floor(Math.abs(x) + 1e-6) || 0;
+export function tamSatirlar(sat, net) { const L = sat.map(([a, x, ...k]) => [a, tam(x), ...k]), fark = tam(net) - L.reduce((t, x) => t + x[1], 0), b = sat.reduce((m, x, i) => Math.abs(x[1]) > Math.abs(sat[m][1]) ? i : m, 0); if (L[b]) L[b][1] += fark; return L; }
 const sinif = p => p > 3 ? "iyi" : p > 2 ? "orta" : "kotu";
 // O bölgede kapısı olan tanıdıklar; çaycı zaten altta konuşuyor
 const tanidik = S => { const K = KAPIDA[S.kod] ?? {}; return [...new Set([...S.atmler.map(a => K[a.sahip] ?? a.sahip), ...Object.values(K)])].filter(k => KISILER[k] && k !== "cayci"); };

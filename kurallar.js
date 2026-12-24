@@ -368,7 +368,7 @@ export function git(E, s, i) { if (s.evre !== "aksam" || s.canta || !gidilebilir
 export function siradaki(E, s) {
   // Bölgenin alınacakları ucuzdan pahalıya dizilir. Paran bir kısmına yetiyorsa kalan para sıradakine sayılır: çubuk hiç boş durmaz, alışveriş yapınca da geri düşmez
   const S = E.subeler[s.sube], K = S.basamaklar.slice(s.basamak).map(([f, ...x]) => ({ tur: "kart", gerek: ucuz(E, s, f), secenek: x.filter(k => !s.takili[k]) })).filter(x => x.secenek.length), A = S.atmler.slice(s.atm[s.sube]).map(a => ({ tur: "atm", gerek: ucuz(E, s, a.fiyat), ad: a.ad }));
-  let kalan = s.para, hazir = 0; while (K.length || A.length) { const x = !K.length || A.length && A[0].gerek <= K[0].gerek ? A.shift() : K.shift(); if (kalan < x.gerek) return { ...x, var: kalan, hazir }; kalan -= x.gerek; hazir++; } return null;
+  let kalan = s.para, hazir = 0, ilk = null; while (K.length || A.length) { const x = !K.length || A.length && A[0].gerek <= K[0].gerek ? A.shift() : K.shift(); if (kalan < x.gerek) return { ...x, var: kalan, hazir, ilk }; ilk ??= x; kalan -= x.gerek; hazir++; } return null; // ilk: parası yeten en ucuz şey
 }
 export function terfi(E, s) {
   if (s.evre !== "aksam" || s.canta || terfiDurumu(E, s) !== "hazir") return []; s.altin += E.altin.bolge; if (s.sube === E.subeler.length - 1) { s.mudur = true; return [{ tur: "terfi", mudur: true }]; }

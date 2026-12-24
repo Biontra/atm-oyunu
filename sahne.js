@@ -61,7 +61,7 @@ export function sahneKur(canvas, E, dokunuldu) {
   function ekranCiz(buyuk, kucuk, sabir, renk) {
     const n = Math.ceil(sabir * 24), a = buyuk + kucuk + n + renk; if (a === ekSon) return; ekSon = a; const g = ek.getContext("2d"), w = 768, h = 320;
     g.fillStyle = "#0d1c18"; g.fillRect(0, 0, w, h); g.fillStyle = "#15291f"; for (let y = 0; y < h; y += 8) g.fillRect(0, y, w, 2);
-    const q = sabir > .5 ? "#8ff0b0" : sabir > .22 ? "#ffc861" : "#ff7a5c"; g.fillStyle = renk && sabir > .5 ? renk : q; g.textAlign = "center"; let bb = 208; do g.font = `800 ${bb}px 'Barlow Condensed',Helvetica,Arial`; while (g.measureText(buyuk).width > w - 60 && (bb -= 12) > 40); g.fillText(buyuk, w / 2, 112 + bb * .36); g.font = "600 46px 'Barlow Condensed',Helvetica,Arial"; g.fillText(kucuk, w / 2, 244);
+    const q = sabir > .5 ? "#8ff0b0" : sabir > .22 ? "#ffc861" : "#ff7a5c"; g.fillStyle = renk && sabir > .5 ? renk : q; g.textAlign = "center"; let bb = /[ŞÇ]/.test(buyuk) ? 150 : 208; /* kuyruklu harf alt yazıya değmesin */ do g.font = `800 ${bb}px 'Barlow Condensed',Helvetica,Arial`; while (g.measureText(buyuk).width > w - 60 && (bb -= 12) > 40); g.fillText(buyuk, w / 2, 112 + bb * .36); g.font = "600 46px 'Barlow Condensed',Helvetica,Arial"; g.fillText(kucuk, w / 2, 244);
     for (let i = 0; i < 24; i++) { g.fillStyle = i < n ? q : "#23392f"; g.fillRect(36 + i * 29.2, 272, 23, 20); } ekDoku.needsUpdate = true;
   }
 

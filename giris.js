@@ -19,7 +19,7 @@ export function girisKur(r, M) {
 
   // ---- Arkada sokak: iki yanda dükkânlar, ortada uzaklaşan evler
   const evler = [
-    { x: -7.6, z: -4.6, o: { en: 3, der: 2.4, kat: 3, renk: "#d98f6b", tohum: 5, balkon: 1, cati: "kiremit", kepenk: "#3f7f78", dukkan: { ad: "ÇAY EVİ", zemin: "#a83e32", mal: "cay", tente: ["#a83e32", "#fbf3e2"] } } },
+    { x: -7.6, z: -4.6, o: { en: 3, der: 2.4, kat: 3, renk: "#d98f6b", tohum: 5, balkon: 1, cati: "kiremit", kepenk: "#3f7f78", dukkan: { ad: "ÇAY OCAĞI", zemin: "#a83e32", mal: "cay", tente: ["#a83e32", "#fbf3e2"] } } },
     { x: .4, z: -5.6, o: { en: 3, der: 2.4, kat: 3, renk: "#c98a6a", tohum: 21, balkon: 0, camasir: 1, kepenk: "#4f6b8c" } },
     { x: 6.4, z: -4.6, o: { en: 3, der: 2.4, kat: 2, renk: "#b86f6a", tohum: 11, balkon: 2, cati: "kiremit", kepenk: "#4f6b8c", dukkan: { ad: "BAKKAL", zemin: "#2f7d5b", mal: "bakkal", tente: ["#2f7d5b", "#fbf3e2"] } } },
     { x: 13.6, z: -5.2, o: { en: 3, der: 2.4, kat: 3, renk: "#8fa98a", tohum: 14, balkon: 1, cati: "duz" } }, { x: -14.8, z: -5.2, o: { en: 3, der: 2.4, kat: 2, renk: "#c9a37a", tohum: 17, balkon: 0, cati: "duz" } }];

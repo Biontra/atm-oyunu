@@ -14,16 +14,16 @@ export const EVLER = [
 const s = (ad, aciklama) => ({ ad, aciklama });
 // 1, 2, 3: her evde aynı eşya, evin renginde. 0: o evin sade hâli
 const ORTAK = {
-  yatak: [s("Kırkyama yorgan", "Her karesi başka kumaş"), s("Pirinç karyola", "Topuzları parlak, gıcırdamaz"), s("Cibinlikli yatak", "Sivrisinek uzaktan bakar")],
-  duvar: [s("Çizgili duvar kâğıdı", "Yanında üç küçük resim"), s("Ahşap lambri", "Rafında saksılar, kitaplar"), s("Altın çerçeveli duvar", "Koyu desen, müze gibi")],
+  yatak: [s("Kırkyama yorgan", "Her karesi başka kumaş"), s("Pirinç karyola", "Topuzları parlak, gıcırdamaz"), s("Tüllü yatak", "Sivrisinek uzaktan bakar")],
+  duvar: [s("Çizgili duvar kâğıdı", "Yanında üç küçük resim"), s("Ahşap kaplama", "Rafında saksılar, kitaplar"), s("Altın çerçeveli duvar", "Koyu desen, müze gibi")],
   zemin: [s("Kilim", "Elde dokunmuş, püsküllü"), s("Damalı karo", "Serin, silmesi kolay"), s("Balıksırtı parke", "Ortasında yuvarlak halı")],
   pencere: [s("Tül ve sardunya", "Rüzgârda hafif oynar"), s("Kadife perde", "Öğlen uykusunun dostu"), s("Renkli cam", "Güneş yere renk döker")],
   masa: [s("Çay masası", "Semaver hep sıcak"), s("Yazı masası", "Daktilo, bir tomar kâğıt"), s("Plaklı konsol", "Yanında yumuşak koltuk")],
-  lamba: [s("Püsküllü lambader", "Köşeyi sarıya boyar"), s("Kâğıt fenerler", "Üç boy, üç renk"), s("Pirinç avize", "Altı kolu da yanar")],
+  lamba: [s("Püsküllü ayaklı lamba", "Köşeyi sarıya boyar"), s("Kâğıt fenerler", "Üç boy, üç renk"), s("Pirinç avize", "Altı kolu da yanar")],
   kose: [s("Koca saksı", "Her ay bir yaprak açar"), s("Sarkaçlı saat", "Biraz geri kalır, olsun"), s("Akvaryum", "Üç balık, sıfır dert")],
 };
 const SADE = {
-  oda: { yatak: s("Demir somya", "Yayları sayılıyor"), duvar: s("Dökük sıva", "Altından tuğla bakıyor"), masa: s("Meyve kasası", "Üstüne tahta konmuş"), lamba: s("Çıplak ampul", "Duyuyla birlikte sallanır") },
+  oda: { yatak: s("Demir yatak", "Yayları sayılıyor"), duvar: s("Dökük sıva", "Altından tuğla bakıyor"), masa: s("Meyve kasası", "Üstüne tahta konmuş"), lamba: s("Çıplak ampul", "Duyuyla birlikte sallanır") },
   daire: { yatak: s("Tek kişilik yatak", "Sade, temiz, düz"), duvar: s("Beyaz badana", "Bir takvim, bir çivi"), zemin: s("Eski tahta", "Üçüncüsü gıcırdar"), pencere: s("Boş pencere", "Mahalle olduğu gibi içeride"), masa: s("Küçük masa", "Bir tabure, bir bardak çay"), lamba: s("Tavan lambası", "Beyaz cam, sarı ışık") },
   sahil: { yatak: s("Tekne yatağı", "Eski kayıktan yapılmış"), duvar: s("Beyaz tahta", "Tuz kokar"), zemin: s("Kumlu tahta", "Süpür süpür bitmez"), pencere: s("Açık pencere", "Deniz bedava"), masa: s("Varil masa", "Bir zamanlar zeytin doluydu"), lamba: s("Gemici feneri", "Tavana iple asılı"), kose: s("Kürekler", "Bir de can simidi") },
   kosk: { yatak: s("Misafir yatağı", "Örtüsü hiç bozulmamış"), duvar: s("Alçı pano", "Ortada oval bir ayna"), zemin: s("Mermer zemin", "Çorapla kayılır"), pencere: s("Kemerli pencere", "Bahçe boydan boya"), masa: s("Mermer sehpa", "Üstünde boş bir vazo"), lamba: s("Cam küre", "Zincirle asılı"), kose: s("Alçı büst", "Birine çok benziyor") },

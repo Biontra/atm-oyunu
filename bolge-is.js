@@ -37,9 +37,9 @@ function kartYap(E, s, ders) {
 export function kartDogru(m) { const i = m.kartlar.findIndex(k => k.ad === m.ad && k.yuz === m.yuz && !k.parca); return { i, karar: i < 0 ? "yok" : m.liste.includes(m.kartlar[i].son) ? "parcala" : "ver" }; }
 export function kartSonuc(m) { // [doğru mu, başlık, tek cümlelik açıklama]
   const d = kartDogru(m), k = m.kartlar[m.secili], a = m.kartlar[d.i]; if (m.karar === d.karar && (d.karar !== "ver" || m.secili === d.i)) return [true, "", { ver: `${m.ad} kartını aldı. Ad da yüz de tutuyordu.`, yok: m.kartlar.some(x => x.ad === m.ad && !x.parca) ? "Ad aynıydı ama yüz başkaydı. Kart onun değildi." : "Kartların hiçbiri onun değildi.", parcala: `Sonu ${a?.son} olan kart çalıntıydı, parçalandı.` }[d.karar]];
-  if (m.karar === "yok") return [false, "Kartı buradaydı", `${a.ad}, sonu ${a.son}. ${d.karar === "parcala" ? "Çalıntı listesindeydi, PARÇALA denecekti." : "Ad da yüz de tutuyordu."}`];
+  if (m.karar === "yok") return [false, "Kartı buradaydı", `${a.ad}, sonu ${a.son}. ${d.karar === "parcala" ? "Çalıntı listesindeydi, PARÇALA'ya basacaktın." : "Ad da yüz de tutuyordu."}`];
   if (m.karar === "parcala") return [false, "Sağlam kartı parçaladın", `Sonu ${k.son} olan kart çalıntı listesinde yoktu.`]; if (k.ad !== m.ad) return [false, "Kart başkasının", `Kimlikte ${m.ad} yazıyor, verdiğin kartta ${k.ad}.`];
-  return k.yuz !== m.yuz ? [false, "Kart başkasının", "Ad aynıydı ama karttaki yüz başka."] : [false, "Çalıntı kartı verdin", `Sonu ${k.son} listedeydi, PARÇALA denecekti.`];
+  return k.yuz !== m.yuz ? [false, "Kart başkasının", "Ad aynıydı ama karttaki yüz başka."] : [false, "Çalıntı kartı verdin", `Sonu ${k.son} çalıntı listesindeydi, PARÇALA'ya basacaktın.`];
 }
 export const sesKurallari = s => SES_KURALLARI.filter(k => k.gun <= Math.max(2, s.subeGun));
 // Para bozma. sart: { yasak: [değer], enAz: { değer: tane }, enCok: tane, adet: tane }
@@ -50,7 +50,7 @@ export function cozum(E, s, m, el = []) { // elindekilerle başlayıp şartı tu
 }
 export function bozSart(E, m, el) { // eldeki para neyi tutmuyor, tutuyorsa ""
   const S = m.boz.sart, t = el.reduce((a, i) => a + E.banknotlar[i], 0); if (el.includes(deg(E, m.tutar)) && !S.yasak?.includes(m.tutar)) return "Aynısını geri verme"; for (const x of S.yasak ?? []) if (say(E, el, x)) return `${x} istemiyor`;
-  if (t !== m.tutar) return t < m.tutar ? `${m.tutar - t} eksik` : `${t - m.tutar} fazla`; for (const [x, n] of Object.entries(S.enAz ?? {})) if (say(E, el, +x) < n) return `En az ${n} tane ${x} olmalı`; if (S.adet && el.length !== S.adet) return `${el.length} kâğıt oldu, ${S.adet} istiyor`; if (S.enCok && el.length > S.enCok) return `En çok ${S.enCok} kâğıt`; return "";
+  if (t !== m.tutar) return t < m.tutar ? `${m.tutar - t} eksik` : `${t - m.tutar} fazla`; for (const [x, n] of Object.entries(S.enAz ?? {})) if (say(E, el, +x) < n) return `En az ${n} tane ${x} olmalı`; if (S.adet && el.length !== S.adet) return `${el.length} kâğıt koydun, ${S.adet} istiyor`; if (S.enCok && el.length > S.enCok) return `En çok ${S.enCok} kâğıt`; return "";
 }
 export const bozYazi = S => [S.adet && `Tam ${S.adet} kâğıt`, S.enCok && `En çok ${S.enCok} kâğıt`, ...Object.entries(S.enAz ?? {}).map(([x, n]) => `En az ${n} tane ${x}`), S.yasak?.length && `${[...S.yasak].sort((a, b) => b - a).join(" ve ")} yok`].filter(Boolean);
 export function uret(E, s, is = isi(E, s), ders = false) {

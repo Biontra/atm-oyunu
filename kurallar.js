@@ -79,7 +79,7 @@ function evrakYap(E, s, is, tutar, kusurlu = rastgele(s) < E.isler.kusur_olasili
   if (is === "sifre") return { is, satirlar: [kendi("Eski şifre", no, 0), kendi("Yeni şifre", rakam(s, 4), 1)] };
   const [ad, benzer] = sec(s, KISI); return { is, satirlar: [kendi("IBAN", `LP${rakam(s, 2)} ${rakam(s, 4)}`, 0), satir("Alıcı", ad, hangi === 1 ? benzer : ad, hangi === 1), bakiyeSatiri(hangi === 2)] };
 }
-const BORC = ["Elektrik faturası", "Su faturası", "Kart borcu", "Telefon faturası", "Kredi taksidi"], VERILEN = [[2], [1], [1, 2], [0], [0, 2], [0, 1], [0, 0]];
+const BORC = ["Elektrik faturası", "Su faturası", "Kart borcu", "Telefon faturası", "Kredi borcu"], VERILEN = [[2], [1], [1, 2], [0], [0, 2], [0, 1], [0, 0]];
 function borcYap(E, s, enCok, ilk) {
   const v = VERILEN.map(x => [x, topla(E, x)]).filter(x => ilk ? x[1] === 50 : x[1] <= enCok + 100), [verilen, toplam] = sec(s, v), enAz = Math.max(1, s.genelge.enAz ?? 0), ustu = ilk ? 20 : 10 * (enAz + Math.floor(rastgele(s) * Math.max(1, Math.min(19, toplam / 10 - 1) - enAz)));
   return ustu < toplam ? { tutar: ustu, borc: { ad: sec(s, BORC), tutar: toplam - ustu, verilen: [...verilen] } } : null;

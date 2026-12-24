@@ -7,7 +7,7 @@ export function denemeEkranKur({ $, E, sahne, cal, gorunus, al, kaydet, goster, 
   const ad = () => E.subeler[al().sube].calisan, tuslar = () => [...$("denemeTus").children];
   function kart(baslik, yazi, ana, yan, seviye) {
     $("denemeYuz").src = sahne.portre(KIM[al().sube]); $("denemeBaslik").textContent = baslik; $("denemeYazi").textContent = yazi; $("denemeBasla").textContent = ana; $("denemeBasla").dataset.is = yan ? "basla" : "bitir"; $("denemeCik").textContent = yan ?? ""; $("denemeCik").hidden = !yan;
-    $("denemePip").replaceChildren(...Array.from({ length: D.EN_COK }, (_, i) => { const x = document.createElement("i"); x.className = i < seviye ? "dolu" : ""; return x; })); $("denemePip").setAttribute("aria-label", `${ad()} ${seviye} ders aldı, en çok ${D.EN_COK}`); $("denemeKart").hidden = false;
+    $("denemePip").replaceChildren(...Array.from({ length: D.EN_COK }, (_, i) => { const x = document.createElement("i"); x.className = i < seviye ? "dolu" : ""; return x; })); $("denemePip").setAttribute("aria-label", `${ad()}: ${D.EN_COK} dersten ${seviye} tanesi tamam`); $("denemeKart").hidden = false;
   }
   const kapat = () => { hal = null; o = null; $("denemeKart").hidden = $("deneme").hidden = true; $("oyun").classList.remove("denemede"); };
   function ac() {

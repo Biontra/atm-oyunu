@@ -7,18 +7,18 @@ export const VERESIYE = [
   VR("naci", "Naci", 30, [[30, "odedi"], [20, "duruyor"]], "Yirmi borcum duruyor, biliyorum. Otuz daha?", [20, "duruyor"], ["acik"], "Naci ödemedi. Artık öbür kaldırımdan yürüyor.", "Naci on beşi getirdi, yirmiyi de kapattı.", "Naci küsmüş ama haklısın demiş."),
   VR("tayfun", "Tayfun", 60, [[20, "duruyor"]], "Altmış ver. Geçeni ödemiştim ben.", [20, "odedi"], ["acik", "soz", "fazla"], "Tayfun ödemedi, telefonu da kapalı.", "Tayfun yarısını almıştı, onu da ödemedi.", "Tayfun \"zaten denemiştim\" demiş."),
   VR("sevda", "Sevda", 50, [[40, "odedi"], [30, "odedi"]], "Kızımın servis parası çıkışmadı. Elli yeter.", null, [], "Sevda elliyi getirdi, teşekkür etti.", "Sevda yirmi beşi getirdi. Kalanı için komşusuna gitmiş.", "Sevda'nın kızı okula yürüyerek gitmiş."),
-  VR("bayram", "Bayram", 60, [[10, "odedi"], [20, "odedi"]], "Yirmiyi ödedim. Bu sefer altmış lazım.", [20, "odedi"], ["fazla"], "Bayram altmışı çok bulmuş, ödeyemedi.", "Bayram otuzu getirdi. Ona yetmiş.", "Bayram üzülmüş ama belli etmemiş."),
-  VR("hatun", "Hatun Nine", 20, [[20, "odedi"], [20, "odedi"]], "Yirmi. Hep yirmi alırım, hep öderim.", [20, "odedi"], [], "Hatun Nine yirmiyi mendile sarıp getirdi.", "Hatun Nine onu getirdi. İlacın yarısını alabilmiş.", "Hatun Nine \"makine işte\" demiş."),
+  VR("bayram", "Bayram", 60, [[10, "odedi"], [20, "odedi"]], "Yirmiyi ödedim. Bu sefer altmış lazım.", [20, "odedi"], ["fazla"], "Bayram altmışı çok bulmuş, ödeyemedi.", "Bayram otuz Lopa getirdi. O kadarı yetmiş.", "Bayram üzülmüş ama belli etmemiş."),
+  VR("hatun", "Hatun Nine", 20, [[20, "odedi"], [20, "odedi"]], "Yirmi. Hep yirmi alırım, hep öderim.", [20, "odedi"], [], "Hatun Nine yirmiyi mendile sarıp getirdi.", "Hatun Nine on Lopa getirdi. İlacın yarısını alabilmiş.", "Hatun Nine \"makine işte\" demiş."),
   VR("okan", "Okan", 40, [[40, "duruyor"]], "Geçen kırkı kapattım ya. Kırk daha.", [40, "odedi"], ["acik", "soz"], "Okan ödemedi. İki borcu oldu.", "Okan yirmiyi aldı, geri getirmedi.", "Okan \"olsun, deneyelim dedim\" demiş."),
   VR("melahat", "Melahat", 40, [[30, "odedi"], [30, "gec"]], "Geçen otuzu geç getirdim. Bu sefer kırk.", [30, "gec"], [], "Melahat kırkı getirdi. Yine geç, yine tam.", "Melahat yirmiyi getirdi.", "Melahat \"geç ödedim diye mi\" diye sormuş."),
   VR("rahmi", "Rahmi", 30, [[20, "odedi"], [30, "gec"]], "Otuzu gününde ödedim. Yine otuz.", [30, "odedi"], ["soz"], "Rahmi ödemedi, \"haftaya\" demiş.", "Rahmi on beşi bu sefer gününde getirdi.", "Rahmi \"bir gün geç kalmıştım\" demiş."),
   VR("ferdi", "Ferdi", 50, [[10, "duruyor"]], "On borcum duruyor, küçük şey. Elli ver.", [10, "duruyor"], ["acik", "fazla"], "Ferdi elliyi aldı, bir daha görünmedi.", "Ferdi yirmi beşi de ödemedi.", "Ferdi \"mantıklı\" demiş."),
   VR("gonul", "Gönül", 60, [[40, "odedi"], [40, "odedi"]], "Dikiş makinem bozuldu. Kırkı kapatmıştım.", [40, "odedi"], [], "Gönül altmışı getirdi. Makinesi yine dikiyor.", "Gönül otuzu getirdi. Tamir yarım kalmış.", "Gönül elde dikiyor, işleri gecikti."),
-  VR("cavit", "Cavit", 20, [[30, "odedi"], [20, "duruyor"]], "Duran yirmi var. Yirmi daha, maaş cuma.", [20, "duruyor"], ["acik"], "Cavit'in maaşı cuma yatmadı, ödeyemedi.", "Cavit cuma geldi. Otuzu birden ödedi.", "Cavit cumayı bekleyecek."),
+  VR("cavit", "Cavit", 20, [[30, "odedi"], [20, "duruyor"]], "Yirmi borcum duruyor. Yirmi daha ver, maaşım cuma.", [20, "duruyor"], ["acik"], "Cavit'in maaşı cuma yatmadı, ödeyemedi.", "Cavit cuma geldi. Otuzu birden ödedi.", "Cavit cumayı bekleyecek."),
   VR("suat", "Suat", 50, [[20, "gec"]], "Yirmiyi gününden önce ödemiştim. Elli olsun.", [20, "odedi"], ["soz", "fazla"], "Suat elliyi ödemedi. Adresi de değişmiş.", "Suat yarısını harcamış, geri getirmedi.", "Suat başka bir makineye gitmiş. O da vermemiş."),
   VR("pakize", "Pakize", 30, [[30, "odedi"], [20, "odedi"]], "Torunum geldi, pazara çıkacağım. Otuz.", null, [], "Pakize otuzu getirdi, yanında börekle.", "Pakize on beşi getirdi. Börek küçük olmuş.", "Pakize pazara çıkamamış."),
   VR("ismet2", "Yine İsmet", 60, [[30, "odedi"], [40, "odedi"]], "Buzdolabı durdu. Altmış, haftaya öderim.", null, [], "İsmet altmışı getirdi. Buzdolabı çalışıyor.", "İsmet otuzu getirdi. Tamirci kalanını beklemiş.", "İsmet'in buzdolabı hâlâ bozuk."),
-  VR("tayfun2", "Yine Tayfun", 20, [[20, "duruyor"]], "Bu sefer dürüstüm. Yirmi duruyor, yirmi daha.", [20, "duruyor"], ["acik"], "Tayfun yine ödemedi. Uzaktan el sallıyor.", "Tayfun onu getirdi. İlk kez ödedi.", "Tayfun \"dürüst olunca da olmuyor\" demiş."),
+  VR("tayfun2", "Yine Tayfun", 20, [[20, "duruyor"]], "Bu sefer dürüstüm. Yirmi duruyor, yirmi daha.", [20, "duruyor"], ["acik"], "Tayfun yine ödemedi. Uzaktan el sallıyor.", "Tayfun on Lopa getirdi. İlk kez ödedi.", "Tayfun \"dürüst olunca da olmuyor\" demiş."),
 ];
 // Yüzü adına uysun: KISILER içindeki sırası
 export const VERESIYE_YUZ = { ismet: 4, naci: 3, tayfun: 0, sevda: 2, bayram: 6, hatun: 1, okan: 3, melahat: 5, rahmi: 6, ferdi: 0, gonul: 7, cavit: 4, suat: 3, pakize: 1, ismet2: 4, tayfun2: 0 };
@@ -36,7 +36,7 @@ export const BOZMA = [
   { kod: "falci", tutar: 100, sart: { yasak: [100], adet: 5 }, soz: "Falcı beş kâğıt çıkacak dedi. Çıkar." },
   { kod: "kumbara", tutar: 100, sart: { yasak: [100], enAz: { 10: 5 } }, soz: "Kumbaranın deliği dar. En az beş onluk." },
   { kod: "taksi", tutar: 200, sart: { yasak: [200], enAz: { 10: 2, 20: 2 } }, soz: "Taksici \"bozuğum yok\" diyecek. İki on, iki yirmi." },
-  { kod: "sihirbaz", tutar: 200, sart: { yasak: [200], adet: 6 }, soz: "Sihirbazım. İki yüzü altı yapacağım, sen yap." },
+  { kod: "sihirbaz", tutar: 200, sart: { yasak: [200], adet: 6 }, soz: "Sihirbazım. İki yüz Lopa'yı altı kâğıda çevir." },
   { kod: "acele", tutar: 100, sart: { yasak: [100], enCok: 2 }, soz: "İkiye böl, hemen. Vapur kalkıyor, vapur nerede?" },
   { kod: "hesap", tutar: 200, sart: { yasak: [200, 20] }, soz: "Yirmilik verme. Bir yirmiliğin bana ettiğini bilsen." },
 ];
@@ -91,7 +91,7 @@ export const KART = {
   kurallar: [
     { gun: 1, kod: "ad", yazi: "Kimlikteki ad karttaki adla aynı olmalı.", neden: "Bir harf bile farklıysa kart onun değildir." },
     { gun: 2, kod: "yok", yazi: "Kartı burada değilse KART YOK de.", neden: "Kimi yolcu kartını başka makinede unutuyor." },
-    { gun: 3, kod: "yuz", yazi: "Ad aynıysa yüze de bak.", neden: "Aynı adda iki yolcu var. Resmi tutan kartı ver." },
+    { gun: 3, kod: "yuz", yazi: "Ad aynıysa yüze de bak.", neden: "Aynı adda iki yolcu var. Yüzü tutan kartı ver." },
     { gun: 5, kod: "calinti", yazi: "Çalıntı kartı verme, PARÇALA.", neden: "Çalıntı listesinde kartın son dört hanesi yazar." },
   ],
   yuzler: "ekkeekek", // kisiler.js KISILER sırası: e erkek, k kadın. Kimlikteki yüz camdaki kişinin yüzüdür

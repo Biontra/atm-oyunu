@@ -298,7 +298,7 @@ export function sahneKur(canvas, E, dokunuldu) {
     kip(ad) { if (ad === "mahalle") mahalle ??= mahalleKur(r, M, () => P.adam(M)); kip = ad; }, kipAdi: () => kip, get mahalle() { return mahalle; }, set gezilir(f) { gezilir = f; }, get salon() { return salon; }, oyunBasla(tur, giyili, seviye) { salon ??= salonKur(r, M); kip = "oyun"; return salon.basla(tur, giyili, seviye); }, oyunDondur(v) { oyunDonuk = v; },
     async gorevHazirla(ad) { motorlar[ad] ??= (await MOTOR[ad]())(r, M); }, gorevBasla(ad, veri, seviye, giyili) { motor = motorlar[ad]; motor.basla(veri, seviye, giyili); motorDonuk = false; kip = "gorev"; }, gorevDondur(v) { motorDonuk = v; }, gorevPanel(x) { motor?.panel?.(x); }, gorevDurum: () => kip === "gorev" ? motor.durum() : null, gorevYap: (ad, f, ...x) => motorlar[ad]?.[f]?.(...x),
     yolYeri: no => yol.yer(no, gen, yuk),
-    evrakYeri: () => { gecici.set(0, 4.55, .2).project(cam); return (1 - gecici.y) / 2 * yuk; },
+    evrakYeri: (y = 4.55) => { gecici.set(0, y, .2).project(cam); return (1 - gecici.y) / 2 * yuk; },
     eldeUst: () => { gecici.set(0, (ELDE.ORTA + .3) * adam.scale.x, Z_ADAM - ELDE.ILERI * adam.scale.x).project(cam); return (1 - gecici.y) / 2 * yuk; }, // veznedarın başının üstünde tuttuğu paraların üst kenarı
     kenar(u, a) { ust = u; alt = a; gen = 0; },
     elKur: el => el.forEach(i => banknotAt(i, tepe(i))), // kayıttan dönünce eldeki banknotlar

@@ -1,7 +1,7 @@
 // Gişe sürprizleri: günün ortasında birkaç saniye oyunun yöntemini değiştiren olaylar. Çizim bilmez, durum düz JSON.
 // Her olay kendi süresi dolunca kapanır: başaramayan da oyununa kaldığı yerden döner.
 import { rastgele } from "./rastgele.js";
-export const SIRA = ["karanlik", "sikisma", "hapsirik", "robot", "cekisme"], ILK_GUN = 4;
+export const SIRA = ["cekisme", "karanlik", "sikisma", "hapsirik", "robot"], ILK_GUN = 2; // ilki kart işinin öğrenildiği gün: oyuna beş dakika bakan da görsün
 export const AYAR = {
   bekle: 1.2, // müşteri geldikten sonra bu kadar durulur, olay kimsenin üstüne binmez
   pay: 4, // olay bitince günden en az bu kadar kalmalı
@@ -40,7 +40,7 @@ export function duzenli(v, T) {
 const siradaki = d => d.gorulen < SIRA.length ? SIRA[d.gorulen] : (() => { const s = SIRA.filter(a => a !== d.once); return s[Math.floor(rastgele(d) * s.length)]; })();
 function yeniGun(d, gun) {
   d.gun = gun; d.bekle = 0; d.aday = ""; if (gun < ILK_GUN) { d.saat = 2; return; }
-  const olur = !d.gorulen || d.bos > 0 || rastgele(d) < .62; d.bos = olur ? 0 : d.bos + 1; d.saat = olur ? .22 + rastgele(d) * .3 : 2;
+  const olur = !d.gorulen || d.bos > 0 || rastgele(d) < .62; d.bos = olur ? 0 : d.bos + 1; d.saat = olur ? d.gorulen ? .22 + rastgele(d) * .3 : .1 + rastgele(d) * .1 : 2; // ilki erken aranır, o gün kaçmasın
 }
 function kapat(d, o, iyi, sube = 0, ek = {}) {
   const ad = d.k.ad, bahsis = !iyi ? 0 : N(d.odul) ? d.odul : 6 + 4 * Math.max(0, Math.min(9, N(sube) ? sube | 0 : 0)); d.son = { no: d.k.no, ad, iyi, bahsis, ...ek }; d.k = null; o.push({ tur: "surpriz_bitti", ad, iyi, bahsis, ...ek }); return o;

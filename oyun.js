@@ -1,5 +1,5 @@
 // Kuralları (kurallar.js), sahneyi (sahne.js) ve ekranları birbirine bağlar.
-import { KARSILA } from "./siparis.js"; import { bosYer } from "./yazi-yeri.js"; import { kacPara, paraUcur, yaklas } from "./para-ucus.js"; import * as K from "./kurallar.js";
+import { KARSILA } from "./siparis.js"; import { bosYer } from "./yazi-yeri.js"; import { kacPara, paraUcur, yaklas } from "./para-ucus.js"; import * as K from "./kurallar.js"; import { yarinki as surprizYarin } from "./surpriz-kural.js";
 import { sahneKur } from "./sahne.js";
 import { banknotDoku, KUSUR, aletliCiz } from "./parca.js";
 import { sesAc, sesUyu, sesDurumu, cal } from "./ses.js"; import { kopusKur } from "./kopus.js";
@@ -61,9 +61,10 @@ function balon(renk, gec = 0, puruz) { const e = document.createElement("i"), [x
 let icatIm = "";
 function icatKutuCiz() { const p = s.icat.proje, ac = !!p && s.evre === "gun" && !disarida() && !dalis && !s.yol; $("icatKutu").hidden = !ac; if (!ac) return; const im = p.fikir + p.dolu + p.puruz; if (im === icatIm) return; icatIm = im; const k = $("icatKutu"); k.children[0].src = sahne.icatResmi(p.fikir); [...k.children[1].children].forEach((u, i) => u.style.width = p.dolu[i] / p.hedef * 100 + "%"); k.children[2].textContent = p.puruz || ""; k.classList.toggle("tamam", icatDolu(p) >= p.hedef && !p.puruz); }
 // Gişe sürprizlerinin görüntüsü: ancak gerekeceği gün yüklenir, gün bitince kapanır
-let surpriz = null, surprizIste = null;
+let surpriz = null, surprizIste = null, surprizGecesi = 0;
 function surprizCiz(dt) {
-  if (s.evre === "gun" && s.gun >= 3 && !surprizIste) surprizIste = import("./surpriz.js").then(x => surpriz = x.surprizKur({ kok: $("surpriz"), cal, ucur, kasetKutu: i => sahne.kasetKutu(i), pencereKutu: () => sahne.pencereKutu(), ekranKutu: () => sahne.ekranKutu(), tuval: $("sahne") }), () => {});
+  if ((s.evre === "gun" || s.evre === "aksam") && !surprizIste) surprizIste = import("./surpriz.js").then(x => surpriz = x.surprizKur({ kok: $("surpriz"), cal, ucur, kasetKutu: i => sahne.kasetKutu(i), pencereKutu: () => sahne.pencereKutu(), ekranKutu: () => sahne.ekranKutu(), tuval: $("sahne") }), () => {});
+  if (surpriz && s.evre === "aksam" && surprizGecesi !== s.gun) { surprizGecesi = s.gun; surpriz.hazirla(surprizYarin(s.surpriz, s.gun + 1)); }
   surpriz?.ciz(s.surpriz, oynanir() ? dt : 0, g => oynanir() && isle(K.surprizGirdi(E, s, g)));
 }
 // Yuvadan çıkan fiş: yazdığın satır kâğıtta görünür

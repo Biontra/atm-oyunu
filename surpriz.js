@@ -144,7 +144,7 @@ export function surprizKur({ kok, cal = () => {}, ucur, kasetKutu, pencereKutu, 
     },
   };
   const odul = son => { if (son?.bahsis) { cal("bahsis"); ucur?.(`Bahşiş +${son.bahsis}`, "iyi", [W / 2, yer.p[1] + yer.p[3] * .66]); } };
-  const pufHazir = () => pufR ??= [0, 1, 2].map(() => tuvalYap(150, 150, pufCiz)); let acik0 = null, uB = null; const ucBoyut = () => uB ??= ucBoyutKur();
+  const pufHazir = () => pufR ??= [0, 1, 2].map(() => tuvalYap(150, 150, pufCiz)); let acik0 = null, uB = null; const hazir = new Set(); const ucBoyut = () => uB ??= ucBoyutKur();
 
   return {
     // Her karede, sahne çizildikten hemen sonra. d: sürpriz durumu, girdiAl(girdi): parmağı kurala iletir
@@ -156,6 +156,8 @@ export function surprizKur({ kok, cal = () => {}, ucur, kasetKutu, pencereKutu, 
       if (kagitT > 0 && (kagitT -= dt) <= 0) kagit.classList.add("yok"); if (basT > 0 && (basT -= dt) <= 0) bip.classList.remove("basik");
       if (!acik && !cikis) { ust.classList.remove("surprizVar", "s-sars", "s-sarsAz"); kagit.hidden = true; }
     },
+    // Üç boyutlu olayın modeli bir gece önceden kurulur ve bir kez çizilir: gündüz açılırken oyun takılmasın
+    hazirla(ad) { const ne = { cekisme: "yuva", hapsirik: "burun", robot: "kapak" }[ad]; if (!ne || acik || cikis || hazir.has(ne)) return; hazir.add(ne); const u = ucBoyut(); u.ac(ne, document.createElement("div"), 0, 380, 270); u[ne].ciz(ne === "kapak" ? { t: 0 } : null, .016, 0); u.birak(); },
     acikMi: () => !!(acik || cikis), bilgi: () => uB?.bilgi() ?? { cizim: 0, ucgen: 0 },
     kapat() { for (const o of Object.values(OLAY)) o.kapat(); acik = cikis = null; ust.classList.remove("surprizVar", "s-sars", "s-sarsAz"); uB?.kapat(); uB = B = null; kok.replaceChildren(); },
   };

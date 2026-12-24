@@ -145,7 +145,7 @@ export function yolculukKur(r, M) {
   // Damganın resmi: adamın yüzü, kendi başından çekilir
   function pulCek(adam) {
     const s = new T.Scene(), c = new T.PerspectiveCamera(20, .8, .1, 20), k = new T.DirectionalLight("#ffe2b8", 3), a = new T.DirectionalLight("#9fc6ff", 1.2); s.background = new T.Color("#2f6f70"); k.position.set(-2, 3, 4); a.position.set(3, 1, 2); s.add(new T.HemisphereLight("#fff2dc", "#9a7a6a", 1.5), k, a, adam); adam.position.set(0, 0, 0); adam.rotation.y = -.28; c.position.set(0, 1.36, 2.75); c.lookAt(0, 1.27, 0); adam.bas.kirp?.(-.62);
-    S.pulH ??= new T.WebGLRenderTarget(256, 320, { type: T.HalfFloatType, samples: 4 }); const once = r.getRenderTarget(); r.setRenderTarget(S.pulH); r.clear(); r.render(s, c); r.setRenderTarget(once); s.remove(adam); adam.rotation.y = 0;
+    if (!S.pulH) { S.pulH = new T.WebGLRenderTarget(256, 320, { type: T.HalfFloatType, samples: 4 }); S.pulH.texture.userData.ortak = true; } const once = r.getRenderTarget(); r.setRenderTarget(S.pulH); r.clear(); r.render(s, c); r.setRenderTarget(once); s.remove(adam); adam.rotation.y = 0;
   }
 
   // ---- Uğurlayanlar: hepsi tek ağ. Önce fotoğraf için bize, sonra giden otobüse bakarlar
@@ -252,7 +252,7 @@ export function yolculukKur(r, M) {
     // para: iki yüzü de görünür, uçarken hafif kıvrılır
     const pg = new T.PlaneGeometry(.62, .31, 8, 1), po = pg.attributes.position; for (let i = 0; i < po.count; i++) po.setZ(i, sin(po.getX(i) * 9) * .035); pg.computeVertexNormals(); S.para = new T.Mesh(pg, new T.MeshStandardMaterial({ map: P.banknotDoku(100), roughness: .75, side: T.DoubleSide, emissive: "#ffffff", emissiveMap: P.banknotDoku(100), emissiveIntensity: .22 })); S.para.castShadow = true; S.para.visible = false;
     const mg = new T.PlaneGeometry(.3, .26, 6, 3); S.mendil = new T.Mesh(mg, new T.MeshStandardMaterial({ color: "#fffaf0", roughness: .8, side: T.DoubleSide, emissive: "#fff4e0", emissiveIntensity: .18 })); S.mendil.castShadow = true; mg.userData.p0 = mg.attributes.position.array.slice();
-    S.fotoH = new T.WebGLRenderTarget(FW * 2, (FH - 2) * 2, { type: T.HalfFloatType, samples: 4 }); boyut(gen, yuk);
+    S.fotoH = new T.WebGLRenderTarget(FW * 2, (FH - 2) * 2, { type: T.HalfFloatType, samples: 4 }); S.fotoH.texture.userData.ortak = true; boyut(gen, yuk);
   }
   function boyut(w, h) { gen = w; yuk = h; const c = S.cam; c.aspect = w / h; c.fov = FOV * (w / h < .46 ? 1 + (.46 - w / h) * .8 : 1); c.updateProjectionMatrix(); }
   const birim = d => 2 * d * Math.tan(S.cam.fov * PI / 360) / yuk; // d uzaklıkta bir ekran pikselinin boyu

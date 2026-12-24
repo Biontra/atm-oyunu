@@ -90,11 +90,11 @@ function dersAc(o) {
   if (resimli) { const t = E.banknotlar[o.i]; const al = GOSTEREN[o.k]; ciz($("dersSahte"), t, o.k, al); ciz($("dersGercek"), t, undefined, al); $("dersSahte").parentElement.className = o.neden === "gercek" ? "" : "kotu"; $("dersNeden").textContent = o.neden === "sahte" ? KUSUR[o.k] : o.neden === "gercek" ? o.zulaya ? "Zulaya attığın" : "Parçaladığın" : "Toplatılan banknot"; $("dersGercek").parentElement.hidden = o.neden === "yasak"; $("ders").querySelector(".ikili").style.gridTemplateColumns = o.neden === "yasak" ? "60%" : ""; $("ders").querySelector(".ikili").style.justifyContent = "center"; }
   $("dersSatir").hidden = !o.satir; if (o.satir) { satirCiz($("dersSatir"), [{ ad: "", kayit: "Bankada", girilen: "Müşteri" }, o.satir], j => j ? o.neden === "haksizRet" ? "" : "sorun" : "bas"); }
   const not = o.neden === "ses" ? `Doğrusu: "${o.dogru}"` : o.neden === "kart" ? o.soz : ""; $("dersNot").textContent = not; $("dersNot").hidden = !not;
-  $("dersCeza").textContent = ceza; $("ders").hidden = false; dersSuresi = 5;
+  $("dersCeza").textContent = ceza; $("ders").hidden = false; $("ders").className = ""; dersSuresi = 0;
 }
 const GOSTEREN = { [E.kartlar.buyutec.sahte]: "buyutec", [E.kartlar.morlamba.sahte]: "morlamba" }; // usta işi sahteyi hangi alet gösterir
 const ciz = (c, d, kusur, alet) => alet ? aletliCiz(c.getContext("2d"), d, kusur, alet) : c.getContext("2d").drawImage(banknotDoku(d, kusur).image, 0, 0);
-$("ders").onclick = () => { if (dersSuresi < 4.4) $("ders").hidden = true; }; // basınca değil bırakınca kapanır: aynı dokunuş alttaki satıra geçmesin
+$("ders").onclick = () => { if (dersSuresi < .6 || $("ders").className) return; $("ders").className = "kapanan"; setTimeout(() => { $("ders").hidden = true; }, 280); }; // kendiliğinden kapanmaz, okunsun diye bekler; solarken de dokunuşu tutar, alttaki satıra bir şey geçmez
 
 const YENI_BOLGE_ISI = { veresiye: ["Küçük avans başladı", "Hesap geçmişine bak. Ödemediği borcu varsa ya da yalan söylüyorsa verme. Dürüst olan sabah fazlasıyla getirir."], boz: ["Para bozdurma başladı", "Müşteri büyük para verir, aynı tutarı küçük parayla geri ver. Kâğıtta yazan isteğe uy."], ses: ["Derya'nın sesi kısıldı", "Müşterinin sorusuna sen cevap ver. Makine gibi konuş, yoksa içeride insan olduğunu anlarlar."], kart: ["Makine kart yutuyor", "Yutulan kartlar senin yanına düşer. Kimliğe bak, doğru kartı seç, sahibine ver."], kumbara: ["Köylü kumbarasını getiriyor", "Tepside para olmayana dokun, ayır. SAYDIR deyince makine dizer. Toplamı bul, kâğıt parayla öde."] };
 const YENI_IS = { kart: ["Artık kart ve şifre var", "Şifre bankadakiyle aynı mı, bakiye yetiyor mu, bak. Uymayan satıra dokun ve kartı geri ver."], borc: ["Borç ve fatura ödeniyor", "Müşteri büyük para verir. Borcunu çıkar, kalanı para üstü olarak ver."], havale: ["IBAN'a havale başladı", "Burada para saymazsın. Her satır aynıysa gönder, uymayan varsa ona dokun."], kontor: ["Kontör yükleme başladı", "Burada para saymazsın. Numara aynıysa ve bakiye yetiyorsa yükle."], sifre: ["Şifre değiştirme başladı", "Eski şifre bankadakiyle, yeni şifre tekrarıyla aynı olmalı."] };
@@ -290,7 +290,7 @@ function arayuz() { icatKutuCiz();
 let son = performance.now(), sayac = 0, tusBekle = 0;
 function kare(simdi) {
   requestAnimationFrame(kare); const dt = Math.min(.1, (simdi - son) / 1000); son = simdi;
-  if (!$("ders").hidden && (dersSuresi -= dt) <= 0) $("ders").hidden = true; if (lafSn > 0 && ((lafSn -= dt) <= 0 || s.evre !== "gun")) { lafSn = 0; $("laf").hidden = true; } // gişede söylenen söz yola ve haritaya taşınmaz
+  if (!$("ders").hidden) dersSuresi += dt; if (lafSn > 0 && ((lafSn -= dt) <= 0 || s.evre !== "gun")) { lafSn = 0; $("laf").hidden = true; } // gişede söylenen söz yola ve haritaya taşınmaz
   if (oynanir()) { for (let k = dt; k > 1e-6; k -= .05) { const o = K.ilerle(E, s, Math.min(k, .05)); if (o.some(x => x.tur === "stajyer_bitti")) s.islemTolga = 1; isle(o); if (!oynanir()) break; } if ((sayac += dt) > 5) { sayac = 0; kaydet(); } }
   if (oynanir() && cocukta() && (tusBekle -= dt) <= 0) { tusBekle = .07 + Math.random() * .24; cal("tus"); } // rastgele tuş sesleri
   if (calisiyor && s.yol) isle(K.yolIlerle(E, s, dt));

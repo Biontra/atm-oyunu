@@ -7,7 +7,7 @@ export async function oyna({ sn = 40, hiz = .5, cep = .15 } = {}) {
     const s = S();
     if (acik("perde")) { $("basla").click(); await w(1500); continue; }
     if (acik("reklam")) { if (acik("reklamKapat")) $("reklamKapat").click(); await w(150); continue; }
-    if (acik("ders")) { [...document.querySelectorAll("#ders button")].at(-1)?.click(); await w(120); continue; }
+    if (acik("ders")) { document.getElementById("ders").click(); await w(200); continue; }
     if (acik("dolap")) { $("dolapKapat").click(); await w(60); continue; }
     if (s.yol) { const h = s.yol.kisiler.find(k => k.tur === "hirsiz" && k.kalan < k.sure * .55); if (h && Math.random() < .4) isle(K.yolDokun(E, s, h.no)); isle(K.yolIlerle(E, s, hiz / 5)); await w(50); continue; }
     if (acik("sabah")) { gunluk.push([s.sube, s.gun, Object.keys(s.genelge).join("+")]); $("gisedeAc").click(); await w(200); continue; }

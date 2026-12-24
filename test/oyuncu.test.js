@@ -105,5 +105,5 @@ test("karşılama yazısı ATM sayısını ekonomiden alır", () => { const o = 
 test("önceki bölge bitmişse listede bitecek demez, nereden geçileceğini söyler", () => { const { $, etiket } = sayfa({ sube: 0, acikBolge: 1, atm: [dolu[0], dolu[1], 0, 0, 0], gordu }); etiket("Otobüs").onclick(); const y = satirlar($)[2]; ok(y[2]); ok(!/Önce/.test(y[1]) && y[1].includes(E.subeler[1].ad), y[1]); });
 test("haritada ikinci derecede etiketler küçük iğne olur; reklam ilk dokunuşta yalnız açılır, ikincide başlar", () => {
   const { etiket, cagri, ana } = sayfa(), r = etiket("Reklam"); ok(r.classList.contains("kucuk"), "reklam küçük durmalı"); ok(!etiket("Geliştir").classList.contains("kucuk"), "yapılabilecek iş yazılı kalmalı");
-  r.onclick(); ok(!r.classList.contains("kucuk")); des(cagri, []); r.onclick(); ok(cagri.length === 1); void ana;
+  r.onclick(); ok(!r.classList.contains("kucuk")); des(cagri, []); r.onclick(); des(cagri.filter(x => x === "reklam"), ["reklam"]); void ana;
 });

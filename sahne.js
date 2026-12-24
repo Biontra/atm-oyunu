@@ -224,7 +224,7 @@ export function sahneKur(canvas, E, dokunuldu) {
       yolAcik = !!d.yol; if (d.yol) { boyut(); return yol.guncelle(d.yol, E, yolSuresi(E, d), gorunus(d), d.sube, 1 - d.yol.calinan / d.canta, dt, gen, yuk); }
       if (kip === "oyun") { boyut(); const ol = salon.guncelle(dt, gen, yuk, oyunDonuk); if (ol.length) dokunuldu(ol, "oyun"); return; }
       if (kip === "gorev") { boyut(); const ol = motor.guncelle(dt, gen, yuk, motorDonuk); if (ol?.length) dokunuldu(ol, "gorev"); if (motor === motorlar.giris && ++isinma > 40 && isinma % 4 === 0) pen.hazirla(d.sube, 1); return; }
-      if (kip === "mahalle") { boyut(); mahalle.guncelle(d, E, dt, gen, yuk, ust, alt); if (++isinma > 8) pen.hazirla(d.sube, 1); return; } // camın dışı haritadayken hazırlanır, makineye girince takılmaz
+      if (kip === "mahalle") { boyut(); mahalle.guncelle(d, E, dt, gen, yuk, ust, alt, havasi(d)); if (++isinma > 8) pen.hazirla(d.sube, 1); return; } // camın dışı haritadayken hazırlanır, makineye girince takılmaz
       boyut(); zaman += dt; d2 = d; const t = zaman, tk = d.takili;
       adam.giydir(gorunus(d));
       // Yavaş cihazda (saniyede 25 kareden az) çözünürlüğü, gerekirse gölgeyi düşür

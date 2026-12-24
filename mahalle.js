@@ -7,7 +7,7 @@ import { TIP } from "./kisiler.js";
 import { pisirHepsi, hafifInsan, hafifAdim } from "./pisir.js";
 import { KROKI, KAGIT, OTOBUS, ZIRHLI, KISI_YER, yolIzleri, acikSeritler, noktaAl, yurumeYolu, kapiOnu, konum, kisiYeri, otobusYeri, lambalar, pistte, kenaraCekil, kenarYonu, yayaYeri, arabadanSiyir, arabaUstunde } from "./kroki.js";
 import { kagitCiz, igneCiz, balonCiz, BOYUT } from "./kagit.js";
-import { kalabalikKur } from "./kalabalik.js";
+import { kalabalikKur } from "./kalabalik.js"; import { yagisKur } from "./yagis.js";
 const { koy } = P, PI = Math.PI, yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt)), rast = (a, b) => a + Math.random() * (b - a), sec = a => a[Math.floor(Math.random() * a.length)];
 const aciYaklas = (a, b, h, dt) => { let d = (b - a) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; return a + d * (1 - Math.exp(-h * dt)); };
 const ATM_OLC = .8, KISI = .52, HIZ = 3.6, GUNES = ["#ffd9ac", "#ffdfc0", "#ffe2b8", "#ffe9cf", "#ffe7c2"], MASA = "#6b4a33";
@@ -15,7 +15,7 @@ const ATM_OLC = .8, KISI = .52, HIZ = 3.6, GUNES = ["#ffd9ac", "#ffdfc0", "#ffe2
 const GUNDUZ = ["#dcebf7", "#8a6a55", 1.05, 3.5, MASA], AKSAM = ["#b7b0f0", "#a06a4c", 1.12, 2.5, "#3a2c40"], GUN_BATIMI = "#ffb46c", GECE = ["#7f93d2", "#2a3050", .70, .95, "#0f1422"], AY = "#93a6e2", EV = { mahalle: 1, meydan: 2, sahil: 3, koy: 4 }, PIRINC = "#d9a13a", AL = "#cf3f35";
 const SELAM = ["Kolay gelsin!", "Param tam geldi!", "Sen kimsin?", "Bu ATM çok hızlı!", "Selam komşu!", "Makine öksürdü!", "Yine mi zam?", "Kuyruk uzun mu?"];
 export function mahalleKur(r, M, veznedar) {
-  const s = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 1, 200), v = new T.Vector3(); s.background = new T.Color(MASA);
+  const s = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 1, 200), v = new T.Vector3(); s.background = new T.Color(MASA); const yagis = yagisKur(); s.add(yagis.m);
   const hemi = new T.HemisphereLight("#dcebf7", "#8a6a55", 1.05), gunes = new T.DirectionalLight(GUNES[0], 3.5); gunes.position.set(-8, 15, 7); gunes.castShadow = true; gunes.shadow.mapSize.set(2048, 2048); Object.assign(gunes.shadow.camera, { left: -11, right: 11, top: 14, bottom: -15, near: 1, far: 46 }); gunes.shadow.bias = -.0012; gunes.shadow.normalBias = .025; s.add(hemi, gunes, gunes.target);
   // Adamın yanındaki sıcak ışık: gündüz sönük, gece onu ve çevresini gösterir. Işık sayısı değişmesin diye hep sahnede
   const fenerI = new T.PointLight("#ffcf8a", 0, 5, 1.5); s.add(fenerI); const renk = c => new T.Color(c), LH = GUNDUZ.map((x, i) => [x, AKSAM[i], GECE[i]].map(y => typeof y === "string" ? renk(y) : y)), ay = renk(AY), batim = renk(GUN_BATIMI), gunRenk = renk(GUNES[0]); let gece = 0, karart = 0, isikAd = "";
@@ -168,7 +168,7 @@ export function mahalleKur(r, M, veznedar) {
     // Ekrandaki yeri. Görünmüyorsa en yakın ekran kenarı, disarida: true ve oraya bakan aci (0 = sağ, artı = aşağı) ile döner
     yer(ad, ust = 2.2) { if (ad === "atm0" && ust > 1.5) ust += kal.ek(); /* yazı, çatıdaki icadın üstünde durur */ const k = konum(B, ad); if (!k) return Object.assign([gen / 2, ustP], { disarida: true, aci: 0 }); const nk = y => { v.set(k[0], y, k[1]).applyMatrix4(cam.matrixWorldInverse); const arkada = v.z > -.05; v.applyMatrix4(cam.projectionMatrix); if (arkada) v.set(-v.x * 99, -v.y * 99, 0); /* kameranın arkasında kalan yer ters düşmesin */ return [(v.x + 1) / 2 * gen, (1 - v.y) / 2 * yuk]; }, p = nk(ust), [x, y] = nk(Math.min(ust, .4)); if (x >= 0 && x <= gen && y >= ustP - 6 && y <= altP + 6) return p; const e = [Math.max(KENAR, Math.min(gen - KENAR, x)), Math.max(ustP + KENAR, Math.min(altP - KENAR, y))]; return Object.assign(e, { disarida: true, aci: Math.atan2(y - e[1], x - e[0]) }); },
     zipla(ad) { if (yerler[ad]) yerler[ad].tik = 1; }, para: (k, n) => paraUcur(k, n),
-    guncelle(d, E, dt, w, h, ust, alt) {
+    guncelle(d, E, dt, w, h, ust, alt, hava) {
       t += dt; if (bolge !== d.sube) { acikKac = d.atm[d.sube]; bolgeKur(d.sube, E.subeler[d.mudur ? (d.sube + 1) % E.subeler.length : d.sube + 1]?.ad.toLocaleUpperCase("tr") ?? "MERKEZ", ["#3f8f86", "#d9a13a", "#c4473a", "#5b3b73", "#5c8f4f"][d.sube]); } kadraj(w, h, ust, alt);
       const kurulu = k => k < d.atm[d.sube]; for (let k = 1; k < 5; k++) { const hal = kurulu(k) ? "atm" : k === d.atm[d.sube] ? "arsa" : "bos"; if (atmler[k - 1] === hal) continue; const yeni = atmler[k - 1] === "arsa" && hal === "atm"; atmler[k - 1] = hal; const g = dik("atm" + k, hal === "atm" ? pisirHepsi(V.atmYap(renkli, false), .018) : hal === "arsa" ? pisirHepsi(V.arsaYap(renkli)) : new T.Group(), ATM_OLC); if (hal === "atm") { const e = isciler[(k + bolge) % 2].clone(); g.add(koy(e, 0, .2, -.02)); g.isci = e; } if (yeni) { g.dus = 0; g.position.y = 11; } igneler[k] && s.remove(igneler[k]); const p = igneler[k] = igne(k, hal); s.add(p); }
       if (!igneler[0]) s.add(igneler[0] = igne(0, "atm")); for (let k = 0; k < 5; k++) { const [x, z] = B.yer["atm" + k], hal = k ? atmler[k - 1] : "atm"; igneler[k].position.set(x, (hal === "atm" ? 1.78 : hal === "arsa" ? 1.1 : .12) + Math.sin(t * 2 + k) * .04, z); igneler[k].visible = yakin < .3 && !(yerler["atm" + k].dus >= 0) && !(k === 0 && kal.ek()); } /* icat duruyorsa iğne onu ve adamı örtmesin */
@@ -186,7 +186,7 @@ export function mahalleKur(r, M, veznedar) {
       yakin += Math.sign(yakinHedef - yakin) * Math.min(Math.abs(yakinHedef - yakin), dt / .8); const q = yakin * yakin * (3 - 2 * yakin), [ax, az, ry] = B.yer.atm0; izle = kameraAt ? 0 : yaklas(izle, gez.disari && gez.bos < 2.6 ? 1 : 0, gez.bos < 2.6 ? 3 : 1.8, dt); const iz = izle * izle * (3 - 2 * izle), uz = D * (1 - .3 * iz);
       g1.set(gez.disari ? gez.g.position.x : ax, 0, gez.disari ? gez.g.position.z : az); sinirla(g1, uz); if (kameraAt) odak.copy(g1); else odak.lerp(g1, 1 - Math.exp(-(gez.disari ? 5 : 2.4) * dt)); kameraAt = false; golgeKay(odak.z);
       g2.copy(odak); g1.copy(g2).addScaledVector(bakis, uz); zoomYer.set(ax + Math.sin(ry) * 1.75, 1.35, az + Math.cos(ry) * 1.75); zoomBak.set(ax, 1.05, az); sars = Math.max(0, sars - dt * 2.4);
-      cam.position.lerpVectors(g1, zoomYer, q); cam.position.x += Math.sin(t * 47) * .11 * sars; cam.position.y += Math.sin(t * 53) * .11 * sars; g2.lerp(zoomBak, Math.min(1, q * 1.15)); cam.lookAt(g2); cam.setViewOffset(w, h, 0, kayY * (1 - q), w, h); cam.near = q > .3 ? .1 : 1; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); r.render(s, cam);
+      cam.position.lerpVectors(g1, zoomYer, q); cam.position.x += Math.sin(t * 47) * .11 * sars; cam.position.y += Math.sin(t * 53) * .11 * sars; g2.lerp(zoomBak, Math.min(1, q * 1.15)); cam.lookAt(g2); cam.setViewOffset(w, h, 0, kayY * (1 - q), w, h); cam.near = q > .3 ? .1 : 1; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); yagis.guncelle(dt, q > .3 ? null : hava, w / h); r.render(s, cam);
     },
   };
 }

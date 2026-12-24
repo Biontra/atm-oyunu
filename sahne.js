@@ -108,9 +108,9 @@ export function sahneKur(canvas, E, dokunuldu) {
     icatCalis = Math.max(0, icatCalis - dt); if (icatG) icatlar.icatOynat(icatG, t, icatCalis > 0 ? 1 : 0);
   }
   // Dekont: pencere pervazında dolaşır, arada kasete atlar. Modeli ancak gelince yüklenir
-  let kedi = null, kediIste = null; const kediYol = { x0: -.95, x1: 1.0, y: 2.93, z: -2.18, kasetler: [] }, kediK = {}, kediD = {};
+  let kedi = null, kediIste = null, kediMod = null; const kediYukle = () => kediMod ? Promise.resolve() : import("./kedi.js").then(x => { kediMod = x; }, () => {}); const kediYol = { x0: -.95, x1: 1.0, y: 2.93, z: -2.18, kasetler: [] }, kediK = {}, kediD = {};
   function kediOyna(d, dt) {
-    if (!d?.kedi) { if (kedi) kedi.g.visible = false; return; } if (!kedi) { kediIste ??= import("./kedi.js").then(x => { kedi = x.kediYap(M); kedi.g.scale.setScalar(1.95); golgesiz(kedi.g); s.add(kedi.g); }, () => {}); return; }
+    if (!d?.kedi) { if (kedi) kedi.g.visible = false; return; } if (!kedi) { kediIste ??= kediYukle().then(() => { if (!kediMod) return; kedi = kediMod.kediYap(M); kedi.g.scale.setScalar(1.95); golgesiz(kedi.g); s.add(kedi.g); }); return; }
     kedi.g.visible = true; desteler.forEach((_, i) => { const v = kediYol.kasetler[i] ??= [0, 0, 0], w = tepe(i); v[0] = w.x; v[1] = w.y + .02; v[2] = w.z; }); const p = kediYeri(d.kedi, kediK, kediYol, dt); kedi.g.position.set(p.x, p.y, p.z); kedi.g.rotation.y = p.aci; kedi.guncelle(dt, kediDurum(d.kedi, kediD, kediYol.x1 - kediYol.x0));
   }
   // Duvardaki bir dikdörtgenin ekrandaki kutusu: [x, y, en, boy]
@@ -304,8 +304,9 @@ export function sahneKur(canvas, E, dokunuldu) {
       ressam.render(sc, c); return ressam.domElement.toDataURL(); },
     icatOynat: (g, t, c) => icatlar?.icatOynat(g, t, c),
     icatModel: k => icatlar?.icatModel(M, k) ?? P.esya(M, "makine"), icatResmi(k) { const ad = "icat-" + k; if (resimler[ad]) return resimler[ad]; if (!icatlar) return this.resim("makine"); return resimler[ad] = this.cek(icatlar.icatModel(M, k)); },
+    kediPortre() { this.resim("roket"); const sc = new T.Scene(), c = new T.PerspectiveCamera(24, 1, .1, 20), k = kediMod.kediYap(M), l = new T.DirectionalLight("#fff1d8", 2.6); for (let i = 0; i < 40; i++) k.guncelle(.05, { poz: "otur", bak: [0, .1], kuyruk: .4 }); l.position.set(-2, 4, 4); k.g.rotation.y = .3; sc.add(k.g, new T.HemisphereLight("#fff6e4", "#6a4a34", 2.1), l); k.g.updateMatrixWorld(true); c.position.set(0, .5, 1.75); c.lookAt(.06, .37, 0); ressam.render(sc, c); return ressam.domElement.toDataURL(); },
     // Konuşanların yüzü: omuzdan yukarısı
-    portre(kim, giyili) { const hedefKim = kim.startsWith("kim-") ? KIMDEN[kim.slice(4)] : null; if (!hedefKim && !KONUSAN[kim] && !["sen", "tolga", "derya", "nermin"].includes(kim)) kim = "cayci"; const ekip = ["tolga", "selim", "derya", "nermin", "zeliha"].indexOf(kim);
+    kediYukle, portre(kim, giyili) { if (kim === "dekont" && kediMod) return resimler.dekont ??= this.kediPortre(); const hedefKim = kim.startsWith("kim-") ? KIMDEN[kim.slice(4)] : null; if (!hedefKim && !KONUSAN[kim] && !["sen", "tolga", "derya", "nermin"].includes(kim)) kim = "cayci"; const ekip = ["tolga", "selim", "derya", "nermin", "zeliha"].indexOf(kim);
       const ad = "yuz-" + kim + (kim === "sen" ? JSON.stringify(giyili) : ""); if (resimler[ad]) return resimler[ad]; this.resim("roket"); const sc = new T.Scene(), c = new T.PerspectiveCamera(24, 1, .1, 20);
       const g = kim === "sen" ? P.adam(M) : ekip >= 0 ? P.adam(M, CALISAN[ekip]) : insan(M, hedefKim ?? KONUSAN[kim]);
       if (kim === "sen") g.giydir(giyili); if (kim === "nermin") { const k = P.giysi(M, "kalin"); g.bas.add(k); } g.updateMatrixWorld(true); const y = g.bas.getWorldPosition(new T.Vector3()).y; if (kim === "cayci") { const b = new T.Group(); b.add(koy(silindir(.07, .055, .17, M("#b5451f"), 20), 0, .1, 0), koy(silindir(.078, .06, .2, M("#dff2f5", { transparent: true, opacity: .35, roughness: .1 }), 20), 0, .11, 0), koy(silindir(.14, .11, .02, M("#fbf3e2"), 24), 0, 0, 0)); g.add(koy(b, .34, y - .42, .34)); }

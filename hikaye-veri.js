@@ -10,7 +10,7 @@ export const KISILER = {
   iskele: "Kaptan Yusuf", balikci: "Balıkçı İdris", dondurma: "Dondurmacı Perihan", plaj: "Cankurtaran Cem",
   ichat: "Güvenlik Sami", taksici: "Taksici Orhan", otopark: "Otoparkçı Turgut", otel: "Otelci Mualla", dishat: "Gümrükçü Meral", bufeci: "Büfeci Kadir", butik: "Butikçi Handan",
   muhtar: "Muhtar Satılmış", degirmen: "Değirmenci Hamdi", saglik: "Ebe Hacer", kooperatif: "Emine Hala", yayla: "Çoban Durmuş", kahveci: "Kahveci Rasim",
-  postaci: "Postacı Şükrü", muzeyyen: "Müzeyyen Teyze", calgici: "Çalgıcı Rüştü", gulbahar: "Temizlikçi Gülbahar", gazeteci: "Gazeteci Ece",
+  postaci: "Postacı Şükrü", muzeyyen: "Müzeyyen Teyze", calgici: "Çalgıcı Rüştü", gulbahar: "Temizlikçi Gülbahar", gazeteci: "Gazeteci Ece", dekont: "Kedi",
 };
 // Kapıyı kim açar: kira sahibi olmayan yerler ve anahtarı kişisinden farklı olanlar. Burada yoksa kapının anahtarı kişinin kodudur
 export const KAPIDA = {

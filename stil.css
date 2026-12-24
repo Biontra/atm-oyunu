@@ -252,3 +252,5 @@ body.kopuk #oyun::after{content:"Ekran geri geliyor";position:absolute;inset:0;z
 /* Ses düğmesinin eşi: anlatım ve eğitim üst şeridi örterken de ses kapatılabilsin */
 #ses2{display:none;position:absolute;z-index:3;right:6px;top:calc(4px + env(safe-area-inset-top));width:44px;height:44px}#ses2 svg{width:26px;fill:var(--krem);stroke:var(--krem);stroke-width:1.8;stroke-linecap:round;display:block;margin:auto}#ses2 .dalga,#ses2 .carpi{fill:none}#ses2[aria-pressed=true] .carpi,#ses2[aria-pressed=false] .dalga{display:none}#oyun:has(#perde.tanit:not([hidden])) #ses2,#oyun:has(#egitim:not([hidden])) #ses2{display:block}
 #yukleniyor button{margin-top:18px;padding:12px 22px;border-radius:8px;background:var(--krem);color:#23262a;font-size:21px}#yukleniyor.dur span,#yukleniyor.dur .kutu s i{display:none}#yukleniyor.dur .kutu>i{animation:none}#tanitimDon{margin-top:10px}#tanitimDon[hidden]{display:none}
+/* Kapak ve anlatım açıkken oyunun üst şeridi ve düğmeleri görünmez; ses düğmesinin eşi çıkınca aslı gizlenir */
+#oyun:has(#perde:not([hidden])) :is(header,footer),#oyun:has(#egitim:not([hidden])) #ses{visibility:hidden}#egitimKutu.salla{animation:salla .3s}

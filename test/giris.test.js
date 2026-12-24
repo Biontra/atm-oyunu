@@ -1,0 +1,7 @@
+// Giriş sahnesinin döngüsü: müşteri gelir, basar, içerideki adam koşar, para yuvadan çıkar, müşteri sevinip gider
+import test from "node:test"; import { strict as A } from "node:assert"; import { SURE, SIRA, RAF, YUVA, an } from "../giris-kural.js";
+const { ok, equal } = A, tara = f => { for (let i = 0; i < SURE * 60; i++) f({ ...an(i / 60) }, i / 60); };
+test("adam odadan çıkmaz, hiçbir şey sıçramaz", () => { let o = null; tara((x, t) => { ok(x.adam >= YUVA - .01 && x.adam <= RAF[4] + .01, `${t} ${x.adam}`); if (o) { ok(Math.abs(x.adam - o.adam) < .09, "adam " + t); ok(Math.abs(x.musteri - o.musteri) < .15, "müşteri " + t); } o = x; }); });
+test("para sırayla el değiştirir: raf, adam, yuva, müşteri", () => { const L = []; tara(x => { if (L.at(-1) !== x.para) L.push(x.para); }); A.deepEqual(L, ["raf", "adam", "yuva", "musteri"]); });
+test("adam doğru kasete gider: her tur başka para", () => { const g = new Set(); for (let n = 0; n < SIRA.length; n++) { let uc = -9; for (let t = 0; t < SURE; t += .02) uc = Math.max(uc, an(t + n * SURE).adam); ok(Math.abs(uc - RAF[SIRA[n]]) < .02, n + " " + uc); g.add(an(n * SURE + 2).i); } equal(g.size, 5); });
+test("koşarken baktığı yöne gider; müşteri parayı alınca sevinir", () => { let o = null; tara(x => { if (o && Math.abs(x.adam - o.adam) > .004) equal(Math.sign(x.adam - o.adam), x.yon); o = x; }); let sevinc = false; tara(x => { if (x.sevin > .5) { sevinc = true; equal(x.para, "musteri"); } }); ok(sevinc); });

@@ -55,11 +55,11 @@ for (const e of EVLER) {
   else { Object.assign(p.durak, { masa: { x: p.sandalye.x, z: p.sandalye.z + .7, aci: 0, otur: [p.sandalye.x, p.sandalye.z] }, pencere: { x: Math.min(W - .4, p.masa.x + .72), z: -D + 1.75, aci: PI - .25 } }); if (p.kose) p.durak.kose = { x: p.kose.x, z: p.kose.z + 1.05, aci: PI - .5 }; }
 }
 
-export const UYKU = 3, SIR_SURE = 6; const HIZ = .95, SIR_KAC = .6;
+export const UYKU = 3, SIR_SURE = 6, RUYA_ARA = [1.15, 1.6], RUYA_HIZ = .2; const HIZ = .95, SIR_KAC = .6; // rüya görülen gecenin ortası ağır akar
 const SOZ = ["Evim evim.", "Ayakkabını çıkardın mı?", "Dolap boş, gönül dolu.", "Beş dakika daha."];
 export function kur(tohum, seviye, veri) {
   const e = evi(veri?.ev), o = { tohum: Number.isFinite(tohum) ? tohum | 0 : 1, seviye: sinir(Number.isFinite(seviye) ? seviye : 0, 0, 8), ev: e.kod, secim: gecerli(veri?.secim), secili: null, t: 0, uyku: null, geceler: 0, dokunma: 0 };
-  o.adam = { x: plan(e.kod).durak.yatak.x + .9, z: e.der / 2 - .6, aci: 0, hal: "dur", yer: "gez", sure: 1.2, yol: [], selam: 0 }; o.sir = { bekle: 7 + rnd(o) * 12, t: null, yakalandi: false, say: 0 }; if (veri?.uyu) uyut(o); return o;
+  o.adam = { x: plan(e.kod).durak.yatak.x + .9, z: e.der / 2 - .6, aci: 0, hal: "dur", yer: "gez", sure: 1.2, yol: [], selam: 0 }; o.sir = { bekle: 7 + rnd(o) * 12, t: null, yakalandi: false, say: 0 }; o.ruya = typeof veri?.ruya === "string" ? veri.ruya : ""; if (veri?.uyu) uyut(o); return o;
 }
 export const uyuyor = o => o.uyku !== null;
 // 0 gündüz, 1 gece
@@ -68,7 +68,7 @@ export const durum = o => ({ puan: rahatlik(o.ev, o.secim), hedef: 10, birim: "r
 
 export function ilerle(o, dt) {
   if (!(dt > 0) || dt === Infinity) return []; dt = Math.min(dt, .25); o.t += dt; const ol = [], a = o.adam; a.selam = Math.max(0, a.selam - dt);
-  if (o.uyku !== null) { o.uyku += dt; if (o.uyku >= UYKU) { o.uyku = null; o.geceler++; Object.assign(a, { hal: "otur", yer: "yatak", sure: 2.6, selam: 1.4 }); ol.push({ tur: "sabah" }); } return ol; }
+  if (o.uyku !== null) { o.uyku += dt * (o.ruya && o.uyku > RUYA_ARA[0] && o.uyku < RUYA_ARA[1] ? RUYA_HIZ : 1); if (o.uyku >= UYKU) { o.uyku = null; o.geceler++; Object.assign(a, { hal: "otur", yer: "yatak", sure: 2.6, selam: 1.4 }); ol.push({ tur: "sabah" }); } return ol; }
   misafir(o, dt); gez(o, dt); return ol;
 }
 function gez(o, dt) {

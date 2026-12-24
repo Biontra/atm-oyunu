@@ -5,6 +5,7 @@ import { insan, adimAt } from "./insan.js";
 import { apartman, boyaKutusu, camasir, levha, palmiye, tekne, tente, tohumlu } from "./evler.js";
 import { TIP, HIRSIZ } from "./kisiler.js";
 import * as K from "./ev-kural.js";
+import { ruyaYap } from "./ruya.js";
 const { koy, sekil, cubuk, kablo, tuval } = P, PI = Math.PI, yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt)), sinir = (x, a, b) => Math.max(a, Math.min(b, x)), yumusak = x => { x = sinir(x, 0, 1); return x * x * (3 - 2 * x); };
 export const ORNEK = { ev: "daire", secim: { yatak: 1, duvar: 1, zemin: 1, pencere: 1, masa: 1, lamba: 1 } };
 // Evlerin renkleri ve penceresi. ana/ikinci: ortak eşyalar bu renklerle gelir
@@ -292,7 +293,7 @@ export function evKur(r, M) {
     const d = DIS[e.kod](e, c, p), dis = ekle(new T.Group(), d.g); kaynat(dis); S.dis = d; S.kok.add(kaynat(kabuk(e, c)), dis); for (const ad of K.YERLER) yerKur(ad); S.adam = adamKur(giyili); S.kok.add(S.adam); S.sir = MISAFIR[e.sir.ad](e, c, p); S.sir.g.visible = false; S.kok.add(S.sir.g);
     // Dekont evde yatağın ucunda uyur, arada gerinir
     if (veri?.kedi) { const bu = S; import("./kedi.js").then(x => { if (S !== bu) return; const q = p0.yatak, kd = x.kediYap(M); kd.g.ayri = true; kd.g.scale.setScalar(1.15); koy(kd.g, q.x + q.en / 2 + .34, 0, q.z + q.der / 2 - .28, 0, -.5); S.kok.add(kd.g); const dr = { poz: "uyu", kuyruk: .2, bak: [0, 0], hiz: 0 }; S.canli.push((dt, t) => { const u = t % 26; dr.poz = u < 17 ? "uyu" : u < 19.5 ? "geril" : u < 24 ? "yala" : "otur"; kd.guncelle(dt, dr); }); }, () => {}); }
-    S.ay = ayri(golgesiz(G(kr(.24, "*#fff3c9", 0, 0, 0, 1, 1, .3, 20)))); S.gunesTop = ayri(golgesiz(G(kr(.3, "*#ffc65a", 0, 0, 0, 1, 1, .3, 20)))); S.kok.add(S.ay, S.gunesTop); kadrajAni = "";
+    S.ruya = o.ruya ? ruyaYap({ kb, yk, sl, kr, hk, kn, G, dizi, ayri: g => golgesiz(ayri(g)) }, o.ruya, S.kok) : null; S.ay = ayri(golgesiz(G(kr(.24, "*#fff3c9", 0, 0, 0, 1, 1, .3, 20)))); S.gunesTop = ayri(golgesiz(G(kr(.3, "*#ffc65a", 0, 0, 0, 1, 1, .3, 20)))); S.kok.add(S.ay, S.gunesTop); kadrajAni = "";
   }
 
   function adamCiz(dt) {
@@ -304,7 +305,7 @@ export function evKur(r, M) {
     m.kollar.forEach((k, i) => { k.rotation.z = (i ? 1 : -1) * (sandalye ? -.08 : .15); }); S.selam = yaklas(S.selam, a.selam > 0 ? 1 : 0, 12, dt); if (S.selam > .02) { const k = m.kollar[1]; k.rotation.x = k.rotation.x * (1 - S.selam) - 2.75 * S.selam; k.rotation.z += S.selam * (.35 + Math.sin(t * 13) * .28); k.on.rotation.x *= 1 - S.selam * .8; }
     m.gazete.visible = !!sandalye && q.otur > .85 && S.selam < .3; koy(m, q.x, q.y + ad + Math.sin(S.gecis * PI) * (yat ? .5 : .16), q.z); m.rotation.set(-q.yat * PI / 2, q.aci, 0); m.bas.position.z = q.yat * .13; m.bas.rotation.x = q.yat * .72 + (sandalye ? .16 : 0); m.bas.rotation.y = q.yat || yuru ? 0 : Math.sin(t * .7) * .22 * (sandalye ? .3 : 1); m.bas.rotation.z = yat ? Math.sin(t * .9) * .03 : 0; const goz = yat && q.yat > .7 ? .75 : (t % 3.7) < .13 ? .75 : -.5; for (const k of m.kapak) k.rotation.x = goz;
     const yo = S.yer.yatak.yorgan; yo.visible = q.yat > .6 && yat; if (yo.visible) { const u = yumusak((q.yat - .6) / .35); yo.scale.set(1, .5 + u * .5 + nefes * .022, .35 + u * .65); }
-    zler.forEach((z, i) => { const u = (t * .55 + i / 3) % 1; z.visible = yat && o.uyku > .8; if (z.visible) { koy(z, p.yatak.x + .28 + u * .5 + Math.sin(u * 7) * .06, ust + .75 + u * 1.15, p.yatak.z - .35 + u * .2, 0, 0, Math.sin(u * 5) * .2); z.scale.setScalar(Math.sin(u * PI) * (.7 + u * .6) + .001); } });
+    zler.forEach((z, i) => { const u = (t * .55 + i / 3) % 1; z.visible = yat && o.uyku > .8 && !(S.ruya && o.uyku < 1.95); if (z.visible) { koy(z, p.yatak.x + .28 + u * .5 + Math.sin(u * 7) * .06, ust + .75 + u * 1.15, p.yatak.z - .35 + u * .2, 0, 0, Math.sin(u * 5) * .2); z.scale.setScalar(Math.sin(u * PI) * (.7 + u * .6) + .001); } });
   }
   function isikCiz(dt) {
     const c = RENK[o.ev], n = K.gece(o), safak = o.uyku !== null && o.uyku > 1.5 ? Math.sin(Math.min(1, (o.uyku - 1.9) / 1.1) * PI) : 0, yan = o.uyku === null ? 1 : Math.max(1 - yumusak(o.uyku / .55), yumusak((o.uyku - 2.75) / .25)); if (safak > 0) S.gun = 0; S.gun += dt;
@@ -321,6 +322,12 @@ export function evKur(r, M) {
       if (y.kap) { const k = Math.max(.001, yumusak(1 - y.gel)); if (ad === "duvar") y.kap.scale.y = k; else y.kap.scale.z = k; const b = o.ev === "kosk" && ad === "duvar" ? 1.45 : ad === "duvar" ? 1.08 : 1, a = Math.max(.001, b * (1 + z * .12) * (y.gel > .5 ? .001 : geri(1 - y.gel * 2))); y.oynar.scale.setScalar(a); if (ad === "duvar") y.oynar.rotation.z = Math.sin(y.zip * PI * 4) * y.zip * .12; else y.oynar.position.y = z * .16; }
       else { const as = ad === "lamba" || ad === "pencere"; y.q.position.y = y.taban + z * (as ? .05 : .14) + (1 - g) * (as ? .25 : .7); y.q.scale.set(1 + z * .03, 1 + z * .05, 1 + z * .03); if (y.gel > 0) y.q.scale.multiplyScalar(Math.max(.05, .7 + g * .3)); } }
     if (toz.visible) { let var_ = false; tozlar.forEach((q, i) => { q.t += dt; const u = Math.min(1, q.t / .55); if (u < 1) var_ = true; q.p.addScaledVector(q.v, dt * (1 - u)); const b = Math.max(.001, Math.sin(u * PI)) * 1.1; toz.setMatrixAt(i, mx.makeScale(b, b, b).setPosition(q.p)); }); toz.instanceMatrix.needsUpdate = true; toz.visible = var_; }
+  }
+  // Rüya baloncuğu: uyuyanın üstünde, kameraya yakın düzlemde. O sırada sönük ampul baloncuğun ışığı olur
+  const duzlem = (px, py, z) => { v.set(px / gen * 2 - 1, 1 - py / yuk * 2, .5).unproject(cam).sub(cam.position); const k = (z - cam.position.z) / v.z; return [cam.position.x + v.x * k, cam.position.y + v.y * k]; };
+  function ruyaCiz(dt) {
+    if (!S.ruya) return; const u = o.uyku, ac = u === null ? 0 : yumusak((u - .8) / .4) * (1 - yumusak((u - 1.7) / .3)), p = K.plan(o.ev).yatak, z = K.evi(o.ev).der / 2 + .35, [hx, hy] = ekran(p.x, S.yer.yatak.ust + .55, p.z - .5), R = Math.min(gen * .25, yuk * .15), px = sinir(hx + gen * .34, R * 1.35, gen - R * 1.35), py = Math.max(110 + R * 1.3, hy - R * 1.75), [x, y] = duzlem(px, py, z), [x2] = duzlem(px + R, py, z), [bx, by] = duzlem(hx + R * .2, hy - R * .1, z);
+    S.ruya.ciz(dt, ac, x, y, z, x2 - x, bx, by); if (ac > .01) { S.ampulYer ??= [ampul.position.clone(), ampul.color.clone()]; ampul.position.set(x - .5, y + .6, z + 1.9); ampul.color.set("#ffe9c4"); ampul.intensity = 9 * ac; } else if (S.ampulYer) { ampul.position.copy(S.ampulYer[0]); ampul.color.copy(S.ampulYer[1]); S.ampulYer = null; }
   }
   function sirCiz() { const g = K.sirGor(o), q = S.sir; q.g.visible = g > 0; if (g > 0) q.ciz(g, sinir(o.sir.t / K.SIR_SURE, 0, 1), t); }
   const olcu = (w, h) => { if (w > 0 && h > 0) { gen = w; yuk = h; } };
@@ -339,7 +346,7 @@ export function evKur(r, M) {
     },
     guncelle(dt, w, h, donuk) {
       if (!o) return []; olcu(w, h); if (!gen) return []; dt = sinir(dt || 0, 0, .1); t += dt; panel = Math.abs(panelHedef - panel) < .6 ? panelHedef : yaklas(panel, panelHedef, 7, dt); kadraj(); const ol = donuk ? [] : K.ilerle(o, dt);
-      for (const f of S.canli) f(dt, t); yerCiz(dt); adamCiz(dt); sirCiz(); isikCiz(dt); r.render(s, cam); return ol;
+      for (const f of S.canli) f(dt, t); yerCiz(dt); adamCiz(dt); sirCiz(); isikCiz(dt); ruyaCiz(dt); r.render(s, cam); return ol;
     },
     durum: () => o ? K.durum(o) : { puan: 0, hedef: 10, birim: "rahatlık", kalan: null, toplam: null },
     get o() { return o; }, get sahne() { return s; }, get kamera() { return cam; }, ekran,

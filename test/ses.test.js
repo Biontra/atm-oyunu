@@ -10,3 +10,9 @@ test("oyun gürültü yapmaz: sürekli uğultu yok, sesler üst üste binmez, ç
   assert.equal(o.surekli, false, "arkada dönen ses var"); assert.ok(o.ustUste <= 2, `${o.ustUste} ses üst üste`); assert.ok(o.dakikadaSes < 45, `dakikada ${o.dakikadaSes} ses`); assert.ok(o.sessiz > .7, `sessiz süre ${o.sessiz}`); assert.ok(o.enYuksek < -15, `en yüksek an ${o.enYuksek} dB`);
 });
 test("yapay insan sesi yok", () => { const y = readFileSync(new URL("../ses-yap.js", import.meta.url), "utf8"); assert.ok(!/agiz|hece/.test(y)); });
+test("her ses sayı verilmeden de çalınabilir: koşuda para toplarken ses hatası oyunu durdurmaz", async () => {
+  const hiz = [], par = () => ({ value: 1, setTargetAtTime() {} }), dugum = () => ({ gain: par(), connect() {} });
+  globalThis.AudioContext = class { constructor() { this.currentTime = this.constructor.t = 0; this.state = "running"; this.destination = {}; } resume() { return Promise.resolve(); } createGain() { return dugum(); } createDynamicsCompressor() { return { connect() {}, threshold: par(), ratio: par(), knee: par(), attack: par(), release: par() }; } createBuffer(k, n) { return { length: n, copyToChannel() {}, getChannelData: () => new Float32Array(n) }; } createBufferSource() { const p = { connect() {}, start() {}, playbackRate: {} }; Object.defineProperty(p.playbackRate, "value", { set: v => hiz.push(v) }); return p; } };
+  let simdi = 0; const Eski = globalThis.AudioContext; globalThis.window = { AudioContext: class extends Eski { constructor() { super(); Object.defineProperty(this, "currentTime", { get: () => simdi }); } }, requestIdleCallback() {} };
+  const M = await import("../ses.js"); M.sesAc(); M.sesDurumu(true); for (const ad of ["banknot", "tam", "kat", "yakala", "tabela", "konus", "bahsis"]) { simdi += 9; M.cal(ad); } delete globalThis.window; assert.ok(hiz.length >= 5, "ses çalınmadı"); assert.ok(hiz.every(Number.isFinite), hiz.join());
+});

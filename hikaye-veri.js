@@ -10,7 +10,7 @@ export const KISILER = {
   iskele: "Kaptan Yusuf", balikci: "Balıkçı İdris", dondurma: "Dondurmacı Perihan", plaj: "Cankurtaran Cem",
   ichat: "Güvenlik Sami", taksici: "Taksici Orhan", otopark: "Otoparkçı Turgut", otel: "Otelci Mualla", dishat: "Gümrükçü Meral", bufeci: "Büfeci Kadir", butik: "Butikçi Handan",
   muhtar: "Muhtar Satılmış", degirmen: "Değirmenci Hamdi", saglik: "Ebe Hacer", kooperatif: "Emine Hala", yayla: "Çoban Durmuş", kahveci: "Kahveci Rasim",
-  postaci: "Postacı Şükrü", muzeyyen: "Müzeyyen Teyze", calgici: "Çalgıcı Rüştü", gulbahar: "Temizlikçi Gülbahar", gazeteci: "Gazeteci Ece", dekont: "Kedi",
+  postaci: "Postacı Şükrü", muzeyyen: "Müzeyyen Teyze", calgici: "Çalgıcı Rüştü", gulbahar: "Temizlikçi Gülbahar", gazeteci: "Gazeteci Ece", yonetmen: "Yönetmen Suat", dekont: "Kedi",
 };
 // Kapıyı kim açar: kira sahibi olmayan yerler ve anahtarı kişisinden farklı olanlar. Burada yoksa kapının anahtarı kişinin kodudur
 export const KAPIDA = {
@@ -64,6 +64,7 @@ export const GORUNUS = {
   muzeyyen: { ust: "#8a63a8", pan: "#3a4350", sac: "#fbf3e2", ten: "#efc0a0", stil: "topuz", gozluk: 1, etek: "#7a5568", kiris: 1 },
   calgici: { ust: "#a83e32", pan: "#2b201c", sac: "#241a17", ten: "#a9683f", stil: "uzun", biyik: 1, atki: "#f2c14e" },
   yeni: { ust: "#c9a13b", pan: "#3a4350", sac: "#7a4322", ten: "#e8b48f", stil: "dik", canta: "#8c4a2a" },
+  yonetmen: { ust: "#26323a", pan: "#5b4636", sac: "#8d8a86", ten: "#d9a27c", stil: "uzun", sakal: 1, gozluk: 1, sapka: "#a83e32" },
   gazeteci: { ust: "#c9a13b", pan: "#26323a", sac: "#241a17", ten: "#d9a27c", stil: "kut", kirpik: 1, gozluk: 1, ruj: "#a83a48", canta: "#8c4a2a" },
   gulbahar: { ust: "#2f9e8f", pan: "#2f6f68", sac: "#2b201c", ten: "#c98a62", stil: "at", kirpik: 1, bere: "#f2c14e", kenar: "#c9a13b" },
 };

@@ -11,14 +11,14 @@ export function sesAc() {
 export function sesDurumu(a) { acik = a; if (cikis) cikis.gain.setTargetAtTime(a ? ANA : 0, c.currentTime, .02); }
 // onem 1: dokunuş gibi küçük ses, başka ses varken susar. onem 2: sonuç sesi, en çok bir sesin üstüne biner
 function oyna(ad, { hiz = 1, guc = .6, onem = 2, sonra = 0 } = {}) {
-  const t = c.currentTime; calan = calan.filter(b => b > t); if (calan.length >= onem || t - (son[ad] ?? -9) < .09) return; const k = c.createBufferSource(), g = c.createGain(), h = hiz * rast(.98, 1.02), b = tampon(ad);
+  const t = c.currentTime; calan = calan.filter(b => b > t); if (calan.length >= onem || t - (son[ad] ?? -9) < .09) return; const k = c.createBufferSource(), g = c.createGain(), h = (Number.isFinite(hiz) ? hiz : 1) * rast(.98, 1.02), b = tampon(ad);
   k.buffer = b; k.playbackRate.value = h; g.gain.value = guc; k.connect(g); g.connect(cikis); k.start(t + sonra); son[ad] = t; calan.push(t + sonra + b.length / SR / h);
 }
 const kucuk = (ad, o) => () => oyna(ad, { guc: .4, onem: 1, ...o }), orta = (ad, o) => () => oyna(ad, o), buyuk = ad => () => oyna(ad, { guc: .8 });
 const S = {
   // gişe
-  banknot: n => oyna("banknot", { hiz: 1 + Math.min(n, 8) * .02, guc: .4, onem: 1 }), geri: kucuk("geri"), tus: kucuk("tus"), dokun: kucuk("dokun"), alet: kucuk("dokun"), oto: kucuk("muhur"), isaret: kucuk("muhur"), lamba: kucuk("dokun"), gercek: kucuk("geri"), ayrildi: kucuk("banknot"), zulaya: kucuk("banknot"), zula: kucuk("banknot"), itti: kucuk("geri"), bos: kucuk("hata"), makine: kucuk("makine"),
-  tam: seri => oyna("tam", { hiz: 2 ** (Math.min(seri, 10) / 24) }), bahsis: orta("para", { sonra: .25, guc: .5 }), sans: orta("para"), cocuk: orta("tam", { guc: .5 }), cebe: orta("para", { guc: .5 }), hile: orta("para", { guc: .5 }), ikmal: kucuk("muhur"), doldu: orta("muhur", { guc: .5 }), parcalandi: orta("parcalandi", { guc: .5 }), yakildi: orta("parcalandi", { guc: .4 }),
+  banknot: (n = 0) => oyna("banknot", { hiz: 1 + Math.min(n, 8) * .02, guc: .4, onem: 1 }), geri: kucuk("geri"), tus: kucuk("tus"), dokun: kucuk("dokun"), alet: kucuk("dokun"), oto: kucuk("muhur"), isaret: kucuk("muhur"), lamba: kucuk("dokun"), gercek: kucuk("geri"), ayrildi: kucuk("banknot"), zulaya: kucuk("banknot"), zula: kucuk("banknot"), itti: kucuk("geri"), bos: kucuk("hata"), makine: kucuk("makine"),
+  tam: (seri = 0) => oyna("tam", { hiz: 2 ** (Math.min(seri, 10) / 24) }), bahsis: orta("para", { sonra: .25, guc: .5 }), sans: orta("para"), cocuk: orta("tam", { guc: .5 }), cebe: orta("para", { guc: .5 }), hile: orta("para", { guc: .5 }), ikmal: kucuk("muhur"), doldu: orta("muhur", { guc: .5 }), parcalandi: orta("parcalandi", { guc: .5 }), yakildi: orta("parcalandi", { guc: .4 }),
   fazla: orta("hata"), eksik: orta("hata"), kacti: orta("hata", { hiz: .9 }), sahte: orta("hata"), haksiz: orta("hata"), haksizRet: orta("hata"), yanlisSatir: orta("hata"), ayip: orta("hata"), yakalandi: orta("ihtar"), kural: orta("ihtar"), ihtar: orta("ihtar"), denetim: orta("muhur"), mufettis: orta("mufettis"),
   // gün akışı
   gun: orta("gun", { guc: .5 }), aksam: orta("aksam"), son_musteri: kucuk("dokun"), maas_basladi: orta("para"), kur: kucuk("tik"), hedefe: orta("yukseltme"), atm: orta("yukseltme"), kart: orta("yukseltme"), yukseltme: orta("yukseltme"), esya: orta("yukseltme"), magaza: orta("yukseltme"), giydi: kucuk("geri"), reklam: orta("para"), hedef: buyuk("hedef"), terfi: buyuk("hedef"), sube: orta("para", { guc: .5 }),

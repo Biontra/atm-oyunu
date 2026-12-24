@@ -1,0 +1,5 @@
+import test from "node:test"; import assert from "node:assert/strict"; import { hizBekcisi, KARE, ISINMA } from "../hiz-bekcisi.js";
+const kur = () => { const is = []; let duzey = 2, oran = 2; const b = hizBekcisi([() => duzey > 0 && (duzey--, is.push("süs"), true), () => oran > 1 && (oran -= .5, is.push("çözünürlük"), true), () => !is.includes("gölge") && (is.push("gölge"), true)]); return { b, is, gec: (n, dt, ad) => { for (let i = 0; i < n; i++) b.kare(dt, ad); } }; };
+test("akıcı sahnede ve 30 karede hiçbir şey düşmez", () => { const x = kur(); x.gec(2000, .016, "ic"); x.gec(2000, .0334, "mahalle"); assert.deepEqual(x.is, []); });
+test("yavaş harita da kaliteyi düşürür, sırayla: süs, çözünürlük, gölge", () => { const x = kur(); x.gec(ISINMA + KARE, .06, "mahalle"); assert.deepEqual(x.is, ["süs"]); x.gec((ISINMA + KARE) * 6, .06, "mahalle"); assert.deepEqual(x.is, ["süs", "süs", "çözünürlük", "çözünürlük", "gölge"]); });
+test("sahne açılırken takılan kareler sayılmaz", () => { const x = kur(); for (let i = 0; i < 40; i++) { x.gec(20, .1, "a" + i); } assert.deepEqual(x.is, []); x.gec(20, .1, "b"); x.gec(400, .016, "b"); assert.deepEqual(x.is, []); });

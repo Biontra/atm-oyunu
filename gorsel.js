@@ -70,7 +70,9 @@ export function gorselKur(r) {
     ana.depthTexture = new T.DepthTexture(w, h, T.UnsignedIntType); kat = { ana, ao: hedef(w / 2, h / 2), isi1: hedef(w / 4, h / 4), isi2: hedef(w / 4, h / 4) };
   }
   const gec = (m, nereye) => { levha.material = m; r.setRenderTarget(nereye); asil(ger, kam); };
+  let golgesiz = false;
   r.render = (s, cam) => {
+    if (golgesiz && !s.userData.golgesiz) { s.userData.golgesiz = true; s.traverse(o => { if (o.isLight) o.castShadow = false; if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); } // sahneler sonradan da kurulur, her biri ilk çizimde kapanır
     if (s.environment === null && !s.userData.ortamsiz) { s.environment = ortam ??= (() => { const e = r.getRenderTarget(), t = ortamKur({ __proto__: r, render: asil }); r.setRenderTarget(e); return t; })(); s.environmentIntensity = s.userData.ortam ?? .30; }
     if (!r.getRenderTarget()) cizildi(s, performance.now());
     if (!duzey || r.getRenderTarget() || !r.autoClear) return asil(s, cam); // üstüne çizilen ikinci katman doğrudan ekrana gider
@@ -82,5 +84,5 @@ export function gorselKur(r) {
     const u = sonM.uniforms; u.map.value = kat.ana.texture; u.ao.value = kat.ao.texture; u.isi.value = kat.isi1.texture; u.px.value.set(2 / w, 2 / h); u.aoGuc.value = duzey > 1 && cam.isPerspectiveCamera ? s.userData.kose ?? .72 : 0; u.zaman.value = performance.now() % 1000 / 1000; gec(sonM, null);
     r.info.autoReset = bilgi; r.shadowMap.autoUpdate = golge; r.info.render.calls = calls; r.info.render.triangles = triangles;
   };
-  return { duzey: () => duzey, dus() { duzey = Math.max(0, duzey - 1); if (!duzey) sil(); return duzey; }, ayar: sonM.uniforms, koy(n) { duzey = n; if (!n) sil(); } };
+  return { golgeKapat() { golgesiz = true; r.shadowMap.enabled = false; }, duzey: () => duzey, dus() { duzey = Math.max(0, duzey - 1); if (!duzey) sil(); return duzey; }, ayar: sonM.uniforms, koy(n) { duzey = n; if (!n) sil(); } };
 }

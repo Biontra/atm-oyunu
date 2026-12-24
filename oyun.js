@@ -1,5 +1,5 @@
 // Kuralları (kurallar.js), sahneyi (sahne.js) ve ekranları birbirine bağlar.
-import { bosYer } from "./yazi-yeri.js"; import { kacPara, paraUcur, yaklas } from "./para-ucus.js"; import * as K from "./kurallar.js";
+import { KARSILA } from "./siparis.js"; import { bosYer } from "./yazi-yeri.js"; import { kacPara, paraUcur, yaklas } from "./para-ucus.js"; import * as K from "./kurallar.js";
 import { sahneKur } from "./sahne.js";
 import { banknotDoku, KUSUR, aletliCiz } from "./parca.js";
 import { sesAc, sesDurumu, cal } from "./ses.js";
@@ -24,7 +24,7 @@ let calisiyor = false, dersSuresi = 0; const kaydet = () => depo.koy(KAYIT, K.pa
 
 const sahne = sahneKur($("sahne"), E, dokunuldu), kenar = () => sahne.kenar(document.querySelector("header").offsetHeight, !$("perde").hidden ? $("perde").firstElementChild.offsetHeight + 20 : !$("ana").hidden ? document.querySelector(".altlik").offsetHeight : document.querySelector("footer").offsetHeight || 90); kenar(); addEventListener("resize", kenar); new ResizeObserver(kenar).observe(document.querySelector("header"));
 const oynanir = () => calisiyor && !dalis && s.evre === "gun" && $("ders").hidden && !ana.konusuyor();
-const panel = isPanelKur({ $, E, al: () => s, isle: o => isle(o), oynanir, yuz: i => sahne.yuz(i) }); let lafSn = 0; const soyle = y => { if (!y) return; $("laf").textContent = y; $("laf").hidden = false; lafSn = 3.2; };
+const panel = isPanelKur({ $, E, al: () => s, isle: o => isle(o), oynanir, yuz: i => sahne.yuz(i) }); let lafSn = 0, karsilanan = null; const soyle = y => { if (!y) return; $("laf").textContent = y; $("laf").hidden = false; lafSn = 3.2; };
 function dokunuldu(i, ne) { if (ne === "yer") return ana.yer(i); if (ne === "vardi") return ana.vardi(i); if (ne === "oyun") return ana.oyunOlay(i); if (ne === "gorev") { (ana.ara.acik() ? ana.ara : ana.deneme.acik() ? ana.deneme : ana.icat.acik() ? ana.icat : ana.evim.acik() ? ana.evim : ana.mekan.acik() ? ana.mekan : ana.gorev).olay(i); return; } if (ne === "yol") { s.yolOgrendi = true; return isle(K.yolDokun(E, s, i)); } if (!oynanir()) return; if (ne === "kedi") return isle(K.kediOksa(E, s)); if (ne === "el") { s.geriOgrendi = true; return isle(K.geriKoy(E, s, i)); } if (ne === "alet") return K.elleBak(E, s); isle(K.banknotEkle(E, s, i)); }
 
 function ucur(yazi, sinif, yer, kay = 0) { const [x, y] = Array.isArray(yer) ? yer : sahne.yer(yer), e = document.createElement("span"); e.textContent = yazi; e.className = sinif; $("ucanlar").append(e); if (!x && x !== 0) return e.remove(); const yari = e.offsetWidth / 2 + 8; const X = Math.max(yari, Math.min($("oyun").clientWidth - yari, x)), dolu = [...$("ucanlar").children].filter(q => q !== e && q.yer).map(q => ({ ...q.yer, y: q.getBoundingClientRect().top - $("oyun").getBoundingClientRect().top + q.yer.boy / 2 })); e.yer = { x: X, y: y + kay, en: e.offsetWidth, boy: e.offsetHeight * .86 }; e.yer.y = bosYer(e.yer, dolu, 90, $("oyun").clientHeight - 60); e.style.cssText = `left:${X}px;top:${e.yer.y}px`; setTimeout(() => e.remove(), 1350); }
@@ -39,6 +39,7 @@ function isle(olaylar) { let gecikme = 0;
     else if (o.tur === "eksik") ucur(`${o.eksik} eksik`, "kotu", "adam"); else if (o.tur === "itti") ucur("Müşteri: Bu eksik!", "kotu", "adam"); else if (o.tur === "kacti") ucur("Müşteri kaçtı", "kotu", "adam"); else if (o.tur === "cocuk_gitti") ucur("Sıkılıp gitti", "kucuk", "pencere");
     else if (o.tur === "kedi_yatti") { if (o.ilk) soyle(`Dekont ${lik(o.kaset)}${/[ıuoa]k$/.test(lik(o.kaset)) ? "ların" : "lerin"} üstüne yattı. Okşa, kalksın.`); }
     else if (o.tur === "kedi_ustunde") soyle("Dekont orada yatıyor. Okşa, kalksın.");
+    else if (o.tur === "soz_bitti") { if (o.tuttu) { ucur(`Sözünü tuttun +${yaz(o.bahsis)}`, "iyi", "pencere", 40); cal("bahsis"); } soyle(`${KISILER[o.kim]}: ${o.soz}`); }
     else if (o.tur === "kedi_getirdi") ucur(`Dekont para buldu +${yaz(o.tutar)}`, "buyuk", "adam", -30);
     else if (o.tur === "bos") ucur(o.i < 0 ? "Banknot yetmiyor" : "Bu kaset boş", "kotu", "adam");
     else if (o.tur === "ihtar" || o.tur === "yanlisSatir") dersAc(o); else if (o.tur === "sans") ucur(`"Üstü kalsın!" +${o.tutar}`, "iyi", "pencere", 40); else if (o.tur === "cebe") { s.cebeOgrendi = true; if (o.hile === "sahte") s.sahteOgrendi = true; ucur(`Cebe +${o.tutar}`, "mor", "adam", 44); } else if (o.tur === "zula") { s.zulaOgrendi = true; ucur(`Zulada ${o.n} sahte`, "mor", "adam"); }
@@ -264,7 +265,7 @@ function arayuz() { icatKutuCiz();
   { const y = q && serit(q, dis && s.evre === "aksam", yaz, x => x.tur === "atm" ? x.ad : sigan(x.secenek.map(kisa))); koyYazi("siraHazir", y?.etiket ?? ""); $("siraHazir").hidden = !y?.etiket; koyYazi("siraYazi", y ? y.yazi : bosHedef(E, s, dis, yaz)); koyYazi("siraSayi", y?.sayi ?? ""); $("siraCubuk").parentElement.hidden = !q; if (y) $("siraCubuk").style.width = Math.min(1, y.pay) * 100 + "%"; }
   const k0 = K.kartlar(E, s), a0 = K.atmSirada(E, s), oldu = [k0?.secenek.length && s.para >= k0.fiyat ? `kart${s.sube}/${s.basamak}` : "", a0 && s.para >= a0.fiyat ? `atm${s.sube}/${s.atm[s.sube]}` : ""]; if (oynanir() && s.gelen > 3) oldu.forEach(x => { if (x && !kutlanan.has(x)) { kutlanan.add(x); cal("hedefe"); ucur(x.startsWith("atm") ? "Yeni ATM parası tamam!" : "Yeni alet parası tamam!", "iyi", "pencere", -10); } });
   // VER: ne olacağını basmadan söyler
-  const m = s.kuyruk[0], el = K.eldeki(E, s), hazir = s.evre === "gun" && s.asama === "hazir" && !s.ikmal && !s.makine; let b = "VER", alt = "", sinif = "", acik = false;
+  const m = s.kuyruk[0], el = K.eldeki(E, s), hazir = s.evre === "gun" && s.asama === "hazir" && !s.ikmal && !s.makine; if (m?.kim && karsilanan !== m.no && oynanir()) { karsilanan = m.no; soyle(`${KISILER[m.kim]}: ${KARSILA}`); } let b = "VER", alt = "", sinif = "", acik = false;
   if (m?.isaret !== undefined && s.asama !== "gidis") { b = "GERİ ÇEVİR"; alt = `${m.evrak.satirlar[m.isaret].ad} tutmuyor`; sinif = "ret"; acik = hazir; }
   else if (m?.tur === "evrak" && s.asama !== "gidis") { b = { havale: "GÖNDER", sifre: "DEĞİŞTİR", bakiye: "FİŞ VER", kontor: "YÜKLE" }[m.evrak.is]; sinif = "al"; acik = hazir; }
   else if (m?.bakilan !== undefined && s.asama !== "gidis") { b = "KASAYA"; sinif = "al"; acik = hazir; }

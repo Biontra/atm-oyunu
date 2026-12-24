@@ -18,6 +18,8 @@ export function gunNotlari(E, s) {
   const h = s.hesap, g = s.gun, K = tanidik(E.subeler[s.sube]), al = L => L[g % L.length], oran = s.rekor > 0 ? h.net / s.rekor : 1;
   const hiz = [5, 4, 3, 2][h.kacan] ?? 1, dogru = [5, 3, 2][h.ihtar] ?? 1, kasa = h.net < 0 ? 1 : h.rekor ? 5 : oran >= .75 ? 4 : oran >= .45 ? 3 : 2;
   const neden = (h.neden ?? []).map(k => HATA[k]).filter(Boolean), giden = (h.giden ?? []).map(k => GIDEN[k]).filter(Boolean);
+  // Söz verdiğin esnaf geldiyse ilk not onundur
+  if (h.soz) { const iki = K.filter(k => k !== h.soz.kim); return [{ kim: h.soz.kim, puan: h.soz.tuttu ? 5 : hiz, soz: h.soz.tuttu ? "Sözünü tuttu, istediğim gibi verdi." : "Söz vermişti, unutmuş." }, { kim: iki[g % iki.length], puan: neden.length ? dogru : Math.min(dogru, hiz), soz: al(neden.length ? neden : giden.length ? giden : SOZ.dogru[sinif(dogru)]) }, { kim: "banka", puan: kasa, soz: al(SOZ.kasa[h.net < 0 ? "zarar" : h.rekor ? "rekor" : sinif(kasa)]) }]; }
   return [{ kim: K[g * 2 % K.length], puan: hiz, soz: al(giden.length ? giden : SOZ.hiz[sinif(hiz)]) }, { kim: K[(g * 2 + 1) % K.length], puan: dogru, soz: al(neden.length ? neden : SOZ.dogru[sinif(dogru)]) }, { kim: "banka", puan: kasa, soz: al(SOZ.kasa[h.net < 0 ? "zarar" : h.rekor ? "rekor" : sinif(kasa)]) }];
 }
 export const gunPuani = N => Math.round(N.reduce((t, n) => t + n.puan, 0) / N.length * 10) / 10;

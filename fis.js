@@ -3,30 +3,30 @@
 const F = (ad, yuz, hediye, adim) => ({ ad, yuz, hediye, adim });
 export const FIS = {
   mahalle: F("Efe", 0, "kalem", [
-    { soz: "Yarın sınavım var. Çalıştım ama aklımda hiçbir şey kalmadı.", secenek: [["Uyu, sabah bakarsın", "Fişte \"uyu\" yazıyordu. Uyudum, iyi geldi."], ["Bir saat daha çalış", "Bir saat daha çalıştım. O konudan soru çıktı!"]] },
-    { soz: ["Uyudum, kafam yerine geldi. Şimdi sonucu bekliyorum.", "O konudan soru çıktı! Şimdi sonucu bekliyorum."], secenek: [["Beklerken bir çay iç", "Çay içtim, biraz sakinleştim. Fiş haklıydı."], ["Elinden geleni yaptın", "Fişi cüzdanıma koydum. Annem de okudu."]] },
-    { soz: "72 almışım, geçtim! Bunu ilk sana söylüyorum. Yani... makineye.", secenek: [["Aferin Efe", "Makine adımı biliyor! Kimse bana inanmıyor."], ["Makineyim, anlamam", "\"Anlamam\" yazdı ama bence sevindi."]] },
-    { soz: "Üniversiteye gidiyorum. Uğurlu kalemimi sana bırakayım mı?", secenek: [["Bırak, saklarım", "Kalemimi yuvaya bıraktım. İyi baksın."], ["Yolun açık olsun", "Kalemi yine de bıraktım. Onun da sınavı olur."]] }]),
+    { soz: "Yarın sınav var, kafam bomboş.", secenek: [["Uyu, sabah bakarsın", "Fiş \"uyu\" dedi, uyudum."], ["Bir saat daha çalış", "Çalıştım. Oradan soru çıktı!"]] },
+    { soz: ["Uyudum, kendime geldim, sonuç bekliyorum.", "O konudan soru çıktı! Sonuç bekliyorum."], secenek: [["Bir çay iç", "İki çay içtim, elim titriyor."], ["Elinden geleni yaptın", "Annem fişi buzdolabına astı."]] },
+    { soz: "72 aldım, geçtim! İlk sana söylüyorum.", secenek: [["Aferin Efe", "Makine adımı biliyor! Kimse inanmıyor."], ["Makineyim, anlamam", "\"Anlamam\" yazdı. Bence sevindi."]] },
+    { soz: "Üniversiteye gidiyorum, uğurlu kalemim sende dursun mu?", secenek: [["Bırak, saklarım", "Kalemi yuvaya bıraktım, ucu yeni açık."], ["Yolun açık olsun", "Kalemi bıraktım, lazım olur."]] }]),
   meydan: F("Kerem", 3, "vazo", [
-    { soz: "Çiçekçiden yine çiçek aldım. Evde yirmi vazo oldu.", secenek: [["Çiçekçinin adını sor", "Adını sordum: Nazlı. Fiş söylemese soramazdım."], ["Bir çiçeği de ona ver", "Aldığım çiçeği geri ona verdim. Güldü!"]] },
-    { soz: ["Adı Nazlı'ymış. Bugün konuşacaktım, dilim tutuldu.", "Çiçeği alınca güldü. Bugün konuşacaktım, dilim tutuldu."], secenek: [["Kâğıda yaz, ver", "Yazdım: \"Çay içer misin?\" Olur dedi!"], ["Derin nefes al, sor", "Nefes aldım, sordum. Cumartesi çaya gidiyoruz!"]] },
-    { soz: "Cumartesi çay içeceğiz. Ne giyeceğimi bilmiyorum.", secenek: [["Ütülü bir gömlek", "Gömleği ütüledim. Kolu yandı, kazak giydim."], ["Her zamanki gibi git", "Her zamanki gibi gittim. Zaten öyle seviyormuş."]] },
-    { soz: "Nazlı ile nişanlandık! İlk çiçeği sana ayırdık.", secenek: [["Çok mutlu olun", "Makine bizi kutladı. Nazlı fişi çerçeveletti."], ["Vazoya su koyun", "Vazoyu ATM'nin yanına koyduk. Suyu tam."]] }]),
+    { soz: "Çiçekçiden yine çiçek aldım, evde vazo kalmadı.", secenek: [["Çiçekçinin adını sor", "Sordum, Nazlı'ymış! Üç aydır soramıyordum."], ["Çiçeği ona ver", "Kendi çiçeğini geri verdim. Güldü!"]] },
+    { soz: ["Adı Nazlı'ymış, konuşacaktım, dilim tutuldu.", "Çiçeği alınca güldü, konuşacaktım, dilim tutuldu."], secenek: [["Kâğıda yaz, ver", "\"Çay içer misin?\" yazdım. Olur dedi!"], ["Nefes al, sor", "Sordum! Cumartesi çaya gidiyoruz."]] },
+    { soz: "Cumartesi çay var. Ne giyeyim?", secenek: [["Ütülü bir gömlek", "Ütülerken kolunu yaktım, kazak giydim."], ["Öyle git", "Öyle gittim, kazağım tersmiş."]] },
+    { soz: "Nazlı'yla nişanlandık! İlk çiçek senin.", secenek: [["Çok mutlu olun", "Nazlı fişi çerçeveletti."], ["Vazoya su koyun", "Vazo ATM'nin yanında. Suyu tam."]] }]),
   sahil: F("Halil Dede", 6, "kabuk", [
-    { soz: "Rahmetli eşimle her pazar buraya gelirdik. Bugün tek geldim.", secenek: [["Başınız sağ olsun", "Makine \"başınız sağ olsun\" yazdı. Oturup ağladım."], ["Ona da bir çay söyleyin", "İki çay söyledim. Biri soğudu ama iyi geldi."]] },
-    { soz: "Evde sofrayı hâlâ iki kişilik kuruyorum.", secenek: [["Bir komşu çağırın", "Alt kattaki komşuyu çağırdım. Çok yedi."], ["Kurun, ne olacak", "Kurdum yine. Kimseye hesap verecek değilim."]] },
-    { soz: "Torunum yüzme öğrenmek istiyor. Ben otuz yıldır suya girmedim.", secenek: [["Siz de girin", "Dizime kadar girdim. Yarın biraz daha."], ["Kıyıdan el sallayın", "Kıyıdan el salladım. O bağırdı: \"Dede sen de gel!\""]] },
-    { soz: "Bugün torunumla yüzdük. Dipten sana bir şey çıkardım.", secenek: [["Eşiniz görse gülerdi", "Doğru, çok gülerdi. Kabuğu makineye bıraktım."], ["Havluyu unutmayın", "Havluyu unutmuşum. Nereden bildi?"]] }]),
+    { soz: "Rahmetliyle her pazar gelirdik. Bugün tekim.", secenek: [["Başınız sağ olsun", "Makine başsağlığı yazdı. Oturdum biraz."], ["Ona da çay söyleyin", "İki çay söyledim. Biri soğudu."]] },
+    { soz: "Sofrayı hâlâ iki kişilik kuruyorum.", secenek: [["Bir komşu çağırın", "Alt komşuyu çağırdım. Ne çok yiyormuş!"], ["Kurun, ne olacak", "Kurdum yine. Kime ne."]] },
+    { soz: "Torun yüzecekmiş, ben otuz yıldır girmedim.", secenek: [["Siz de girin", "Dizime kadar girdim. Buz gibi!"], ["Kıyıdan el sallayın", "El salladım. \"Dede gel!\" dedi."]] },
+    { soz: "Torunla yüzdük! Sana dipten kabuk çıkardım.", secenek: [["Eşiniz görse gülerdi", "Gülerdi ya. Kabuk makinede kalsın."], ["Havluyu unutmayın", "Unutmuşum. Nereden bildi?"]] }]),
   hava: F("Elif", 2, "kart", [
-    { soz: "Üç gündür biletim var, üç gündür uçağa binemiyorum.", secenek: [["Korkmak ayıp değil", "Bunu bana ilk kez biri söyledi. Biri değil, makine."], ["Yarın bir daha dene", "Yarın bir daha deneyeceğim. Fiş öyle diyor."]] },
-    { soz: "Ablamın düğünü var, on iki saat uçacağım. Ya düşerse?", secenek: [["Pilotu tanırım, iyidir", "Makine pilotu tanıyormuş. Nedense rahatladım."], ["Koridor tarafına otur", "Bileti değiştirdim, koridor tarafı oldu."]] },
-    { soz: "Kapıya kadar gittim. Kapı kapandı, ben dışarıda kaldım.", secenek: [["Kapıya kadar gitmişsin", "Evet ya, dün kapıya bile gidememiştim."], ["Düğün yarın, koş", "Yarın son uçak. Bavulumu kapıya koydum."]] },
-    { soz: "Bugün biniyorum. Senin fişlerin de cebimde.", secenek: [["İyi yolculuklar", "İndim! Düğüne yetiştim. Sana kart attım."], ["İnince haber ver", "Haber veriyorum: indim, dans ettik, kart yolladım."]] }]),
+    { soz: "Üç gündür biletim var, uçağa binemiyorum.", secenek: [["Korkmak ayıp değil", "Bunu bana bir makine dedi."], ["Yarın yine dene", "Fiş öyle diyor, yarın yine."]] },
+    { soz: "Ablam evleniyor ama ya uçak düşerse?", secenek: [["Pilotu tanırım, iyidir", "Makine pilotu tanıyormuş, rahatladım nedense."], ["Koridora otur", "Koridora geçtim, camdan bakmıyorum artık."]] },
+    { soz: "Kapıya kadar gittim, yüzüme kapandı.", secenek: [["Kapıya kadar gitmişsin", "Evet ya! Dün kapıyı bile görmemiştim."], ["Düğün yarın, koş", "Yarın son uçak. Bavul kapıda."]] },
+    { soz: "Bugün biniyorum, fişlerin cebimde.", secenek: [["İyi yolculuklar", "İndim! Düğüne yetiştim, sana kart attım."], ["İnince haber ver", "İndim! Ablamla dans ettik."]] }]),
   koy: F("Dursun Amca", 6, "mektup", [
-    { soz: "Bu fişte ne yazar bilmem. Benim okumam yazmam yok.", secenek: [["Güneş resmi çiz", "Fişte güneş vardı! Torun da gördü."], ["Kocaman DURSUN yaz", "Torun okudu: fişte benim adım yazıyormuş."]] },
-    { soz: "Torun bana harf öğretiyor. Hadi, bir harf de sen yaz.", secenek: [["A", "A harfini bildim! Ağzını açmış adam gibi."], ["D, Dursun'un D'si", "D harfi benimmiş. Göbeği var, bana benziyor."]] },
-    { soz: "Bugün bakkalın tabelasını okudum. \"Bakkal\" yazıyormuş!", secenek: [["Aferin Dursun Amca", "Fişi kendim okudum. Torun yardım etmedi."], ["Sıra gazetede", "Gazeteyi aldım. Başlığı öğlene kadar okudum."]] },
-    { soz: "Bunu ben yazdım. Yuvaya bırakayım, sen de oku.", secenek: [["Okudum, çok güzel", "Makine benim yazımı okumuş. Altmış yaşımdan sonra!"], ["Bir tane daha yaz", "Yazarım. Artık yazarım."]] }]),
+    { soz: "Ne yazıyor burada? Okumam yok benim.", secenek: [["Güneş resmi çiz", "Fişte güneş vardı! Toruna gösterdim."], ["Kocaman DURSUN yaz", "Torun okudu, benim adımmış."]] },
+    { soz: "Torun harf öğretiyor, sen de yaz.", secenek: [["A", "A'yı bildim! Ağzı açık adam gibi."], ["D, Dursun'un D'si", "D benimmiş. Göbeği var, bana benziyor."]] },
+    { soz: "Tabelayı okudum. \"Bakkal\" yazıyormuş!", secenek: [["Aferin Dursun Amca", "Fişi kendim okudum, torun karışmadı."], ["Sıra gazetede", "Gazete aldım, başlığı öğlene kadar sürdü."]] },
+    { soz: "Bunu ben yazdım, al oku!", secenek: [["Okudum, çok güzel", "Yazımı makine okudu. Altmış yaşımda!"], ["Bir daha yaz", "Yazarım tabii. Kalem nerede?"]] }]),
 };
 export const HEDIYE = { kalem: "Efe'nin uğurlu kalemi", vazo: "Nazlı ile Kerem'in çiçeği", kabuk: "Halil Dede'nin deniz kabuğu", kart: "Elif'in düğün kartı", mektup: "Dursun Amca'nın ilk mektubu" };
 export const yeni = () => ({ yol: {}, gun: 0, not: null }); // yol: bölge -> yazdıkların; gun: son geldiği gün; not: bu akşamki notu

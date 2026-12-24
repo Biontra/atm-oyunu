@@ -1,14 +1,14 @@
 // Giriş hikâyesi: siteye ilk girenin gördüğü kısa film. Sırası, yazıları ve kimin nerede durduğu burada; çizim bilmez, onsoz.js ve giris.js çizer
 import { an, RAF, YUVA } from "./giris-kural.js";
 export const PLAN = [
-  { ad: "vitrin", sn: 3.5, soz: "Lopa Bankası'nın yeni ATM'si. Onu yapay zekâ çalıştırıyor." },
-  { ad: "ovgu", sn: 2.5, kim: "Müşteri", soz: "Makineye bak, parayı kendi saydı!" },
-  { ad: "kapak", sn: 3.4, soz: "Aslında içinde makine yok. Sen varsın." },
-  { ad: "faks", sn: 4.8, kim: "Sen", soz: "Yani parayı ben mi vereceğim? Elimle?" },
+  { ad: "vitrin", sn: 3.5, soz: "Lopa Bankası'nın yeni ATM'si. Yapay zekâlı!" },
+  { ad: "ovgu", sn: 2.5, kim: "Müşteri", soz: "Vay be, parayı kendi sayıyor!" },
+  { ad: "kapak", sn: 3.4, soz: "Ne yapay zekâsı? İçinde sen varsın." },
+  { ad: "faks", sn: 4.8, kim: "Sen", soz: "Parayı ben mi vereceğim? Elimle mi?" },
   { ad: "goz", sn: 2.5, kim: "Müşteri", soz: "İçeride biri mi var?" },
   { ad: "bip", sn: 2.2, kim: "Sen", soz: "Bip. Bip." },
-  { ad: "kule", sn: 3.2, soz: "Tek sen değilsin. Kuledeki saati de biri elle çeviriyor." },
-  { ad: "ses", sn: 2.8, soz: "Konuşan ATM'nin sesi de kayıt değil." },
+  { ad: "kule", sn: 3.2, soz: "Kuledeki saati de biri elle itiyor." },
+  { ad: "ses", sn: 2.8, soz: "Konuşan ATM'nin sesi de canlı." },
   { ad: "pilot", sn: 3.2, soz: "Otomatik pilot iki gündür uyumadı." },
 ];
 export const ATLA_EN_AZ = .25; // hızlı çift dokunuş iki sahne atlamasın

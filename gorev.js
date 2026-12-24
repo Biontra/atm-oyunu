@@ -2,9 +2,9 @@
 import { DEKOR } from "./ev-kural.js";
 export const TUR = {
   kacis: { nasil: "Şerit değiştirmek için ekranın soluna, ortasına ya da sağına dokun.", birim: "" },
-  saklan: { nasil: "Basılı tut, yürü. Işık gelirken parmağını çekip bir şeyin arkasında dur, geçince devam et.", birim: "" },
-  eslestir: { nasil: "Yan yana duran aynı parçalara dokun. Önce tabelada yazanları topla, hamlen sayılı.", birim: "" },
-  daire: { nasil: "Tarife uyan pencereyi bul, o dairenin kapısına dokun. İçeride eşyalara dokunarak aradığın şeyi bul.", birim: "" },
+  saklan: { nasil: "Basılı tutunca yürürsün. Işık gelirken parmağını çek, bir şeyin arkasında bekle.", birim: "" },
+  eslestir: { nasil: "Yan yana duran aynı parçalara dokun. Tabeladakiler önce, hamlen sayılı.", birim: "" },
+  daire: { nasil: "Tarife uyan pencereyi bul, o dairenin kapısına dokun. İçeride eşyalara dokunup ara.", birim: "" },
 };
 // Üst şerit: solda sayı ve birim, sağda yazı, altında çubuk (oran). d: oyunun durum() cevabı
 export function serit(ad, d) {
@@ -23,7 +23,7 @@ export function gorevKur({ $, E, H, sahne, cal, yaz, ucur, al, isle, kaydet, gor
   function kapat() { hal = g = null; $("gorevKart").hidden = true; cikti(); }
   $("gorevBasla").onclick = () => { if (!ucret) { const o = H.gorevBasla(E, al(), g); if (!o.length) return; ucret = true; isle(o); kaydet(); } else sahne.gorevBasla(g.oyun, { ...g.veri, bolge: g.bolge }, seviye(), gorunus(al())); $("gorevKart").hidden = true; hal = "oyna"; sahne.gorevDondur(false); cal("gun"); };
   $("gorevCik").onclick = () => { cal("dokun"); const x = g, kazandi = al().gorevler.includes(x.kod), L = ucret ? kazandi ? x.kazandi : x.kaybetti : null; kapat(); if (L?.length) konus(L); };
-  function bitti(o) { hal = "kart"; const neden = o.kazandi ? "" : nedenOldu(g.oyun, sahne.gorevDurum(), o); const [r] = H.gorevBitti(E, al(), g, o.kazandi, o.derece ?? 0); kaydet(); cal("oyun", { derece: o.kazandi ? 2 + (o.derece > 2) : 0 }); setTimeout(() => { sahne.gorevDondur(true); if (o.kazandi) kart(["Tamam!", "Tamam!", "Tertemiz iş!", "Kimse böyle yapamadı!"][o.derece ?? 1], `Kazandın: ${odulYazi({ para: r.para, altin: r.altin, esya: r.dekor && `evine ${DEKOR[E.yasam.evler[al().ev].kod][r.dekor.yer][r.dekor.no].ad.toLocaleLowerCase("tr")}` }, yaz)}.`, null, "Haritaya dön"); else { deneme++; kart("Olmadı", [neden, "Bu gece bir daha deneyebilirsin, biraz daha kolay olur."].filter(Boolean).join(" "), "Bir daha", "Bu gece bırak"); } }, 900); }
+  function bitti(o) { hal = "kart"; const neden = o.kazandi ? "" : nedenOldu(g.oyun, sahne.gorevDurum(), o); const [r] = H.gorevBitti(E, al(), g, o.kazandi, o.derece ?? 0); kaydet(); cal("oyun", { derece: o.kazandi ? 2 + (o.derece > 2) : 0 }); setTimeout(() => { sahne.gorevDondur(true); if (o.kazandi) kart(["Tamam!", "Tamam!", "Tertemiz iş!", "Kimse böyle yapamadı!"][o.derece ?? 1], `Kazandın: ${odulYazi({ para: r.para, altin: r.altin, esya: r.dekor && `evine ${DEKOR[E.yasam.evler[al().ev].kod][r.dekor.yer][r.dekor.no].ad.toLocaleLowerCase("tr")}` }, yaz)}.`, null, "Haritaya dön"); else { deneme++; kart("Olmadı", [neden, "Bu gece bir daha dene, biraz kolaylaşır."].filter(Boolean).join(" "), "Bir daha", "Bu gece bırak"); } }, 900); }
   return { ac, acik: () => !!hal, durum() { const d = hal && sahne.gorevDurum(); return d ? serit(g.ad, d) : null; },
     olay(ol) { let gizli = null; for (const o of ol) { if (o.tur === "ses") cal(o.ad, o.x); else if (o.tur === "yazi") ucur(o.yazi, o.iyi ? "iyi kucuk" : "kotu kucuk", [o.x ?? $("oyun").clientWidth / 2, o.y ?? 200]); else if (o.tur === "bitti" && hal === "oyna") bitti(o); else if (o.tur === "gizli") gizli = o; } return gizli; } };
 }

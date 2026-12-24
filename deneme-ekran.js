@@ -12,7 +12,7 @@ export function denemeEkranKur({ $, E, sahne, cal, gorunus, al, kaydet, goster, 
   const kapat = () => { hal = null; o = null; $("denemeKart").hidden = $("deneme").hidden = true; $("oyun").classList.remove("denemede"); };
   function ac() {
     const s = al(); if (hal || !D.uygun(E, s)) return false; hal = "davet"; sahne.gorevHazirla("deneme").catch(() => {}); const v = D.seviye(s);
-    kart("Bu akşam müşteri sensin", `${ad()} gişede, sen kuyruktasın. İstediğin para doğru mu geldi, say. ${D.TUR} seferin ${D.GECER} tanesini bilirsen ${ad()} öğrenir, gündüz daha hızlı çalışır.`, "Kuyruğa gir", "Bu akşam olmaz", v); return true;
+    kart("Bu akşam müşteri sensin", `${ad()} gişede, sen kuyruktasın. Para doğru mu geldi, say. ${D.TUR} seferin ${D.GECER} tanesini bilirsen ${ad()} gündüz daha hızlı çalışır.`, "Kuyruğa gir", "Bu akşam olmaz", v); return true;
   }
   async function basla() {
     const s = al(); D.basladi(s); kaydet(); $("denemeKart").hidden = true; hal = "hazir"; goster(false); /* sahne gelene kadar harita dokunuş almasın */ try { await sahne.gorevHazirla("deneme"); } catch (e) { console.warn("deneme", e); kapat(); return cikti(); } if (hal !== "hazir") return; perde(() => sahneAc(s));
@@ -28,7 +28,7 @@ export function denemeEkranKur({ $, E, sahne, cal, gorunus, al, kaydet, goster, 
   }
   function bitti(dogru) {
     hal = "sonuc"; const s = al(), r = D.bitir(E, s, dogru); kaydet(); cal("oyun", { derece: r.altin ? 3 : r.ogrendi ? 2 : 0 }); $("deneme").hidden = true; sahne.gorevPanel(0);
-    const kacan = D.kacanlar(o); kart(SONUC(dogru), (kacan.length ? kacan.join(" ") + " " : "") + (r.ogrendi ? `${ad()} hatalarını defterine yazdı. Artık gündüz daha hızlı çalışıyor.` : `En az ${D.GECER} tanesini bilmen gerekiyordu. ${D.ARA} gün sonra yine deneyebilirsin.`) + (r.altin ? " Kasadan sana 1 altın çıktı." : ""), "Haritaya dön", null, r.seviye);
+    const kacan = D.kacanlar(o); kart(SONUC(dogru), (kacan.length ? kacan.join(" ") + " " : "") + (r.ogrendi ? `${ad()} hatalarını defterine yazdı. Artık gündüz daha hızlı çalışıyor.` : `En az ${D.GECER} tanesini bilmen lazımdı. ${D.ARA} gün sonra yine dene.`) + (r.altin ? " Kasadan sana 1 altın çıktı." : ""), "Haritaya dön", null, r.seviye);
   }
   return {
     ac, olay, acik: () => !!hal, sahnede: () => hal === "oyna" || hal === "sonuc", kural: () => o,

@@ -11,7 +11,7 @@ import * as B from "./bolge-is.js"; import { dogrula as bankaDogrula, gunBitti, 
 export const hava = (s, sonra = 0) => havaSec(s.havaTohum, s.gun + sonra, s.sube);
 const topla = (E, el) => el.reduce((t, i) => t + E.banknotlar[i], 0);
 const kasayaKoy = s => { s.el.forEach(i => s.kasa[i]++); s.el = []; };
-const bosHesap = () => ({ neden: [], giden: [], prim: 0, odul: 0, bahsis: 0, mesai: 0, ekip: 0, sube: 0, temiz: 0, cep: 0, reklam: 0, icat: 0, banka: 0, kesinti: 0, fazla: 0, dolum: 0, kira: 0, ihtar: 0, hile: 0, islem: 0, kacan: 0, sahte: 0, calinan: 0, net: 0 });
+const bosHesap = () => ({ neden: [], giden: [], prim: 0, odul: 0, bahsis: 0, mesai: 0, ekip: 0, sube: 0, temiz: 0, cep: 0, reklam: 0, icat: 0, banka: 0, kesinti: 0, fazla: 0, dolum: 0, kira: 0, kurye: 0, otoKira: 0, ihtar: 0, hile: 0, islem: 0, kacan: 0, sahte: 0, calinan: 0, net: 0 });
 
 // Şubenin tabanı ile takılı kartların etkisi
 export function deger(E, s, ad) {
@@ -266,6 +266,13 @@ function sabahKur(E, s) {
   B.sabah(E, s, g); const yeniSay = () => [g.yeniIs, g.alet ?? g.yeniTur, s.subeGun === (E.bolge_isi[S.kod].ilk_gun ?? 1) && g.bolgeIsi, g.cep, !s.sube && s.gun === E.cocuk.ilk_gun && g.cocuk].filter(x => x !== undefined && x !== false).length, enCok = !s.sube && s.gun < 5 ? 2 : 3; // bir sabaha en çok üç yenilik, ilk günlerde iki; sığmayan ertesi sabaha kalır
   if (s.cepBekler && !s.hileAcik && yeniSay() < enCok) { g.cep = true; s.hileAcik = true; s.hileGun = s.gun; } if (yeniSay() < enCok) I.sabah(E, s, g); Object.assign(s, { evre: "sabah", genelge: g, yeniGosterildi: false, hesap: bosHesap(), gunKalan: S.gun_sn ?? E.gun_sn, gunBoy: S.gun_sn ?? E.gun_sn, sonMusteri: false, gelecek: 0, kasa: E.banknotlar.map(() => deger(E, s, "kaset_adedi")), makineBekle: 0, boru: digerGelir(E, s) ? E.boru.gunde : 0 });
   return [{ tur: "sabah" }];
+}
+// "Sonraki gün": akşam hesabından tek dokunuşla ertesi günün gişesi. Çantayı kurye küçük bir payla götürür (hırsız, ikramiye ve altın yok), parası yeten kira kendiliğinden ödenir.
+// Haritadaki hiçbir şey yaşanmış sayılmaz: hikâye, gece işi, alışveriş ve otobüs bekler
+export const kuryePayi = (E, s) => s.canta > 0 ? Math.max(1, Math.round(s.canta * E.yol.kurye)) : 0;
+export function sonrakiGun(E, s) {
+  if (s.evre !== "aksam" || s.yol) return []; const kurye = Math.min(s.canta, kuryePayi(E, s)); s.para += s.canta - kurye; s.canta = 0; s.ruya = "";
+  const k = Y.kiraOto(E, s), o = sabahGec(E, s); s.hesap.kurye = kurye; s.hesap.otoKira = k.tutar; return [{ tur: "sonraki", kurye, kira: k.tutar, kapi: k.n, kalan: k.kalan }, ...o, ...gunBasla(E, s)];
 }
 export function gunBasla(E, s) { if (s.evre !== "sabah") return []; s.evre = "gun"; return [{ tur: "gun" }]; }
 

@@ -69,10 +69,10 @@
     "kusur_olasiligi": 0.3, "ret_odulu": 6, "borc_primi": 0.08, "havale_primi": 0.05, "havale_en_cok": 300, "sifre_primi": 7, "kontor_primi": 7, "bakiye_primi": 5
   },
   "cocuk": { "ilk_gun": 2, "sabir_sn": 11, "odul": 6, "tip": 4 },
-  "yol": { "en_az": 80, "sure_sn": 14, "pay": 0.08, "yanlis_pay": 0.05, "temiz_bonus": 0.1, "zor_bonus": 0.02,
+  "yol": { "en_az": 80, "sure_sn": 7, "kurye": 0.1, "pay": 0.09, "yanlis_pay": 0.05, "temiz_bonus": 0.1, "zor_bonus": 0.02,
     "arka": { "gun": 5, "sure": 0.8, "aralik": 0.62, "gizli": 0.12, "kat": 2.2 },
-    "kolay": { "aralik": 1.2, "varis": 2.6, "olasilik": 0.62, "gizli": 0.15, "ikili": 0.04, "tencere": 0 },
-    "zor": { "aralik": 0.58, "varis": 1.25, "olasilik": 0.6, "gizli": 0.7, "ikili": 0.34, "tencere": 0.42 } },
+    "kolay": { "aralik": 0.85, "varis": 2.6, "olasilik": 0.62, "gizli": 0.15, "ikili": 0.04, "tencere": 0 },
+    "zor": { "aralik": 0.42, "varis": 1.25, "olasilik": 0.6, "gizli": 0.7, "ikili": 0.34, "tencere": 0.42 } },
   "reklam": { "kat": 0.5, "pano": 2, "izleme_sn": 5 },
   "altin": { "temiz_yol": 1, "bolge": 3 },
   "oyunlar": {

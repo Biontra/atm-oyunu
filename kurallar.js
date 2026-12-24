@@ -47,7 +47,7 @@ function ihtar(E, s, o, neden, x, ek) { if (s.hesap.neden.length < 6) s.hesap.ne
 export function yeniOyun(E, tohum = 1) {
   return { tohum, havaTohum: tohum, para: 0, altin: 0, sahip: {}, dolap: {}, giyili: {}, sube: 0, acikBolge: 0, yerler: {}, atm: E.subeler.map((_, i) => i ? 0 : 1), isler: [], isGoster: null, canta: 0, yol: null, reklamGun: 0, gun: 1, subeGun: 1, evre: "gun", gunKalan: E.ilk_gun_sn, gunBoy: E.ilk_gun_sn, sonMusteri: false, genelge: {}, turler: [E.sahte_sirasi[0]], hesap: bosHesap(), rekor: 0, mudur: false, eskiMudur: false, boru: 0,
     takili: {}, basamak: 0, kasa: E.banknotlar.map(() => E.kaset_adedi), el: [], kuyruk: [], gelecek: 0, gelen: 0, turist: 0, cocuk: 0, asama: "hazir", kalan: 0, ikmal: 0, stajyer: null, oto: false, makine: null, makineBekle: 0,
-    jeton: 0, cift: 0, rekorlar: {}, seviyeler: {}, yolSeviye: 0, icat: I.yeni(), fis: F.yeni(), olay: OL.yeni(), kedi: null, surpriz: SP.yeniSurpriz(tohum), ...Y.yeni(E), ...structuredClone(YENI), bolgeIsi: {}, borclular: [], gordu: [], maas: 0, kur: E.doviz.paralar.map(p => p.kurlar[2]), sure: 0, islem: 0, kacan: 0, enPuan: 0, seri: 0, enUzunSeri: 0, hileAcik: false, hileGun: 0, cep: 0, zula: [], suphe: 0, temizSeri: 0, yolHile: null };
+    jeton: 0, cift: 0, rekorlar: {}, seviyeler: {}, yolSeviye: 0, icat: I.yeni(), fis: F.yeni(), olay: OL.yeni(), kedi: null, surpriz: SP.yeniSurpriz(tohum), ...Y.yeni(E), ...structuredClone(YENI), bolgeIsi: {}, borclular: [], gordu: [], maas: 0, kur: E.doviz.paralar.map(p => p.kurlar[2]), sure: 0, islem: 0, kacan: 0, enPuan: 0, seri: 0, enUzunSeri: 0, hileAcik: false, cepBekler: false, hileGun: 0, cep: 0, zula: [], suphe: 0, temizSeri: 0, yolHile: null };
 }
 
 // ---- Müşteriler
@@ -250,9 +250,10 @@ function sabahKur(E, s) {
   const alet = Object.keys(E.kartlar).find(k => E.kartlar[k].sahte !== undefined && s.takili[k] && !s.turler.includes(E.kartlar[k].sahte));
   if (alet) { g.alet = alet; g.yeniTur = E.kartlar[alet].sahte; s.turler.push(g.yeniTur); } else if (h.yeniSahte && yeniler.length) { g.yeniTur = yeniler[0]; s.turler.push(yeniler[0]); }
   if (s.gun >= E.cocuk.ilk_gun && !s.cocuk) g.cocuk = true; if (h.maas) g.maas = true; if (h.enAz) g.enAz = h.enAz; if (h.yasak) g.yasak = E.banknotlar.indexOf(h.yasak);
-  if (h.cep && !s.hileAcik) { g.cep = true; s.hileAcik = true; s.hileGun = s.gun; } if (h.mufettis) { g.mufettis = true; s.suphe = Math.max(s.suphe, E.hile.lamba - 1); }
+  if (h.cep) s.cepBekler = true; if (h.mufettis) { g.mufettis = true; s.suphe = Math.max(s.suphe, E.hile.lamba - 1); }
   if (S.gunler[0].kur) { g.kur = true; s.kur = s.subeGun === 1 ? [...E.doviz.ilk_kur] : s.kur.map((k, j) => sec(s, E.doviz.paralar[j].kurlar.filter(x => x !== k))); }
-  B.sabah(E, s, g); I.sabah(E, s, g); Object.assign(s, { evre: "sabah", genelge: g, yeniGosterildi: false, hesap: bosHesap(), gunKalan: S.gun_sn ?? E.gun_sn, gunBoy: S.gun_sn ?? E.gun_sn, sonMusteri: false, gelecek: 0, kasa: E.banknotlar.map(() => deger(E, s, "kaset_adedi")), makineBekle: 0, boru: digerGelir(E, s) ? E.boru.gunde : 0 });
+  B.sabah(E, s, g); const yeniSay = () => [g.yeniIs, g.alet ?? g.yeniTur, g.bolgeIsi, g.cep].filter(x => x !== undefined && x !== false).length; // bir sabaha en çok üç yenilik, sığmayan ertesi sabaha kalır
+  if (s.cepBekler && !s.hileAcik && yeniSay() < 3) { g.cep = true; s.hileAcik = true; s.hileGun = s.gun; } if (yeniSay() < 3) I.sabah(E, s, g); Object.assign(s, { evre: "sabah", genelge: g, yeniGosterildi: false, hesap: bosHesap(), gunKalan: S.gun_sn ?? E.gun_sn, gunBoy: S.gun_sn ?? E.gun_sn, sonMusteri: false, gelecek: 0, kasa: E.banknotlar.map(() => deger(E, s, "kaset_adedi")), makineBekle: 0, boru: digerGelir(E, s) ? E.boru.gunde : 0 });
   return [{ tur: "sabah" }];
 }
 export function gunBasla(E, s) { if (s.evre !== "sabah") return []; s.evre = "gun"; return [{ tur: "gun" }]; }
@@ -369,9 +370,9 @@ export function siradaki(E, s) {
 }
 export function terfi(E, s) {
   if (s.evre !== "aksam" || s.canta || terfiDurumu(E, s) !== "hazir") return []; s.altin += E.altin.bolge; if (s.sube === E.subeler.length - 1) { s.mudur = true; return [{ tur: "terfi", mudur: true }]; }
-  const ogret = !s.hileAcik; if (ogret) { s.hileAcik = true; s.hileGun = s.gun + 1; } bolgeSakla(E, s); s.acikBolge = ++s.sube; s.atm[s.sube] = 1;
+  s.cepBekler = true; bolgeSakla(E, s); s.acikBolge = ++s.sube; s.atm[s.sube] = 1;
   Y.kiraGecikti(E, s); Y.uykuEtkisi(E, s); Object.assign(s, { gun: s.gun + 1, subeGun: 1, basamak: 0, turist: 0, suphe: 0, takili: tasinan(E, s.takili) });
-  sabahKur(E, s); if (ogret) s.genelge.cep = true; return [{ tur: "terfi", mudur: false }];
+  sabahKur(E, s); return [{ tur: "terfi", mudur: false }];
 }
 
 // ---- Kişisel eşyalar (yalnız akşam): her yere bir tane giyilir, alınan dolapta kalır

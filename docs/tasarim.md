@@ -12,7 +12,9 @@
 
 ![Çalış, bankaya götür, güçlen, devret, yeni bölge](dongu.svg)
 
-**Gündüz** gişede çalışırsın. **Akşam** parayı hırsızlara kaptırmadan bankaya götürür, mahalleye çıkarsın. **Sabah** genelgede yeni bir iş ya da kural gelir. Bir gün 75 saniye, ilk gün 45 saniye.
+**Gündüz** gişede çalışırsın. **Akşam** parayı hırsızlara kaptırmadan bankaya götürür, mahalleye çıkarsın. **Sabah** genelgede yeni bir iş ya da kural gelir. Bir gün 45 saniye, ilk gün 30 saniye. Gişe kapanınca içeride kalanlara da bakılır, robotla ölçünce bir gün gerçekte 60-75 saniye tutuyor.
+
+**Acelesi olana:** Akşam hesabındaki **Sonraki gün** haritayı, yolu ve konuşmaları atlayıp ertesi günün gişesini açar. Çantayı kurye götürür ve onda birini alır, paran yetiyorsa kira kendiliğinden ödenir. Atlanan sahneler kaybolmaz, haritaya çıkınca oynar. Kapaktaki **Hızlı tur** 60 saniyelik ayrı bir oyundur: yalnız para verirsin, tutarlar gitgide zorlaşır, her doğru bir saniye ekler (en çok 30). Kendi rekoru vardır, asıl kayda dokunmaz ([hizli-tur.js](../hizli-tur.js)).
 
 **İlerleme:** Her bölgede 5 ATM kurar, en az dört alet alırsın, sonra otobüs gelir: Mahalle, Meydan, Sahil, Havalimanı, Köy. Kurduğun ATM'ler sensiz çalışır, parası her gün borudan düşer. Köy de bitince müdür olur, kendi bankanı açarsın. Açtığın bölgelere akşamları otobüsle dönebilirsin: ATM'leri ve aletleri bıraktığın gibi durur, gün ilerlemez.
 
@@ -181,12 +183,12 @@ Evler 180, 650, 1600 ve 4200 Lopa. Üç akşam üst üste hiçbir şeye parası 
 
 | Oyuncu | İlk satın alma | 3. yükseltme | Mahalle biter | Meydan | Sahil | Havalimanı | Köy, müdür olur |
 |---|---|---|---|---|---|---|---|
-| Hiç dokunmayan | 3,1 dk | 8,7 dk | 22 dk | 47 dk | 86 dk | 139 dk | **184 dk** |
-| OTO'ya bırakan | 1,3 dk | 3,3 dk | 9 dk | 19 dk | 38 dk | 58 dk | **84 dk** |
-| Makul oynayan | 1,3 dk | 3,3 dk | 8 dk | 17 dk | 33 dk | 54 dk | **79 dk** |
-| Optimum oynayan | 1,1 dk | 1,1 dk | 5 dk | 12 dk | 26 dk | 40 dk | **60 dk** |
+| Hiç dokunmayan | 2,6 dk | 9,3 dk | 21 dk | 41 dk | 69 dk | 104 dk | **136 dk** |
+| OTO'ya bırakan | 1,1 dk | 1,2 dk | 7 dk | 14 dk | 28 dk | 45 dk | **64 dk** |
+| Makul oynayan | 1,1 dk | 1,2 dk | 5 dk | 13 dk | 26 dk | 43 dk | **63 dk** |
+| Optimum oynayan | 0,8 dk | 0,8 dk | 4 dk | 9 dk | 17 dk | 28 dk | **44 dk** |
 
-Sıra olması gerektiği gibi: emek veren önce varıyor. Hiç dokunmayan bile takılıp kalmıyor, hiçbir yol iki dakikada bitmiyor. **Zayıf yer:** Elle oynayan ilk on günde OTO'ya bırakandan günde yüzde 27 fazla kazanıyor (364 ve 286 Lopa), ama bitişte ara yalnız 5 dakika. OTO'nun payını 0,3'ten 0,2'ye, icada kattığı emeği yarımdan çeyreğe indirmeyi ayrı ayrı denedik (16'şar oyun): bitiş en çok 2-3 dakika oynadı, ölçümün kendi oynaması kadar. Bu yüzden sayılara dokunmadık. "Hiç dokunmayan" ilk dersteki üç müşteriye bakar, sonra gişeye elini sürmez, yalnız akşam alışverişini yapar. "OTO'ya bırakan" makinenin bilmediği işleri kendi yapar.
+25 Aralık'ta tempo hızlandı: dakikalar dörtte bir kısaldı, bitirme günü aynı kaldı (makul oynayan yine 34. günde, OTO'ya bırakan 37. günde müdür oluyor). Hiç dokunmayan bile takılıp kalmıyor. **Zayıf yer:** Elle oynayan ilk on günde OTO'ya bırakandan günde yalnız yüzde 5 fazla kazanıyor (368 ve 351 Lopa) ve ikisi aynı dakikada bitiriyor, çünkü OTO okumakla vakit harcamıyor. Fark gün sayısında: üç gün. Tempo hızlanmadan önce OTO'nun payını 0,3'ten 0,2'ye, icada kattığı emeği yarımdan çeyreğe indirmeyi ayrı ayrı denedik (16'şar oyun): bitiş en çok 2-3 dakika oynadı, ölçümün kendi oynaması kadar. Bu yüzden sayılara dokunmadık. "Hiç dokunmayan" ilk dersteki üç müşteriye bakar, sonra gişeye elini sürmez, yalnız akşam alışverişini yapar. "OTO'ya bırakan" makinenin bilmediği işleri kendi yapar.
 
 [strateji.js](../araclar/strateji.js) ile 24'er oyunun ortancası, oyunun gerçek kurallarıyla. Yalnız gişe, yol, icat ve kısa akşam duraklamaları sayılır: gece işi, konuşma, mini oyun, ev ve gezme dahil değil. Bu bölge sürelerine bankanı büyütmek girmez, o Köy'den sonra. **Oyuncunun okuma ve dokunma hızı varsayım, gerçek oyuncuyla ölçülmedi.** Ardından kendi bankasının dokuz bölümü gerçek saatle 32-48 saate yayılır.
 

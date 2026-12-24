@@ -59,6 +59,7 @@ Sonra tarayıcıda `http://localhost:8862` adresini aç.
 | `gorsel.js`, `manzara.js`, `sokak.js`, `cephe.js` | Işık ve yansıma, camın dışındaki sokak, gece sokakları ve varılan yerler |
 | `kroki.js`, `mahalle.js`, `evler.js`, `carsi.js`, `anaekran.js` | Beş haritanın planı ve sahnesi, dükkânların dışı, akşam ekranı |
 | `mekan.js`, `mekan-*.js` | Binaların içi: odalar, sahipleri, tezgâhtaki ürünler |
+| `hizli-tur.js` | Kapaktan açılan 60 saniyelik hızlı tur: kendi rekoru var, asıl kayda dokunmaz |
 | `bolge-is.js`, `is-panel.js` | Her bölgenin kendi gündüz işi |
 | `yasam.js`, `esnaf.js`, `ev.js`, `evim.js` | Kira, yemek, enerji, uyku, dükkânlar, ev ve eşyası |
 | `gorev.js`, `kacis.js`, `saklan.js`, `eslestir.js`, `daire.js` | Gece işleri ve dört oyunu |

@@ -79,11 +79,11 @@ Mahalle bugünkü gibi kalır, jüri ilk bölgeyi 5 dakikada görür. Gelir ve k
 
 | Bölge | Gün | Yeni ATM | Aletler | Kıyafet | Kaset | Salon ödülü |
 |---|---|---|---|---|---|---|
-| Mahalle | 75 sn | 30, 45, 60, 80 | 35, 55, 45, 70, 60, 85 | x1 | 15 | x1 |
-| Meydan | 80 | 90, 130, 180, 240 | 80, 120, 170, 230, 300 | x2 | 20 | x2 |
-| Sahil | 90 | 240, 310, 390, 470 | 200, 280, 360, 440, 520 | x3 | 30 | x3 |
-| Havalimanı | 90 | 480, 580, 690, 800 | 420, 520, 620, 720, 820 | x4 | 45 | x4 |
-| Köy | 90 | 700, 850, 1000, 1150 | 600, 700, 800, 900, 1000 | x5 | 60 | x5 |
+| Mahalle | 45 sn | 30, 45, 60, 80 | 35, 55, 45, 70, 60, 85 | x1 | 15 | x1 |
+| Meydan | 47 | 90, 130, 180, 240 | 80, 120, 170, 230, 300 | x2 | 20 | x2 |
+| Sahil | 50 | 240, 310, 390, 470 | 200, 280, 360, 440, 520 | x3 | 30 | x3 |
+| Havalimanı | 50 | 480, 580, 690, 800 | 420, 520, 620, 720, 820 | x4 | 45 | x4 |
+| Köy | 50 | 700, 850, 1000, 1150 | 600, 700, 800, 900, 1000 | x5 | 60 | x5 |
 
 - **Bölge şartı:** Meydan'dan itibaren otobüs 5 ATM ve 4 alet ister, Köy'den Merkez'e giden de. `terfiDurumu` ve Hasan'ın öğüdü (`hoca.js`) ikisine de bakmalı, yoksa Hasan kalkmayan otobüsü gösterir.
 - **Yakın hedef:** ekranda hep en ucuz sıradaki şey yazar. Üç akşam üst üste parası yetmeyene o şey %25 iner. Parası yetip almayana inmez, yoksa beklemek kârlı olur.

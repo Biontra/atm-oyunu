@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ATM'nin İçindeki Adam</title><meta name="description" content="ATM kendi kendine çalışmıyor. İçindeki adam sensin.">
 <meta name="theme-color" content="#14191b"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23c98f3c'/><rect x='6' y='7' width='20' height='9' fill='%2314191b'/><rect x='6' y='20' width='20' height='4' fill='%2314191b'/></svg>">
-<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="stil.css"><link rel="stylesheet" href="surpriz.css">
 <script type="importmap">{"imports":{"three":"./lib/three.min.js","three/addons/geometries/RoundedBoxGeometry.js":"./lib/RoundedBoxGeometry.js"}}</script>
 </head>
 <body>
@@ -34,6 +34,7 @@
     <button id="ver"><b id="verYazi">VER</b><small id="verAlt"></small></button>
     <button id="say" hidden><b>SAY</b><small id="sayAlt"></small></button>
   </footer>
+  <div id="surpriz"></div>
   <section id="ana" hidden><p id="haber" hidden></p><div id="etiketler"></div><div class="altlik"><button id="hoca" aria-label="Hasan'a sor, şimdi ne yapayım"><img alt=""><b>Hasan'a sor</b></button><p id="geziIpucu" hidden>Sokağa bas, dışarı çık</p><button id="yarin" class="ana">Uyu</button></div></section>
   <section id="ders" hidden><div><h2 id="dersBaslik"></h2><div id="dersSatir" hidden></div><div class="ikili"><figure><canvas id="dersSahte" width="512" height="256"></canvas><figcaption id="dersNeden"></figcaption></figure><figure><canvas id="dersGercek" width="512" height="256"></canvas><figcaption>Gerçeği böyle</figcaption></figure></div><p id="dersNot" hidden></p><p id="dersCeza"></p></div></section>
   <section id="sabah" class="masaustu" hidden><div class="kagit genelge"><p class="ust"><span id="sabahSube"></span><span id="sabahGun"></span></p><h2>Genelge</h2><div id="maddeler"></div><button id="gisedeAc" class="ana">Gişeyi aç</button></div></section>

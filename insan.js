@@ -16,14 +16,20 @@ export function birles(g, derin) {
 export function bogum(r1, r2, boy, m) { const n = []; for (let i = 0; i <= 6; i++) { const a = i / 6 * PI / 2; n.push(new T.Vector2(Math.sin(a) * r2, -boy - Math.cos(a) * r2)); } for (let i = 0; i <= 6; i++) { const a = i / 6 * PI / 2; n.push(new T.Vector2(Math.cos(a) * r1, Math.sin(a) * r1)); } return sekil(new T.LatheGeometry(n, 16), m); }
 // Bilek (0,0,0)'da, parmaklar aşağı bakar. yan: baş parmağın tarafı, kivrim: parmakların kapanması
 export function avuc(m, r, yan, kivrim = .5) {
-  const g = new T.Group(), p = kure(r, m); p.scale.set(.98, 1.05, .62); g.add(koy(p, 0, -r * .7, 0)); for (let i = 0; i < 4; i++) { const x = (i - 1.5) * r * .48, b = r * (i === 0 || i === 3 ? .5 : .68); g.add(koy(kapsul(r * .235, b, m), x, -r * 1.55 - b * .2, r * .22 * kivrim, -kivrim, 0, (i - 1.5) * .09)); }
-  g.add(koy(kapsul(r * .27, r * .55, m), -yan * r * .92, -r * .75, r * .32, -.35, 0, -yan * .75)); return birles(g);
+  const g = new T.Group(), p = kure(r, m); p.scale.set(.96, 1.02, .56); g.add(koy(p, 0, -r * .72, 0));
+  // işaretten serçeye dört parmak: orta uzun, serçe kısa, hafif açık; başparmak yastığından çıkar
+  for (let i = 0; i < 4; i++) { const x = -yan * (1.5 - i) * r * .47, b = r * [.72, .86, .76, .5][i], k = kivrim * (1 + i * .12); g.add(koy(kapsul(r * (i === 3 ? .19 : .222), b, m), x * 1.08, -r * 1.5 - b * .34, r * .24 * k, -k, 0, -yan * (1.5 - i) * -.1)); }
+  const y = kure(r * .42, m); y.scale.set(.8, 1.15, .8); g.add(koy(y, -yan * r * .55, -r * .62, r * .18, 0, 0, -yan * .5), koy(kapsul(r * .24, r * .62, m), -yan * r * 1.0, -r * .98, r * .36, -.35, 0, -yan * .62)); return birles(g);
 }
 
 // Baş: yuz.js küçültülür. Göz kapakları ayrı kalır ki kırpabilsin
 function basTak(M, o, boy, kirpsin) { const b = basYap(M, o, true), g = new T.Group(); b.scale.setScalar(boy); g.add(b); if (kirpsin) { const k = b.kapak.map(x => { const q = x.parent, w = new T.Group(); w.position.copy(q.position).multiplyScalar(boy); w.rotation.copy(q.rotation); w.scale.setScalar(boy); q.remove(x); birles(x); w.add(x); return w; }); birles(g, true); g.add(...k); g.kirp = b.kirp; } else birles(g, true); return g; }
+// Görünüşünde yazmayan yüz ayrıntısı kişinin kendi renklerinden çıkar: yoldaki iki kişi aynı yüzle gelmez, aynı kişi her yerde aynı kalır
+const sec = (h, n, L) => L[Math.floor(h / 7 ** n) % L.length];
+function cesitle(o) { let h = 17; for (const c of `${o.ten}${o.ust}${o.stil}`) h = (h * 31 + c.charCodeAt(0)) % 1000003; const k = o.kirpik; return { yuz: sec(h, 0, k ? ["oval", "kalp", "yuvarlak"] : ["oval", "yuvarlak", "kose", "uzun", "armut"]), burun: sec(h, 1, k ? ["kucuk", "sivri", "top"] : ["top", "uzun", "genis", "kemer", "sivri"]), kasBicim: sec(h, 2, k ? ["kavis", "dusuk"] : ["duz", "cati", "dusuk", "kavis"]), gulus: sec(h, 3, [.02, .07, .1, .05]), kapak: sec(h, 4, [0, .08, .16, -.03]), yamuk: sec(h, 5, [0, .04, -.03, 0]), ...o }; }
 // o: { ten, ust, pan, sac, stil, en, boy, gozluk, sakal, biyik, atki, sapka, canta, etek }
 export function insan(M, o, hirsiz) {
+  o = cesitle(o);
   const g = new T.Group(), ten = tenle(M(o.ten)), pan = kumasla(M(hirsiz ? "#2b2e33" : o.pan), 4), koyu = M("#231c1a"), sac = M(o.sac), eldiven = hirsiz ? M("#3a3d42") : ten, taban = M(hirsiz ? "#17181a" : "#efe6d6"), pabuc = M(hirsiz ? "#1d1f22" : o.pabuc ?? "#5e3823"), en = o.en ?? 1;
   const ust = kumasla(hirsiz ? hirsizKumas() : M(o.ust), 4);
   g.bacak = [-1, 1].map(x => { const b = new T.Group(), d = new T.Group(); b.add(bogum(.118 * en, .088, .3, pan)); d.add(bogum(.088, .07, .27, pan), koy(silindir(.083, .08, .06, pan, 18), 0, -.3, 0), koy(kutu(.17, .11, .31, pabuc, .055), 0, -.375, .055), koy(kutu(.18, .04, .33, taban, .018), 0, -.425, .058)); birles(d); koy(d, 0, -.33, 0); b.add(d); b.diz = d; koy(b, x * .118 * en, .78, 0); g.add(b); return b; });

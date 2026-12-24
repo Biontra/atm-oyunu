@@ -2,7 +2,7 @@
 import * as T from "three";
 import { koy, kutu, kure, kapsul, silindir, sekil, tuval } from "./parca.js";
 import { bogum, avuc, birles } from "./insan.js";
-import { basYap, serit } from "./yuz.js"; import { kumasla } from "./ten.js";
+import { basYap, serit } from "./yuz.js"; import { kumasla, tenle } from "./ten.js";
 const PI = Math.PI;
 
 // ---- Gövde: yanlara geniş, önden arkaya yassı. Kesitleri aşağıdan yukarı
@@ -45,7 +45,7 @@ export function musteri(boya, o) {
   const g = new T.Group(), en = o.en ?? 1, b = basYap(M, o), ten = b.ten, K = (c, a) => kumasla(M(c, a), 1, o.desen === "orgu"), ust = K("#ffffff", { map: kumas(o), roughness: .86 }), kol = K("#ffffff", { map: kumas(o, true), roughness: .86 }), duz = K(o.ust), ust2 = K(o.ust2 ?? o.ust), koyu = M("#231c1a"), gi = o.giysi;
   const gv = sekil(new T.LatheGeometry(NOKTA, 56, PI), ust); gv.scale.set(GX * en, 1, GZ); g.add(gv);
   for (const x of [-1, 1]) { const k = new T.Group(); k.add(kolDoku(bogum(.33, .27, .95, kol))); const on = new T.Group(); on.add(kolDoku(bogum(.27, .21, .8, kol))); k.add(koy(on, 0, -1.08, 0, -.5)); g.add(koy(k, x * .93 * en, 1.0, -.02, .04, 0, x * .13)); }
-  g.add(koy(silindir(.33, .4, .62, ten, 32), 0, 1.86, -.02));
+  g.add(koy(silindir(.32, .4, .62, tenle(M("#" + new T.Color(o.ten).lerp(new T.Color("#6b2c1c"), .26).getHexString())), 32), 0, 1.86, -.02)); // çenenin gölgesi boyna düşer
   // yakalar
   if (gi === "gomlek") g.add(yaka(K(o.yaka ?? o.ust), en)); if (gi === "ceket" || gi === "pardosu") g.add(yaka(K(o.ic ?? "#fbf3e2"), en));
   if (gi === "kazak") for (const [y, r, t] of [[1.62, .43, .11], [1.76, .4, .105]]) { const ge = new T.TorusGeometry(r, t, 12, 90), p = ge.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), k = 1 + .02 * Math.cos(Math.atan2(Y, X) * 36); p.setXY(i, X * k, Y * k); } ge.computeVertexNormals(); g.add(koy(sekil(ge, K(o.yaka ?? o.ust)), 0, y, 0, PI / 2)); }
@@ -56,7 +56,7 @@ export function musteri(boya, o) {
   if (o.kravat) { const m = K(o.kravat), u = onde(en, 0, 1.44, .1), a = onde(en, 0, .1, .07); g.add(koy(kutu(.2, .17, .12, m, .05), 0, u.y, u.z, -.3), serit([[0, 1.36, u.z + .02], onde(en, 0, .8, .06), a], t => .06 + .1 * Math.sin(PI * (.1 + .62 * t)), m, 20, 10)); }
   for (const y of DUGME[gi] ?? []) { const p = onde(en, gi === "hirka" || gi === "ceket" || gi === "pardosu" ? .07 : 0, y, .015), d = silindir(.055, .055, .03, M(o.dugme ?? "#fbf3e2"), 18); g.add(koy(d, p.x, p.y, p.z, PI / 2)); }
   if (o.atki) { const m = K(o.atki), t = sekil(new T.TorusGeometry(.5, .17, 14, 44), m); t.scale.set(1, .9, 1.15); g.add(koy(t, 0, 1.66, .02, PI / 2 + .16), serit([[.3, 1.6, .5], onde(en, .34, 1.1, .12), onde(en, .3, .35, .1)], t => .15 * (t > .96 ? .7 : 1), m, 20, 10)); }
-  birles(g, true); birles(b.sabit, true); const gz = o.gozBoy ?? 1; b.goz.forEach(q => q.scale.setScalar(gz)); b.scale.setScalar(.88 * (o.basBoy ?? 1)); b.position.set(0, 2.78, .04); g.add(b); g.bas = b; g.ten = ten;
+  birles(g, true); const govde = new T.Group(); govde.add(...g.children); g.add(govde); g.govde = govde; /* nefes gövdeyi oynatır, kökün yeri sahnenindir */ birles(b.sabit, true); const gz = o.gozBoy ?? 1; b.goz.forEach(q => q.scale.setScalar(gz)); b.scale.setScalar(.88 * (o.basBoy ?? 1)); b.position.set(0, 2.78, .04); g.add(b); g.bas = b; g.ten = ten; g.gozBoy = gz;
 
   // Hâl: müşterinin ne kadar uyanık olduğu buradan okunur. Eşyalar ilk gerektiğinde yapılır.
   let hal = "", telefon, mercek, uyku; g.bak = [0, 0]; g.kapali = -.62;
@@ -67,5 +67,5 @@ export function musteri(boya, o) {
     if (ad === "uykulu" && !uyku) { uyku = new T.Group(); [[1.2, .15, .4], [1.58, .65, .58]].forEach(([x, y, u]) => { const z = tuval(64, 64, c => { c.fillStyle = "#fbf3e2"; c.strokeStyle = "#26323a"; c.lineWidth = 9; c.font = "900 58px 'Barlow Condensed',Helvetica,Arial"; c.textAlign = "center"; c.strokeText("Z", 32, 53); c.fillText("Z", 32, 53); }), m = new T.Mesh(new T.PlaneGeometry(u, u), new T.MeshBasicMaterial({ map: z, transparent: true })); uyku.add(koy(m, x, y, .7)); }); b.add(uyku); }
     if (telefon) telefon.visible = ad === "telefon"; if (mercek) mercek.visible = ad === "mercek"; if (uyku) uyku.visible = ad === "uykulu"; g.uyku = uyku; b.goz[1].scale.setScalar(ad === "mercek" ? 1.5 : gz);
     g.kapali = { uykulu: .3, telefon: -.1, kisik: -.06 }[ad] ?? -.62; g.bak = { telefon: [.075, -.09], uykulu: [0, -.03] }[ad] ?? [0, 0]; g.kasFark = { kisik: .13, mercek: .12 }[ad] ?? 0; };
-  g.kirp = b.kirp; g.bakis = b.bakis; g.gul = b.gul; g.ruh = r => b.ruh(r, g.kasFark ?? 0); g.ruh(0); return g;
+  g.uclar = b.uclar; g.kirp = b.kirp; g.bakis = b.bakis; g.kizar = b.kizar; g.gul = b.gul; g.ruh = r => b.ruh(r, g.kasFark ?? 0); g.ruh(0); return g;
 }

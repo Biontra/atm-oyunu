@@ -55,6 +55,12 @@ const IS_RENK = ["#d98a2b", "#4f8fc4", "#5fa85a"];
 function balon(renk, gec = 0, puruz) { const e = document.createElement("i"), [x, y] = sahne.yer("adam"), k = $("icatKutu"), hx = k.offsetLeft + 18, hy = k.offsetTop + 20; if (!x && x !== 0) return; e.className = "balon" + (puruz ? " puruz" : ""); e.style.setProperty("--r", renk); $("ucanlar").append(e); const d = puruz ? " rotate(45deg)" : "", a = e.animate([{ transform: `translate(${x - 13}px,${y - 20}px) scale(.2)${d}`, opacity: 0 }, { transform: `translate(${x - 13 + (Math.random() * 50 - 25)}px,${y - 86}px) scale(1.15)${d}`, opacity: 1, offset: .35, easing: "ease-in" }, { transform: `translate(${hx}px,${hy}px) scale(.6)${d}`, opacity: 1 }], { duration: 950, delay: gec, fill: "both", easing: "ease-out" }); a.onfinish = () => { e.remove(); k.classList.remove("hop"); void k.offsetWidth; k.classList.add("hop"); cal(puruz ? "icat_puruz" : "icat_emek"); }; }
 let icatIm = "";
 function icatKutuCiz() { const p = s.icat.proje, ac = !!p && s.evre === "gun" && !disarida() && !dalis && !s.yol; $("icatKutu").hidden = !ac; if (!ac) return; const im = p.fikir + p.dolu + p.puruz; if (im === icatIm) return; icatIm = im; const k = $("icatKutu"); k.children[0].src = sahne.icatResmi(p.fikir); [...k.children[1].children].forEach((u, i) => u.style.width = p.dolu[i] / p.hedef * 100 + "%"); k.children[2].textContent = p.puruz || ""; k.classList.toggle("tamam", icatDolu(p) >= p.hedef && !p.puruz); }
+// Gişe sürprizlerinin görüntüsü: ancak gerekeceği gün yüklenir, gün bitince kapanır
+let surpriz = null, surprizIste = null;
+function surprizCiz(dt) {
+  if (s.evre === "gun" && s.gun >= 3 && !surprizIste) surprizIste = import("./surpriz.js").then(x => surpriz = x.surprizKur({ kok: $("surpriz"), cal, ucur, kasetKutu: i => sahne.kasetKutu(i), pencereKutu: () => sahne.pencereKutu(), ekranKutu: () => sahne.ekranKutu(), tuval: $("sahne") }), () => {});
+  surpriz?.ciz(s.surpriz, oynanir() ? dt : 0, g => oynanir() && isle(K.surprizGirdi(E, s, g)));
+}
 // Yuvadan çıkan fiş: yazdığın satır kâğıtta görünür
 function fisBas(yazi) { const f = $("fis"); f.lastElementChild.textContent = yazi; f.hidden = false; f.classList.remove("cik"); void f.offsetWidth; f.classList.add("cik"); setTimeout(() => f.hidden = true, 3200); }
 // Bölge işlerinin sonucu: ne oldu, ne kazandırdı
@@ -284,7 +290,7 @@ function kare(simdi) {
   if (oynanir()) { for (let k = dt; k > 1e-6; k -= .05) { const o = K.ilerle(E, s, Math.min(k, .05)); if (o.some(x => x.tur === "stajyer_bitti")) s.islemTolga = 1; isle(o); if (!oynanir()) break; } if ((sayac += dt) > 5) { sayac = 0; kaydet(); } }
   if (oynanir() && cocukta() && (tusBekle -= dt) <= 0) { tusBekle = .07 + Math.random() * .24; cal("tus"); } // rastgele tuş sesleri
   if (calisiyor && s.yol) isle(K.yolIlerle(E, s, dt));
-  ana.kare(dt); if ($("dolap").hidden || ana.mekan.acik()) sahne.guncelle(disarida() && !s.yol ? ana.harita(dt) : s, dt); else sahne.ayna($("ayna"), gorunus(s), performance.now() / 1000); arayuz(); const ao = ana.ok(); if (ao) okKoy(ao);
+  ana.kare(dt); if ($("dolap").hidden || ana.mekan.acik()) sahne.guncelle(disarida() && !s.yol ? ana.harita(dt) : s, dt); else sahne.ayna($("ayna"), gorunus(s), performance.now() / 1000); surprizCiz(dt); arayuz(); const ao = ana.ok(); if (ao) okKoy(ao);
 }
 let gizlendi = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) { gizlendi = Date.now(); if (calisiyor) kaydet(); /* açılış perdesinde bekleyen sayfa, başka sekmedeki yeni kaydı ezmesin */ } else if (gizlendi && calisiyor && !DEMO && Date.now() - gizlendi > 60e3) { const y = K.ac(E, depo.al(KAYIT), Date.now()); if (y.s) { s = y.s; if (y.cevrimdisi >= 1) ucur(`ATM'ler +${yaz(y.cevrimdisi)}`, "buyuk", "adam"); ekran(); } } });
 addEventListener("pagehide", () => { if (calisiyor) kaydet(); });

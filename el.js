@@ -1,9 +1,9 @@
 // Müşterinin eli: parçalar üst üste dizilmez, tek bir yumuşak yüzey olarak hesaplanır (uzaklık alanı + yüzey ağı).
-// Avuç +y, parmak uçları +z yönünde. Her parmağın kapanışı ayrı bir morf hedefidir.
-import { kumasla, tenle } from "./ten.js";
+// Avuç +y, parmak uçları +z yönünde. Dört parmak ve başparmak kendi kemikleriyle kıvrılır; avuç çizgileri ve boğum kıvrımları ten.js'te (avucla).
+import { avucla, kumasla } from "./ten.js";
 import * as T from "three";
-import { koy, sekil } from "./parca.js";
-const kis = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), gecis = (a, b, x) => { const t = kis((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+import { sekil } from "./parca.js";
+const PI = Math.PI, kis = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), gecis = (a, b, x) => { const t = kis((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const karis = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; }; // yumuşak birleşim
 const oy = (a, b, k) => -karis(-a, b, k); // a'dan b'yi yumuşakça oyar
 function koni(p, a, b, ra, rb) { // uçları farklı kalınlıkta boğum
@@ -11,16 +11,16 @@ function koni(p, a, b, ra, rb) { // uçları farklı kalınlıkta boğum
   return Math.hypot(px - bx * t, py - by * t, pz - bz * t) - (ra + (rb - ra) * t);
 }
 const elips = (p, m, r) => { const k = Math.hypot((p[0] - m[0]) / r[0], (p[1] - m[1]) / r[1], (p[2] - m[2]) / r[2]); return (k - 1) * Math.min(...r); };
-// Karakterlerle aynı dil: üç tombul parmak ve başparmak. x, dip z, boğum z, uç z, kalınlık
-const PARMAK = [[-.44, .2, .5, .74, .212], [0, .27, .62, .9, .225], [.44, .2, .53, .79, .212]];
-const parmakUzak = (p, [x, a, b, c, r]) => karis(koni(p, [x, 0, a], [x * 1.1, .03, b], r, r), koni(p, [x * 1.1, .03, b], [x * 1.14, .1, c], r, r * .97), .06);
-const BAS = [[.38, 0, -.52], [.86, .09, -.32], [1.04, .19, -.05]];
+// Parmaklar işaretten serçeye: dip x, dip z, boy, dip ve uç kalınlığı, yana açılma. Eklemler boyun %42 ve %72'sinde
+export const PARMAK = [[.47, .06, .96, .168, .138, .13], [.155, .15, 1.04, .172, .142, .03], [-.155, .1, .97, .166, .136, -.07], [-.44, -.04, .78, .148, .12, -.19]].map(([x, z, L, r, u, a]) => { const yer = t => [x + a * L * t, .015 * t, z + (L - u) * t]; return { a: yer(0), b: yer(.42), c: yer(.72), d: yer(1), r, u }; });
+const parmakUzak = (p, { a, b, c, d, r, u }) => karis(karis(koni(p, a, b, r, r * .95), koni(p, b, c, r * .97, r * .9), .05), koni(p, c, d, r * .93, u), .05);
+const BAS = [[.36, .02, -.62], [.78, .1, -.32], [1.0, .17, .02], [1.09, .21, .25]], BASR = [.23, .19, .178, .145], basUzak = p => karis(karis(koni(p, BAS[0], BAS[1], BASR[0], BASR[1]), koni(p, BAS[1], BAS[2], BASR[1] * .98, BASR[2] * .95), .08), koni(p, BAS[2], BAS[3], BASR[2], BASR[3]), .05);
 function uzak(p) {
-  let avuc = 9; for (const [x, a] of PARMAK) avuc = karis(avuc, koni(p, [x * .62, 0, -.62], [x, 0, a], .33, .25), .24);
-  avuc = karis(avuc, elips(p, [0, -.02, -.3], [.66, .3, .56]), .2); avuc = oy(avuc, elips(p, [0, .66, -.12], [.5, .46, .46]), .2); // dolgun avuç, ortası çukur
-  avuc = karis(avuc, koni(p, [0, 0, -1.7], [0, 0, -.8], .34, .34), .2); // bilek
-  avuc = karis(avuc, karis(koni(p, BAS[0], BAS[1], .22, .21), koni(p, BAS[1], BAS[2], .21, .2), .08), .16);
-  let par = 9; for (const q of PARMAK) par = Math.min(par, parmakUzak(p, q)); return karis(avuc, par, .1);
+  let avuc = 9; for (const { a } of PARMAK) avuc = karis(avuc, koni(p, [a[0] * .6, 0, -.66], [a[0], -.01, a[2]], .3, .19), .2);
+  avuc = karis(avuc, elips(p, [0, -.02, -.32], [.6, .26, .52]), .18); avuc = karis(avuc, elips(p, [.34, .1, -.46], [.27, .2, .36]), .14); avuc = karis(avuc, elips(p, [-.36, .07, -.46], [.22, .2, .4]), .14); // başparmak yastığı, serçe yastığı
+  avuc = oy(avuc, elips(p, [-.03, .56, -.2], [.36, .42, .42]), .2); // ortası çukur
+  avuc = karis(avuc, elips(p, [0, -.02, -1.5], [.36, .27, 1.0]), .22); // bilek yassı
+  avuc = karis(avuc, basUzak(p), .15); let par = 9; for (const q of PARMAK) par = Math.min(par, parmakUzak(p, q)); return karis(avuc, par, .1);
 }
 function yuzey(f, alt, ust, h) { // yüzey ağları (surface nets)
   const N = alt.map((a, i) => Math.ceil((ust[i] - a) / h) + 1), [nx, ny, nz] = N, v = new Float32Array(nx * ny * nz), ad = [1, nx, nx * ny], yer = new Int32Array(v.length).fill(-1), P = [], I = [];
@@ -35,30 +35,41 @@ function yuzey(f, alt, ust, h) { // yüzey ağları (surface nets)
   return { P, I };
 }
 let hazir; // geometri bir kez hesaplanır
+const KEMIK = [[0, 0, 0], ...PARMAK.flatMap(q => [q.a, q.b, q.c]), BAS[0], BAS[1], BAS[2]]; // 0 avuç; 1-12 parmaklar (dip, orta, uç); 13-15 başparmak
 function geometri() {
-  if (hazir) return hazir; const { P, I } = yuzey(uzak, [-.95, -.55, -1.75], [1.35, .6, 1.25], .05), n = P.length / 3, N = new Float32Array(P.length), R = new Float32Array(P.length), e = .004, p = [0, 0, 0];
+  if (hazir) return hazir; const { P, I } = yuzey(uzak, [-.85, -.45, -1.5], [1.35, .5, 1.25], .049), n = P.length / 3, N = [], R = [], SI = [], SW = [], e = .004, p = [0, 0, 0];
   const egim = q => { const a = [0, 1, 2].map(i => { const u = [...q], w = [...q]; u[i] += e; w[i] -= e; return uzak(u) - uzak(w); }), l = Math.hypot(...a) || 1; return a.map(x => x / l); };
+  const agirlik = q => { let en = 0, d0 = 9; PARMAK.forEach((x, t) => { const d = parmakUzak(q, x); if (d < d0) { d0 = d; en = t; } }); const db = basUzak(q);
+    if (db < d0) { const iz = (a, b) => { const v = [0, 1, 2].map(i => b[i] - a[i]), l = Math.hypot(...v); return [0, 1, 2].reduce((t, i) => t + (q[i] - a[i]) * v[i], 0) / l; }, pay = gecis(-.02, .1, d0 - db), A = gecis(.02, .42, iz(BAS[0], BAS[1])) * pay, B = gecis(-.11, .11, iz(BAS[1], BAS[2])) , C = gecis(-.09, .09, iz(BAS[2], BAS[3])); return [[0, 13, 14, 15], [1 - A, A * (1 - B), A * B * (1 - C), A * B * C]]; }
+    const f = PARMAK[en], k = 1 + en * 3, pay = gecis(-.02, .1, db - d0), A = gecis(f.a[2] - .14, f.a[2] + .16, q[2]) * pay, B = gecis(f.b[2] - .1, f.b[2] + .1, q[2]), C = gecis(f.c[2] - .08, f.c[2] + .08, q[2]); return [[0, k, k + 1, k + 2], [1 - A, A * (1 - B), A * B * (1 - C), A * B * C]]; };
   for (let i = 0; i < n; i++) { for (let t = 0; t < 2; t++) { p[0] = P[i * 3]; p[1] = P[i * 3 + 1]; p[2] = P[i * 3 + 2]; const g = egim(p), d = uzak(p); for (let k = 0; k < 3; k++) P[i * 3 + k] -= g[k] * d; }
-    const q = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], g = egim(q); N.set(g, i * 3);
-    let ara = 0; for (const m of [.08, .18, .32]) ara += Math.max(0, m - uzak(q.map((x, k) => x + g[k] * m))) * .9; ara = kis(ara, 0, .5); // aralara sıcak, yumuşak gölge
-    const uc = gecis(.62, .95, Math.max(q[2], q[0] > .8 ? .5 + q[2] * 2 : 0)) * .07; R.set([1 - ara * .34, 1 - ara * .8 - uc, 1 - ara * .92 - uc], i * 3); }
-  const g = new T.BufferGeometry(); g.setIndex(I); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new T.BufferAttribute(N, 3)); g.setAttribute("color", new T.BufferAttribute(R, 3));
-  // Kapanış: her parmak dibinden ve boğumundan yukarı kıvrılır, son hedef başparmaktır
-  const don = (q, m, y0, z0, a) => { const c = Math.cos(a), s = Math.sin(a), y = q[1] - y0, z = q[2] - z0; q[1] = y0 + y * c + z * s; q[2] = z0 - y * s + z * c; const u = m[1], w = m[2]; m[1] = u * c + w * s; m[2] = -u * s + w * c; };
-  const mp = [], mn = []; for (let j = 0; j < 4; j++) { const A = new Float32Array(P), B = new Float32Array(N);
-    for (let i = 0; i < n; i++) { const q = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], m = [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]];
-      if (j < 3) { let en = 0, d0 = 9; PARMAK.forEach((x, t) => { const d = parmakUzak(q, x); if (d < d0) { d0 = d; en = t; } }); if (en !== j || q[2] < .05) continue; const pay = gecis(-.06, .16, Math.min(koni(q, BAS[0], BAS[1], .22, .21), koni(q, BAS[1], BAS[2], .21, .2)) - d0); if (!pay) continue; /* başparmak dibi yırtılmasın */ const [, a, b] = PARMAK[j]; don(q, m, .03, b, gecis(b - .13, b + .13, q[2]) * 1.45 * pay); don(q, m, 0, a, gecis(a - .14, a + .22, P[i * 3 + 2]) * 1.15 * pay); }
-      else { const w = gecis(.42, .86, q[0]) * gecis(-.62, -.2, q[2]); if (!w) continue; q[0] -= w * .34; q[1] += w * .34; q[2] += w * .1; }
-      A.set(q, i * 3); B.set(m, i * 3); }
-    mp.push(new T.BufferAttribute(A, 3)); mn.push(new T.BufferAttribute(B, 3)); }
-  g.morphAttributes.position = mp; g.morphAttributes.normal = mn; return hazir = g;
+    const q = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], g = egim(q); N.push(...g); const [si, sw] = agirlik(q); SI.push(...si); SW.push(...sw);
+    let ara = 0; for (const m of [.06, .13, .24]) ara += Math.max(0, m - uzak(q.map((x, k) => x + g[k] * m))) * 1.35; ara = kis(ara, 0, .62); // aralara sıcak, yumuşak gölge
+    const ic = gecis(-.35, .5, g[1]), uc = Math.max(...PARMAK.map(f => gecis(f.c[2] + .02, f.d[2] + .08, q[2]) * gecis(.2, .1, Math.abs(q[0] - f.d[0]))), gecis(BAS[2][2], BAS[3][2], q[2]) * gecis(.8, .95, q[0])), bogum = (1 - ic) * Math.max(...PARMAK.map(f => Math.exp(-(((q[2] - f.b[2]) / .07) ** 2)))), k = .1 + uc * .5 + bogum * .55 + ara * .9; // parmak ucu ve boğum pembe, avuç içi açık
+    const a = (.8 + .24 * ic) * (1 - ara * .62); R.push(a, a * (1 - .17 * k) * (1 - .035 * ic), a * (1 - .19 * k) * (1 - .07 * ic)); }
+  // Tırnaklar: ince bir levha, parmağın sırtına oturur
+  const levha = (m, yon, sirt, r, boy, k) => { const yan = new T.Vector3().crossVectors(sirt, yon).normalize(), b0 = P.length / 3, a = 6, c = 6, y = []; for (let j = 0; j <= c; j++) for (let i = 0; i <= a; i++) { const v = j / c * 2 - 1, en = Math.sqrt(Math.max(0, 1 - Math.abs(v) ** 3.2)) * .94, f = (i / a * 2 - 1) * en * .88, kal = r * (1.045 - .1 * Math.max(0, Math.abs(i / a * 2 - 1) - .8) - .13 * Math.max(0, -v - .6)), q = m.clone().addScaledVector(yon, v * boy).addScaledVector(yan, Math.sin(f) * kal).addScaledVector(sirt, Math.cos(f) * kal); P.push(q.x, q.y, q.z); const nn = yan.clone().multiplyScalar(Math.sin(f)).addScaledVector(sirt, Math.cos(f)); N.push(nn.x, nn.y, nn.z); const u = gecis(.5, .8, v), kk = gecis(-.6, -1, v) + gecis(.75, 1, Math.abs(i / a * 2 - 1)); y.push(1.0 + .1 * u - .26 * kk, .9 + .2 * u - .32 * kk, .94 + .22 * u - .32 * kk); SI.push(0, k, 0, 0); SW.push(0, 1, 0, 0); }
+    R.push(...y); for (let j = 0; j < c; j++) for (let i = 0; i < a; i++) { const q = b0 + j * (a + 1) + i, w = q + a + 1; I.push(q, w, q + 1, q + 1, w, w + 1); } };
+  const tenSon = I.length; PARMAK.forEach((f, i) => { const y = new T.Vector3(...f.d).sub(new T.Vector3(...f.c)).normalize(), m = new T.Vector3(...f.c).lerp(new T.Vector3(...f.d), .78); levha(m, y, new T.Vector3(0, -1, 0).addScaledVector(y, y.y).normalize(), f.u * 1.03, f.u * .92, 3 + i * 3); });
+  { const c = new T.Vector3(...BAS[2]), d = new T.Vector3(...BAS[3]), y = d.clone().sub(c).normalize(), s = new T.Vector3(.35, -.9, 0); s.addScaledVector(y, -s.dot(y)).normalize(); levha(c.lerp(d, .8), y, s, BASR[3] * 1.05, BASR[3] * .95, 15); }
+  const g = new T.BufferGeometry(); g.setIndex(I); for (const [ad, L] of [["position", P], ["normal", N], ["color", R]]) g.setAttribute(ad, new T.Float32BufferAttribute(L, 3)); g.setAttribute("skinIndex", new T.Uint16BufferAttribute(SI, 4)); g.setAttribute("skinWeight", new T.Float32BufferAttribute(SW, 4)); g.userData.tenSon = tenSon; return hazir = g;
 }
-export function el() {
-  const g = new T.Group(), ten = tenle(new T.MeshStandardMaterial({ color: "#e3ab84", vertexColors: true })), kol = kumasla(new T.MeshStandardMaterial({ color: "#d98a2b" })), manset = new T.MeshStandardMaterial({ color: "#f6efd9", roughness: .8 });
-  const e = new T.Mesh(geometri(), ten); e.castShadow = e.receiveShadow = true; e.frustumCulled = false; g.el = new T.Group(); g.el.position.z = -.95; e.position.z = .95; g.el.add(e); g.add(g.el);
-  const donel = (n, m) => { const q = koy(sekil(new T.LatheGeometry(n.map(([r, y]) => new T.Vector2(r, y)), 40), m), 0, 0, .38, Math.PI / 2); q.castShadow = true; return q; }, halka = (r, k, z, m) => { const q = koy(sekil(new T.TorusGeometry(r, k, 14, 40), m), 0, 0, z); q.castShadow = true; return q; };
-  g.add(donel([[.7, -4], [.64, -2.6], [.6, -1.9], [.57, -1.55], [.5, -1.42], [.3, -1.4]], kol), halka(.45, .13, -.93, kol)); // tombul kol, ağzı kıvrık
-  g.ten = ten; g.kol = kol; g.manset = manset; // k: 0 açık, 1 yumruk. t ve h: sabırsızca parmak oynatma
-  g.kivir = (k, t = 0, h = 0) => { for (let i = 0; i < 3; i++) e.morphTargetInfluences[i] = kis(.1 + k + h * Math.max(0, Math.sin(t - i * .7)) * .2); e.morphTargetInfluences[3] = k; };
+// Kol ağzı: döner yüzey, manşet bandı fitilli
+function kolGeo(kesit, dilim, fitil = () => 0) {
+  const p = [], uv = [], ix = []; kesit.forEach(([r, z], j) => { for (let i = 0; i <= dilim; i++) { const a = i / dilim * 2 * PI, R = r + fitil(j) * Math.cos(a * 16); p.push(Math.cos(a) * R, Math.sin(a) * R * .88, z); uv.push(i / dilim, j / kesit.length); } });
+  for (let j = 0; j < kesit.length - 1; j++) for (let i = 0; i < dilim; i++) { const a = j * (dilim + 1) + i, b = a + dilim + 1; ix.push(a, a + 1, b, a + 1, b + 1, b); } const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g;
+}
+const RAHAT = [.13, .17, .22, .29], KIVRIM = [1.3, 1.62, 1.05]; // boşta duran parmaklar serçeye doğru biraz daha kıvrık; dip, orta, uç eklemin yumruktaki açısı
+// eldiven: true ise tırnaksız, dikişsiz tek renk (raftaki eldiven resmi)
+export function el({ eldiven = false } = {}) {
+  const g = new T.Group(), ten = eldiven ? kumasla(new T.MeshStandardMaterial({ color: "#f2b632" }), 1.5) : avucla(new T.MeshStandardMaterial({ color: "#e3ab84", vertexColors: true })), kol = kumasla(new T.MeshStandardMaterial({ color: "#d98a2b" })), manset = new T.MeshStandardMaterial({ color: "#d9cfb8", roughness: .85 });
+  let ge = geometri(); if (eldiven) { ge = ge.clone(); ge.setDrawRange(0, ge.userData.tenSon); }
+  const e = new T.SkinnedMesh(ge, ten), kem = KEMIK.map(() => new T.Bone()); KEMIK.forEach((k, i) => { const ust = i === 0 ? -1 : i > 12 ? i === 13 ? 0 : i - 1 : (i - 1) % 3 ? i - 1 : 0; if (ust < 0) return e.add(kem[i]); kem[i].position.set(...k.map((x, t) => x - KEMIK[ust][t])); kem[ust].add(kem[i]); });
+  e.updateMatrixWorld(true); e.bind(new T.Skeleton(kem)); e.castShadow = e.receiveShadow = true; e.frustumCulled = false; g.el = new T.Group(); g.el.position.z = -.95; e.position.z = .95; g.el.add(e); g.add(g.el);
+  g.add(sekil(kolGeo([[.74, -3.6], [.7, -2.4], [.67, -1.75], [.63, -1.42], [.53, -1.34], [.54, -1.3], [.55, -1.2], [.55, -1.1], [.53, -1.03], [.47, -1.02], [.42, -1.08]], 96, j => j > 3 && j < 9 ? .017 : 0), kol), sekil(kolGeo([[.455, -1.2], [.455, -.98], [.44, -.955], [.4, -.95], [.37, -.99]], 40), manset));
+  g.ten = ten; g.kol = kol; g.manset = manset; g.kemik = kem;
+  // k: 0 açık, 1 yumruk. t ve h: sabırsızca parmak tıkırdatma, dalga serçeden işarete yürür
+  g.kivir = (k, t = 0, h = 0) => { for (let i = 0; i < 4; i++) { const v = Math.max(0, Math.sin(t + i * .72)), q = kis(RAHAT[i] * (1 - .8 * k) + k * (1 - i * .015) + h * v * v * .26, -.1, 1.04); for (let j = 0; j < 3; j++) kem[1 + i * 3 + j].rotation.x = -q * KIVRIM[j]; kem[1 + i * 3].rotation.y = (i - 1.4) * .05 * (1 - k); }
+    const b = .1 + k * .9; kem[13].rotation.set(-.62 * b, -.72 * b, .1 * b); kem[14].rotation.set(-.1 * b, -.5 * b, .15 * b); kem[15].rotation.set(-.15 * b, -.62 * b, .1 * b); };
   g.kivir(0); return g;
 }

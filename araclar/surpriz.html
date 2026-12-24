@@ -1,0 +1,28 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gişe sürprizleri denemesi</title>
+<link rel="stylesheet" href="../stil.css"><link rel="stylesheet" href="../surpriz.css">
+<script type="importmap">{"imports":{"three":"../lib/three.min.js","three/addons/geometries/RoundedBoxGeometry.js":"../lib/RoundedBoxGeometry.js"}}</script>
+<main id="oyun"><canvas id="sahne"></canvas>
+<header><div class="para"><b>245</b> <span>Lopa</span></div><div class="hedef"><span>6. gün</span><i><u style="width:55%"></u></i></div></header>
+<div id="ucanlar"></div><p id="ipucu"><img alt=""><span>Örnek ipucu</span></p>
+<footer><button id="ver" class="tam"><b id="verYazi">VER 130</b><small></small></button></footer>
+<div id="surpriz"></div></main>
+<script type="module">
+// Sürprizleri gerçek gişe sahnesinin üstünde açar, kayda dokunmaz. ?ad=karanlik|sikisma|hapsirik|robot &tohum=5 &dur=1
+// Elle sürmek için: dene.ac("robot"), dene.adim(.05), dene.git(2), dene.girdi({ tur: "bip" })
+import * as T from "three"; import * as K from "../kurallar.js"; import { sahneKur } from "../sahne.js"; import * as S from "../surpriz-kural.js"; import { surprizKur } from "../surpriz.js";
+const $ = i => document.getElementById(i), q = new URLSearchParams(location.search), E = await (await fetch("../ekonomi.json")).json(); $("ipucu").hidden = true;
+await Promise.all(["600 40px", "800 40px"].map(f => document.fonts.load(`${f} 'Barlow Condensed'`, "0İş"))).catch(() => {});
+const s = K.yeniOyun(E, 11); Object.assign(s, { evre: "gun", asama: "hazir", gun: 6, subeGun: 6, gunKalan: 50, gunBoy: 75 }); s.kuyruk = [130, 70, 250].map((tutar, i) => ({ no: i + +(q.get("kisi") ?? 0), tur: "cek", tutar, sabir: 22, hal: "", onde: 5 }));
+const oyunda = [], sahne = sahneKur($("sahne"), E, i => oyunda.push(i)); sahne.kip("ic"); sahne.kenar(79, 92);
+// sahne.js'teki kameranın aynısı: pencerenin ve ekranın tam kutusu (ana oturum bunu sahne.js'e koyacak)
+const cam = new T.PerspectiveCamera(46, 1, .1, 80), v = new T.Vector3(); function kamera() { const w = $("sahne").clientWidth, h = $("sahne").clientHeight, ust = 79, alt = 92; cam.position.set(0, 6.3, 12.6); cam.lookAt(0, 3.3, -1); cam.updateMatrixWorld(); const e = (y, z) => { v.set(0, y, z).applyMatrix4(cam.matrixWorldInverse); return v.y / -v.z; }, a = e(8.42, -2.05), b = e(1.72, 5.62), orta = (ust + h - alt) / 2, k = Math.min(w / 2 / .2, (h - ust - alt) / (a - b)); cam.aspect = w / h; cam.fov = 2 * Math.atan(h / 2 / k) * 180 / Math.PI; cam.setViewOffset(w, h, 0, -Math.round(orta - h / 2 + k * (a + b) / 2), w, h); cam.updateProjectionMatrix(); return [w, h]; }
+const kutuBul = (x, y0, y1, z0, z1 = z0) => { const [w, h] = kamera(); let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const X of [-x, x]) for (const [Y, Z] of [[y0, z0], [y1, z1]]) { v.set(X, Y, Z).project(cam); const u = (v.x + 1) / 2 * w, t = (1 - v.y) / 2 * h; a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, t); d = Math.max(d, t); } return [a, c, b - a, d - c]; };
+const sesler = [], uc = []; function ucur(yazi, sinif, yer, kay = 0) { uc.push(yazi); const [x, y] = Array.isArray(yer) ? yer : sahne.yer(yer), e = document.createElement("span"); e.textContent = yazi; e.className = sinif; $("ucanlar").append(e); const yari = e.offsetWidth / 2 + 8; e.style.cssText = `left:${Math.max(yari, Math.min($("oyun").clientWidth - yari, x))}px;top:${y + kay}px`; setTimeout(() => e.remove(), 1350); }
+const kutulu = q.get("kutu") !== "yok", x = surprizKur({ kok: $("surpriz"), cal: a => sesler.push(a), ucur, kasetKutu: i => sahne.kasetKutu(i), ...(kutulu && { pencereKutu: () => kutuBul(2.67, 2.83, 6.17, -2.72), ekranKutu: () => kutuBul(1.71, 7.63 - .706, 7.63 + .706, -2, -2.14) }) });
+let d = S.yeniSurpriz(+(q.get("tohum") ?? 5)); const olaylar = [], ortam = { gun: 6, subeGun: 6, sube: 0, asama: "hazir", musteriVar: true, ogretici: false, gunKalan: 50, gunBoy: 75, tutar: 130, kasa: [6, 6, 6, 6, 6] };
+const girdi = g => olaylar.push(...S.surprizGirdi(d, g)); function adim(dt) { olaylar.push(...S.surprizIlerle(d, dt, ortam)); sahne.guncelle(s, dt); x.ciz(d, dt, girdi); }
+function ac(ad, tohum = d.tohum) { d = Object.assign(S.yeniSurpriz(tohum), { gorulen: S.SIRA.indexOf(ad), gun: 6, saat: 0, no: d.no + 1 }); for (let i = 0; i < 80 && !d.k; i++) olaylar.push(...S.surprizIlerle(d, .05, ortam)); return d.k; }
+window.dene = { dur: q.get("dur") === "1", adim, ac, girdi, olaylar, sesler, uc, ortam, x, sahne, s, oyunda, S, kutuBul, get d() { return d; }, git(sn, dt = .033) { for (let t = 0; t < sn; t += dt) adim(dt); return d.k; } }; for (let i = 0; i < 4; i++) sahne.guncelle(s, .05); if (q.get("ad")) ac(q.get("ad"));
+let son = performance.now(); (function kare() { requestAnimationFrame(kare); const t = performance.now(), dt = Math.min(.1, (t - son) / 1000); son = t; if (!window.dene.dur) adim(dt); })();
+document.title = "hazır";
+</script></html>

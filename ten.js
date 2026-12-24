@@ -3,21 +3,38 @@ import * as T from "three"; import { tuval } from "./parca.js"; import { GURULTU
 const KOPYA = {}, benzer = (ad, m, yap) => { if (m.userData.yuzey) return m; const k = KOPYA[ad] ??= new WeakMap(); let c = k.get(m); if (!c) { c = m.clone(); c.userData.yuzey = ad; yap(c); k.set(m, c); } return c; };
 const YER = s => { s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vT;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvT = position;"); };
 const KABART = "\nvec3 kabart(vec3 p, vec3 n, float h){ vec3 sx = dFdx(p), sy = dFdy(p), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1); vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2); return normalize(abs(det) * n - g); }";
-// Ten: ışık gölge sınırında kırmızıya kayar (deri altı), yüz hafif benekli, kenarda ince bir parlama. Lambanın turuncusu yüze olduğu gibi vurmaz, esmer yüz kırmızı görünmesin
-export const tenle = m => benzer("ten", m, c => { c.roughness = .6; c.onBeforeCompile = s => {
+// Ten: ışık gölge sınırında kırmızıya kayar (deri altı), yüzey ince gözenekli, kenarda ince bir parlama. Lambanın turuncusu yüze olduğu gibi vurmaz, esmer yüz kırmızı görünmesin.
+// DIZ: güçlü ışık yumuşak bir tavana yaslanır; gişenin kuvvetli lambasında yüz bembeyaz yanmaz, yanak ve burun gölgesini korur
+const DIZ = `
+{ float ab = max(dot(diffuseColor.rgb, vec3(.35, .5, .15)), .02) * RECIPROCAL_PI, is = dot(reflectedLight.directDiffuse, vec3(.35, .5, .15)) / ab * RECIPROCAL_PI, kis = is * .87; kis *= kis; kis = 1. / sqrt(sqrt(1. + kis * kis));
+  reflectedLight.directDiffuse *= kis; reflectedLight.directSpecular *= .42 * kis; reflectedLight.indirectSpecular *= .55; }`;
+const MAT = "\nvec3 tvn = diffuseColor.rgb * .5 + .014; reflectedLight.directSpecular = min(reflectedLight.directSpecular, tvn); reflectedLight.indirectSpecular = min(reflectedLight.indirectSpecular, tvn);"; // saç ve kumaş: arkadan gelen ışık tepeyi beyaza boyamasın
+const tenYap = (c, ek = "") => { c.roughness = .74; c.onBeforeCompile = s => {
   YER(s); const D = "vec3 irradiance = dotNL * directLight.color;", parca = T.ShaderChunk.lights_physical_pars_fragment;
-  s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vT;" + GURULTU)
-    .replace("#include <lights_physical_pars_fragment>", parca.replace(D, "vec3 sar = vec3(.24, .15, .11), irradiance = saturate((dot(geometryNormal, directLight.direction) + sar) / (1. + sar)) * mix(vec3(dot(directLight.color, vec3(.3, .55, .15))), directLight.color, .4);"))
-    .replace("#include <color_fragment>", "#include <color_fragment>\nfloat b1 = gn(vT * 3.1), b2 = gn(vT * 26.); diffuseColor.rgb *= vec3(.975, .95, .94) + vec3(.03, .06, .07) * b1 + .035 * b2; diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.35, .5, .15))), diffuseColor.rgb, .84);")
+  s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vT;" + GURULTU + KABART)
+    .replace("#include <lights_physical_pars_fragment>", parca.replace(D, "vec3 sar = vec3(.21, .125, .095), irradiance = saturate((dot(geometryNormal, directLight.direction) + sar) / (1. + sar)) * mix(vec3(dot(directLight.color, vec3(.3, .55, .15))), directLight.color, .4);"))
+    .replace("#include <color_fragment>", "#include <color_fragment>\nfloat b1 = gn(vT * 3.1), b2 = gn(vT * 26.), b3 = 1. - smoothstep(.3, 1.1, fwidth(vT.x + vT.y) * 40.); diffuseColor.rgb *= vec3(.98, .945, .93) + vec3(.03, .07, .08) * b1 + .03 * b2; diffuseColor.rgb = max(vec3(0.), mix(vec3(dot(diffuseColor.rgb, vec3(.35, .5, .15))), diffuseColor.rgb, .98));" + ek)
     .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (b2 - .5) * .16, .05, 1.);")
-    .replace("#include <opaque_fragment>", "outgoingLight += diffuseColor.rgb * vec3(1., .74, .6) * pow(1. - saturate(dot(normal, normalize(vViewPosition))), 3.) * .1;\n#include <opaque_fragment>");
-}; c.customProgramCacheKey = () => "ten"; });
+    .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = kabart(-vViewPosition, normal, (b2 * .0016 + gn(vT * 44.) * .0008) * b3);")
+    .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>" + DIZ)
+    .replace("#include <opaque_fragment>", "outgoingLight += diffuseColor.rgb * vec3(1., .7, .55) * pow(1. - saturate(dot(normal, normalize(vViewPosition))), 3.) * .1;\n#include <opaque_fragment>");
+}; };
+export const tenle = m => benzer("ten", m, c => { tenYap(c); c.customProgramCacheKey = () => "ten"; });
+// Avuç: çizgiler ve boğum kıvrımları gölgelendiricide çizilir (dinlenme duruşundaki yerinden), ağ sıklığından bağımsız keskin kalır. Koyu ten gişe ışığında çamurlaşmasın diye renk hafif açılır
+const AVUC = `
+{ float mk = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) * 1.7; diffuseColor.rgb *= 1.7 / (1. + max(0., mk - .74));
+  float av = smoothstep(.0, .12, vT.y), cz = 0.; vec2 q = vT.xz;
+  cz = max(cz, .8 * (1. - smoothstep(.006, .034, abs(length((q - vec2(.74, -.74)) * vec2(1., .86)) - .56))) * smoothstep(.66, .4, q.x) * smoothstep(-1.02, -.74, q.y));
+  cz = max(cz, .6 * (1. - smoothstep(.004, .028, abs(q.y + .2 - .22 * q.x))) * smoothstep(-.44, -.2, q.x) * smoothstep(.36, .22, q.x));
+  cz = max(cz, .6 * (1. - smoothstep(.004, .028, abs(q.y + .03 - .5 * (q.x + .12) * (q.x + .12)))) * smoothstep(-.56, -.36, q.x) * smoothstep(.26, .06, q.x));
+  diffuseColor.rgb *= 1. - vec3(.16, .34, .38) * cz * av; }`;
+export const avucla = m => benzer("avuc", m, c => { tenYap(c, AVUC); c.customProgramCacheKey = () => "avuc"; });
 // Saç: uv.x telin sırası, uv.y boyu. Tel hem rengi hem parlaklığı hem kabartıyı değiştirir
-export const telle = m => benzer("sac", m, c => { c.roughness = .5; c.defines = { ...c.defines, USE_UV: "" }; c.onBeforeCompile = s => {
+export const telle = m => benzer("sac", m, c => { c.roughness = .62; c.defines = { ...c.defines, USE_UV: "" }; c.onBeforeCompile = s => {
   YER(s); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vT;" + GURULTU + KABART)
-    .replace("#include <color_fragment>", "#include <color_fragment>\nfloat t1 = gn(vec3(vUv.x * 1.5, vUv.y * 1.3, 3.)), t2 = gn(vec3(vUv.x * 6., vUv.y * 2.2, 9.)), w1 = 1. - smoothstep(.35, 1.1, fwidth(vUv.x) * 1.5), w2 = 1. - smoothstep(.25, .8, fwidth(vUv.x) * 6.), tel = .5 + (t1 - .5) * .6 * w1 + (t2 - .5) * .5 * w2; diffuseColor.rgb *= .7 + .56 * tel;")
-    .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (.5 - tel) * .5, .22, 1.);")
-    .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = kabart(-vViewPosition, normal, tel * .02);");
+    .replace("#include <color_fragment>", "#include <color_fragment>\nfloat t1 = gn(vec3(vUv.x * 1.5, vUv.y * 1.3, 3.)), t2 = gn(vec3(vUv.x * 6., vUv.y * 2.2, 9.)), w1 = 1. - smoothstep(.35, 1.1, fwidth(vUv.x) * 1.5), w2 = 1. - smoothstep(.25, .8, fwidth(vUv.x) * 6.), tel = .5 + (t1 - .5) * .6 * w1 + (t2 - .5) * .5 * w2; diffuseColor.rgb *= .77 + .44 * tel;")
+    .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (.5 - tel) * .5, .34, 1.);")
+    .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = kabart(-vViewPosition, normal, tel * .013);").replace("#include <lights_fragment_end>", "#include <lights_fragment_end>" + DIZ + MAT)
 }; c.customProgramCacheKey = () => "sac"; });
 // Kumaş: kıvrımlar, ince dokuma, kenarda hav. boy: gövdenin ölçüsü (camdaki müşteri 1, yoldaki insan 4). orgu: resimdeki ilmekler kabarır
 export const kumasla = (m, boy = 1, orgu = false) => benzer("kumas" + boy + orgu, m, c => { c.roughness = .88; const B = boy.toFixed(1); c.onBeforeCompile = s => {
@@ -26,6 +43,7 @@ export const kumasla = (m, boy = 1, orgu = false) => benzer("kumas" + boy + orgu
 vec3 kp = vT * ${B}; float k1 = gn(vec3(kp.x * 1.1 + kp.y * .7, kp.y * 2.1 - kp.x * 1.2, kp.z * 1.3)), k2 = gn(vec3(kp.x * 2.6 - kp.y * 1.1, kp.y * 4.4 + kp.x * 1.6, kp.z * 2.4) + 5.), kv = (1. - abs(2. * k1 - 1.)) * .68 + (1. - abs(2. * k2 - 1.)) * .32;
 float kw = 1. - smoothstep(.2, .7, fwidth(kp.y) * 34.), dk = (gn(kp * vec3(34., 34., 34.)) - .5) * kw; diffuseColor.rgb *= .84 + .2 * kv + .12 * dk;`)
     .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\nnormal = kabart(-vViewPosition, normal, (kv * .075 + dk * .0045${orgu ? " + dot(diffuseColor.rgb, vec3(.33)) * .04" : ""}) / ${B});`)
+    .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>" + DIZ + MAT)
     .replace("#include <opaque_fragment>", "outgoingLight += diffuseColor.rgb * pow(1. - saturate(dot(normal, normalize(vViewPosition))), 2.4) * .3;\n#include <opaque_fragment>");
 }; c.customProgramCacheKey = () => "kumas" + boy + orgu; });
 // Çevresi kapalı biçimde tel dikişsiz dolanır: 0..1 yerine gidip gelen sayı

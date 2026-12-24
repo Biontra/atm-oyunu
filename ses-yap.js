@@ -33,6 +33,7 @@ export const SESLER = {
   ortu: () => kagit(.5, { sik: 1300, parlak: 1700, hava: .3 }), davul: () => { const b = bos(.9); for (let i = 0; i < 13; i++) kat(b, gum(120, .12, .35 + i * .05), i * .062); return kat(b, gum(84, .1, 1), .8); },
   // Dekont: kısa bir miyav, bir de alçak mırıltı
   miyav: () => { const sn = .42, b = bos(sn); let faz = 0; for (let i = 0; i < b.length; i++) { const u = i / b.length, f = 520 + 330 * Math.sin(Math.PI * Math.min(1, u * 1.15)) - 90 * u; faz += f / SR; const x = faz % 1; b[i] = (x < .35 ? x / .35 : 1 - (x - .35) / .65) * 2 - 1; } suz(b, "bant", t => 900 + 1500 * Math.sin(Math.PI * Math.min(1, t / sn * 1.1)), 1.3); suz(b, "alt", 3200); return zarf(b, (t, u) => Math.min(1, t / .05) * (1 - u) ** .7); },
+  hapsu: () => { const b = bos(.5); kat(b, zarf(suz(hisir(.16), "bant", 900, 1.2), (t, u) => u ** 2 * .5), 0); kat(b, zarf(suz(hisir(.3), "bant", t => 2600 - 4200 * t, .9), t => Math.min(1, t / .006) * Math.exp(-t / .07) * 1.6), .17); return b; },
   mir: () => { const b = suz(hisir(.9), "alt", 330); return zarf(b, (t, u) => (.25 + .75 * Math.max(0, Math.sin(TAU * 25 * t)) ** 2) * Math.sin(Math.PI * u) ** .6 * 1.6); },
   // alkış: birbirini tutmayan kısa el sesleri
   alkis: () => { const b = bos(1.25); for (let i = 0; i < 46; i++) { const t = r() ** .8 * 1.08; kat(b, zarf(suz(hisir(.045), "alt", 2600 + r() * 1500), x => Math.exp(-x / .011) * Math.min(1, x / .001)), t, (.3 + r() * .6) * (1 - t / 1.25)); } return b; },

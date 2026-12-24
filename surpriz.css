@@ -1,0 +1,53 @@
+/* Gişe sürprizleri: yalnız olay sürerken görünür. Bütün sınıflar "s-" ile başlar */
+.surpriz{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.surprizVar>#ipucu,.surprizVar>#ok{visibility:hidden}.surprizVar>#ucanlar span{z-index:3}
+.surpriz canvas{touch-action:none}.surpriz>*{position:absolute}
+.s-on,.s-karart{left:0;top:0;width:100%;height:100%}
+.s-sars{animation:s-sars .42s linear}@keyframes s-sars{0%,100%{transform:none}12%{transform:scale(1.045) translate(-8px,5px) rotate(-.5deg)}28%{transform:scale(1.04) translate(7px,-6px) rotate(.4deg)}46%{transform:scale(1.03) translate(-5px,-3px) rotate(-.3deg)}66%{transform:scale(1.02) translate(3px,2px)}84%{transform:scale(1.01) translate(-1px,1px)}}
+.s-sarsAz{animation:s-sarsAz .16s linear}@keyframes s-sarsAz{30%{transform:translate(-3px,2px)}70%{transform:translate(3px,-1px)}}
+
+/* Not kâğıdı: ne oluyor, ne yapacaksın */
+.s-kagit{left:50%;width:max-content;max-width:min(86%,340px);padding:9px 18px 11px;background:linear-gradient(#fbf5e4,#efe5ca);color:#23262a;border-radius:3px;text-align:center;box-shadow:0 1px 0 #fff9 inset,0 10px 22px #0009;transform:translate(-50%,0) rotate(var(--don,-1.2deg)) scale(1);transition:opacity .22s,transform .28s cubic-bezier(.2,1.5,.4,1)}
+.s-kagit::before{content:"";position:absolute;left:50%;top:-9px;width:64px;height:19px;margin-left:-32px;background:#e6d28ccc;box-shadow:0 1px 2px #0003;transform:rotate(2deg)}
+.s-kagit b{display:block;font-weight:800;font-size:26px;line-height:1.02}.s-kagit span{display:block;margin-top:3px;font-size:19px;line-height:1.12;text-wrap:balance;color:#4b473d}.s-kagit span:empty{display:none}
+.s-kagit.yok,.s-balon.yok{opacity:0;transform:translate(-50%,10px) rotate(var(--don,-1.2deg)) scale(.86)}.s-kagit.iyi b{color:#24774d}.s-kagit.kotu b{color:#b8301b}
+.s-uc{display:flex;gap:9px;transform:translate(-50%,-50%)}.s-uc i{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#8c8574,#5b5548 70%);box-shadow:0 0 0 2.5px #b9883a,0 2px 3px 2px #0004}.s-uc i.yandi{background:radial-gradient(circle at 36% 30%,#fff6c9,#ffb92e 45%,#e07a14);box-shadow:0 0 0 2.5px #b9883a,0 0 14px 3px #ffb02eb0}
+
+/* 1. Karanlık */
+.s-olu{border-radius:6px;background:linear-gradient(112deg,#fff0 30%,#cfe6ff14 31% 43%,#fff0 44% 49%,#cfe6ff0d 50% 54%,#fff0 55%),radial-gradient(120% 120% at 50% 20%,#182022,#0a0e0f);box-shadow:0 0 14px 10px #0c1112 inset}
+
+/* 2. Sıkışma */
+.s-kaset{pointer-events:auto;touch-action:none;cursor:pointer}
+.s-elim{width:58px;height:66px;margin:-20px 0 0 -26px;filter:drop-shadow(0 4px 5px #0008);animation:s-ov .62s infinite alternate ease-in-out}@keyframes s-ov{from{transform:translateX(-24px) rotate(-13deg)}to{transform:translateX(24px) rotate(9deg)}}
+.s-elim.yok{display:none}
+
+/* Çizgi roman patlaması */
+.s-patla{width:320px;height:230px;margin:-115px 0 0 -160px;animation:s-patla 1.25s both cubic-bezier(.16,1.4,.4,1)}.s-patla.kucuk{width:210px;height:150px;margin:-75px 0 0 -105px}
+@keyframes s-patla{0%{transform:scale(.1) rotate(-14deg);opacity:0}14%{transform:scale(1.14) rotate(-6deg);opacity:1}24%,72%{transform:scale(1) rotate(-5deg);opacity:1}100%{transform:scale(1.12) rotate(-3deg);opacity:0}}
+.s-tak{font-weight:800;font-size:44px;line-height:1;color:#ffe08a;-webkit-text-stroke:7px #23180c;paint-order:stroke fill;animation:s-tak .5s both cubic-bezier(.2,1.5,.4,1)}@keyframes s-tak{0%{transform:scale(.3) rotate(var(--r));opacity:0}30%{transform:scale(1.1) rotate(var(--r));opacity:1}75%{transform:scale(1) rotate(var(--r));opacity:1}100%{opacity:0;transform:scale(1.05) rotate(var(--r))}}
+
+/* 3. Hapşırık */
+.s-halka{left:50%;width:216px;height:216px;margin-left:-108px;border-radius:50%;pointer-events:auto;touch-action:none;cursor:pointer;transform-origin:50% 62%;-webkit-touch-callout:none}
+.s-halka .s-ic{position:absolute;inset:15px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 36%,#7fb0b4,#3b6a78 55%,#1d3a47);box-shadow:0 0 0 4px #171d1f,0 14px 30px #000b}.s-halka .s-ic::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 22px 6px #0a1418a6 inset}
+.s-halka svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}.s-halka circle{fill:none;stroke-linecap:round}.s-halka .iz{stroke:#10171aee;stroke-width:15}.s-halka .dol{stroke:var(--renk,#ffc24a);stroke-width:10;filter:drop-shadow(0 0 5px var(--renk,#ffc24a))}
+.s-halka.birak{--renk:#6dffab}.s-halka.birak::before{content:"";position:absolute;inset:-7px;border-radius:50%;box-shadow:0 0 0 5px #6dffab,0 0 34px 10px #4dffa0a0;animation:s-nabiz .32s infinite alternate}@keyframes s-nabiz{to{transform:scale(1.05)}}
+.s-halka.dolu{--renk:#ff5a3c}
+.s-emir{left:50%;transform:translate(-50%,-50%);padding:5px 20px 6px;min-width:150px;text-align:center;border-radius:30px;font-weight:800;font-size:27px;line-height:1.05;white-space:nowrap;color:#20180a;background:linear-gradient(#ffd982,#f0b13c);box-shadow:0 0 0 3px #171d1f,0 5px 12px #000a}
+.s-emir.birak{color:#06351d;background:linear-gradient(#a8ffcf,#4be58f);font-size:33px}.s-emir.tut{color:#f6efd9;background:linear-gradient(#3b474b,#262f32)}
+.s-goz{left:50%;width:150px;height:72px;margin-left:-75px}.s-goz svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 9px #000a)}
+
+/* 4. Makine testi */
+.s-test{border-radius:6px;background:repeating-linear-gradient(#0000 0 2px,#0003 2px 3px),radial-gradient(130% 130% at 30% 40%,#0f3a27,#07170f 70%);box-shadow:0 0 12px 4px #020604 inset;overflow:hidden}
+.s-test .lamba{position:absolute;left:21%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#f2fff7,#7dffb4 34%,#22b566 74%,#127244);box-shadow:0 0 0 4px #0a1f15,0 0 0 6px #2f6a4c}
+.s-test .isima{position:absolute;left:21%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(#7dffb4cc,#35d98155 40%,#0000 68%)}
+.s-test .cember{position:absolute;left:21%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;border:4px solid #7dffb4}
+.s-test p{position:absolute;left:42%;right:4%;top:11%;font-weight:800;font-size:20px;line-height:1.02;color:#8ff0b0;text-align:center;text-shadow:0 0 10px #35d981a0}
+.s-test div.dort{position:absolute;left:42%;right:4%;bottom:13%;display:flex;gap:8px;justify-content:center}.s-test .dort i{width:23px;height:23px;border-radius:6px;background:#0b2519;box-shadow:0 0 0 2px #2f6a4c}.s-test .dort i.yandi{background:#8ff0b0;box-shadow:0 0 0 2px #cfffe2,0 0 12px #5dffa2}.s-test.kotu .dort i.yandi{background:#ffb45c;box-shadow:0 0 0 2px #ffe0b0,0 0 12px #ff9d3c}
+.s-kapak canvas,.s-ic canvas{display:block;width:100%;height:100%}
+.s-balon{left:50%;width:max-content;max-width:min(84%,320px);padding:9px 19px 11px;border-radius:20px;background:#fffdf5;color:#23262a;font-weight:800;font-size:25px;line-height:1.08;text-align:center;text-wrap:balance;--don:0deg;box-shadow:0 0 0 3px #23262a,0 9px 18px #0008;transform:translate(-50%,0);transition:opacity .16s,transform .24s cubic-bezier(.2,1.6,.4,1)}
+.s-balon::before{content:"";position:absolute;left:var(--uc,50%);top:-19px;width:30px;height:21px;margin-left:-15px;background:#23262a;clip-path:polygon(50% 0,100% 100%,0 100%)}.s-balon::after{content:"";position:absolute;left:var(--uc,50%);top:-13px;width:22px;height:17px;margin-left:-11px;background:#fffdf5;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.s-golge{inset:auto 0 0;height:44%;background:linear-gradient(#0d101200,#0d1012c9 42%,#0d1012ee)}
+.s-bip{left:50%;width:168px;height:168px;margin:-84px 0 0 -84px;border-radius:50%;pointer-events:auto;touch-action:none;font-weight:800;font-size:52px;letter-spacing:1px;color:#fff;text-shadow:0 3px 0 #0f5030;background:radial-gradient(circle at 50% 24%,#a9ffd0 0,#4fd08a 24%,#2f9f63 62%,#227a4b);box-shadow:0 11px 0 #14502f,0 11px 0 9px #171d1f,0 0 0 9px #c98f3c,0 -2px 0 10px #f0c777,0 25px 30px 6px #000a;transition:transform .05s,box-shadow .05s}
+.s-bip.basik{transform:translateY(9px);box-shadow:0 2px 0 #14502f,0 2px 0 9px #171d1f,0 0 0 9px #c98f3c,0 -2px 0 10px #f0c777,0 12px 22px 6px #000a}.s-bip.kapali{filter:saturate(.35) brightness(.72)}
+.surpriz [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.s-sars,.s-sarsAz,.s-elim{animation:none}}

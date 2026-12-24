@@ -100,18 +100,21 @@ export function sahneKur(canvas, E, dokunuldu) {
   const hediyeRaf = koy(hediyeRafi(M), 0, 2.15, -2.36); hediyeRaf.scale.setScalar(1.24); s.add(hediyeRaf);
   // İcat: çalışan pervazda durur ve iş bitince oynar, eskileri pencerenin üstünde sıralanır
   const icatYeri = koy(new T.Group(), -1.72, 2.9, -2.0), icatRaf = koy(new T.Group(), 0, 6.46, -2.2); s.add(icatYeri, icatRaf); let icatSon = "", icatG = null, icatCalis = 0;
+  const golgesiz = g => g.traverse(x => { x.castShadow = false; }); // küçük süslerin gölgesi seçilmez, telefonu yorar
   const bosalt = g => { for (const c of [...g.children]) { g.remove(c); c.traverse(x => x.isMesh && x.geometry.dispose()); } };
   function icatDur(d, dt, t) {
     const x = d?.icat; if (!icatlar || !x) return; const eski = x.raf.filter(q => q.fikir !== x.canli?.fikir).map(q => q.fikir).filter((k, i, L) => L.indexOf(k) === i).slice(-9), ad = (x.canli?.fikir ?? "") + "/" + eski;
-    if (ad !== icatSon) { icatSon = ad; bosalt(icatYeri); bosalt(icatRaf); icatG = null; if (x.canli) { icatG = icatlar.icatModel(M, x.canli.fikir); icatG.scale.setScalar(1.3); icatYeri.add(icatG); } eski.forEach((k, i) => { const m = icatlar.icatMini(M, k); m.scale.setScalar(.56); icatRaf.add(koy(m, (i - (eski.length - 1) / 2) * .62, 0, 0)); }); }
+    if (ad !== icatSon) { icatSon = ad; bosalt(icatYeri); bosalt(icatRaf); icatG = null; if (x.canli) { icatG = icatlar.icatModel(M, x.canli.fikir); icatG.scale.setScalar(1.3); golgesiz(icatG); icatYeri.add(icatG); } eski.forEach((k, i) => { const m = icatlar.icatMini(M, k); m.scale.setScalar(.56); golgesiz(m); icatRaf.add(koy(m, (i - (eski.length - 1) / 2) * .62, 0, 0)); }); }
     icatCalis = Math.max(0, icatCalis - dt); if (icatG) icatlar.icatOynat(icatG, t, icatCalis > 0 ? 1 : 0);
   }
   // Dekont: pencere pervazında dolaşır, arada kasete atlar. Modeli ancak gelince yüklenir
   let kedi = null, kediIste = null; const kediYol = { x0: -.95, x1: 1.0, y: 2.93, z: -2.18, kasetler: [] }, kediK = {}, kediD = {};
   function kediOyna(d, dt) {
-    if (!d?.kedi) { if (kedi) kedi.g.visible = false; return; } if (!kedi) { kediIste ??= import("./kedi.js").then(x => { kedi = x.kediYap(M); kedi.g.scale.setScalar(1.95); s.add(kedi.g); }, () => {}); return; }
+    if (!d?.kedi) { if (kedi) kedi.g.visible = false; return; } if (!kedi) { kediIste ??= import("./kedi.js").then(x => { kedi = x.kediYap(M); kedi.g.scale.setScalar(1.95); golgesiz(kedi.g); s.add(kedi.g); }, () => {}); return; }
     kedi.g.visible = true; desteler.forEach((_, i) => { const v = kediYol.kasetler[i] ??= [0, 0, 0], w = tepe(i); v[0] = w.x; v[1] = w.y + .02; v[2] = w.z; }); const p = kediYeri(d.kedi, kediK, kediYol, dt); kedi.g.position.set(p.x, p.y, p.z); kedi.g.rotation.y = p.aci; kedi.guncelle(dt, kediDurum(d.kedi, kediD, kediYol.x1 - kediYol.x0));
   }
+  // Duvardaki bir dikdörtgenin ekrandaki kutusu: [x, y, en, boy]
+  function duzKutu(en, y0, y1, z0, z1) { let a = 1e9, b = -1e9, c = 1e9, e = -1e9; for (const x of [-en, en]) for (const [y, z] of [[y0, z0], [y1, z1]]) { gecici.set(x, y, z).project(cam); const u = (gecici.x + 1) / 2 * gen, v = (1 - gecici.y) / 2 * yuk; a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, v); e = Math.max(e, v); } return [a, c, b - a, e - c]; }
   const kediNerede = () => { if (!kedi?.g.visible) return null; gecici.copy(kedi.g.position); gecici.y += .38; gecici.project(cam); return [(gecici.x + 1) / 2 * gen, (1 - gecici.y) / 2 * yuk]; };
   const inc = inceleKur(s, M, cam); let surer = null; // büyüyen para, aletler ve parçalayıcı
   const cerceve = new T.Group(), altinM = new T.MeshStandardMaterial({ color: "#f2c14e", metalness: .5, roughness: .3 }); for (const [w, h, x, y] of [[6.1, .34, 0, 2.75], [6.1, .34, 0, 6.3], [.34, 3.8, -2.82, 4.5], [.34, 3.8, 2.82, 4.5]]) cerceve.add(koy(kutu(w, h, .3, altinM, .1), x, y, z + .3)); for (const x of [-2.82, 2.82]) for (const y of [2.75, 6.3]) cerceve.add(koy(kure(.27, altinM), x, y, z + .36)); cerceve.visible = false; s.add(cerceve);
@@ -286,6 +289,7 @@ export function sahneKur(canvas, E, dokunuldu) {
     // Tek banknotun ekrandaki yeri: öğretici işaret ve testler için
     // kasetin ekrandaki kutusu: ipucu onu çerçeveler
     kediKutu() { const p = kediNerede(); return p && [p[0] - 34, p[1] - 34, 68, 68]; },
+    pencereKutu: () => duzKutu(2.67, 2.83, 6.17, -2.72, -2.72), ekranKutu: () => duzKutu(1.71, 6.924, 8.336, -2, -2.14),
     kasetKutu(i) { const g = desteler[i].g.position.x; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [y, z] of [[desteler[i].tepe, -.52], [-.08, .6]]) for (const x of [-.32, .32]) { masa.localToWorld(gecici.set(g + x, y, z)).project(cam); const u = (gecici.x + 1) / 2 * gen, w = (1 - gecici.y) / 2 * yuk; x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, w); y1 = Math.max(y1, w); } return [x0, y0, x1 - x0, y1 - y0]; },
     elYeri: i => { const b = ucan.findLast(b => b.tur === "el" && b.kim === adam && (i === undefined || b.i === i)); if (!b) return null; gecici.copy(b.m.position); gecici.y += .25; gecici.project(cam); return [(gecici.x + 1) / 2 * gen, (1 - gecici.y) / 2 * yuk]; },
     // Yükseltme kartının resmi: odadaki modelin aynısı, ayrı küçük bir sahnede çekilir
@@ -323,6 +327,8 @@ export function sahneKur(canvas, E, dokunuldu) {
     incele: { alet: inc.alet, gordu: inc.gordu, yer: (u, v) => { if (!inc.acikMi()) return null; inc.notYeri(u, v, gecici).project(cam); return [(gecici.x + 1) / 2 * gen, (1 - gecici.y) / 2 * yuk]; } },
     ekranAlti: () => { gecici.set(0, 6.72, -2.1).project(cam); return (1 - gecici.y) / 2 * yuk; },
     bilgi: () => ({ oran, golge: r.shadowMap.enabled, cizim: r.info.render.calls, ucgen: r.info.render.triangles }),
+    // Ağırlık dökümü: hangi grup kaç çizim, kaç üçgen (gölge dahil)
+    dokum() { const L = s.children.map(c => { let n = 0, u = 0; c.traverseVisible(x => { if (!x.isMesh) return; const g = x.geometry, a = (g.index?.count ?? g.attributes.position.count) / 3 * (x.isInstancedMesh ? x.count : 1), k = x.castShadow ? 2 : 1; n += k; u += a * k; }); return [Math.round(u), n, c.name || c.type, c.position.toArray().map(q => +q.toFixed(1)).join(",")]; }); return L.filter(x => x[1]).sort((a, b) => b[0] - a[0]).slice(0, 16); },
   };
   return api;
 }

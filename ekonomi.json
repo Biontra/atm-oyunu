@@ -148,6 +148,7 @@
     "boru": { "etki": { "yurume_sn": 0.5 } }
   },
   "kedi": { "para": 0.12 },
+  "surpriz": { "odul": 0.3 },
   "icat": { "ilk_gun": 2, "malzeme": [16, 60, 150, 300, 450], "gunler": [0.36, 0.25, 0.18, 0.13, 0.08], "merakli_tam": 400, "unvan_altin": 2, "moda_gun": 4, "fis_merakli": 3 },
   "subeler": [
     { "kod": "mahalle", "ad": "Mahalle", "calisan": "Tolga", "deste": [3, 4], "taban": {},

@@ -1,13 +1,13 @@
 // Daire görevinin kuralları: ipucundaki daireyi bul, sonra odada saklanan eşyayı çıkar. Çizim bilmez, bütün şans tohumdan gelir
 const rnd = o => { o.tohum = (o.tohum + 0x6d2b79f5) | 0; let t = Math.imul(o.tohum ^ (o.tohum >>> 15), 1 | o.tohum); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const sec = (o, l) => l[Math.floor(rnd(o) * l.length)], karistir = (o, l) => { const y = [...l]; for (let i = y.length - 1; i > 0; i--) { const j = Math.floor(rnd(o) * (i + 1)); [y[i], y[j]] = [y[j], y[i]]; } return y; };
-export const EN_ZOR = 8, HAK = 3, ACMA = .6, GIRIS = 1.3, SON = 1.9, DONMA = 2.1; // saniye: eşyayı açma, kapıdan giriş, bitiş sevinci, ev sahibine yakalanınca donup kalma
-const KAT_HIZ = 2.1, YAN_HIZ = 3.2, ODA_HIZ = 4.1;
+export const EN_ZOR = 8, HAK = 3, ACMA = .95, GIRIS = 1.5, SON = 1.9, DONMA = 2.1, KARARMA = 2.6, KOMSU = 2.6, TUR = 3; // saniye: eşyayı açma, kapıdan giriş, bitiş sevinci, ev sahibine yakalanınca donup kalma, ışık sönerkenki ve komşu gelince duraklama; arama sayısı
+const KAT_HIZ = 1.5, YAN_HIZ = 2.6, ODA_HIZ = 3;
 const sinir = (x, a, b, yoksa) => typeof x === "number" && Number.isFinite(x) ? Math.max(a, Math.min(b, x)) : yoksa;
 // Zorluk: 0 en kolay, 8 en zor
 export function ayar(seviye) {
   const s = sinir(seviye, 0, EN_ZOR, 0), z = s / EN_ZOR;
-  return { kat: s < 3 ? 4 : 5, sure: Math.round(70 * (25 / 70) ** z), aldatan: Math.round(6 * z), olumsuz: s < 4 ? 0 : .25 + .3 * z, esya: 9 + Math.round(3 * z), cift: .7 * z, gurultu: .38 + .12 * z, sonum: .2 - .06 * z, yardim: 4 + Math.round(s * 1.5), isi: s < 5 };
+  return { kat: s < 3 ? 4 : 5, sure: Math.round(60 + 12 * z), aldatan: Math.round(6 * z), olumsuz: s < 4 ? 0 : .25 + .3 * z, esya: 9 + Math.round(3 * z), cift: .7 * z, gurultu: .48 + .1 * z, sonum: .2 - .06 * z, yardim: 4 + Math.round(s * 1.5), isi: s < 5 };
 }
 
 // ---- Apartman
@@ -68,8 +68,8 @@ function yolBul(a, [x, z]) {
 
 export function kur(tohum, seviye, veri) {
   const v = veri && typeof veri === "object" ? veri : {}, s = Math.round(sinir(seviye, 0, EN_ZOR, 0)), ad = x => typeof x === "string" && x.trim() ? x.trim().slice(0, 24) : null;
-  const o = { tohum: sinir(tohum, -2147483648, 2147483647, 1) | 0, seviye: s, z: ayar(s), ara: ad(v.ara) ?? "defter", sakin: v.sakin === true, gorevli: ad(v.gorevli) ?? "Komşu", evre: "bina", t: 0, gecen: 0, sayac: 0, hak: HAK, gurultu: 0, donuk: 0, sonDokunus: -9, kazandi: false, adam: { kat: -1, x: 0, hedef: null, bekle: 0 } };
-  if (o.sakin) o.z.sure = Math.round(o.z.sure * 1.15); for (let i = 0; i < 3; i++) rnd(o);
+  const o = { tohum: sinir(tohum, -2147483648, 2147483647, 1) | 0, seviye: s, z: ayar(s), ara: ad(v.ara) ?? "defter", sakin: v.sakin === true, gorevli: ad(v.gorevli) ?? "Komşu", evre: "bina", t: 0, gecen: 0, sayac: 0, hak: HAK, gurultu: 0, donuk: 0, sonDokunus: -9, kazandi: false, tur: 1, bekle: 0, karanlik: false, adam: { kat: -1, x: 0, hedef: null, bekle: 0 } };
+  if (o.sakin) o.z.sure = Math.round(o.z.sure * 1.05); for (let i = 0; i < 3; i++) rnd(o);
   binaKur(o, Math.round(sinir(v.ipucuSayisi, 1, 3, s < 2 ? 1 : s < 6 ? 2 : 3))); odaKur(o); return o;
 }
 export const kalan = o => Math.max(0, o.z.sure - o.gecen);
@@ -81,7 +81,7 @@ export function daireyeDokun(o, i) {
   o.adam.hedef = i; return [{ tur: "secildi", daire: i }];
 }
 export function esyayaDokun(o, i) {
-  if (o.evre !== "oda" || !Number.isInteger(i) || !o.oda.esyalar[i] || o.donuk > 0) return []; const e = o.oda.esyalar[i], a = o.oda.adam; if (e.acilan >= e.goz) return [{ tur: "bakilmis", esya: i }];
+  if (o.evre !== "oda" || !Number.isInteger(i) || !o.oda.esyalar[i] || o.donuk > 0 || o.bekle > 0) return []; const e = o.oda.esyalar[i], a = o.oda.adam; if (e.acilan >= e.goz) return [{ tur: "bakilmis", esya: i }];
   if (o.sakin && o.t - o.sonDokunus < .4) o.gurultu += .1; o.sonDokunus = o.t; // telaş da ses çıkarır
   if (a.is) { if (a.is.esya !== i || e.goz - e.acilan > 1) a.sira = i; } else yonel(o, i); return [{ tur: "secildi", esya: i }];
 }
@@ -102,15 +102,21 @@ function binada(o, dt, ol) {
   o.hak--; a.bekle = .7; ol.push({ tur: "yanlis", daire: d.no, soz: d.soz, hak: o.hak }); if (!o.hak) bitir(o, false, "hak", ol);
 }
 function odada(o, dt, ol) {
-  const { oda } = o, a = oda.adam, { esyalar, sakli } = oda; if (o.sakin) o.gurultu = Math.max(0, o.gurultu - o.z.sonum * dt); if (o.donuk > 0) { o.donuk -= dt; return; }
+  const { oda } = o, a = oda.adam, { esyalar, sakli } = oda; if (o.sakin) o.gurultu = Math.max(0, o.gurultu - o.z.sonum * dt); if (o.donuk > 0) { o.donuk -= dt; return; } if (o.bekle > 0) { o.bekle -= dt; return; }
   if (a.is) { if ((a.is.t += dt) < ACMA) return; const e = esyalar[a.is.esya]; a.is = null; acildi(o, e, ol); if (o.evre !== "oda" || o.donuk > 0) return; if (a.sira !== null) { const i = a.sira; a.sira = null; if (esyalar[i].acilan < esyalar[i].goz) yonel(o, i); } return; }
   if (a.hedef === null) return; let yol = ODA_HIZ * dt;
   while (yol > 0 && a.yol.length) { const [x, z] = a.yol[0], u = Math.hypot(x - a.x, z - a.z); if (u <= yol) { a.x = x; a.z = z; a.yol.shift(); yol -= u; } else { a.x += (x - a.x) / u * yol; a.z += (z - a.z) / u * yol; yol = 0; } }
   if (!a.yol.length) { a.is = { esya: a.hedef, t: 0 }; a.hedef = null; ol.push({ tur: "aciliyor", esya: a.is.esya }); if (o.sakin) { o.gurultu += o.z.gurultu * ESYA[esyalar[a.is.esya].ad].ses; if (o.gurultu >= 1) uyandi(o, ol); } }
   function uyandi(o, ol) { a.is = null; a.sira = null; o.hak--; o.donuk = DONMA; o.gurultu = .25; ol.push({ tur: "uyandi", hak: o.hak }); if (!o.hak) bitir(o, false, "uyandi", ol); }
 }
+// Üç arama: aranan, sonra ışık sönünce eşi, sonra ışık gelince kapıyı açan komşunun çorabı. Her aramada sıcak soğuk baştan başlar
+function sonrakiTur(o, ilk, ol) {
+  const { oda } = o, bos = oda.esyalar.filter(e => e.acilan < e.goz), uzak = bos.filter(e => uzaklik(e, ilk) > 2.5), h = (uzak.length ? sec(o, uzak) : sec(o, bos)); if (!h) return false;
+  o.tur++; o.karanlik = o.tur === 2; o.bekle = o.karanlik ? KARARMA : KOMSU; o.gurultu = Math.min(o.gurultu, .2); oda.sakli = { esya: h.no, goz: h.acilan + Math.floor(rnd(o) * (h.goz - h.acilan)) }; oda.once = null; oda.bos = 0; oda.adam.hedef = oda.adam.sira = null; oda.adam.yol = [];
+  ol.push({ tur: "ilk", esya: ilk.no }, { tur: o.karanlik ? "karanlik" : "komsu" }); return true;
+}
 function acildi(o, e, ol) {
-  const { oda } = o, { sakli } = oda, h = oda.esyalar[sakli.esya], n = e.acilan++; if (e === h && n === sakli.goz) { oda.bulunan = e.no; ol.push({ tur: "bulundu", esya: e.no }); bitir(o, true, "buldu", ol); return; }
+  const { oda } = o, { sakli } = oda, h = oda.esyalar[sakli.esya], n = e.acilan++; if (e === h && n === sakli.goz) { oda.bulunan = e.no; if (o.tur < TUR && sonrakiTur(o, e, ol)) return; ol.push({ tur: "bulundu", esya: e.no }); bitir(o, true, "buldu", ol); return; }
   const u = uzaklik(e, h), f = oda.once === null ? 0 : u - oda.once; ol.push({ tur: "acildi", esya: e.no, cikan: e.cikan[n], isi: o.z.isi ? isiSinifi(u) : null, fark: oda.once === null ? null : f < -.25 ? "yakin" : f > .25 ? "uzak" : "ayni", sicaklik: Math.max(0, 1 - u / 7.3), burada: e === h }); oda.once = u;
   if (++oda.bos >= o.z.yardim && oda.bos % 2 === 0) ol.push({ tur: "kipirda", esya: h.no }); // çok arayana eşya kendini belli eder
 }

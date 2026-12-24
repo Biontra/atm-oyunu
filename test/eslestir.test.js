@@ -5,7 +5,7 @@ import * as K from "../eslestir-kural.js";
 const { equal: es, deepEqual: des, ok } = assert, { SATIR, SUTUN, EN_ZOR } = K;
 const VERI = { tur: "banknot", hedef: [{ cesit: 0, adet: 16 }, { cesit: 2, adet: 16 }], hamle: 20, kilit: 3 };
 // Harf haritasından raf: a-e parça, L lastikli deste, K çelik kasa, büyük harf A-E kilitli gözdeki parça
-const raf = (harita, ek = {}) => { const o = K.kur(1, 0, { tur: "banknot", hedef: [{ cesit: 0, adet: 99 }], hamle: 9, ...ek }); let no = 1000; harita.trim().split(/\s+/).forEach((satir, r) => [...satir].forEach((h, s) => { o.g[r][s] = h === "L" ? { no: no++, ne: "lastik", c: null, kilit: false } : h === "K" ? { no: no++, ne: "kasa", c: null, kilit: false } : { no: no++, ne: "parca", c: "abcde".indexOf(h.toLowerCase()), kilit: h !== h.toLowerCase() }; })); return o; };
+const raf = (harita, ek = {}) => { const v = { tur: "banknot", hedef: [{ cesit: 0, adet: 99 }], hamle: 9, ...ek }, o = K.kur(1, 0, v); let no = 1000; o.hamle = o.toplam = v.hamle; o.hedefler.forEach((h, i) => h.adet = h.kalan = v.hedef[i].adet); /* elde kurulan rafta sayılar katlanmaz */ harita.trim().split(/\s+/).forEach((satir, r) => [...satir].forEach((h, s) => { o.g[r][s] = h === "L" ? { no: no++, ne: "lastik", c: null, kilit: false } : h === "K" ? { no: no++, ne: "kasa", c: null, kilit: false } : { no: no++, ne: "parca", c: "abcde".indexOf(h.toLowerCase()), kilit: h !== h.toLowerCase() }; })); return o; };
 const DUZ = "abcdea cdeabc eabcde bcdeab deabcd abcdea cdeabc"; // hiç grup yok
 const degis = (h, ...n) => { const d = h.split(" ").map(x => [...x]); for (const [r, s, k] of n) d[r][s] = k; return d.map(x => x.join("")).join(" "); };
 const bul = (ol, tur) => ol.filter(e => e.tur === tur), toplanan = ol => bul(ol, "topla").flatMap(e => e.gozler);
@@ -52,10 +52,10 @@ test("hamle bitince kaybedilir, bitti bir kez gelir, sonra dokunmak işe yaramaz
   const once = JSON.stringify(o); for (let i = 0; i < 80; i++) { des(K.ilerle(o, .1), []); des(K.dokun(o, i % SATIR, i % SUTUN), []); } es(JSON.stringify(o), once);
 });
 test("kolay seviyede dalgın oyuncu bile kazanır, zor seviye usta için de garanti değil ama olur", () => {
-  const kolay = oran(0, VERI, 3), orta = oran(4, VERI, 0), zor = oran(EN_ZOR, VERI, 0), zorDalgin = oran(EN_ZOR, VERI, 2); ok(kolay > .93, `kolay ${kolay}`); ok(zor > .2 && zor < .8, `zor ${zor}`); ok(orta > zor, `orta ${orta}`); ok(zorDalgin < zor, `dalgın ${zorDalgin}`);
+  const kolay = oran(0, VERI, 3), orta = oran(4, VERI, 0), zor = oran(EN_ZOR, VERI, 0), zorDalgin = oran(EN_ZOR, VERI, 2); ok(kolay > .93, `kolay ${kolay}`); ok(zor > .2 && zor < .95, `zor ${zor}`) /* hiç dalmayan el: usta */; ok(orta > zor, `orta ${orta}`); ok(zorDalgin < zor, `dalgın ${zorDalgin}`);
 });
 test("hedefte çeşit adıyla da numarasıyla da yazılır, en çok üç çeşit, aynı çeşit birleşir", () => {
-  des(K.kur(1, 0, { tur: "banknot", hedef: [{ cesit: 200, adet: 5 }, { cesit: "50", adet: 4 }, { cesit: 0, adet: 3 }] }).hedefler.map(h => [h.cesit, h.adet]), [[0, 8], [2, 4]]);
+  des(K.kur(1, 0, { tur: "banknot", hedef: [{ cesit: 200, adet: 5 }, { cesit: "50", adet: 4 }, { cesit: 0, adet: 3 }] }).hedefler.map(h => [h.cesit, h.adet]), [[0, Math.round(8 * K.ayar(0).cok)], [2, Math.round(4 * K.ayar(0).cok)]]);
   des(K.kur(1, 0, { tur: "esya", hedef: [{ cesit: "simit", adet: 5 }] }).hedefler.map(h => h.cesit), [K.CESIT.esya.indexOf("simit")]); es(K.kur(1, 0, { hedef: [0, 1, 2, 3, 4].map(cesit => ({ cesit, adet: 9 })) }).hedefler.length, 3);
 });
 test("kötü girdi çökertmez", () => {

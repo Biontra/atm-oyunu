@@ -6,15 +6,18 @@ export const CESIT = { banknot: ["200", "100", "50", "20", "10"], esya: ["dugme"
 const DUSUS = .28, SON = [1.25, 1.05], KEDI = 5; // düşüş sürerken dokunuş beklenir; sonuç son parça hedefe varınca açıklanır (kaybedince, kazanınca)
 const sikis = (x, a, b, yok) => { x = Number(x); return Number.isFinite(x) ? Math.max(a, Math.min(b, Math.round(x))) : yok; };
 // Kolayda raf dört çeşit, yeni parça komşusuna ve hedefe benzer; zorda beş çeşit, tam rastgele
-export const ayar = seviye => { const z = seviye / EN_ZOR; return { renk: seviye < 2 ? 4 : 5, benzer: .34 * (1 - z), yardim: .3 * (1 - z) }; };
+// Görevdeki hamle UZAT katı oynanır (bir el kısa bitmesin); hedef de seviyeye göre COK katı istenir: kolay rafta parça bol gelir, sayı büyür
+const UZAT = 1.4, COK = [2.5, 2.2, 1.55, 1.4, 1.45, 1.3, 1.2, 1.15, 1.1];
+export const ayar = seviye => { const z = seviye / EN_ZOR; return { renk: seviye < 2 ? 4 : 5, benzer: .34 * (1 - z), yardim: .3 * (1 - z), cok: COK[Math.round(Math.max(0, Math.min(EN_ZOR, seviye)))] ?? COK[0] }; };
 
 function hedefOku(tur, liste) {
   const ad = CESIT[tur], c = new Map(); for (const h of Array.isArray(liste) ? liste : []) { if (!h || typeof h !== "object") continue; let i = ad.indexOf(String(h.cesit)); if (i < 0 && Number.isInteger(h.cesit) && h.cesit >= 0 && h.cesit < ad.length) i = h.cesit; const n = sikis(h.adet, 0, 300, 0); if (i < 0 || n < 1 || (!c.has(i) && c.size === 3)) continue; c.set(i, (c.get(i) ?? 0) + n); }
   if (!c.size) c.set(0, 16).set(2, 16); return [...c].map(([cesit, adet]) => ({ cesit, adet, kalan: adet }));
 }
 export function kur(tohum, seviye = 0, veri = {}) {
-  veri = veri && typeof veri === "object" ? veri : {}; seviye = sikis(seviye, 0, EN_ZOR, 0); tohum = Number(tohum); const tur = Object.hasOwn(CESIT, veri.tur) ? veri.tur : "banknot", hamle = sikis(veri.hamle, 1, 99, 20), hedefler = hedefOku(tur, veri.hedef);
-  const o = { tur, tohum: Number.isFinite(tohum) ? tohum | 0 : 1, seviye, z: ayar(seviye), t: 0, no: 0, hamle, toplam: hamle, hedefler, renkler: [], g: Array.from({ length: SATIR }, () => Array(SUTUN).fill(null)), mesgul: 0, sonuc: null, bekle: 0, derece: 0, bitti: false, kedi: 0 };
+  veri = veri && typeof veri === "object" ? veri : {}; seviye = sikis(seviye, 0, EN_ZOR, 0); tohum = Number(tohum); const tur = Object.hasOwn(CESIT, veri.tur) ? veri.tur : "banknot", z = ayar(seviye), hamle = Math.round(sikis(veri.hamle, 1, 99, 20) * UZAT), hedefler = hedefOku(tur, veri.hedef);
+  for (const h of hedefler) h.adet = h.kalan = Math.round(h.adet * z.cok);
+  const o = { tur, tohum: Number.isFinite(tohum) ? tohum | 0 : 1, seviye, z, t: 0, no: 0, hamle, toplam: hamle, hedefler, renkler: [], g: Array.from({ length: SATIR }, () => Array(SUTUN).fill(null)), mesgul: 0, sonuc: null, bekle: 0, derece: 0, bitti: false, kedi: 0 };
   // raftaki çeşitler: hedeftekiler hep var, gerisi seviyeye göre tamamlanır
   o.renkler = hedefler.map(h => h.cesit); for (let i = 0; o.renkler.length < o.z.renk; i++) if (!o.renkler.includes(i)) o.renkler.push(i);
   doldur(o); let kilit = sikis(veri.kilit, 0, 10, 0); for (let i = 0; kilit && i < 400; i++) { const r = 1 + Math.floor(rnd(o) * (SATIR - 2)), s = Math.floor(rnd(o) * SUTUN), h = o.g[r][s]; if (h.kilit || (i < 200 && komsu(r, s).some(([a, b]) => o.g[a][b].kilit))) continue; h.kilit = true; kilit--; }

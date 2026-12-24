@@ -5,8 +5,8 @@ export const EN_ZOR = 8, BOY = 54, HIZ = 1.7, KAC = 4, COMEL = .22; // yürüyü
 export const FENER = .55, DUYAR = 1.5, ISIK = 1.7; // fenerin polisten uzaklığı; köpeğin ve sensörün duyduğu yarı yol; lambanın aydınlattığı yarı yol
 export const YERLER = ["cop", "agac", "kulube", "simit", "kapi"], ESYALAR = ["çanta", "defter", "çaydanlık"];
 // Soldaki kolay uç, sağdaki zor uç. dolum: fenerin içinde kaç saniyede yakalanılır, erisim: bırakınca ne kadar uzaktaki yere kaçılır
-const UC = { hiz: [.95, 1.35], menzil: [2.6, 3.5], isaret: [1.1, .6], dolum: [2.8, 1.8], erisim: [1.9, 1.3], aralik: [3.7, 4.6], dur: [1.0, .5], sogu: [.05, .025] };
-export const ayar = seviye => { const u = sinir(sayi(seviye, 0), 0, EN_ZOR) / EN_ZOR; return { ...Object.fromEntries(Object.entries(UC).map(([k, [a, b]]) => [k, a * (b / a) ** u])), erken: u < .2 ? 0 : .32 * u, kulak: u < .2 ? 0 : .4 + .3 * u }; }; // erken: yolun ortasında dönme olasılığı, kulak: arkasındaki adımı duyduğu uzaklık
+const UC = { hiz: [.95, 1.2], menzil: [2.55, 3.05], isaret: [1.15, .82], dolum: [3.5, 2.3], erisim: [2.05, 1.55], aralik: [3.7, 4.2], dur: [1.0, .65], sogu: [.05, .03] };
+export const ayar = seviye => { const u = sinir(sayi(seviye, 0), 0, EN_ZOR) / EN_ZOR; return { ...Object.fromEntries(Object.entries(UC).map(([k, [a, b]]) => [k, a * (b / a) ** u])), erken: u < .2 ? 0 : .22 * u, kulak: u < .2 ? 0 : .35 + .2 * u }; }; // erken: yolun ortasında dönme olasılığı, kulak: arkasındaki adımı duyduğu uzaklık
 const DONGU = { kopekler: [3.2, 2], lambalar: [2.6, 2] }; // köpek uyur, uyanır; sensör kapanır, açılır
 export const HABER = .6; // açılmadan bu kadar önce belli eder: kulak dikilir, ışık yanıp söner
 

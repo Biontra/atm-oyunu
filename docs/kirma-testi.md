@@ -1,6 +1,8 @@
 # Kendi oyunumuzu kırma denemesi (T7)
 
-24 Aralık 2026'da, oyuncunun hile yapabileceği yollar gerçekten denendi. Sedat'ın oyunu üstünde deneme **henüz yapılmadı**, listesi en altta.
+24 Aralık 2026'da, oyuncunun hile yapabileceği yollar gerçekten denendi. Aynı gün güncel kodla yeniden denendi, sonuç aynı. Her bulgu kararıyla birlikte bir issue: [kayıt](https://github.com/Biontra/atm-oyunu/issues/1), [çevrimdışı kazanç](https://github.com/Biontra/atm-oyunu/issues/2), [banka saati](https://github.com/Biontra/atm-oyunu/issues/3), [ölçüm sunucusu](https://github.com/Biontra/atm-oyunu/issues/4), [bozuk kayıt, düzeltildi](https://github.com/Biontra/atm-oyunu/issues/5).
+
+Sedat'ın oyunu üstünde deneme **henüz yapılmadı**: 24 Aralık'ta oyununun linki ve reposu elimizde yoktu. Listesi en altta.
 
 ## Kayıt dosyası
 

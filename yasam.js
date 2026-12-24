@@ -20,6 +20,8 @@ export function kiraOde(E, s, i) {
 }
 // Kira almayan dükkânda günün ilk ziyareti dostluk getirir. kim: kapıyı açan kişi
 export function ziyaret(E, s, yer, kim) { const k = "z-" + kim; if (E.subeler[s.sube].atmler.some(a => a.sahip === yer) || s.gorduGun[k] === s.gun) return; s.gorduGun[k] = s.gun; dostluk(s, kim); }
+// "Sonraki gün" yolunda kira unutulmaz: parası yetenleri kendiliğinden öder, önce en çok geciken. Dostluk elden verene
+export function kiraOto(E, s) { let n = 0, tutar = 0; for (const k of kiralar(E, s).sort((a, b) => b.gecik - a.gecik || a.borc - b.borc)) { if (s.para < k.borc) continue; s.para -= k.borc; tutar += k.borc; n++; sil(s, k); } return { n, tutar, kalan: kiralar(E, s).length }; }
 // Çırak hepsini dolaşır: parası yetenleri öder, elden vermediğin için dostluk artmaz
 export const cirakVar = s => s.acikBolge > 0 || s.atm[0] > 2; // üç kapıyı her akşam dolaşmak angarya olmasın
 export function cirakGonder(E, s) {
@@ -29,7 +31,7 @@ export function cirakGonder(E, s) {
 
 // ---- Enerji: gişe ve gece işi yorar, yemek ve uyku toparlar. Yorgunluk yavaşlatır, oyunu durdurmaz
 export const halsiz = (E, s) => s.enerji < E.yasam.enerji.yorgun / 2 ? 2 : s.enerji < E.yasam.enerji.yorgun ? 1 : 0;
-export const yavaslik = (E, s) => [1, 1.2, 1.4][halsiz(E, s)];
+export const yavaslik = (E, s) => [1, 1.5, 1.95][halsiz(E, s)];
 const enerji = (s, x) => s.enerji = Math.max(0, kucuk(100, s.enerji + x));
 export const yor = (E, s, oran) => enerji(s, -E.yasam.enerji.gun * oran);
 export const yemekler = (E, s, tur) => E.yasam.yemekler.filter(y => y.tur === tur && y.yer.includes(E.subeler[s.sube].kod));

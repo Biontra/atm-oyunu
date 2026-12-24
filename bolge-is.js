@@ -1,7 +1,7 @@
 // Her yerin kendi gündüz işi: mahallede küçük avans (iç adı veresiye), meydanda para bozma, sahilde ses taklidi, havalimanında yutulan kart, köyde bozukluk sayma.
 // Müşterinin `is` alanı bunlardan biridir. Çalışan ve makineler bu işlere dokunmaz, hepsi oyuncunundur
 import { rastgele, sec as birini } from "./rastgele.js";
-import { BOZMA, KART, KUMBARA, SESLER, SES_KURALLARI, VERESIYE, VERESIYE_YUZ } from "./is-veri.js"; import { deger } from "./kurallar.js"; import * as F from "./fis.js";
+import { BOZMA, KART, KUMBARA, SESLER, SES_KURALLARI, VERESIYE, VERESIYE_YUZ } from "./is-veri.js"; import { yolaCik } from "./kurallar.js"; import * as F from "./fis.js";
 const IS = { mahalle: "veresiye", meydan: "boz", sahil: "ses", hava: "kart", koy: "kumbara" }, kod = (E, s) => E.subeler[s.sube].kod;
 export const isi = (E, s) => IS[kod(E, s)];
 export const acik = (E, s) => s.subeGun >= (E.bolge_isi[kod(E, s)].ilk_gun ?? 1);
@@ -68,7 +68,7 @@ export function uret(E, s, is = isi(E, s), ders = false) {
   const v = doner(VERESIYE, n, 5); return { ...m, tur: "ozel", kisi: v.kod, yuz: VERESIYE_YUZ[v.kod], ad: v.ad, istek: v.istek, soz: v.soz, defter: v.defter.map(x => [...x]) };
 }
 const veresiyeKisi = kod => VERESIYE.find(x => x.kod === kod);
-const onde = (s, is) => { const m = s.kuyruk[0]; return s.evre === "gun" && s.asama === "hazir" && !s.ikmal && !s.makine && m?.is === is ? m : null; };
+const onde = (s, is) => { const m = s.kuyruk[0]; return s.evre === "gun" && s.asama !== "gidis" && !s.ikmal && !s.makine && m?.is === is ? m : null; };
 // Tepsideki i. parçaya dokunmak: para değilse ayıklanır, gerçek paraysa yerinde kalır ve köylünün sabrı azalır
 export function ayikla(E, s, i) { const m = onde(s, "kumbara"), k = m?.kumbara; if (!k || k.dizildi || !(i in k.p) || k.cikan.includes(i)) return []; m.benim = true; if (copMu(k.p[i])) { k.cikan.push(i); return [{ tur: "ayiklandi", i, kod: k.p[i], no: m.no }]; } if (!m.ogretici) m.sabir -= E.bolge_isi.koy.yanlis_sabir; return [{ tur: "gercekti", i, no: m.no }]; }
 // SAYDIR: arada para olmayan kaldıysa makine sıkışır, kalmadıysa paraları türüne göre dizer
@@ -78,12 +78,12 @@ export function kartSec(E, s, i) { const m = onde(s, "kart"); if (!m || !m.kartl
 export function kartKarar(E, s, karar) {
   const m = onde(s, "kart"); if (!m || !["ver", "yok", "parcala"].includes(karar) || karar !== "yok" && m.secili === null) return []; m.benim = true; const k = m.kartlar[m.secili];
   if (karar === "parcala" && m.liste.includes(k.son) && !(k.ad === m.ad && k.yuz === m.yuz)) { k.parca = true; m.secili = null; s.para += E.bolge_isi.hava.calinti_odulu; s.hesap.odul += E.bolge_isi.hava.calinti_odulu; return [{ tur: "kart_parca", son: k.son, odul: E.bolge_isi.hava.calinti_odulu }]; }
-  if (karar === "yok") m.secili = null; m.karar = karar; s.asama = "gidis"; s.kalan = deger(E, s, "yurume_sn") / 2; return [{ tur: "gidis", sure: s.kalan }];
+  if (karar === "yok") m.secili = null; m.karar = karar; return yolaCik(E, s);
 }
 export const secenekler = m => m.is === "not" ? m.secenek : m.is === "ses" ? m.secenek.map(x => x.yazi) : ["YOK", "YARISI", "TAMAM"];
 export const verilecek = (m, c) => c === 1 ? m.istek / 2 : c === 2 ? m.istek : 0;
 // Düğmeli iş: cevap verilince adam yuvaya yürür
-export function cevapla(E, s, c) { const m = onde(s, "ses") ?? onde(s, "veresiye") ?? onde(s, "not"); if (!m || !(c in secenekler(m))) return []; if (m.is === "veresiye" && s.para < verilecek(m, c)) return [{ tur: "yetmez" }]; m.cevap = c; m.benim = true; s.asama = "gidis"; s.kalan = deger(E, s, "yurume_sn") / 2; return [{ tur: "gidis", sure: s.kalan }]; }
+export function cevapla(E, s, c) { const m = onde(s, "ses") ?? onde(s, "veresiye") ?? onde(s, "not"); if (!m || !(c in secenekler(m))) return []; if (m.is === "veresiye" && s.para < verilecek(m, c)) return [{ tur: "yetmez" }]; m.cevap = c; m.benim = true; return yolaCik(E, s); }
 
 // Gündüz işleri üç sayacı bir yere kadar doldurur; gerisi hikâyedeki seçimlerden gelir
 export function sayac(E, s, k) { if ((s.gunduz[k] ?? 0) >= E.bolge_isi.tavan[k]) return; s.gunduz[k] = (s.gunduz[k] ?? 0) + 1; s[k]++; }

@@ -10,3 +10,4 @@ test("düğme gizliyse üstüne bırakmak bir şey yapmaz, kasetler yine çalı�
 test("sürüklenen para parmağın üstünde durur ve küçülür, hedefler görünür kalır", () => { const a = D.tasima(0), b = D.tasima(1); es(a.olcek, 1); ok(b.olcek > .35 && b.olcek < .6); ok(b.yukari > 20 && b.yukari < 70); });
 test("dokunup hemen kaldırmak sürüklemek değildir, parmak kayınca sürükleme başlar", () => { ok(!D.basladi(100, 100, 106, 105)); ok(D.basladi(100, 100, 100, 114)); });
 test("büyütecin üstünden de para çekilir: ancak parmak kâğıdın altına iyice inince", () => { ok(!D.kagittanCikti(Y, 250, 500, 40)); ok(!D.kagittanCikti(Y, 250, 470, 0)); ok(D.kagittanCikti(Y, 250, 560, 20)); });
+test("yelpaze kayarken aynı noktaya iki dokunuş aynı paraya sayılır, yandaki paraya dokunuş sayılmaz", () => { const c = D.ciftKur(); c(100, 500, 0); es(c.ayniYer(105, 507), true); es(c.ayniYer(120, 500), false); });

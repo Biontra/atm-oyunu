@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | Asıl iş | [Bi Çay?, 16. saniye](https://www.youtube.com/watch?v=vbU8StxZIZw&t=16s) | Sokakta yürüyen insanlar var. "Tam kıvam" yazısı işin tam üstünde çıkıyor | Para elle tutuluyor, isteyen kişinin yüzü ve eli büyük. Tek ana düğme var | Cam aynı anda en çok iki yüz gösteriyor, sokak daha az canlı |
 | Harita | [Supermarket Tycoon, 8. saniye](https://www.youtube.com/watch?v=BGW9rA0Ia9w&t=8s) | Sıradaki yatırımın fiyatı yerde, tam kurulacağı noktada yazıyor | Aynısı bizde de var (Kur 30, Geliştir 35). Kurulmamış yer renksiz, kurulunca boyanıyor | Etiketler bazen binanın üstüne geliyor |
-| Yükseltme | [Viral Streamer, 240. saniye](https://www.youtube.com/watch?v=sYhjCjUAz8k&t=240s) | Kartta kazanç etkisi sayıyla yazıyor | Alınan alet rafta duruyor, sonra içeride çalışırken görünüyor. İki karttan biri seçiliyor | Etki sözle anlatılıyor ("uçarak gidersin"), sayı yok |
+| Yükseltme | [Viral Streamer, 240. saniye](https://www.youtube.com/watch?v=sYhjCjUAz8k&t=240s) | Kartta kazanç etkisi sayıyla yazıyor | Alınan alet rafta duruyor, sonra içeride çalışırken görünüyor. İki karttan biri seçiliyor | Etki çoğunlukla sözle anlatılıyor ("uçarak gidersin"), sayı yalnız hız kartlarında var |
 | Para masası | [Build Mogul, App Store sayfası](https://apps.apple.com/tr/app/id6816848328) | Nakit, borç, aylık gelir tek bakışta yan yana | Karar bir insanın karşısında veriliyor, o da tepki veriyor | Bu karşılaştırmadan önce sayılar alt alta, oda boştu |
 | Konuşma | [Hırt Simulator, Google Play sayfası](https://play.google.com/store/apps/details?id=com.fetaone.hirtsimulator) | Konuşan kişi sahnenin içinde, seçenekler açık | Az yazı, tek dokunuşla geçiyor | Konuşan kişi bankada odada görünmüyordu |
 

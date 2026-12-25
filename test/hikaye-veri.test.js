@@ -1,4 +1,5 @@
 // Yazılı içerik tutarlı mı: geçen her kişi, kapı, bayrak ve sahne var mı, hepsine ve dört sona varılabiliyor mu
+import { PLAN } from "../tanitim-kural.js";
 import test from "node:test"; import { ok, strictEqual as es, deepStrictEqual as des } from "node:assert"; import { readFileSync } from "node:fs";
 import * as V from "../hikaye-veri.js"; import * as K from "../kurallar.js"; import * as H from "../hikaye.js"; import { GUNDUZ_TAVANI } from "../hikaye-veri.js"; import { gez, HUY, metin } from "../araclar/hikaye-oku.js";
 const E = JSON.parse(readFileSync(new URL("../ekonomi.json", import.meta.url))), BOLGE = ["mahalle", "meydan", "sahil", "hava", "koy"], sahip = k => E.subeler[BOLGE.indexOf(k)].atmler.map(a => a.sahip);
@@ -34,7 +35,7 @@ test("kendi bankanda sırrı her anlatışta başka bir kişi öğrenir: sayaç 
 test("kendi bankanın bölümleri hafta hafta ilerler, adında yazar", () => V.BANKA.bolumler.forEach((b, i) => ok(b.ad.startsWith(`${i + 1}. hafta: `), b.ad)));
 test("sonların adı ne olacağını söyler, özette okunacak geçmiş zamanlı cümlesi var", () => { for (const x of V.SONLAR) { ok(x.ad.split(" ").length >= 2, x.ad); ok(/^Sonunda .*\.$/.test(x.oldu), x.kod); } });
 test("tek çizgi: her yerde yalnız o yerin kişisi konuşur, kendini adıyla tanıtır, oyuncu en çok altı sahne görür", () => {
-  const AD = { cayci: "Ben Hasan", saatci: "Ben Vahit", derya: "Ben Derya", riza: "Ben Rıza", anne: "Oğlum" }; for (const b of BOLGE) { const kim = V.BOLUMLER.find(x => x.bolge === b).kisi, l = S.filter(x => x.bolge === b), sozler = l.flatMap(x => x.satirlar).filter(([k]) => k === kim); ok(sozler[0][1].startsWith(AD[kim]), sozler[0][1]); for (const x of l) for (const [k] of [...x.satirlar, ...(x.secim ?? []).flatMap(c => c.satirlar)]) ok(["sen", "faks", kim].includes(k), `${x.ad}: ${k}`); }
+  ok(PLAN[0].soz.includes("Ben çaycı Hasan"), "Hasan kendini açılışta tanıtır"); const AD = { cayci: "İlk günü atlattın", saatci: "Ben Vahit", derya: "Ben Derya", riza: "Ben Rıza", anne: "Oğlum" }; for (const b of BOLGE) { const kim = V.BOLUMLER.find(x => x.bolge === b).kisi, l = S.filter(x => x.bolge === b), sozler = l.flatMap(x => x.satirlar).filter(([k]) => k === kim); ok(sozler[0][1].startsWith(AD[kim]), sozler[0][1]); for (const x of l) for (const [k] of [...x.satirlar, ...(x.secim ?? []).flatMap(c => c.satirlar)]) ok(["sen", "faks", kim].includes(k), `${x.ad}: ${k}`); }
   for (const h of ["yardim", "para"]) { const g = gez(HUY[h]); for (const b of BOLGE) { const n = g.gordu.filter(a => sahne[a]?.bolge === b).length; ok(n >= 5 && n <= 6, `${b}: ${n}`); } }
 });
 test("kaldırılan konulardan iz kalmadı", () => { for (const [yol, x] of hepsi({ S, L: V.LAFLAR, Z: V.SOZLER, G: V.GOREVLER, B: V.BANKA, K: V.KREDILER, N: V.SONLAR, X: V.GIZLILER, O: V.BOLUMLER, T: V.TEMEL })) ok(!/Fikret|kahverengi|Muhtar anahtar|otelde yatıyor|terazi|tartı|yumurta|numarasını yaz|keçi hesab/i.test(x), `${yol}: ${x}`); });

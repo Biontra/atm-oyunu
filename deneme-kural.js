@@ -6,7 +6,7 @@ export const SURE = { istek: 1.5, not: .42, bak: [8, 7, 6], sonuc: 2.4 }; // bak
 // Yardımcının yuvadan söyledikleri. "yanlis_*": sen kaçırınca ya da boşuna suçlayınca
 export const SOZ = {
   basla: ["Hoş geldin sayın müşteri.", "Kartını sok. Yani, takınız.", "İşleminiz sürüyor. Az bekle."],
-  eksik: ["Kolumun altında kalmış, pardon.", "Biri kasete yapışmış, al.", "Onu kendime mi ayırmışım? Yok artık."],
+  eksik: ["Kolumun altında kalmış, pardon.", "Biri desteye yapışmış, al.", "Onu kendime mi ayırmışım? Yok artık."],
   fazla: ["Onu geri alabilir miyim?", "İkisi birbirine yapışmış demek.", "Bugün elim açık."],
   sahte: ["Ben onu yeni basım sanmıştım.", "Bu da mı sahte? Gözlük şart.", "Onu hemen parçalıyorum."],
   tam: ["İşte bu! Kuruşu kuruşuna.", "Üç kere saydım, belli oluyor mu?", "Makine gibiyim makine."],

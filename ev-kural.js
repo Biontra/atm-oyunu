@@ -24,7 +24,7 @@ const ORTAK = {
 };
 const SADE = {
   oda: { yatak: s("Demir yatak", "Yayları sayılıyor"), duvar: s("Dökük sıva", "Altından tuğla bakıyor"), masa: s("Meyve kasası", "Üstüne tahta konmuş"), lamba: s("Çıplak ampul", "Duyuyla birlikte sallanır") },
-  daire: { yatak: s("Tek kişilik yatak", "Sade, temiz, düz"), duvar: s("Beyaz badana", "Bir takvim, bir çivi"), zemin: s("Eski tahta", "Üçüncüsü gıcırdar"), pencere: s("Boş pencere", "Mahalle olduğu gibi içeride"), masa: s("Küçük masa", "Bir tabure, bir bardak çay"), lamba: s("Tavan lambası", "Beyaz cam, sarı ışık") },
+  daire: { yatak: s("Tek kişilik yatak", "Sade, temiz, düz"), duvar: s("Beyaz badana", "Bir takvim, bir çivi"), zemin: s("Eski tahta", "Üçüncüsü gıcırdar"), pencere: s("Boş pencere", "Meydan olduğu gibi içeride"), masa: s("Küçük masa", "Bir tabure, bir bardak çay"), lamba: s("Tavan lambası", "Beyaz cam, sarı ışık") },
   sahil: { yatak: s("Tekne yatağı", "Eski kayıktan yapılmış"), duvar: s("Beyaz tahta", "Tuz kokar"), zemin: s("Kumlu tahta", "Süpür süpür bitmez"), pencere: s("Açık pencere", "Deniz bedava"), masa: s("Varil masa", "Bir zamanlar zeytin doluydu"), lamba: s("Gemici feneri", "Tavana iple asılı"), kose: s("Kürekler", "Bir de can simidi") },
   kosk: { yatak: s("Misafir yatağı", "Örtüsü hiç bozulmamış"), duvar: s("Alçı pano", "Ortada oval bir ayna"), zemin: s("Mermer zemin", "Çorapla kayılır"), pencere: s("Kemerli pencere", "Bahçe boydan boya"), masa: s("Mermer sehpa", "Üstünde boş bir vazo"), lamba: s("Cam küre", "Zincirle asılı"), kose: s("Alçı büst", "Birine çok benziyor") },
 };

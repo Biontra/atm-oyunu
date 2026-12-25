@@ -1,7 +1,7 @@
 // Giriş hikâyesi: siteye ilk girenin gördüğü kısa film. Sırası, yazıları ve kimin nerede durduğu burada; çizim bilmez, onsoz.js ve giris.js çizer
 import { an, RAF, YUVA } from "./giris-kural.js";
 export const PLAN = [
-  { ad: "vitrin", sn: 3.5, soz: "Lopa Bankası'nın yeni ATM'si. Yapay zekâlı!" },
+  { ad: "vitrin", sn: 3.5, soz: "Lopa Bankası'nın ATM'si. Yapay zekâlı!" },
   { ad: "ovgu", sn: 2.5, kim: "Müşteri", soz: "Vay be, parayı kendi sayıyor!" },
   { ad: "kapak", sn: 3.4, soz: "Ne yapay zekâsı? İçinde sen varsın." },
   { ad: "faks", sn: 4.8, kim: "Sen", soz: "Parayı ben mi vereceğim? Elimle mi?" },

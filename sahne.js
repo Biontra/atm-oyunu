@@ -18,7 +18,7 @@ import { kagitCiz } from "./kagit.js";
 import { istenen, deger, biliniyor, sorun, digerGelir, yolSuresi, dikkatCeken, hava } from "./kurallar.js";
 const { koy, kutu, kure, kapsul, silindir, sekil, cubuk, kablo, tuval } = P;
 const Z_DUVAR = -3, Z_ADAM = .7, Z_YUVA = -1.75, ADAM_X = -1.25, ST_X = 1.72;
-const REKLAM = [["SICAK SİMİT", "FIRINDA 5 LOPA", "#ffb08a"], ["BERBER KEMAL", "SAÇ UZAR, BİZ BEKLERİZ", "#8fd0ff"], ["BAKKAL", "EKMEK YENİ ÇIKTI", "#8ff0b0"], ["TERZİ", "PAÇA 10 DAKİKA", "#d9c2ff"], ["ÇAYCI HASAN", "BARDAĞI GERİ GETİR", "#ffc861"]];
+const REKLAM = [["SICAK SİMİT", "BAKKALDA 5 LOPA", "#ffb08a"], ["BERBER KEMAL", "SAÇ UZAR, BİZ BEKLERİZ", "#8fd0ff"], ["BAKKAL", "EKMEK YENİ ÇIKTI", "#8ff0b0"], ["TERZİ", "PAÇA YARIM SAAT", "#d9c2ff"], ["ÇAYCI HASAN", "BARDAĞI GERİ GETİR", "#ffc861"]];
 const yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt));
 
 // Gişe büyük, tek seferde kurulunca telefonda sayfa saniyelerce donuyor. Bu yüzden dilim dilim kurulur, arada ekran nefes alır.

@@ -8,7 +8,7 @@ Oyunun kendi üstümüzde yaptığımız denetimi, 24 Aralık 2026. "Slop": haz�
 | 2 | Hazır görsel paketi var mı? | Yok | Bütün modeller kodla çiziliyor. Dışarıdan gelen yalnız three.js ile Grandstander ve Caveat Brush yazı tipleri |
 | 3 | Düğmeler her yerde aynı parlak kutu mu? | İlk sürümde öyleydi, geri bildirim geldi | Gişede ATM tuşu, haritada tabela, dükkânda etiket |
 | 4 | Sesler yapay mı? | İlk ses seti bip sesiydi, "çok gürültü" denildi | Kâğıt, metal ve yay sesleri yeniden üretildi, sayısı azaltıldı. Son hâlini kulakla dinleyip onaylamadık |
-| 5 | Metinler kalıp mı? | Hikâye 100 sahneydi, karışıktı | 35 sahne, konuşmalar en çok iki kısa cümle. Emoji ve uzun tire yok |
+| 5 | Metinler kalıp mı? | Hikâye 100 sahneydi, karışıktı | 37 sahne, konuşmalar en çok iki kısa cümle. Emoji ve uzun tire yok |
 | 6 | Dünyayla ilgisiz iş var mı? | ATM'den yumurta isteyen müşteri vardı | Kaldırıldı. Yerine avans, para bozma, yutulan kart, kumbara |
 | 7 | Süs diye konmuş, işe yaramayan şey var mı? | Kıyafetler para kaybettiriyordu | Hız kıyafeti ölçüldü: artık zarar ettirmiyor (12,8 ve 12,9 dk) |
 | 8 | Görüntü gerçekten açılıp bakıldı mı? | Deste kulesinde deste ekranın dışına çıkıyordu, kancalar havada duruyordu. 900'den fazla test geçerken kimse görmedi, **oynayan gördü** | Düzeldi. Üç mini oyun da baştan sona oynanıp kare kare bakıldı |

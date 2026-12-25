@@ -1,4 +1,6 @@
-# Büyük sürüm: kurallar ve sayılar
+# Büyük sürüm: ilk tasarım notları
+
+**Bu sayfa 24 Aralık'taki ilk nottur, birçok kural ve fiyat sonradan değişti.** Bugünkü kurallar [tasarim.md](tasarim.md) içinde, bugünkü sayılar [ekonomi.json](../ekonomi.json) içinde.
 
 Yazılar [hikaye-veri.js](../hikaye-veri.js), denetimi `test/hikaye-veri.test.js`. Kira, enerji, yemek, uyku, ev ve dekor `yasam.js` ile `ekonomi.json` "yasam" bölümünde yazıldı, burada tekrarlanmaz.
 
@@ -137,7 +139,7 @@ Dostluk (`dost`) ayrıdır: kira elden ödendikçe artar, 3'te ve 7'de yeni laf 
 
 ## 8. İkinci perde: kendi bankası
 
-Köy bitip müdür olunca `final` sahneleri peş peşe oynar, `kutu` sahnesi `banka_acik` bayrağını ve 800 Lopa tazminatı verir: kredi masası boş cepla açılmaz. Oyuncu dört hazır addan birini seçer, köydeki "banka" kapısı artık onundur.
+Köy bitip müdür olunca `final` sahneleri peş peşe oynar, `kutu` sahnesi `banka_acik` bayrağını ve 800 Lopa tazminatı verir: kredi masası boş ceple açılmaz. Oyuncu dört hazır addan birini seçer, köydeki "banka" kapısı artık onundur.
 
 **Bölümler:** 0, 3, 7, 12, 18, 24, 32, 40, 48. saat. Kaçmaz, birikir, sırayla oynanır. Çıkışta "Sıradaki 14.20'de" yazar.
 

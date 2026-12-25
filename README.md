@@ -12,7 +12,7 @@ Beş yer var, her birinin işi ve hikâyesi başka: Mahalle, Meydan, Sahil, Hava
 
 ## Nasıl oynanır
 
-1. Ekranda yazan tutarı okuyup kasetlerdeki banknotlara dokun. Elindeki paraya iki kez dokun ya da **VER**'e bas.
+1. Ekranda yazan tutarı okuyup destelerdeki banknotlara dokun. Elindeki paraya iki kez dokun ya da **VER**'e bas.
 2. Para yatırana bak: LAPO yazıyorsa sahtedir, **PARÇALA**. Kartta, şifrede, IBAN'da uymayan satırı işaretle.
 3. Akşam çantayı bankaya götür, yolda hırsızın üstüne dokun.
 4. Haritada yeni ATM kur, makineni geliştir, stajyer al. Bir yer dolunca otobüs seni sonrakine götürür.
@@ -67,13 +67,13 @@ Sonra tarayıcıda `http://localhost:8862` adresini aç.
 | `oyun-kural.js`, `salon.js` | Üç mini oyun: kuralı ve sahnesi |
 | `hikaye-veri.js`, `anlati.js`, `hoca.js` | Konuşmalar, seçimlerin sonucu, Çaycı Hasan'ın öğüdü |
 | `ses.js`, `ses-yap.js` | Kodla üretilen sesler |
-| `araclar/hesap.js` | On altı oyuncu tipiyle hedefe kaç dakikada varıldığını ölçer: `npm run hesap` |
+| `araclar/hesap.js` | On yedi oyuncu tipiyle hedefe kaç dakikada varıldığını ölçer: `npm run hesap` |
 | `test/` | Kural testleri: `npm test` |
 
 Belgeler:
 
 - Araştırma: [rapor okuması](docs/okuma.md), [incelenen 8 oyun](docs/oyun-analizi.md), [rakiplerle ekran ekran karşılaştırma](docs/gorsel-karsilastirma.md)
-- Tasarım: [tek sayfa ve ekonomi](docs/tasarim.md), [ayrıntılı kurallar](docs/tasarim-buyuk.md)
+- Tasarım: [tek sayfa ve ekonomi](docs/tasarim.md), [ilk tasarım notları](docs/tasarim-buyuk.md)
 - Deneme: [oyuncu testi](docs/oyuncu-testi.md), [kırma denemesi](docs/kirma-testi.md), [slop denetimi](docs/slop-denetimi.md)
 - Yapay zekâ: [denge ajanı](ajan/README.md), [ekrandan arayüz okuma](goruntu/README.md)
 

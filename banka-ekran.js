@@ -8,6 +8,7 @@ export function saatYazi(kalan, simdi) { const t = new Date(simdi + kalan), b = 
 export function sureYazi(kalan) { const dk = Math.max(1, Math.ceil(kalan / 6e4 - 1e-6)), sa = Math.floor(dk / 60); return [sa ? `${sa} saat` : "", dk % 60 ? `${dk % 60} dakika` : ""].filter(Boolean).join(" "); }
 // Saatin eki son okunan sayıya uyar: 11.57'de, 09.40'ta, 18.30'da
 const EKLER = { 0: "da", 1: "de", 2: "de", 3: "te", 4: "te", 5: "te", 6: "da", 7: "de", 8: "de", 9: "da", 10: "da", 20: "de", 30: "da", 40: "ta", 50: "de" };
+export const buyukBas = t => t[0].toLocaleUpperCase("tr") + t.slice(1);
 export function saatte(kalan, simdi) { const y = saatYazi(kalan, simdi), [sa, dk] = y.split(" ").at(-1).split(".").map(Number), n = dk || sa; return `${y}'${EKLER[n % 10 || n]}`; }
 const saatSay = x => x === .5 ? "yarım saat" : `${String(x).replace(".", ",")} saat`;
 // Oynamanın beklemeye faydası, bu bölümde ne kadar kaldığıyla
@@ -38,7 +39,7 @@ export function bankaEkranKur({ $, E, H, el, sahne, cal, yaz, al, isle, kaydet, 
     b.onclick = () => { const o = BY.buyut(s); if (!o.length) return; isle(o); kaydet(); $("bankam").hidden = true; konus({ satirlar: x.sahne }, kapat); }; return [el("p", "buyuBas", "Bankanı büyüt"), b];
   }
   function bekle(d) { // dokuz bölüm tek şeritte, sıradaki büyük: büyütme düğmesi ekranın altında kalmasın
-    const s = al(), L = BANKA.bolumler, y = el("div", "adimlar"); L.forEach((b, i) => { const n = el("i", i < d.n ? "gecti" : i === d.n ? "sirada" : "", String(i + 1)); y.append(n); }); const kart = el("div", "siradaki"); kart.append(el("h3", "", L[d.n].ad), el("b", "", `${sureYazi(d.kalan)} sonra`), el("p", "", `Saat ${saatte(d.kalan, simdi())} açılır, oyunu kapatsan da.`));
+    const s = al(), L = BANKA.bolumler, y = el("div", "adimlar"); L.forEach((b, i) => { const n = el("i", i < d.n ? "gecti" : i === d.n ? "sirada" : "", String(i + 1)); y.append(n); }); const kart = el("div", "siradaki"); kart.append(el("h3", "", L[d.n].ad), el("b", "", `${sureYazi(d.kalan)} sonra`), el("p", "", `${buyukBas(saatte(d.kalan, simdi()))} açılır, oyunu kapatsan da.`));
     sayfa(N.adi(s), ...sonKarar(), y, kart, yazi(kisaltir(s)), ...buyume(), dugme("Tamam", kapat));
   }
   function sonlar() { son = ""; const s = al(), L = N.sonlar(E, s), kirgin = L.some(x => x.kosul.yardim && !x.acik); sayfa("Bankanın sonu nasıl olsun?", ...L.map(x => { const b = el("button", "urun son"), sp = el("span"); sp.append(el("h3", "", x.ad), el("p", "", x.acik ? `${SONUC[x.kod]}${s.sonlar.includes(x.kod) ? ". Bunu gördün" : ""}` : `${x.eksik} ${x.nasil}`)); b.append(sp); b.disabled = !x.acik; b.onclick = () => { const y = N.sonSec(E, s, x.kod); kaydet(); $("bankam").hidden = true; const soyle = () => konus({ satirlar: y.satirlar }, () => final(y)); sonSahnesi ? sonSahnesi(x.kod, soyle) : soyle(); }; return b; }), ...kirgin ? [dugme("Küsenlerle barış", barisCiz)] : [], ...buyume(), dugme("Daha düşüneyim", kapat, "ana sade2")); }

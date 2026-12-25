@@ -12,11 +12,11 @@
 
 ![Çalış, bankaya götür, güçlen, devret, yeni bölge](dongu.svg)
 
-**Gündüz** gişede çalışırsın. **Akşam** parayı hırsızlara kaptırmadan bankaya götürür, mahalleye çıkarsın. **Sabah** genelgede yeni bir iş ya da kural gelir. Bir gün 45 saniye, ilk gün 30 saniye. Gişe kapanınca içeride kalanlara da bakılır, robotla ölçünce bir gün gerçekte 60-75 saniye tutuyor.
+**Gündüz** gişede çalışırsın. **Akşam** parayı hırsızlara kaptırmadan bankaya götürür, mahalleye çıkarsın. **Sabah** genelgede yeni bir iş ya da kural gelir. Bir gün Mahalle'de 45 saniye (ilk gün 30), sonraki bölgelerde 47-50 saniye. Gişe kapanınca içeride kalanlara da bakılır, robotla ölçünce bir gün gerçekte 60-75 saniye tutuyor.
 
 **Acelesi olana:** Akşam hesabındaki **Sonraki gün** haritayı, yolu ve konuşmaları atlayıp ertesi günün gişesini açar. Çantayı kurye götürür ve onda birini alır, paran yetiyorsa kira kendiliğinden ödenir. Atlanan sahneler kaybolmaz, haritaya çıkınca oynar. Kapaktaki **Hızlı tur** 60 saniyelik ayrı bir oyundur: yalnız para verirsin, tutarlar gitgide zorlaşır, her doğru bir saniye ekler (en çok 30). Kendi rekoru vardır, asıl kayda dokunmaz ([hizli-tur.js](../hizli-tur.js)).
 
-**İlerleme:** Her bölgede 5 ATM kurar, en az dört alet alırsın, sonra otobüs gelir: Mahalle, Meydan, Sahil, Havalimanı, Köy. Kurduğun ATM'ler sensiz çalışır, parası her gün borudan düşer. Köy de bitince müdür olur, kendi bankanı açarsın. Açtığın bölgelere akşamları otobüsle dönebilirsin: ATM'leri ve aletleri bıraktığın gibi durur, gün ilerlemez.
+**İlerleme:** Her bölgede 5 ATM kurarsın, Meydan'dan sonra en az dört alet de gerekir, sonra otobüs gelir: Mahalle, Meydan, Sahil, Havalimanı, Köy. Kurduğun ATM'ler sensiz çalışır, parası her gün borudan düşer. Köy de bitince müdür olur, kendi bankanı açarsın. Açtığın bölgelere akşamları otobüsle dönebilirsin: ATM'leri ve aletleri bıraktığın gibi durur, gün ilerlemez.
 
 **Bir gün:** gündüz gişe, akşam sokak (kira, yemek, alışveriş, ziyaret), gece ya bir iş ya uyku. Çalışmak ve gece işi enerjini yer, yemek ve uyku geri verir. Yorgun adam yavaşlar, oyun hiç kilitlenmez.
 
@@ -27,10 +27,10 @@
 | **Para çekiyor** | Tutarı banknotlarla denkleştirip VER'e basıyorsun | 1. gün |
 | **Para yatırıyor** | Paralar tek tek önüne geliyor. Gerçeği kasaya koyuyor, sahteyi parçalıyorsun. Büyüteç ve mor ışık gizli sahteyi gösteriyor | 1. gün |
 | **Kart ve şifre** | Yazdığı şifreyi ve bakiyesini bankadakiyle karşılaştırıyorsun. Tutmuyorsa satıra dokunup kartı geri veriyorsun | 2. gün |
-| **Borç ödüyor** | Verdiği paradan borcu çıkarıp para üstünü veriyorsun | 3. gün |
-| **IBAN'a havale** | IBAN, alıcı adı ve bakiye tutuyorsa gönderiyorsun | 4. gün |
-| **Kontör yüklüyor** | Telefon numarası ve bakiye tutuyorsa yüklüyorsun | 5. iş |
-| **Şifre değiştiriyor** | Eski şifre bankadakiyle, yeni şifre tekrarıyla aynı olmalı | 6. iş |
+| **Borç ödüyor** | Verdiği paradan borcu çıkarıp para üstünü veriyorsun | 4. gün |
+| **IBAN'a havale** | IBAN, alıcı adı ve bakiye tutuyorsa gönderiyorsun | 6. gün |
+| **Kontör yüklüyor** | Telefon numarası ve bakiye tutuyorsa yüklüyorsun | 7. gün |
+| **Şifre değiştiriyor** | Eski şifre bankadakiyle, yeni şifre tekrarıyla aynı olmalı | 8. gün |
 | **Bakiye soruyor** | Şifresi tutuyorsa fiş veriyorsun | kartla birlikte |
 | **Çocuk** | Rastgele tuşlara basıyor. Para verilmez, avucundaki harçlık alınmaz, eve gönderilir | 2. gün |
 | **Döviz bozduruyor** | Günün kuruyla çarpıp Lopa veriyorsun | Havalimanı |
@@ -71,7 +71,7 @@ Sokağa basınca adam ATM'den çıkar ve oraya yürür. İnsanlar laf atar, arab
 |---|---|---|
 | **Para yağmuru** | Patlayan borudan düşen parayı kasayla yakala, damgalı sahteden kaç. 20 saniye | Lopa |
 | **Deste kulesi** | Sallanan desteyi tam üste bırak, taşan kesilir | Yarının ilk işlerine çift prim |
-| **Çelik kasa** | Kadranı çevir, ibre yeşile gelince dur. 3 kilit, 30 saniye | Lopa ve altın |
+| **Çelik kasa** | Kadranı çevir, ibre yeşile gelince dur. 3 kilit, 36 saniye, ustalaştıkça kısalır | Lopa ve altın |
 
 Üçü de kolay başlar. İyi oynadıkça seviye artar, takılırsan düşer; yani zorluk oyuncuya göredir. Jetonsuz oynamak serbest, ama yalnız rekor yazılır. Salon gişeden daha çok kazandırmasın diye ödüller küçük.
 
@@ -93,7 +93,7 @@ Kararın sonradan puana dönüşmesi fikrini Game Dev Tycoon'un oynanış videol
 | **Sabah kararı** | Gazeteci, komşunun kopyası, ruhsat gibi olaylar. Seçtiğinin sonucu günler sonra döner |
 | **Söz** | Esnaf "yarın hepsi yirmilik olsun" der. Ertesi gün tekrar söylemez, hatırlarsan bahşiş ve dostluk var, unutana ceza yok |
 | **Fişe not** | Üzgün müşterinin fişine bir cümle yazarsın. Akşam sokakta o kişiyle karşılaşırsın, sen olduğunu bilmez |
-| **Dekont** | Kedi. Kasetin üstüne yatar, okşayınca kalkar |
+| **Dekont** | Kedi. Destelerin üstüne yatar, okşayınca kalkar |
 | **Hava** | Yağmurda ve sıcakta müşterinin sayısı, kıyafeti ve isteği değişir |
 
 ## Hikâye
@@ -115,7 +115,7 @@ Seçimler üç sayaçta birikir: seni sevenler, sırrını bilenler, kirli işle
 | Yer | Ne alınır | Kalıcı mı |
 |---|---|---|
 | **Yeni ATM** | Her gün gelir getirir, beşi bitince bölge biter | Evet |
-| **ATM'yi geliştir** | Her bölgede 5-6 basamak, çoğunda iki karttan birini seçersin. Sonraki bölge için en az dördü şart. Biri hep stajyer | O bölgede |
+| **ATM'yi geliştir** | Her bölgede 5-6 basamak, çoğunda iki karttan birini seçersin. Meydan'dan başlayarak sonraki bölge için en az dördü şart. Biri hep stajyer | O bölgede |
 | **Gardırop** | 15 eşya: şapka, gözlük, kıyafet, ayakkabı ve yanındaki (radyo, kitap, kedi). Üç ayrı mağazada satılır, altı özelliğe puan verir | Evet |
 | **Kendi bankan** | Dört büyüme aşaması, 2.500 - 24.000 Lopa. Her akşam 60 - 650 Lopa getirir. Oyunun sonunda biriken para buraya gider | Evet |
 | **Altın rafı** | Çanta sigortası, reklamsız. Oyunda kazanılan altınla | Evet |
@@ -135,7 +135,7 @@ Seçimler üç sayaçta birikir: seni sevenler, sırrını bilenler, kirli işle
 
 **İlk açılış:** Yükleniyor ekranı (ATM para verir, çubuk dolar) kapanınca çaycı Hasan ATM'nin önünde sekiz cümleyle anlatır: burası ne, sen kimsin, ekran, raf, para deliği, alt kattaki ev. Cümleler dokununca ilerler. Ardından gişede ilk üç müşteriyle dokuna dokuna eğitim başlar: yalnız gösterilen yer açıktır, sahte ve gerçek para ters yere konmaz, takılan oyuncuya başka yol gösterilir. İkisi de atlanmaz ve bir kez çıkar; "Baştan başla" ikisini de yeniden açar. Gişe, Hasan konuşurken parça parça arkada kurulur.
 
-**Giriş filmi:** Dönen oyuncu kapaktaki "Hikâyeyi izle" ile 21 saniyelik filmi açar: herkes ATM'yi yapay zekâ sanıyor, kapak düşüyor, içinde sen varsın. Dokununca sıradaki kareye geçer, "Geç" bitirir. Kapaktaki "Hikâyeyi izle" ile yeniden açılır.
+**Giriş filmi:** Dönen oyuncu kapaktaki "Hikâyeyi izle" ile 21 saniyelik filmi açar: herkes ATM'yi yapay zekâ sanıyor, kapak düşüyor, içinde sen varsın. Dokununca sıradaki kareye geçer, "Geç" bitirir.
 
 ## İlk 5 dakika
 
@@ -145,9 +145,9 @@ Seçimler üç sayaçta birikir: seni sevenler, sırrını bilenler, kirli işle
 | 0:15 | İkinci müşteri 130 istiyor | Banknotları birleştirmek |
 | 0:25 civarı | Üçüncü müşteri para yatırıyor, içinden biri sahte | Tek tek bak: kasaya ya da parçala |
 | 1:15 civarı | İlk akşam mahalleye çıkıyor: ilk alet ya da ilk yeni ATM | Kazandığını harcamak |
-| 1:30 civarı | 2. gün genelgesi: kart ve şifre, yeni bir sahte | Karşılaştırıp karar vermek |
+| 1:30 civarı | 2. gün genelgesi: kart ve şifre, çocuk müşteri | Karşılaştırıp karar vermek |
 | 3:00 civarı | İlk kez bankaya yol, ardından gardırop ve oyun salonu | Parayı korumak, kendine harcamak |
-| 5:00 civarı | Beşinci ATM ve dört alet tamam, Meydan açılıyor | Bölge bitirmek |
+| 5:00 civarı | Beşinci ATM tamam, Meydan açılıyor | Bölge bitirmek |
 
 **İyi hissettiren an:** Tutar tam denk gelince banknotlar sesle fırlar, altınlar dökülür, çalışan zıplar.
 
@@ -173,9 +173,9 @@ Bütün sayılar [ekonomi.json](../ekonomi.json) dosyasında.
 |---|---|---|---|
 | Mahalle | 30, 45, 60, 80 | 35 - 85 | 3 - 5 |
 | Meydan | 90, 130, 180, 240 | 80 - 300 | 5 - 7 |
-| Sahil | 240, 310, 390, 470 | 200 - 520 | 6 - 9 |
-| Havalimanı | 480, 580, 690, 800 | 420 - 820 | 11 - 15 |
-| Köy | 700, 850, 1000, 1150 | 600 - 1000 | 12 - 18 |
+| Sahil | 270, 350, 440, 530 | 225 - 580 | 6 - 9 |
+| Havalimanı | 540, 650, 770, 900 | 470 - 920 | 11 - 15 |
+| Köy | 830, 1000, 1180, 1360 | 710 - 1180 | 12 - 18 |
 
 Evler 180, 650, 1600 ve 4200 Lopa. Üç akşam üst üste hiçbir şeye parası yetmeyene fiyatlar dörtte bir iner.
 

@@ -67,7 +67,7 @@ function hapsir(d, o, musteriVar = true) {
 function hukum(d, o) { const k = d.k; k.faz = "karar"; k.karar = duzenli(k.vurus, k.T); k.kararT = 0; o.push({ tur: "surpriz_karar", iyi: k.karar }); }
 
 // Verilen gün bu gişede ne olacak? Kopyaya sorulur, durum değişmez. Olay yoksa boş döner
-export function yarinki(d, gun) { const y = { ...d }; yeniGun(y, gun); return y.saat > 1 ? "" : siradaki(y); }
+export function yarinki(d, gun) { const y = { ...d }; if (gun !== d.gun) yeniGun(y, gun); else if (d.k) return d.k.ad; return y.saat > 1 ? "" : siradaki(y); }
 
 // ortam: { gun, subeGun, sube, asama, musteriVar, ogretici, gunKalan, gunBoy } + isteğe bağlı { tutar: ekranda yazan sayı ya da boş, kasa: [kasetlerdeki adetler] }
 export function surprizIlerle(d, dt, or) {

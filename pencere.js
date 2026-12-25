@@ -209,10 +209,10 @@ export function pencereKur(r, M, { tohum = 1 } = {}) {
 
   // ---- Bölge resimleri. Yalnız bulunulan bölgeninki tutulur
   const kopyaS = new T.Scene(), kopyaC = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), kopyaM = new T.ShaderMaterial({ vertexShader: TAM, fragmentShader: KOPYA, uniforms: { map: u(null), veri: u(null), px: u(new T.Vector2()), tur: u(0) }, depthTest: false, depthWrite: false, toneMapped: false }), kl = new T.Mesh(new T.PlaneGeometry(2, 2), kopyaM); kl.frustumCulled = false; kopyaS.add(kl); kopyaS.userData.ortamsiz = true;
-  let B = null; const eskiRenk = new T.Color(); // B: { no, cam, resimler, hücreler, sira: yapılacak işler }
+  let B = null, prova = null; const eskiRenk = new T.Color(); // B: { no, cam, resimler, hücreler, sira: yapılacak işler }
   const guvende = f => { const h = r.getRenderTarget(), a = r.getClearAlpha(), oto = r.autoClear; r.getClearColor(eskiRenk); r.setClearColor(0x000000, 0); try { f(); } finally { r.setRenderTarget(h); r.setClearColor(eskiRenk, a); r.autoClear = oto; } };
   const kopyala = (map, veri, nere, tur, w, h) => { const q = kopyaM.uniforms; q.map.value = map; q.veri.value = veri; q.tur.value = tur; q.px.value.set(1 / w, 1 / h); r.setRenderTarget(nere); r.autoClear = false; r.render(kopyaS, kopyaC); };
-  function birak() { if (!B) return; for (const k of ["gunduz", "aksam", "kapali", "veri"]) B[k]?.dispose(); B.temiz?.(); B = null; }
+  function birak() { if (!B) return; for (const k of ["gunduz", "aksam", "kapali", "veri"]) B[k]?.dispose(); B.temiz?.(); resimBirak(B.yarim?.g); /* çizilmeye sırası gelmemiş model */ B = null; }
   function basla(no) {
     birak(); const ad = BOLGELER[no]; B = { no, ad, hucre: {}, hazir: false, sira: [] }; const b = B; let S, ham, hamV;
     b.temiz = () => { ham?.dispose(); hamV?.dispose(); S?.g.traverse(x => { if (x.isMesh) { x.geometry.dispose(); x.material.map?.dispose(); x.material.dispose(); } }); golgeBirak(S?.gun); ham = hamV = S = null; b.temiz = null; };
@@ -229,14 +229,14 @@ export function pencereKur(r, M, { tohum = 1 } = {}) {
   // Geçenleri resme çeker: her iş bir model, kareleri kendi hücrelerine
   function gecenIsleri(b) {
     let x = 0, y = 0, sat = 0, ilk = true; const s = new T.Scene(), R = V.boyaKutusu(M), [ilkT, ...kalan] = LISTE[b.ad], L = [...LISTE.yaya(b.ad), ilkT, SEMSIYE, ...kalan], hm = new T.HemisphereLight("#dfeefa", "#7a5c48", 1.5), d = new T.DirectionalLight("#ffe9cc", 3.1); d.position.set(-5, 11, 9); s.add(hm, d); s.background = null;
-    const prova = hedef(8, 8, { type: T.HalfFloatType, samples: 4, depthBuffer: true });
+    prova ??= hedef(8, 8, { type: T.HalfFloatType, samples: 4, depthBuffer: true });
     return L.map(([ad, yap, n, aci, w, h, uz]) => { let hazirM = null; const is = () => { const m = hazirM ?? yap(R), c = b.cam.clone(), k = b.hucre[ad] = { n, d: uz, kare: [] }, goz = b.cam.position, kap = new T.Box3(), o = new T.Vector3(), tmp = hedef(w * 2, h * 2, { type: T.HalfFloatType, samples: 4, depthBuffer: true }); m.g.position.set(goz.x, 0, goz.z - uz); m.g.rotation.y = aci; s.add(m.g);
       // bütün karelerin sığdığı dikdörtgen, kamera düzleminde (-1..1)
       let a0 = 9, a1 = -9, b0 = 9, b1 = -9; for (let i = 0; i < n; i++) { m.kare(i, n); m.g.updateMatrixWorld(true); kap.setFromObject(m.g); for (let j = 0; j < 8; j++) { o.set(j & 1 ? kap.max.x : kap.min.x, j & 2 ? kap.max.y : kap.min.y, j & 4 ? kap.max.z : kap.min.z).project(b.cam); a0 = Math.min(a0, o.x); a1 = Math.max(a1, o.x); b0 = Math.min(b0, o.y); b1 = Math.max(b1, o.y); } }
       const oran = w / h / (EN / BOY); let gw = (a1 - a0) * 1.03, gh = (b1 - b0) * 1.03; const mx = (a0 + a1) / 2, my = (b0 + b1) / 2; if (gw / gh < oran) gw = gh * oran; else gh = gw / oran; o.set(goz.x, 0, goz.z - uz).project(b.cam); k.kutu = [(mx - gw / 2 - o.x) / 2, (my - gh / 2 - o.y) / 2, gw / 2, gh / 2]; // ayağın bastığı yere göre, resim eni ve boyu cinsinden
       const FW = 2000, FH = 1000; c.setViewOffset(FW, FH, (mx - gw / 2 + 1) / 2 * FW, (1 - my - gh / 2) / 2 * FH, gw / 2 * FW, gh / 2 * FH);
       for (let i = 0; i < n; i++) { m.kare(i, n); r.setRenderTarget(tmp); r.autoClear = true; r.clear(); if (m.su) r.clippingPlanes = SU; r.render(s, c); r.clippingPlanes = HIC; if (x + w > ATLAS[0]) { x = 0; y += sat; sat = 0; } if (y + h > ATLAS[1]) { console.error("Pencere: resim sayfası doldu", ad); break; } if (ilk) { ilk = false; atlas.scissorTest = false; atlas.viewport.set(0, 0, ...ATLAS); r.setRenderTarget(atlas); r.clear(); } atlas.scissorTest = true; atlas.viewport.set(x, y, w, h); atlas.scissor.set(x, y, w, h); kopyala(tmp.texture, null, atlas, 4, w * 2, h * 2); k.kare.push([(x + .5) / ATLAS[0], (y + .5) / ATLAS[1], (w - 1) / ATLAS[0], (h - 1) / ATLAS[1]]); x += w; sat = Math.max(sat, h); }
-      s.remove(m.g); resimBirak(m.g); tmp.dispose(); }; is.derle = () => { hazirM = yap(R); s.add(hazirM.g); r.ortamVer?.(s); r.setRenderTarget(prova); if (hazirM.su) r.clippingPlanes = SU; const bit = r.compileAsync(s, b.cam); r.clippingPlanes = HIC; s.remove(hazirM.g); return bit; }; return is; });
+      s.remove(m.g); resimBirak(m.g); tmp.dispose(); if (b.yarim === m) b.yarim = null; }; is.derle = () => { hazirM = b.yarim = yap(R); s.add(hazirM.g); r.ortamVer?.(s); r.setRenderTarget(prova); if (hazirM.su) r.clippingPlanes = SU; const bit = r.compileAsync(s, b.cam); r.clippingPlanes = HIC; s.remove(hazirM.g); return bit; }; return is; });
   }
   // derle: işin ekran kartı programları önce arkada hazırlanır, iş onları bekler; oyun bu sırada akar. acele: camın dışı hemen görünecekse beklenmez
   const isle = (n, acele) => guvende(() => { while (n-- > 0 && B.sira.length) { const j = B.sira[0]; if (j.derle && !acele && r.compileAsync) { if (!j.hal) { j.hal = "sürüyor"; const son = () => { j.hal = "bitti"; }; j.derle().then(son, son); } if (j.hal !== "bitti") return; } B.sira.shift()(); } });
@@ -267,6 +267,6 @@ export function pencereKur(r, M, { tohum = 1 } = {}) {
       if (ad === "marti") { kus ??= kusKur(); K.konukHali(zaman, konuk); kus.visible = konuk.var; if (konuk.var) { const y = konuk.yan, a = konuk.kanat > .02; kus.position.set(y * (2.18 + konuk.x), 2.8 + konuk.y, -3.32 - konuk.x * .3); kus.rotation.set(konuk.gaga * .16, y * -.75, 0); kus.bas.rotation.set(konuk.gaga * .5, konuk.bas, 0); kus.kapali.visible = !a; for (let i = 0; i < 2; i++) { const w = kus.kanat[i], x = i ? 1 : -1; w.visible = a; w.rotation.z = x * (.25 + Math.sin(zaman * 15) * .7) * konuk.kanat; w.scale.setScalar(.35 + .65 * konuk.kanat); } } } else if (kus) kus.visible = false;
       cikti.isik.setRGB(hal.isik[0], hal.isik[1], hal.isik[2]); cikti.guc = hal.guc; return cikti;
     },
-    birak() { birak(); atlas.dispose(); gurultu.value.dispose(); bulut.value.dispose(); g.traverse(x => { if (x.isMesh) { x.geometry.dispose(); x.material.dispose(); } }); },
+    birak() { birak(); prova?.dispose(); prova = null; atlas.dispose(); gurultu.value.dispose(); bulut.value.dispose(); g.traverse(x => { if (x.isMesh) { x.geometry.dispose(); x.material.dispose(); } }); },
   };
 }

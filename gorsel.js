@@ -81,10 +81,10 @@ export function gorselKur(r) {
   let golgesiz = false, kapida = false, suren = 0;
   // Oyunun içinde ilk kez çizilecek sahne: ekran kartı programları arkada derlenir, bitene dek kare çizilmez, perde kapalı durur. Yoksa ekran saniyelerce donar
   const ilkKez = (s, cam) => { const u = s.userData; if (u.isindi) return u.isindi === "sürüyor"; u.isindi = "sürüyor"; suren++; const son = () => { if (u.isindi === "sürüyor") { u.isindi = "bitti"; suren--; } }; isit(s, cam).then(() => isit(s, cam) /* beklerken sahneye gelen müşteri de derlensin */).then(son, son); setTimeout(son, 6e3); return true; };
+  const golgeSil = s => { if (!golgesiz || s.userData.golgesiz) return; s.userData.golgesiz = true; s.traverse(o => { if (o.isLight) o.castShadow = false; if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); }; // sahneler sonradan da kurulur, her biri derlenmeden ya da ilk çizimden önce kapanır
   r.render = (s, cam) => {
     if (kapida && !r.getRenderTarget() && ilkKez(s, cam)) return;
-    if (golgesiz && !s.userData.golgesiz) { s.userData.golgesiz = true; s.traverse(o => { if (o.isLight) o.castShadow = false; if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); } // sahneler sonradan da kurulur, her biri ilk çizimde kapanır
-    r.ortamVer(s);
+    golgeSil(s); r.ortamVer(s);
     if (!r.getRenderTarget()) cizildi(s, performance.now());
     if (!duzey || r.getRenderTarget() || !r.autoClear) return asil(s, cam); // üstüne çizilen ikinci katman doğrudan ekrana gider
     r.getDrawingBufferSize(boy); if (!kat || boy.x !== w || boy.y !== h) { w = boy.x; h = boy.y; kur(); }
@@ -98,7 +98,7 @@ export function gorselKur(r) {
   };
   // Sahneyi çizmeden önce ekran kartı programlarını arkada derletir: ilk karede ekran donmaz. Ayarlar r.render ile aynı olmalı, yoksa başka program derlenir
   const isit = async (s, cam) => {
-    r.ortamVer(s);
+    golgeSil(s); r.ortamVer(s);
     r.getDrawingBufferSize(boy); if (duzey && (!kat || boy.x !== w || boy.y !== h)) { w = boy.x; h = boy.y; kur(); } const e = r.getRenderTarget(), L = []; r.setRenderTarget(duzey ? kat.ana : null); L.push(r.compileAsync(s, cam));
     if (duzey) for (const [m, n] of [[aoM, kat.ao], [parlakM, kat.isi1], [yayM, kat.isi2], [sonM, null]]) { levha.material = m; r.setRenderTarget(n); L.push(r.compileAsync(ger, kam)); } r.setRenderTarget(e); await Promise.all(L); s.userData.isindi ||= "bitti";
   };

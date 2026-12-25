@@ -12,8 +12,8 @@ export function depoKur(yer, kapali = false, ek = "") {
   return {
     al, koy, yedekle, degisti,
     // iki kaydın yerini değiştirir: dönmek de geri alınabilir
-    yedegeDon: () => { const y = al(YEDEK), x = al(KAYIT); if (!y) return false; koy(KAYIT, y); if (x) koy(YEDEK, x); return true; },
+    yedegeDon: () => { const y = al(YEDEK), x = al(KAYIT); if (!y || !koy(KAYIT, y)) return false; /* yer yoksa yedek yerinde kalır */ if (x) koy(YEDEK, x); return true; },
     // Kaydı açar. Açılmıyorsa sağlam yedeği dener; o da yoksa bozuk kaydı üstüne yazılmadan yedeğe koyar
-    ac: oku => { const x = al(KAYIT), y = oku(x); if (!x || y.s) return y; const e = al(YEDEK), z = e ? oku(e) : null; if (z?.s) { koy(BOZUK, x); return z; } yedekle(); return y; },
+    ac: oku => { const x = al(KAYIT), y = oku(x); if (!x || y.s) return y; const e = al(YEDEK), z = e ? oku(e) : null; if (z?.s) { koy(KAYIT, e); koy(BOZUK, x); return z; } /* asıl yeri de sağlam olur: hemen baştan başlanırsa yedek bozuk metinle ezilmez */ yedekle(); return y; },
   };
 }

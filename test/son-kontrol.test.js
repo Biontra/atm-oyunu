@@ -41,3 +41,12 @@ test("şapka siperi ve gözlük seyreltilince yırtılmaz: üstü altına yapı�
   await import("./three-yolu.js"); const T = await import("three"), { katlari, kati, pisir } = await import("../pisir.js"); const m = new T.Mesh(new T.CylinderGeometry(.4, .4, .012, 24), new T.MeshStandardMaterial()), g = new T.Group(); g.add(m); g.updateMatrixWorld(true);
   const say = () => pisir(g, undefined, .034).children[0].geometry.index.count / 3; const duz = say(); m.userData.katli = 1; ok(say() > duz, `${duz} üçgenken ${say()}`); ok(kati(katlari(m), 3) === 1); ok(kati(null, 3) === 0);
 });
+test("hiç seyrelmeyecek parça (gözlük) hafif insanda da olduğu gibi kalır", async () => {
+  await import("./three-yolu.js"); const T = await import("three"), { pisir } = await import("../pisir.js"), g = new T.Group(), m = new T.Mesh(new T.TorusGeometry(.05, .008, 5, 18), new T.MeshStandardMaterial()); g.add(m); g.updateMatrixWorld(true);
+  const say = () => pisir(g, undefined, .034).children[0].geometry.index.count / 3; ok(say() < 180); m.userData.katli = 2; es(say(), 180);
+});
+test("günün sürprizi gün ortasında da sorulabilir, sorulunca değişmez", async () => {
+  const SP = await import("../surpriz-kural.js"); for (let t = 1; t < 60; t++) { const d = Object.assign(SP.yeniSurpriz(t), { gorulen: 9 }); for (let gun = 1; gun < 9; gun++) { const once = SP.yarinki(d, gun); SP.surprizIlerle(d, 0, { gun, asama: "hazir", musteriVar: false, gunKalan: 45, gunBoy: 45 }); es(SP.yarinki(d, gun), once, `tohum ${t}, gün ${gun}`); } }
+});
+test("uyku bekçisi sahne perde arkasında hazırlanırken saymaz", () => { const js = oku("evim.js"); ok(!/bekci = setTimeout\(kalk/.test(js)); ok(js.includes("sahne.isiniyor?.()")); });
+test("sürprizin görüntüsü üç yoldan da önceden hazırlanır: gişeyi aç, sonraki gün, kaldığı yerden devam", () => { const js = oku("oyun.js"); ok(/\$\("sonraki"\)\.onclick = .*surprizHazirla/.test(js)); ok(/\$\("gisedeAc"\)\.onclick = .*surprizBugun = /.test(js)); ok(/import\("\.\/surpriz\.js"\).*surprizHazirla/.test(js)); });

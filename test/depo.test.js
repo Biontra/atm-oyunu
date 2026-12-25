@@ -15,3 +15,9 @@ test("tek sekmede kayıt hep yazılır; depo silinirse ya da doluysa oyun bilir"
 test("asıl kayıt okunamıyorsa sağlam yedekten açılır, bozuk metin yedeği ezmez", () => {
   const y = yer({ [KAYIT]: "{bozuk", [YEDEK]: "4. gün" }), z = depoKur(y).ac(x => ({ s: x === "4. gün" ? x : null })); es(z.s, "4. gün"); es(y.d[YEDEK], "4. gün"); es(y.d[KAYIT + "-bozuk"], "{bozuk");
 });
+test("yedekten açılan kayıt asıl yerine de yazılır: hemen baştan başlanırsa yedek bozuk metinle ezilmez", () => {
+  const y = yer({ [KAYIT]: "{bozuk", [YEDEK]: "10. gün" }), k = depoKur(y); k.ac(x => ({ s: x === "10. gün" ? x : null })); k.yedekle(); es(y.d[YEDEK], "10. gün"); es(y.d[KAYIT], "10. gün"); es(y.d[KAYIT + "-bozuk"], "{bozuk");
+});
+test("eski kayda dönerken yer yetmezse iki kayda da dokunulmaz", () => {
+  const y = yer({ [KAYIT]: "1. gün", [YEDEK]: "15. gün" }), yaz = y.setItem; y.setItem = function (k, v) { if (k === KAYIT) throw new Error("dolu"); return yaz.call(this, k, v); }; ok(!depoKur(y).yedegeDon()); es(y.d[YEDEK], "15. gün"); es(y.d[KAYIT], "1. gün");
+});

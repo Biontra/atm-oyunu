@@ -365,12 +365,12 @@ function arayuz() { icatKutuCiz();
 let son = performance.now(), sayac = 0, tusBekle = 0;
 // Deneme linki: süre ve bırakılan yer isimsiz sayılır (olcum.js). Normal linkte bu dosya hiç yüklenmez
 let olcum = null; const nerede = () => !calisiyor || hizli ? "acilis" : s.yol ? "yol" : s.evre === "gun" ? "gise" : s.evre === "sabah" ? "sabah" : sayfa === "hesap" ? "aksam" : ana.gorev.acik() ? "gece" : !$("evim").hidden ? "ev" : !$("bankam").hidden ? "banka" : !$("salon").hidden ? "salon" : !$("dukkan").hidden ? "dukkan" : ana.mekan.acik() ? "icerisi" : "mahalle";
-if (!DEMO && (soru.has("deneme") || depo.al("atm-deneme"))) import("./gorus-ekran.js").then(x => olcum = x.kur({ $, soru, cal, eski: s.gun > 1 ? s : null, durum: () => ({ s: asil ?? s, yer: nerede(), oynuyor: calisiyor && !hizli && !document.hidden }) })).catch(() => {});
+if (!DEMO && (soru.has("deneme") || depo.al("atm-deneme"))) import("./gorus-ekran.js").then(x => olcum = x.kur({ $, soru, cal, eski: s, durum: () => ({ s: asil ?? s, yer: nerede(), oynuyor: calisiyor && !hizli && !document.hidden }) })).catch(() => {});
 function kare(simdi) {
   requestAnimationFrame(kare); const dt = Math.min(.1, (simdi - son) / 1000); son = simdi; if (kopus.kopuk()) return; // ekran yokken kimse beklemekten kaçmaz
   yazilariCek(); if (!$("ders").hidden) dersSuresi += dt; if (lafSn > 0 && ((lafSn -= dt) <= 0 || s.evre !== "gun")) { lafSn = 0; $("laf").hidden = true; } // gişede söylenen söz yola ve haritaya taşınmaz
   if (oynanir() && !egitim?.durur()) { for (let k = dt; k > 1e-6; k -= .05) { const o = hizli ? H.ilerle(E, hizli, Math.min(k, .05)) : K.ilerle(E, s, Math.min(k, .05)); if (o.some(x => x.tur === "stajyer_bitti")) s.islemTolga = 1; isle(o); if (!oynanir()) break; } if ((sayac += dt) > 5) { sayac = 0; kaydet(); } }
-  if (!hizli) olcum?.kare(dt);
+  olcum?.kare(dt);
   if (oynanir() && cocukta() && (tusBekle -= dt) <= 0) { tusBekle = .07 + Math.random() * .24; cal("tus"); } // rastgele tuş sesleri
   if (calisiyor && s.yol) isle(K.yolIlerle(E, s, dt));
   tanitim.kare(); ana.kare(dt); if ($("dolap").hidden || ana.mekan.acik()) sahne.guncelle(disarida() && !s.yol ? ana.harita(dt) : s, dt); else sahne.ayna($("ayna"), gorunus(s), performance.now() / 1000); surprizCiz(dt); egitimDt = dt; arayuz(); egitimDt = 0; const ao = ana.ok(); if (ao) okKoy(ao);

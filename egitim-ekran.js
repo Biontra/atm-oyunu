@@ -22,6 +22,6 @@ export function egitimKur({ $, durum, yer, isaretle, el, cal, goruldu, bitti }) 
   };
   kok.addEventListener("click", () => { if (su?.tip === "bilgi") return api.dokun(); cal("bos"); delik.classList.remove("salla"); void delik.offsetWidth; delik.classList.add("salla"); });
   kutu.addEventListener("click", () => api.dokun());
-  addEventListener("keydown", e => { if (su?.tip !== "bilgi" || e.key === "Tab") return; e.stopImmediatePropagation(); if (["Enter", " ", "ArrowRight"].includes(e.key)) { e.preventDefault(); api.dokun(); } }, true);
+  addEventListener("keydown", e => { if (su?.tip !== "bilgi" || e.key === "Tab" || e.target.closest?.("button")) return; /* odaktaki düğme kendi tuşunu alır */ e.stopImmediatePropagation(); if (["Enter", " ", "ArrowRight"].includes(e.key)) { e.preventDefault(); api.dokun(); } }, true);
   return api;
 }

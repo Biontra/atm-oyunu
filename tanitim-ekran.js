@@ -14,7 +14,7 @@ export function tanitimEkranKur({ $, sahne, cal, sesAc, isaretle, basi = () => 0
     kare() { if (acik) isaretle(sahne().gorevYap("giris", "cerceve") ?? null); },
     dokun() { if (!acik) return; sesAc(); for (const e of sahne().gorevYap("giris", "onsozAtla") ?? []) { if (e.tur === "tanitim") { cal("dokun"); yaz(e.i); ilerledi(e.i); if (PLAN[e.i].ad === "icerde") setTimeout(() => cal("alet"), 1050); else if (PLAN[e.i].ad === "bip") cal("tam"); } else if (e.tur === "tanitim_bitti") { ilerledi("bitti"); api.kapat(); bitti(); } } },
   };
-  $("perde").addEventListener("click", () => api.dokun());
-  addEventListener("keydown", e => { if (acik && ["Enter", " ", "ArrowRight"].includes(e.key)) { e.preventDefault(); api.dokun(); } });
+  const dugmede = e => e.target.closest?.("button, a"); $("perde").addEventListener("click", e => { if (!dugmede(e)) api.dokun(); });
+  addEventListener("keydown", e => { if (acik && !dugmede(e) && ["Enter", " ", "ArrowRight"].includes(e.key)) { e.preventDefault(); api.dokun(); } });
   addEventListener("resize", () => { if (acik) boy(); }); return api;
 }

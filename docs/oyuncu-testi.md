@@ -6,9 +6,9 @@
 
 | Ne | Nasıl |
 |---|---|
-| Oturum süresi | Yalnız oyun ekranda ve oynanırken sayılır |
+| Oturum süresi | Yalnız oyun ekranda ve oynanırken sayılır. Açılışta çıkan 0 saniye yazılır, ortancaya katılmaz |
 | İlk yükseltmeye kadar süre | İlk alet ya da ikinci ATM alındığı an |
-| Çıkış noktası | Son görülen ekran: gişe, yol, mahalle, dükkân gibi |
+| Çıkış noktası | Son görülen ekran: açılış, gişe, yol, mahalle, dükkân gibi |
 | Üç soru | Akşam ekranındaki "Bırakıyor musun? 3 kısa soru" |
 
 İsim, IP, telefon modeli kaydedilmez. Oturum numarası rastgele. Oyuncu açılışta "Sayma" derse hiçbir şey gitmez. Normal linkte ölçüm dosyası hiç yüklenmez.
@@ -31,4 +31,4 @@ Hedef en az 5 Ekip 2 üyesi ve 5 dışarıdan kişi.
 
 ## Değiştirilecek tek şey
 
-İlk 10 oyuncudan sonra en çok bırakılan yere bakılıp **bir** şey değiştirilecek, sonra `olcum.js` içindeki `SURUM` 2 yapılacak. Böylece önce ve sonra ayrı okunur. On kişi kesin sonuç değildir, ipucudur.
+İlk 10 oyuncudan sonra en çok bırakılan yere bakılıp **bir** şey değiştirilecek, sonra `olcum.js` içindeki `SURUM` bir artırılacak. Böylece önce ve sonra ayrı okunur. On kişi kesin sonuç değildir, ipucudur.

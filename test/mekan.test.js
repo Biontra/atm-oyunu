@@ -43,3 +43,9 @@ test("sayfa açıkken kamera yaklaşır: insanlar büyür, adamın başı göste
   const P = 405, boylar = []; for (const [bolge, yer] of YERLER) { const v = V.yerVeri(bolge, yer); if (v.dis) continue; x.basla({ bolge, yer, panel: P, satirlar: SATIR }, 0, {}); don(6); const [ux, ust] = x.ekran(v.adam[0], 1.75, v.adam[1]), alt = x.ekran(v.adam[0], .05, v.adam[1])[1], ad = `${bolge} ${yer}`; boylar.push(alt - ust); ok(ust > 98 && alt < H - P + 2 && ux > 24 && ux < W - 24, `${ad} adam taşıyor ${ust | 0} ${alt | 0}`); }
   boylar.sort((a, b) => a - b); ok(boylar[boylar.length >> 1] >= 158, `orta boy ${boylar[boylar.length >> 1] | 0}`);
 });
+test("adamın durduğu yerde eşya yok: bacağı çuvalın, sandığın içine girmez", () => {
+  const isin = new T.Raycaster(), p = new T.Vector3(), yon = new T.Vector3(), gor = new Set();
+  for (const [bolge, yer] of YERLER) { const v = V.yerVeri(bolge, yer); if (gor.has(v.kod) || !v.adam) continue; gor.add(v.kod); x.basla({ bolge, yer, panel: 330, satirlar: SATIR }, 0, {}); don(4); x.sahne.updateMatrixWorld(true); const [ax, az] = v.adam;
+    // dört yandan ayak hizasına bakan ışınlar: adamın kendisi dışında bir şey bacağının yarıçapından (.24) yakında olmasın
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; yon.set(Math.cos(a), 0, Math.sin(a)); p.set(ax, .16, az).addScaledVector(yon, .6); isin.set(p, yon.clone().negate()); isin.near = 0; isin.far = .45; const h = isin.intersectObject(x.S.kok, true).filter(q => { for (let o = q.object; o; o = o.parent) if (o === x.S.adam?.g || o === x.S.adam) return false; return q.object.visible && !q.object.material.transparent; }).at(-1); assert.ok(!h || h.distance < .36, `${v.kod} ${i}: ${h && (.6 - h.distance).toFixed(2)}`); } }
+});

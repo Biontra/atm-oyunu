@@ -36,7 +36,7 @@ export const ODALAR = {
       K.yazar(1.98, .96, -1.2, "#4b5b63", -.35), K.terazi(1.5, .96, -1.28, .74),
       // tezgâh önünde meyve kasaları, bakkal defteri, şeker kavanozları
       dizi(3, i => K.kasa(.25 + i * .56, .2, -.62, [["#d5503b", "#e2664a"], ["#f2952f", "#f2a94a"], ["#8fb84a", "#a8c95a"]][i], { a: .5, w: .52, d: .34 })), kb(1.75, .22, .3, "#8d6238", .81, .11, -.72), K.golge(.81, -.6, 1.8, .5),
-      K.cuval(-.62, -.72, .95, "#e6c25a"), K.cuval(-.3, -.56, .8, "#8c4a2a", "#b99a68"),
+      K.cuval(-.74, -.82, .95, "#e6c25a"), K.cuval(-.2, -.74, .8, "#8c4a2a", "#b99a68"),
       dizi(5, i => cb([-.3 + i * .16, 2.5, AR + .46], [-.3 + i * .16, 2.28, AR + .46], .004, "#d9c79c")), dizi(5, i => K.kp(.035, .16, i % 2 ? "#8c2f2a" : "#a8432f", -.3 + i * .16, 2.18, AR + .46)),
       K.sarkit(-.35, 0, -.55, "floresan", "#fbf3e2", "#fff6da"), K.kedi(.62, .96, -1.32, -.4, .62),
       K.cerceve(-1.02, 2.25, .32, .24, (c, w, h) => { c.fillStyle = "#e6d9b0"; c.fillRect(0, 0, w, h); yazi(c, ["1986"], "#5e3f28", w, h, .6); }, "#5e3f28")];

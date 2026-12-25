@@ -255,3 +255,8 @@ body.kopuk #oyun::after{content:"Ekran geri geliyor";position:absolute;inset:0;z
 /* Kapak ve anlatım açıkken oyunun üst şeridi ve düğmeleri görünmez; ses düğmesinin eşi çıkınca aslı gizlenir */
 #oyun:has(#perde:not([hidden])) :is(header,footer),#oyun:has(#egitim:not([hidden])) #ses{visibility:hidden}#egitimKutu.salla{animation:salla .3s}
 #gecis:has(+#bekleme.acik) .cark{display:none}/* iki gösterge birden çıkmasın */
+/* Haritada gizlenen etiket: .kenar ve #ana button kurallarından ağır olmalı, yoksa görünür ve arkasındaki düğmenin dokunuşunu yer */
+#ana .etiket.uzak{opacity:0;pointer-events:none}
+.satir.bas{display:grid}
+@media(max-height:720px){#notlar{margin-bottom:8px;padding-top:32px}#notlar li{padding:25px 7px 6px}#notlar p{line-height:1.05!important}#hocaYorum{padding:7px 12px 8px 78px;min-height:50px}#hocaYorum img{width:74px;height:74px}#hocaYorum p{font-size:18px}.hesap{padding:8px 14px 9px}#satirlar{line-height:1.13}#satirlar .net{font-size:24px;margin-top:3px;padding-top:3px}#satirlar small.net{font-size:16px;padding-top:9px}#aksamBaslik{font-size:26px}.gunBas{padding-bottom:4px}#yollar .iki{padding-top:5px;padding-bottom:6px;margin-top:7px}}
+@media(max-height:650px){#oto,#azik{height:66px}}

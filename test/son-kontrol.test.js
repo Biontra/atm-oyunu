@@ -18,3 +18,11 @@ test("müfettişin cezası kendi satırında: 'bedava' yazan satırda para kesil
 test("telefonun saati ileri alınıp düzeltilince banka sayacı donmaz, kaldığı yerden sayar", () => {
   const T0 = 1e12, s = { mudur: true, banka: null, bayrak: ["banka_acik"] }; BK.kur(E, s, Object.keys({ 0: 1 })[0], T0); s.banka ??= { ad: 0, t0: T0, enGec: T0, bolum: 3, sahne: -1, kisalan: 0, kat: 1, boy: 0, krediler: [] }; s.banka.bolum = 7; const k0 = BK.durum(s, T0 + 26 * SA).kalan; ok(k0 > 2 * SA, String(k0 / SA)); const k1 = BK.durum(s, T0).kalan; es(k1, k0, "geri alınca zaman geri gitmez"); es(BK.durum(s, T0 + SA).kalan, k0 - SA, "bir saat sonra bir saat azalır");
 });
+// Seçicinin ağırlığı: aynı öğeye iki kural değince hangisi kazanır (id, sınıf, etiket)
+const CSS = readFileSync(new URL("../stil.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), agirlik = q => [(q.match(/#[\w-]+/g) ?? []).length, (q.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+/g) ?? []).length, (q.match(/(^|[\s>+~])[a-z]\w*/g) ?? []).length], buyuk = (a, b) => { for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i]; return true; };
+const kazanan = (uyar, ozellik) => { let en = null; for (const [, sec, govde] of CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)) for (const q of sec.split(",").map(x => x.trim())) { if (!uyar(q)) continue; const v = govde.split(";").map(x => x.trim()).filter(x => x.startsWith(ozellik + ":")).at(-1); if (v) { const w = agirlik(q); if (!en || buyuk(w, en.w)) en = { w, v: v.slice(ozellik.length + 1), q }; } } return en?.v; };
+test("haritada gizlenen etiket görünmez ve dokunuş almaz: arkasındaki 'Kur' düğmesini kapatmasın", () => {
+  const uyar = q => ["#ana button", ".etiket", ".etiket.kenar", ".etiket.uzak", "#ana .etiket.uzak", ".etiket.jeton"].includes(q);
+  es(kazanan(uyar, "opacity"), "0"); es(kazanan(uyar, "pointer-events"), "none");
+});
+test("ihtar kartında başlıklar sayıların üstünde durur: başlık satırı da aynı ızgarada", () => { es(kazanan(q => [".satir", ".bas", ".satir.bas", "#dersSatir .satir", "#dersSatir .satir.bas"].includes(q), "display"), "grid"); });

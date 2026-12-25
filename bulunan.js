@@ -2,7 +2,7 @@
 import { KROKI, KAGIT, kapiOnu, yolaUzak, yurunur, suslu, tohum } from "./kroki.js";
 export const SAYI = 3; const bellek = new Map();
 const uygun = (B, L, x, z) => yurunur(B, x, z) && Math.hypot(x - B.yer.atm0[0], z - B.yer.atm0[1]) > 5 && L.every(p => Math.hypot(p.x - x, p.z - z) > 7.5) && B.yollar.every(y => yolaUzak(y, x, z) > y.en / 2 + .62)
-  && Object.keys(B.yer).every(ad => { const [a, b] = kapiOnu(B, ad); return Math.hypot(a - x, b - z) > 1.2; }) && !B.bina.some(b => Math.abs(x - b.x) < b.en / 2 + .25 && z > b.z - b.der / 2 - (b.alcak ? .3 : 2) && z < b.z + b.der / 2 + .3) && ["agac", "cam", "palmiye", "semsiye", "cali"].every(t => (B[t] ?? []).every(([a, b]) => Math.hypot(a - x, b - z) > .7)) && B.gizli.every(g => Math.hypot(g.x - x, g.z - z) > 1.2);
+  && !Object.keys(B.yer).some(ad => ad.startsWith("atm") && Math.abs(x - B.yer[ad][0]) < 1 && z > B.yer[ad][1] - 2.7 && z < B.yer[ad][1] + 1) && Object.keys(B.yer).every(ad => { const [a, b] = kapiOnu(B, ad); return Math.hypot(a - x, b - z) > 1.2; }) && !B.bina.some(b => Math.abs(x - b.x) < b.en / 2 + .25 && z > b.z - b.der / 2 - (b.alcak ? .3 : 2) && z < b.z + b.der / 2 + .3) && ["agac", "cam", "palmiye", "semsiye", "cali"].every(t => (B[t] ?? []).every(([a, b]) => Math.hypot(a - x, b - z) > .7)) && B.gizli.every(g => Math.hypot(g.x - x, g.z - z) > 1.2);
 function yerler(sube, gun) {
   const ad = sube + "/" + gun; if (bellek.has(ad)) return bellek.get(ad); const B = suslu(KROKI[sube]), r = tohum(gun * 7919 + sube * 131 + 5), L = [];
   for (let i = 0; i < 4000 && L.length < SAYI; i++) { const x = (r() * 2 - 1) * (KAGIT.x - 1.2), z = KAGIT.z0 + 1.4 + r() * (KAGIT.z1 - KAGIT.z0 - 2.8); if (uygun(B, L, x, z)) L.push({ x, z }); }

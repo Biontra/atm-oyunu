@@ -5,9 +5,9 @@ export function haritaEli({ acik, harita, dokun, simdi = () => performance.now()
   const orta = () => { const L = [...P.values()]; return [(L[0][0] + L[1][0]) / 2, (L[0][1] + L[1][1]) / 2, Math.max(24, Math.hypot(L[0][0] - L[1][0], L[0][1] - L[1][1]))]; };
   const sure = () => { const s = simdi(), d = (s - an) / 1000; an = s; return Math.max(.004, d); };
   return {
-    in(id, x, y) { if (!acik()) { P.clear(); return false; } P.set(id, [x, y]); harita().birak(true); an = simdi(); if (P.size === 1) { bas = [x, y]; gezdi = false; } else gezdi = true; return true; },
+    in(id, x, y, ilk) { if (ilk || !acik()) P.clear(); /* ilk parmak yeniden iniyorsa eskisinin kalkışı kaybolmuştur */ if (!acik()) return false; P.set(id, [x, y]); harita().birak(true); an = simdi(); if (P.size === 1) { bas = [x, y]; gezdi = false; } else gezdi = true; return true; },
     kay(id, x, y) {
-      const p = P.get(id); if (!p || !acik()) return;
+      const p = P.get(id); if (!p) return; if (!acik()) { P.set(id, [x, y]); gezdi = true; return; } // pencere açıkken gezdirmez ama parmağın yerini bilir, kapanınca harita sıçramaz
       if (P.size > 1) { const [a, b, d] = orta(); P.set(id, [x, y]); const [c, e, f] = orta(), sn = sure(); if (a !== c || b !== e) harita().kaydir(a, b, c, e, sn); if (d !== f) harita().buyut(f / d, c, e, true); return; }
       if (!gezdi && Math.hypot(x - bas[0], y - bas[1]) < ESIK) return;
       gezdi = true; harita().kaydir(p[0], p[1], x, y, sure()); P.set(id, [x, y]);

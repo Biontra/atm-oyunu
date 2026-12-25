@@ -7,7 +7,7 @@ export const kurulur = s => s.mudur && !s.banka && s.bayrak.includes("banka_acik
 export function kur(E, s, ad, simdi) { if (!kurulur(s) || !(ad in BANKA.adlar)) return []; s.banka = { ad, t0: simdi, enGec: simdi, bolum: -1, sahne: -1, kisalan: 0, kat: 1, boy: 0, krediler: [] }; return [{ tur: "banka_kuruldu", ad: BANKA.adlar[ad] }]; }
 export const adi = s => BANKA.adlar[s.banka?.ad] ?? "";
 // Sıradaki bölüm açık mı, değilse kaç ms kaldı. Telefonun saati geri alınırsa zaman geri gitmez
-export function durum(s, simdi) { const b = s.banka; if (!b) return null; b.enGec = Math.max(b.enGec, simdi); const n = b.bolum + 1, gecen = (b.enGec - b.t0) * ayar.hiz, kalan = n < B.length ? Math.max(0, B[n].saat * SAAT - gecen) / ayar.hiz : 0; return { n, bitti: n >= B.length, acik: n < B.length && kalan <= 0, kalan, saat: gecen / SAAT }; }
+export function durum(s, simdi) { const b = s.banka; if (!b) return null; if (simdi < b.enGec) b.t0 -= b.enGec - simdi; b.enGec = simdi; /* saat geri alındıysa geçen süre korunur, sayaç kaldığı yerden sayar */ const n = b.bolum + 1, gecen = (b.enGec - b.t0) * ayar.hiz, kalan = n < B.length ? Math.max(0, B[n].saat * SAAT - gecen) / ayar.hiz : 0; return { n, bitti: n >= B.length, acik: n < B.length && kalan <= 0, kalan, saat: gecen / SAAT }; }
 // Yük: istenen ve eski borç, aylık kazancın kaç katı. Sözü deftere uymayan bir basamak düşer
 const basamak = k => { const yuk = (k.tutar + k.borc) / k.gelir; return yuk <= 3 ? 2 : yuk <= 6 ? 1 : 0; };
 export const dogru = k => KARAR[Math.max(0, basamak(k) - (k.yalan ? 1 : 0))];

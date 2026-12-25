@@ -4,7 +4,7 @@ import { sahneKur } from "./sahne.js";
 import { banknotDoku, KUSUR, aletliCiz } from "./parca.js";
 import { sesAc, sesUyu, sesDurumu, cal } from "./ses.js"; import { kopusKur } from "./kopus.js"; import * as H from "./hizli-tur.js"; import { gonder, turCiz, turYazi } from "./paylas.js";
 import { anaEkranKur, bosHedef, serit } from "./anaekran.js";
-import { yorum } from "./hoca.js"; import { gunNotlari, gunPuani, tamSatirlar } from "./notlar.js"; import { KISILER } from "./hikaye-veri.js"; import { ayar, bastan as bankaBastan, ornekKayit } from "./banka.js"; import * as B from "./bolge-is.js"; import { isPanelKur } from "./is-panel.js"; import { KART as KART_ISI, KUMBARA, SES_KURALLARI } from "./is-veri.js"; import { paraCiz } from "./bozukluk.js";
+import { yorum } from "./hoca.js"; import { gunNotlari, gunPuani, tamSatirlar, cezaSatirlari } from "./notlar.js"; import { KISILER } from "./hikaye-veri.js"; import { ayar, bastan as bankaBastan, ornekKayit } from "./banka.js"; import * as B from "./bolge-is.js"; import { isPanelKur } from "./is-panel.js"; import { KART as KART_ISI, KUMBARA, SES_KURALLARI } from "./is-veri.js"; import { paraCiz } from "./bozukluk.js";
 import { azikYe, gecikecek, gorunus, halsiz, kiralar } from "./yasam.js";
 import { FIKIRLER, HAVADA, KIME } from "./icat-veri.js"; import { havaResmi } from "./hava-resim.js"; import { HEDIYE } from "./fis.js"; import { dolu as icatDolu, havaKati, ilgi as icatIlgi } from "./icat-kural.js";
 import { CIFT_BEKLE } from "./dokunus.js"; import { depoKur, KAYIT, YEDEK, SES } from "./depo.js"; import { GORULDU, oynasin, onsozEkranKur } from "./onsoz-ekran.js"; import { tanitimEkranKur, tanitimli, ANLATIM } from "./tanitim-ekran.js"; import { egitimKur } from "./egitim-ekran.js"; import { BITTI as EGITIM } from "./egitim-kural.js";
@@ -181,7 +181,7 @@ let sayfa = "hesap", dalis = false;
 function hesapCiz() {
   const h = s.hesap, sat = [["Sen", h.prim + h.odul + h.bahsis + h.mesai, h.bahsis >= 1 ? `bahşiş ${yaz(h.bahsis)}` : ""]];
   if (h.ekip) sat.push([S().calisan, h.ekip, ""]); if (h.sube) sat.push(["Öbür ATM'ler", h.sube, ""]); if (h.banka) sat.push(["Bankan", h.banka, ""]); if (h.reklam) sat.push(["Reklam panosu", h.reklam, ""]); if (h.icat >= 1 && s.icat.canli) sat.push(["İcadın", h.icat, FIKIRLER[s.icat.canli.fikir].ad + (h.icatHava ? havaKati(h.icatHava, s.icat.canli.fikir) > 1 ? ", hava yaradı" : ", hava yaramadı" : "")]); if (h.temiz) sat.push(["Temiz gün", h.temiz, s.temizSeri > 1 ? `${s.temizSeri} gün üst üste` : ""]); if (h.cep) sat.push(["Cepten", h.cep, "kimse görmedi", "mor"]);
-  const fazla = h.fazla ?? 0, ceza = Math.max(0, h.kesinti - fazla); if (h.ihtar || ceza >= 1) sat.push(["İhtar", -ceza, h.ihtar > 1 ? `${h.ihtar} ihtar, ilki bedava` : "ilk ihtar bedava"]); if (fazla >= 1) sat.push(["Fazla verdiğin", -fazla, ""]); if (h.dolum >= 1) sat.push(["Deste dolumu", -h.dolum, ""]);
+  sat.push(...cezaSatirlari(h)); if (h.dolum >= 1) sat.push(["Deste dolumu", -h.dolum, ""]);
   $("aksamBaslik").textContent = `${s.gun}. gün bitti`;
   // Önce müşterilerin notları tek tek yapışır, sonra hesap açılır (sıra stil.css'te). Aynı gün yeniden çizilince baştan oynamaz
   { const n = s.fis.not, var_ = n?.gun === s.gun; $("fisNotu").hidden = !var_; if (var_) { $("fisNotu").children[0].src = sahne.yuz(n.yuz); $("fisNotu").querySelector("b").textContent = n.ad; $("fisNotu").querySelector("p").textContent = n.soz; } }

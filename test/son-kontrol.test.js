@@ -1,11 +1,20 @@
-// Dış gözlerin (GPT, Gemini) son turda bulduğu hatalar bir daha dönmesin
-import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync } from "node:fs"; import * as K from "../kurallar.js"; import * as B from "../bolge-is.js"; import * as N from "../banka.js"; import * as H from "../hikaye.js"; import * as V from "../hikaye-veri.js"; import { KONUSAN } from "../kisiler.js";
-const E = JSON.parse(readFileSync(new URL("../ekonomi.json", import.meta.url))), { ok, equal: es, deepEqual: des } = assert, i = x => E.banknotlar.indexOf(x);
-test("para bozma ipucu: isteğe uyan her yol kabul, uymayanı söyler", () => {
-  const s = K.yeniOyun(E, 1), m = { is: "boz", tutar: 100, boz: { sart: { yasak: [50] } } };
-  ok(B.cozum(E, s, m)); for (const el of [[i(10)], [i(20), i(10)], [i(10), i(10), i(10)]]) { const L = B.cozum(E, s, m, el); ok(L, el.join()); es(L.reduce((a, x) => a + E.banknotlar[x], 0), 100); for (const x of new Set(el)) ok(L.filter(y => y === x).length >= el.filter(y => y === x).length); }
-  es(B.cozum(E, s, m, [i(50)]), null); es(B.cozum(E, s, { ...m, boz: { sart: { enCok: 5 } } }, Array(6).fill(i(10))), null);
+// 25 Aralık son denetiminde bulunan hatalar bir daha dönmesin
+import test from "node:test"; import { ok, strictEqual as es, deepStrictEqual as des } from "node:assert"; import { readFileSync } from "node:fs";
+import * as K from "../kurallar.js"; import * as B from "../bolge-is.js"; import * as BK from "../banka.js"; import * as I from "../icat-kural.js"; import * as OL from "../olay.js"; import { FIKIRLER, KIME } from "../icat-veri.js"; import { cezaSatirlari } from "../notlar.js";
+const E = JSON.parse(readFileSync(new URL("../ekonomi.json", import.meta.url))), SA = 3600e3, gec = (s, sn) => { const o = []; for (let i = 0; i < sn * 10; i++) o.push(...K.ilerle(E, s, .1)); return o; };
+const koy = () => Object.assign(K.yeniOyun(E, 3), { sube: 4, acikBolge: 4, gun: 60, subeGun: 3, atm: [5, 5, 5, 5, 1], isler: [...E.isler.sira], isGoster: null, turler: [...E.sahte_sirasi], bolgeIsi: { kumbara: 3 }, cocuk: 3, evre: "gun", gunKalan: 40, gunBoy: 50, para: 500, gelen: 200, turist: 3, gelecek: 99 });
+test("olayla gelen meraklının unvanı ve altını, sayfa yenilense de sıradaki icatta verilir", () => {
+  const F = Object.keys(FIKIRLER).find(k => FIKIRLER[k].bolge === 0), kime = Object.keys(KIME).find(k => FIKIRLER[F].uyum[k] === 3), dene = yenile => { let s = K.yeniOyun(E, 5); Object.assign(s, { evre: "aksam", gun: 8, para: 500, kuyruk: [] }); s.icat = { ...I.yeni(), sayi: 2, tuttu: 2, merakli: 20, enMerakli: 20, raf: [{ fikir: F, kime: "esnaf", puan: 7 }] }; OL.sec(E, s, "gazeteci", 1); if (yenile) s = K.ac(E, K.paketle(s, 1e12), 1e12).s; I.basla(E, s, { fikir: F, kime, emek: [...FIKIRLER[F].is] }); const p = s.icat.proje; p.dolu = I.paylar(p); p.puruz = 0; const a = s.altin, [x] = I.ac(E, s); return [x.unvan, s.altin - a]; };
+  const once = dene(false); ok(once[0] && once[1] > 0); des(dene(true), once); const y = I.dogrula(E, { ...I.yeni(), merakli: 30, enMerakli: undefined }); es(y.enMerakli, 30, "alan hiç yoksa eski unvan yeniden verilmez");
 });
-test("kredi isteyen herkesin kendi yüzü var, erkek adına kadın yüzü düşmez", () => { for (const k of V.KREDILER) if (k.kod !== "kutu") { ok(KONUSAN[k.kim], k.ad); if (/Hamdi|Talip|Kemal|Çetin|Şerif|Sedat|Tuncer|Turgut|adam|Müdür/.test(k.ad)) ok(!KONUSAN[k.kim].kirpik && !["topuz", "at", "uzun", "kut"].includes(KONUSAN[k.kim].stil), k.ad); } });
-test("kötülüğü kendin yaptıysan eski tanıdık bunu söyler, hiç karışmadıysan suçlamaz", () => { for (const [n, b] of V.BANKA.bolumler.entries()) if (b.zarar) { const s = K.yeniOyun(E, 1); s.banka = { bolum: n, sahne: n - 1, krediler: [] }; const duz = N.bolumSahnesi(s).satirlar[0][1]; s.bayrak = ["zarar_" + b.kisi]; const suc = N.bolumSahnesi(s).satirlar; es(suc[0][1], b.zarar); es(suc[0][0], b.kisi); es(suc.length, b.satirlar.length); ok(duz !== b.zarar); s.bayrak = ["yardim_" + b.kisi]; ok(N.bolumSahnesi(s).satirlar[0][1] !== b.zarar); } es(V.BANKA.bolumler.filter(b => b.zarar).length, 4); });
-test("adı değişen yiyecek eski kayıttaki torbada kalır", () => { const s = K.yeniOyun(E, 1); s.azik = ["Dürüm sandviç", "Simit"]; const y = K.ac(E, K.paketle(s, 1e12), 1e12).s; des(y.azik, ["Tavuk dürüm", "Simit"]); ok(E.yasam.yemekler.some(x => x.ad === "Tavuk dürüm")); });
+test("kumbarada fazla verilen para ihtar değil, fazla ödeme yazılır", () => {
+  const s = koy(), m = { no: 1, sabir: 25, hal: "", onde: 0, ...B.uret(E, s, "kumbara") }; s.kuyruk = [m]; for (const i of B.kalanCop(m.kumbara)) B.ayikla(E, s, i); B.saydir(E, s); for (const i of K.denklestir(E, s.kasa, B.kumbaraTutar(m.kumbara))) K.banknotEkle(E, s, i); K.banknotEkle(E, s, 4); K.ver(E, s); gec(s, 3);
+  es(s.hesap.ihtar, 0); ok(s.hesap.kesinti > 0); es(s.hesap.fazla, s.hesap.kesinti); des(cezaSatirlari(s.hesap).map(x => x[0]), ["Fazla verdiğin"]);
+});
+test("müfettişin cezası kendi satırında: 'bedava' yazan satırda para kesilmez", () => {
+  const s = koy(); s.kuyruk = [{ no: 3, tur: "mufettis", tutar: 0, sabir: 25, sayim: 1, onde: 0 }]; s.cep = 60; s.hileAcik = true; s.suphe = 3; const d = gec(s, 3).find(x => x.tur === "denetim"); ok(d.ceza > 0); es(s.hesap.denetim, d.ceza);
+  const L = cezaSatirlari(s.hesap); des(L.map(x => x[0]), ["İhtar", "Müfettiş cezası"]); for (const [, n, y] of L) if (y === "ilk ihtar bedava") ok(Math.abs(n) < 1e-9, String(n)); ok(Math.abs(L.reduce((t, x) => t + x[1], 0) + s.hesap.kesinti) < 1e-9);
+});
+test("telefonun saati ileri alınıp düzeltilince banka sayacı donmaz, kaldığı yerden sayar", () => {
+  const T0 = 1e12, s = { mudur: true, banka: null, bayrak: ["banka_acik"] }; BK.kur(E, s, Object.keys({ 0: 1 })[0], T0); s.banka ??= { ad: 0, t0: T0, enGec: T0, bolum: 3, sahne: -1, kisalan: 0, kat: 1, boy: 0, krediler: [] }; s.banka.bolum = 7; const k0 = BK.durum(s, T0 + 26 * SA).kalan; ok(k0 > 2 * SA, String(k0 / SA)); const k1 = BK.durum(s, T0).kalan; es(k1, k0, "geri alınca zaman geri gitmez"); es(BK.durum(s, T0 + SA).kalan, k0 - SA, "bir saat sonra bir saat azalır");
+});

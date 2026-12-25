@@ -1,7 +1,7 @@
 // "Müşteri sensin" ekranı: davet kartı, dört cevap düğmesi, sonuç. Kural deneme-kural.js'te, çizim deneme.js'te
 import * as D from "./deneme-kural.js";
 const KIM = ["tolga", "selim", "ece", "nermin", "zeliha"], SONUC = d => d >= D.TUR ? "Hepsini bildin!" : `${D.TUR} seferin ${d} tanesini bildin`;
-export function denemeEkranKur({ $, E, sahne, cal, gorunus, al, kaydet, goster, cikti }) {
+export function denemeEkranKur({ $, E, sahne, cal, ucur, gorunus, al, kaydet, goster, cikti }) {
   let hal = null, o = null, cizilen = "", secilen = null; // hal: "davet", "oyna", "sonuc"
   const perde = f => { $("gecis").classList.add("kapali"); setTimeout(() => { f(); setTimeout(() => $("gecis").classList.remove("kapali"), 60); }, 170); };
   const ad = () => E.subeler[al().sube].calisan, tuslar = () => [...$("denemeTus").children];
@@ -15,7 +15,7 @@ export function denemeEkranKur({ $, E, sahne, cal, gorunus, al, kaydet, goster, 
     kart("Bu akşam müşteri sensin", `${ad()} gişede, sen kuyruktasın. Para doğru mu geldi, say. ${D.TUR} seferin ${D.GECER} tanesini bilirsen ${ad()} gündüz daha hızlı çalışır.`, "Kuyruğa gir", "Bu akşam olmaz", v); return true;
   }
   async function basla() {
-    const s = al(); D.basladi(s); kaydet(); $("denemeKart").hidden = true; hal = "hazir"; goster(false); /* sahne gelene kadar harita dokunuş almasın */ try { await (sahne.gorevAc ?? sahne.gorevHazirla)("deneme"); } catch (e) { console.warn("deneme", e); kapat(); return cikti(); } if (hal !== "hazir") return; perde(() => sahneAc(s));
+    const s = al(); $("denemeKart").hidden = true; hal = "hazir"; goster(false); /* sahne gelene kadar harita dokunuş almasın */ try { await (sahne.gorevAc ?? sahne.gorevHazirla)("deneme"); } catch (e) { console.warn("deneme", e); kapat(); cikti(); return ucur?.("İnternet yok, kuyruk açılamadı", "kotu", [$("oyun").clientWidth / 2, 240]); } if (hal !== "hazir") return; D.basladi(s); kaydet(); /* sahne gelmezse akşamın hakkı yanmaz */ perde(() => sahneAc(s));
   }
   function sahneAc(s) {
     hal = "oyna"; o = D.kur(E, { tohum: s.tohum + s.gun * 31, sube: s.sube, seviye: D.seviye(s) }); cizilen = ""; secilen = null; goster(false); $("oyun").classList.add("denemede"); $("denemeAd").textContent = ad(); $("deneme").hidden = false; $("denemeSoz").style.cssText = "min-height:52px;display:grid;align-content:center"; /* sonuçta iki satır, panel zıplamasın */ sahne.gorevBasla("deneme", { o, sube: s.sube }, 0, gorunus(s)); sahne.gorevPanel($("deneme").offsetHeight); cal("gun");

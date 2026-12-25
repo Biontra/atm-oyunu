@@ -4,3 +4,14 @@ test("baştan başlayınca eski kayıt yedekte durur ve geri alınır", () => { 
 test("okunamayan kayıt ezilmeden yedeklenir", () => { const y = yer({ [KAYIT]: "bozuk" }), k = depoKur(y); k.ac(() => ({ s: null })); es(y.d[YEDEK], "bozuk"); });
 test("okunan kayıt yedeğe dokunmaz", () => { const y = yer({ [KAYIT]: "a", [YEDEK]: "b" }), k = depoKur(y); k.ac(x => ({ s: x })); es(y.d[YEDEK], "b"); });
 test("yedek yoksa bir şey olmaz, sunum kipinde hiç yazılmaz", () => { const y = yer({ [KAYIT]: "a" }); ok(!depoKur(y).yedegeDon()); depoKur(y, true).yedekle(); es(y.d[YEDEK], undefined); });
+test("iki sekme: başkasının yazdığı yeni kaydın üstüne eski hâl yazılmaz", () => {
+  const y = yer({ [KAYIT]: "4. gün" }), a = depoKur(y), b = depoKur(y); a.ac(x => ({ s: x })); b.ac(x => ({ s: x })); ok(b.koy(KAYIT, "5. gün")); ok(a.degisti()); ok(!b.degisti());
+  ok(!a.koy(KAYIT, "4. gün, eski")); es(y.d[KAYIT], "5. gün"); es(a.al(KAYIT), "5. gün"); ok(!a.degisti()); ok(a.koy(KAYIT, "6. gün")); es(y.d[KAYIT], "6. gün"); ok(b.degisti());
+});
+test("tek sekmede kayıt hep yazılır; depo silinirse ya da doluysa oyun bilir", () => {
+  const y = yer(), k = depoKur(y); k.ac(() => ({ s: null })); for (const v of ["1", "2", "3"]) ok(k.koy(KAYIT, v)); delete y.d[KAYIT]; ok(!k.degisti()); ok(k.koy(KAYIT, "4"));
+  y.setItem = () => { throw new Error("dolu"); }; ok(!k.koy(KAYIT, "5")); ok(!k.degisti());
+});
+test("asıl kayıt okunamıyorsa sağlam yedekten açılır, bozuk metin yedeği ezmez", () => {
+  const y = yer({ [KAYIT]: "{bozuk", [YEDEK]: "4. gün" }), z = depoKur(y).ac(x => ({ s: x === "4. gün" ? x : null })); es(z.s, "4. gün"); es(y.d[YEDEK], "4. gün"); es(y.d[KAYIT + "-bozuk"], "{bozuk");
+});

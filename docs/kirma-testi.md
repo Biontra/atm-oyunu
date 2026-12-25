@@ -12,6 +12,8 @@ Sedat'ın oyunu üstünde deneme **henüz yapılmadı**: 24 Aralık'ta oyununun 
 | Günü 9999 yapmak | **Geçti** | Aynı |
 | Para eksi, harf ya da sonsuz | Reddedildi, oyun yedek kayıttan ya da baştan açılıyor | Sağlam |
 | Yarıda kesilmiş kayıt | Reddedildi | Sağlam |
+| İki sekmede açıp eskisini kapatmak | Eski sekme yeni ilerlemeyi siliyordu | Düzeltildi: yalnız son başlanan sekme yazar, öbürü kapağa döner |
+| Tarayıcının deposu doluyken oynamak | Sayfa arkada kalınca eski kayda dönüyordu | Düzeltildi: bellekteki oyun sürer |
 | 4.000 rastgele bozulmuş kayıt | Çökme yok ([karistir.js](../araclar/karistir.js)) | Bulunan 2 açık düzeltildi |
 
 ## Saat

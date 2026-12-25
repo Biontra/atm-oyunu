@@ -46,7 +46,11 @@
 
 ## Mahalle: akşamki ana ekran
 
-Masanın üstüne serilmiş bir kroki: sokak adları yazılı, binalar kâğıdın üstünde durur. ATM kurmadığın adalar soluk maket gibidir, kurunca renklenir. Her ATM'nin önünde sıra, içinde bir çalışan vardır. Her bölgenin krokisi ayrıdır.
+Masanın üstünde duran küçük bir şehir maketi: evler bahçe içinde ve birbirinden ayrı, aralarda ağaç, bank, patika var. ATM kurmadığın adalarda binalar soluktur, kurunca renklenir. Her ATM'nin önünde sıra, içinde bir çalışan vardır. Her bölgenin planı ayrıdır.
+
+**Haritada gezme:** Tek parmak şehri kaydırır, iki parmak ya da fare tekerleği büyütür ve küçültür. Sağ alttaki harita düğmesi bütün şehri gösterir, adam düğmesi kamerayı adama döndürür. Ekranda en çok iki yazılı etiket durur, uzaklaşınca yalnız simgeler kalır.
+
+**Yerdeki para:** Her akşam şehrin üç köşesine birkaç Lopa düşer. Gezen bulur, bulmayan bir şey kaybetmez. Üçünün toplamı sıradaki ATM fiyatının onda birini geçmez, yani gişenin yerini tutmaz.
 
 Sokağa basınca adam ATM'den çıkar ve oraya yürür. İnsanlar laf atar, arabalar durup korna çalar. Binaya basarsan kapısından içeri girer: her dükkânın kendi odası, tezgâhın arkasında sahibi, üstünde satılanlar vardır. Ürüne ya da alttaki satıra basınca aynı şey olur, kapıya basınca çıkılır. Aceleci olan etiketlere basıp yürümeden de açabilir.
 

@@ -32,8 +32,10 @@ export function mekanEkranKur({ $, sahne, cal, al, bolge, gorunus, konusuyor, so
     tazele(giyili) { if (!hal) return; yap("tazele", veri(), giyili ?? gorunus(al())); sahne.gorevPanel(boy()); },
     // Kredi kararı: patron damgayı vurur, karşısındaki sevinir ya da boynunu büker
     tepki(c) { if (hal) yap("tepki", c); },
+    // Dükkân: seçilen ürün öne çıkar, alınan adamın eline uçar; yeri: odadaki birinin ekrandaki yeri. resim: yalnız odada modeli olan ürünün resmi
+    sec(kod) { if (hal) yap("sec", kod); }, aldi(i) { if (hal) { yap("al", i); yap("soyle", 1.5); } }, yeri: ne => hal ? yap("alanlar")?.[ne] ?? null : null, resim(kod) { const g = hal && yap("model", { tur: "alet", kod }); return g ? sahne.cek(g) : ""; },
     verdi(i) { if (hal) { yap("ver", i); yap("soyle", 1.3); } }, otur(v) { if (hal) yap("otur", v); },
-    olay(ol) { for (const o of ol) { if (!hal) return null; if (o.tur === "ses") cal(o.ad, 0); else if (o.tur === "geldi") geldi(); else if (konusuyor() || hal.cikiyor || !hal.acildi) continue; else if (o.tur === "satir") { if (hal.satirlar()[o.i]?.yeter) hal.dokun(o.i); else cal("bos"); } else if (o.tur === "konus") { cal("dokun"); hal.konus?.(); yap("soyle", 1.8); } else if (o.tur === "cik") { cal("dokun"); cik(); } } return null; },
+    olay(ol) { for (const o of ol) { if (!hal) return null; if (o.tur === "ses") cal(o.ad, 0); else if (o.tur === "geldi") geldi(); else if (konusuyor() || hal.cikiyor || !hal.acildi) continue; else if (o.tur === "satir") { const x = hal.satirlar()[o.i]; if (x?.yeter || x?.sec) hal.dokun(o.i); /* sec: dokunmak almaz, seçer */ else cal("bos"); } else if (o.tur === "konus") { cal("dokun"); hal.konus?.(); yap("soyle", 1.8); } else if (o.tur === "cik") { cal("dokun"); cik(); } } return null; },
     kare() { if (!hal) return; const once = sonBoy; if (boy() !== once) sahne.gorevPanel(sonBoy); if (konusuyor()) yap("soyle", .3); else if (hal.acildi && !hal.cikiyor && $(hal.sayfa).hidden) cik(); },
   };
 }

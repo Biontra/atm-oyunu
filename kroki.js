@@ -194,6 +194,7 @@ const orta = i => [-KAGIT.x + (i % EN + .5) * KARE, KAGIT.z0 + (Math.floor(i / E
 const pistZ = (B, x) => { const [[a, b], [c, d]] = B.pist.n; return b + (d - b) * (x - a) / (c - a); };
 export const pistte = (B, x, z) => !!B.pist && z < pistZ(B, x) + PIST_PAY;
 const bos = (B, x, z, engeller) => !pistte(B, x, z) && !engeller.some(([a, b, en, der]) => Math.abs(x - a) < en / 2 + PAY && Math.abs(z - b) < der / 2 + PAY) && Math.abs(x) < KAGIT.x - .3 && z > KAGIT.z0 + .3 && z < KAGIT.z1 - .3 && x < denizX(B, z) - .2 && !engebe(B).some(([a, b, w, h]) => Math.abs(x - a) < w + PAY && Math.abs(z - b) < h + PAY);
+export const yurunur = (B, x, z) => bos(B, x, z, []);
 // Kare haritası: duranlar bir kez işlenir, o an park etmiş araçlar kopyasına eklenir
 const kapat = (g, [a, b, w, h]) => { for (let q = Math.max(0, Math.floor((b - h - PAY - KAGIT.z0) / KARE - .5)); q <= Math.min(BOY - 1, Math.ceil((b + h + PAY - KAGIT.z0) / KARE)); q++) for (let p = Math.max(0, Math.floor((a - w - PAY + KAGIT.x) / KARE - .5)); p <= Math.min(EN - 1, Math.ceil((a + w + PAY + KAGIT.x) / KARE)); p++) { const i = q * EN + p, [x, z] = orta(i); if (Math.abs(x - a) < w + PAY && Math.abs(z - b) < h + PAY) g[i] = 0; } };
 const sabitKare = B => { if (B._kare) return B._kare; const g = Uint8Array.from({ length: EN * BOY }, (_, i) => { const [x, z] = orta(i); return +(!pistte(B, x, z) && Math.abs(x) < KAGIT.x - .3 && z > KAGIT.z0 + .3 && z < KAGIT.z1 - .3 && x < denizX(B, z) - .2); }); for (const e of engebe(B)) kapat(g, e); return B._kare = g; };

@@ -1,5 +1,5 @@
 // Ana ekranın arayüzü: binaların üstündeki etiketler, açılan sayfalar, mini oyun kartları ve konuşmalar.
-import * as BY from "./banka-boy.js"; import * as SZ from "./siparis.js"; import { araSahneKur } from "./ara-sahne.js"; import * as K from "./kurallar.js";
+import { topla } from "./bulunan.js"; import * as BY from "./banka-boy.js"; import * as SZ from "./siparis.js"; import { araSahneKur } from "./ara-sahne.js"; import * as K from "./kurallar.js";
 import * as H from "./hikaye.js"; import { KONUSAN } from "./kisiler.js";
 import { gorunus, kiralar, cirakVar, cirakGonder } from "./yasam.js";
 import { esnafMi, esnafKur } from "./esnaf.js";
@@ -146,7 +146,7 @@ export function anaEkranKur({ $, E, sahne, cal, yaz, ucur, al, isle, kaydet, met
     kare(dt) {
       mekan.kare(); deneme.kare();
       if (konus) { const soz = konus.x.satirlar[konus.i][1]; if (konus.harf < soz.length) { konus.harf = Math.min(soz.length, konus.harf + dt * 46); $("soz").textContent = soz.slice(0, Math.floor(konus.harf)); } }
-      if (haberSn > 0 && (haberSn -= dt) <= 0) $("haber").hidden = true; if (pinSn > 0 && (pinSn -= dt) <= 0) acikPin = null; if (!acik) return; if (sahne.mahalle) { sahne.mahalle.kondu ??= () => cal("insa"); etiketCiz(); const s = al(), bk = sahne.mahalle.bakis?.(); if (bk?.elde) s.elOgrendi = true; $("geziIpucu").hidden = !!s.elOgrendi || !!konus || s.gun < 2; if (bk) { $("butunSehir").classList.toggle("yakin", bk.tumu); $("butunSehir").setAttribute("aria-label", bk.tumu ? "Yaklaş" : "Bütün şehri göster"); $("adamaDon").hidden = bk.adam || bk.tumu; } } const ustu = [...document.querySelectorAll(".panel,#dolap,#reklam")].some(x => !x.hidden); if (!konus && !ustu && hikayeSn > 0 && !sahne.mahalle?.gidiyor() && (hikayeSn -= dt) <= 0) haritaSozu(); // bir kapıya yürürken araya girilmez
+      if (haberSn > 0 && (haberSn -= dt) <= 0) $("haber").hidden = true; if (pinSn > 0 && (pinSn -= dt) <= 0) acikPin = null; if (!acik) return; if (sahne.mahalle) { sahne.mahalle.kondu ??= () => cal("insa"); sahne.mahalle.buldu ??= i => { const [o] = topla(E, al(), i); if (!o) return false; cal("para"); ucur(`+${yaz(o.tutar)} Lopa, yerde buldun`, "iyi", [$("oyun").clientWidth / 2, $("oyun").clientHeight * .42]); kaydet(); return true; }; etiketCiz(); const s = al(), bk = sahne.mahalle.bakis?.(); if (bk?.elde) s.elOgrendi = true; $("geziIpucu").hidden = !!s.elOgrendi || !!konus || s.gun < 2; if (bk) { $("butunSehir").classList.toggle("yakin", bk.tumu); $("butunSehir").setAttribute("aria-label", bk.tumu ? "Yaklaş" : "Bütün şehri göster"); $("adamaDon").hidden = bk.adam || bk.tumu; } } const ustu = [...document.querySelectorAll(".panel,#dolap,#reklam")].some(x => !x.hidden); if (!konus && !ustu && hikayeSn > 0 && !sahne.mahalle?.gidiyor() && (hikayeSn -= dt) <= 0) haritaSozu(); // bir kapıya yürürken araya girilmez
     },
     // mini oyunda başlığın göstereceği
     durum() { const o = sahne.salon?.o; return oyun && o ? { ad: OYUN[oyun].ad, puan: o.puan, birim: OYUN[oyun].birim, kalan: sahne.salon.sure(), toplam: sahne.salon.toplam() } : gorev.durum(); },

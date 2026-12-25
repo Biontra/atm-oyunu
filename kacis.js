@@ -1,5 +1,6 @@
 // Kaçış: veznedar sokakta koşar, kamera arkasından bakar. Kuralları kacis-kural.js'de, sokağın kendisi sokak.js'te (veri.bolge), sonundaki yapı cephe.js'te. Burası çizer ve parmağı okur.
 // Veznedar hep z=0'da durur, sokak ona doğru akar: yolun z metresi sahnede yol - z'dedir.
+import { ustte } from "./gorsel.js";
 import * as T from "three";
 import * as P from "./parca.js";
 import * as V from "./evler.js";
@@ -99,7 +100,7 @@ export function kacisKur(r, M) {
     const tebesir = [c => { for (const q of [-1, 1]) { c.beginPath(); c.moveTo(128 + q * 26, 128); c.lineTo(128 + q * 104, 128); c.moveTo(128 + q * 68, 88); c.lineTo(128 + q * 106, 128); c.lineTo(128 + q * 68, 168); c.stroke(); } }, c => { c.beginPath(); c.moveTo(128, 150); c.lineTo(128, 26); c.moveTo(84, 70); c.lineTo(128, 24); c.lineTo(172, 70); c.stroke(); c.textAlign = "center"; c.font = `800 82px ${YAZI}`; c.fillText("ZIPLA", 128, 236); }].map(f => { const m = koy(new T.Mesh(new T.PlaneGeometry(1.15, 1.7), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: tuval(256, 256, c => { c.strokeStyle = c.fillStyle = "rgba(255,252,240,.95)"; c.lineWidth = 19; c.lineCap = c.lineJoin = "round"; f(c); }) })), 0, .022, 0, -PI / 2); s.add(m); return m; });
     const okM = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: tuval(256, 128, c => { const yol = () => { c.beginPath(); c.moveTo(22, 64); c.lineTo(220, 64); c.moveTo(166, 22); c.lineTo(226, 64); c.lineTo(166, 106); c.stroke(); }; c.lineCap = c.lineJoin = "round"; c.strokeStyle = "#fffaf0"; c.lineWidth = 40; yol(); c.strokeStyle = "#d8392b"; c.lineWidth = 24; yol(); }) }), ok = koy(new T.Mesh(new T.PlaneGeometry(1.35, .9), okM), 0, .03, 0, -PI / 2); ok.visible = false; s.add(ok);
     // kalan can: başta ve her çarpmada kısa süre başın üstünde görünür
-    const canlar = koy(new T.Mesh(new T.PlaneGeometry(.96, .32), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, depthTest: false, fog: false, map: tuval(384, 128, () => {}) })), 0, 2, 0); canlar.renderOrder = 9; canlar.visible = false; s.add(canlar);
+    const canlar = koy(new T.Mesh(new T.PlaneGeometry(.96, .32), ustte(new T.MeshBasicMaterial({ fog: false, map: tuval(384, 128, () => {}) }))), 0, 2, 0); canlar.renderOrder = 9; canlar.visible = false; s.add(canlar);
     const canta = new T.Group(), govde = cantaYap(), uclar = [[-.13, .06, -.2], [.12, .09, .25], [0, .13, .02], [.2, .04, -.45]].map(([x, y, a]) => { const m = new T.Mesh(); koy(m, x, .23 + y, .0, 0, PI, a); m.visible = false; canta.add(m); return m; }); canta.add(govde); const hKilim = new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .95 }), dost = dortAyak("#e08a3c", "#fbf0dc", false); dost.g.scale.setScalar(.62); s.add(dost.g);
     return { s, cam, hemi, gunes, fener, sira: [], yer, yollar: {}, kumaslar: {}, gokM, gokler: {}, varis, cephe: null, bolge: null, zemin: null, engelYuva: 0, direk, kir, kirl, kirNo: 0, guv, kanat, havuz, komsu: [], tab, lev, levNo: null, tebesir, ok, canlar, canta, uclar, hKilim, dost, ornek: orn, esyalar: {}, kovalayanlar: {}, proto: {}, bosta: {}, engeller: new Map(), adam: null, adamIm: "" };
   }

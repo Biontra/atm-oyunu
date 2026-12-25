@@ -1,4 +1,5 @@
 // Ana ekran: kâğıda çizilmiş kroki üstünde duran mahalle. ATM kuruldukça sokaklar renklenir, adam dışarı çıkıp dolaşır. Kural bilmez, durumu çizer.
+import { ustte } from "./gorsel.js";
 import { boy } from "./banka-boy.js"; import { BANKA } from "./hikaye-veri.js"; import * as T from "three";
 import * as P from "./parca.js";
 import * as V from "./evler.js";
@@ -42,7 +43,7 @@ export function mahalleKur(r, M, veznedar) {
   // Ağaçlar ve tarlalar bölge bölge tek ağda: yalnız boyları uzayarak açılırlar
   const topluYap = (b, acik) => { const K = acik ? renkli : kagitli; let g; if (b.tarla) g = V.tarla(K, b.tarla); else { g = new T.Group(); for (const [x, z, tur] of b.sus) if (tur === "palmiye") V.palmiye(K, g, x, z, .8); else if (tur === "cam") V.cam_(K, g, x, z, .95 + (z * 3 % 1) * .2); else V.agac(K, g, x, z, 0, .62 + (x * 7 % 1 + 1) % 1 * .16, Math.round(x * 10) % 2 ? "#6d9a4e" : "#5c8f4f", true); } const y = V.pisirBina(g, .03); y.temelOlc = 1; y.yalnizY = true; return y; };
   const yapiYap = (b, acik) => b.sus || b.tarla ? topluYap(b, acik) : binaYap(b, acik);
-  const pinM = {}, igne = (k, hal) => { const ad = k + hal; if (!pinM[ad]) { const c = document.createElement("canvas"); igneCiz(c, k + 1, hal); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; pinM[ad] = new T.SpriteMaterial({ map: t, depthTest: false }); } const p = new T.Sprite(pinM[ad]); p.center.set(.5, .04); p.scale.set(.62, .785, 1); p.renderOrder = 8; return p; };
+  const pinM = {}, igne = (k, hal) => { const ad = k + hal; if (!pinM[ad]) { const c = document.createElement("canvas"); igneCiz(c, k + 1, hal); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; pinM[ad] = ustte(new T.SpriteMaterial({ map: t })); } const p = new T.Sprite(pinM[ad]); p.center.set(.5, .04); p.scale.set(.62, .785, 1); p.renderOrder = 8; return p; };
   const acikSay = d => { let n = d.atm[d.sube]; for (let k = 1; k < n; k++) if (yerler["atm" + k]?.dus >= 0) n = Math.min(n, k); return n; }; let acikKac = 0;
   const zemin = () => { kagitCiz(resim, B, z => z < acikKac); doku?.dispose(); doku = new T.CanvasTexture(resim); doku.colorSpace = T.SRGBColorSpace; doku.anisotropy = 8; kagitM.map = doku; kagitM.needsUpdate = true; };
   const zoneAcik = b => b.hep || b.zone === undefined || b.zone === 9 || b.zone < acikKac;
@@ -74,7 +75,7 @@ export function mahalleKur(r, M, veznedar) {
   const tabela = pisirHepsi((() => { const g = new T.Group(); g.add(koy(P.kutu(1.5, .5, .14, M("#26323a"), .05), 0, 0, 0), koy(V.levha(renkli, "LOPAMATİK", "#0d1c18", "#ffc861", 1.36, .36), 0, 0, .08)); for (const x of [-.5, .5]) g.add(koy(P.kutu(.07, .5, .07, M("#26323a"), .01), x, -.35, -.05)); return g; })()); koy(tabela, 0, 2.62, -.52); biz.add(tabela);
   const zirhli = pisirHepsi(P.esya(M, "zirhli"), .02); zirhli.scale.setScalar(.72); s.add(zirhli);
   const isciler = [P.adam(M, { stajyer: true }), P.adam(M, { stajyer: true, kadin: true })].map(a => { a.bacak.forEach(b => b.visible = false); a.kollar[1].rotation.x = -2.6; const y = pisirHepsi(a, .024); y.scale.setScalar(.92); return y; }), atmler = [null, null, null, null];
-  const kaliplar = TIP.map(t => hafifInsan(insan(M, t))), kisiler = [], tozlar = [], notlar = [], tozM = new T.MeshBasicMaterial({ color: "#f6e6c4", transparent: true, opacity: .8 }), notM = [100, 50, 20].map(d => new T.MeshBasicMaterial({ map: P.banknotDoku(d), side: T.DoubleSide }));
+  const kaliplar = TIP.map(t => hafifInsan(insan(M, t))), kisiler = [], tozlar = [], notlar = [], tozM = new T.MeshBasicMaterial({ color: "#f6e6c4", transparent: true, opacity: .8, depthWrite: false }), notM = [100, 50, 20].map(d => new T.MeshBasicMaterial({ map: P.banknotDoku(d), side: T.DoubleSide }));
 
   // ---- Büyüme: çatıdaki icat, bekleyen kalabalık, süsler (d.icat yoksa hiçbiri çizilmez)
   const kal = kalabalikKur(s, M);
@@ -130,7 +131,7 @@ export function mahalleKur(r, M, veznedar) {
   // ---- Dolaşan adam: bastığın yere yürür, binaya basarsan kapısına varınca açılır
   const gez = { g: veznedar(), disari: false, yol: [], hedef: null, faz: 0, bos: 9, yurur: false }; gez.g.scale.setScalar(KISI * .98); gez.g.visible = false; golgeAl(gez.g); s.add(gez.g);
   const halka = new T.Mesh(new T.RingGeometry(.2, .27, 32), new T.MeshBasicMaterial({ color: "#cf3f35", transparent: true, opacity: 0, depthWrite: false })); halka.rotation.x = -PI / 2; halka.position.y = .02; s.add(halka);
-  const balonT = document.createElement("canvas"), balonM = new T.SpriteMaterial({ transparent: true, depthTest: false }), balon = new T.Sprite(balonM); balon.center.set(.5, 0); balon.scale.set(2.1, .6, 1); balon.renderOrder = 9; balon.visible = false; s.add(balon); let balonSn = 0, balonKim = null, selamAra = 0, sonSelam = "";
+  const balonT = document.createElement("canvas"), balonM = ustte(new T.SpriteMaterial(), .3), balon = new T.Sprite(balonM); balon.center.set(.5, 0); balon.scale.set(2.1, .6, 1); balon.renderOrder = 9; balon.visible = false; s.add(balon); let balonSn = 0, balonKim = null, selamAra = 0, sonSelam = "";
   const soyle = (g, yazi) => { balonCiz(balonT, yazi); balonM.map?.dispose(); balonM.map = new T.CanvasTexture(balonT); balonM.map.colorSpace = T.SRGBColorSpace; balonM.needsUpdate = true; balonKim = g; balonSn = 1.9; balon.visible = true; };
   const disariCik = (x, z) => { gez.disari = true; gez.g.position.set(x, 0, z); gez.g.visible = true; gez.g.rotation.y = 0; tozKaldir(x, z); };
   // O an yolda duran araçlar: adam yanlarından dolanır, arabalar o şeride girmez

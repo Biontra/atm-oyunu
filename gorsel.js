@@ -2,6 +2,9 @@
 // Kullanan yalnız r.render(sahne, kamera) der; yavaş cihazda gorsel.dus() pahalı parçaları sırayla kapatır.
 import * as T from "three"; import { uykuKur } from "./bellek.js"; import "./gravur.js";
 
+// Hep en üstte duran balon, iğne, şerit: önündekine bakmadan çizilir ama derinliğini de yazar. Yazmazsa arkadaki nesnelerin mürekkep çizgisi üstünden geçer (çizgi derinlikten çıkar)
+export const ustte = (m, sinir = .5) => { m.transparent = true; m.depthTest = m.depthWrite = true; m.depthFunc = T.AlwaysDepth; m.alphaTest = sinir; return m; };
+
 // Renkli yüzeylere işlenen ince doku. Nesnenin kendi ölçüsünde durur, nesne yürürken kaymaz
 export const GURULTU = `
 float gz(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }

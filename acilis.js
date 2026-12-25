@@ -7,7 +7,7 @@ import { insan } from "./insan.js";
 import { basYap, AGIZ } from "./yuz.js";
 import { kediYap } from "./kedi.js";
 import { akRenk } from "./ten.js";
-import { GURULTU, dokuTuru } from "./gorsel.js";
+import { GURULTU, dokuTuru, ustte } from "./gorsel.js";
 import { TIP, KONUSAN } from "./kisiler.js";
 import { BLOK, KOSU, tepeler } from "./sokak.js";
 import * as K from "./acilis-kural.js";
@@ -248,7 +248,7 @@ export function acilisKur(r, M) {
     S.konfeti = orn(new T.PlaneGeometry(.085, .055), new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .6 }), 130); S.kf = Array.from({ length: 130 }, () => ({ p: new T.Vector3(), v: new T.Vector3(), d: 0, e: 0 })); const KR = ["#e8b13a", "#d8443c", "#3f9e74", "#f6efd9", "#4f86c5", "#e87f9a"]; for (let i = 0; i < 130; i++) S.konfeti.setColorAt(i, renk.set(KR[i % 6]));
     { const ge = new T.PlaneGeometry(.17, .23, 3, 4), p = ge.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getY(i) * 12) * .018); ge.computeVertexNormals(); S.kagit = new T.Mesh(ge, new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .8, map: tuval(64, 88, c => { c.fillStyle = "#fffaf0"; c.fillRect(0, 0, 64, 88); c.fillStyle = "#b9a98c"; for (let i = 0; i < 6; i++) c.fillRect(8, 12 + i * 12, i % 3 ? 48 : 30, 4); }) })); S.kagit.castShadow = true; S.kagit.visible = false; s.add(S.kagit); }
     // kalabalığın sesi yazıyla da görünür
-    { const map = tuval(256, 128, c => { c.font = `800 104px ${YAZI}`; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = 18; c.strokeStyle = "#7a2f38"; c.strokeText("Ooo!", 128, 98); c.fillStyle = "#ffe9b8"; c.fillText("Ooo!", 128, 98); }), m = new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }); S.ooo = [-1, 1].map(x => { const q = new T.Mesh(new T.PlaneGeometry(.92, .46), m); q.renderOrder = 6; q.visible = false; q.yan = x; s.add(q); return q; }); }
+    { const map = tuval(256, 128, c => { c.font = `800 104px ${YAZI}`; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = 18; c.strokeStyle = "#7a2f38"; c.strokeText("Ooo!", 128, 98); c.fillStyle = "#ffe9b8"; c.fillText("Ooo!", 128, 98); }), m = ustte(new T.MeshBasicMaterial({ map, toneMapped: false })); S.ooo = [-1, 1].map(x => { const q = new T.Mesh(new T.PlaneGeometry(.92, .46), m); q.renderOrder = 6; q.visible = false; q.yan = x; s.add(q); return q; }); }
     S.balon = balonYap(); S.tahta = tahtaYap(); cam.add(S.balon.g, S.tahta.g);
   }
   function levhaYaz(a, b) { const im = a + "/" + b; if (S.levhaIm === im) return; S.levhaIm = im; const c = S.levhaT.image.getContext("2d"); c.fillStyle = "#1c5540"; c.fillRect(0, 0, 768, 172); c.textAlign = "center"; c.fillStyle = "#ffe2a0"; const { boy, l } = sigdir(c, a, 730, b ? 104 : 124, 50, 1); c.fillText(l[0], 384, (b ? 66 : 80) + boy * .35); if (b) { c.fillStyle = "#cfe8d6"; c.font = `800 46px ${YAZI}`; c.fillText(b, 384, 152); } S.levhaT.needsUpdate = true; }

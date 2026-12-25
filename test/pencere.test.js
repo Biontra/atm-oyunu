@@ -34,3 +34,13 @@ test("çizim: en çok 14 çağrı ve 12 bin üçgen, kabine ışık önerir, bö
   es(cekim, cekilen, "saat ve hava değişince yeniden çekilmez"); ok(enCok[0] <= 14, "çağrı " + enCok[0]); ok(enCok[1] <= 12000, "üçgen " + enCok[1]); const [sokak] = p.g.children, eski = sokak.material.uniforms.gunduz.value; ok(eski.isTexture);
   es(sokak.position.z, -12.98); p.g.updateMatrixWorld(true); p.g.traverse(x => { if (x.isMesh && x.position.z) ok(x.getWorldPosition(new T.Vector3()).z <= -2.9, "kabine taşmaz"); }); p.guncelle(.05, { bolge: "koy", hava: K.havaSec(1, 1, 4), gunOran: .5 }); ok(cekim > cekilen); ok(sokak.material.uniforms.gunduz.value !== eski); es(hedef, asil); p.birak();
 });
+test("programlar hazırlanırken bölge değişirse ya da acele edilirse: yarım model bırakılır, bırakılan çizilmez, geç gelen haber yeni bölgeyi bozmaz", async () => {
+  const M = (renk, o) => new T.MeshStandardMaterial({ color: renk, ...o }), bekleyen = [], hazirlanan = new Set(), biten = new Set(); let hedef = null, olu = 0, cekim = 0;
+  const gez = (s, f) => s.traverse(x => { if (x.isMesh) f(x.geometry); }), r = { shadowMap: { enabled: true }, autoClear: true, clippingPlanes: [], getRenderTarget: () => hedef, setRenderTarget: h => { hedef = h; }, getClearColor: c => c.set("#123456"), getClearAlpha: () => 1, setClearColor() {}, clear() {},
+    render(s) { cekim++; gez(s, g => { if (biten.has(g)) olu++; }); }, compileAsync(s) { gez(s, g => { if (hazirlanan.has(g)) return; hazirlanan.add(g); g.addEventListener("dispose", () => biten.add(g)); }); return new Promise(c => bekleyen.push(c)); } };
+  const p = P.pencereKur(r, M), tik = () => new Promise(c => setTimeout(c, 0)), hepsi = async b => { let n = 0; while (!p.hazirla(b, 1)) { ok(++n < 400, "bitmiyor"); bekleyen.splice(0).forEach(c => c()); await tik(); } return n; };
+  for (const kac of [1, 2, 5]) { // kaçıncı hazırlıkta yarıda kalsın
+    let n = 0; while (n < kac) { p.hazirla(1, 1); if (bekleyen.length) { if (++n < kac) bekleyen.splice(0).forEach(c => c()); } await tik(); }
+    const gec = bekleyen.splice(0), eski = new Set(hazirlanan); es(gec.length, 1); p.hazirla(2, 1); eski.forEach(g => ok(biten.has(g), "eski bölgenin yarım modeli bırakılır")); const once = cekim; gec.forEach(c => c()); await tik(); es(cekim, once, "geç haber çizim başlatmaz"); await hepsi(2); }
+  p.hazirla(3, 1); while (!bekleyen.length) p.hazirla(3, 1); const gec = bekleyen.splice(0); for (let i = 0; i < 4; i++) p.guncelle(.03, { bolge: 3, gunOran: .4, hava: "acik", t: 1 }); ok(p.g.children[0].material.uniforms.gunduz.value?.isTexture, "acele edince sokak beklemeden hazır"); gec.forEach(c => c()); await hepsi(3); es(olu, 0, "bırakılmış parça çizilmez"); p.birak(); hazirlanan.forEach(g => ok(biten.has(g)));
+});

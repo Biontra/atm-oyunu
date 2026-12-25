@@ -114,11 +114,12 @@ function burunYap(M, o, b, renk, ince) {
 }
 const yuzeyY = (b, o, X, Y, dis = 0) => { const p = yuzey(b, X, Y, dis); p.z += yontu(b, o, X, Y); return p; };
 // Kulak: kıvrık kenar, çukur iç, meme. Derinin ağına eklenir, ayrı çizim istemez
-function kulak(b, x, p, uv, C, ix, ince) {
+// arka: sırtı dönük duran kişide kulağın arka yüzü de çizilir, yoksa arkadan bakınca yalnız kenarı görünür
+function kulak(b, x, p, uv, C, ix, ince, arka) {
   const bas = p.length / 3, nr = ince ? 5 : 9, nt = ince ? 14 : 24, d = [x * .5, 0, -.86], n = [x * .86, 0, .5];
-  for (let i = 0; i <= nr; i++) for (let j = 0; j <= nt; j++) { const r = Math.min(1, i / (nr - 1)), a = j / nt * 2 * PI, s = Math.sin(a), c = Math.cos(a), U = r * .20 * (1 - .32 * Math.max(0, -s) ** 1.5) * c + .085 + .02 * s, V = r * (s > 0 ? .30 : .27) * s, kenar = can(r - .82, .13) * (.35 + .65 * yum(c * .7 + s * .6, -.75, .1)), ic = Math.exp(-(((c * r + .22) / .5) ** 2) - (((s * r + .06) / .42) ** 2)), H = i > nr - 1 ? -.05 : .055 * kenar - .055 * ic + .02 * can(Math.hypot(c * r, s * r + .8), .3);
-    p.push(x * b.en * .985 + d[0] * U + n[0] * H, .0 + V, -.02 + d[2] * U + n[2] * H); uv.push(0, 0); const g = ic * (1 - kenar) > .32 ? .8 : 1; C.push(g, g * .97, g * .96); }
-  for (let i = 0; i < nr; i++) for (let j = 0; j < nt; j++) { const a = bas + i * (nt + 1) + j, c = a + nt + 1; x > 0 ? ix.push(a, c + 1, c, a, a + 1, c + 1) : ix.push(a, c, c + 1, a, c + 1, a + 1); }
+  for (let i = 0; i <= nr; i++) for (let j = 0; j <= nt; j++) { const r = Math.min(1, i / (nr - 1)), a = j / nt * 2 * PI, s = Math.sin(a), c = Math.cos(a), U = r * .20 * (1 - .32 * Math.max(0, -s) ** 1.5) * c + .085 + .02 * s, V = r * (s > 0 ? .30 : .27) * s, kenar = can(r - .82, .13) * (.35 + .65 * yum(c * .7 + s * .6, -.75, .1)), ic = Math.exp(-(((c * r + .22) / .5) ** 2) - (((s * r + .06) / .42) ** 2)), H = i > nr - 1 ? -.05 : .055 * kenar - .055 * ic + .02 * can(Math.hypot(c * r, s * r + .8), .3) - (arka ? .03 : 0);
+    p.push(x * b.en * .985 * Math.max(1, genis(b, V / dik(b, V))) /* dolgun yanakta kulak derinin altında kalmasın */ + d[0] * U + n[0] * H, .0 + V, -.02 + d[2] * U + n[2] * H); uv.push(0, 0); const g = ic * (1 - kenar) > .32 ? .8 : 1; C.push(g, g * .97, g * .96); }
+  for (let i = 0; i < nr; i++) for (let j = 0; j < nt; j++) { const a = bas + i * (nt + 1) + j, c = a + nt + 1; x > 0 !== !!arka ? ix.push(a, c + 1, c, a, a + 1, c + 1) : ix.push(a, c, c + 1, a, c + 1, a + 1); }
 }
 // Kafanın derisi: ızgara yüzün ortasında sık, ensede seyrek. Renk köşelerde: allık, göz altı, burun gölgesi, kirli sakal, saç dibi. canli: gülüş ve ağız açma morfları da hesaplanır
 function deri(m, b, o, su, sv, ince) {
@@ -129,7 +130,7 @@ function deri(m, b, o, su, sv, ince) {
     const al = on * yum(.2 - Math.hypot(ax - .6 * b.en, (Y + .27) * 1.12), -.02, .02) * (o.allik ?? .8), kl = o.sakal === 2 ? .3 * yum(Math.min((-.2 + .75 * Math.abs(x) ** 3.2 - y) / .2, (z + .25) / .2, (Math.hypot(x / .27, (y + .43) / .08) - .8) / .5), .1, .3) : 0;
     C.push(1 - kl * .75, (1 - .16 * al) * (1 - kl * .6), (1 - .15 * al) * (1 - kl * .5)); } }
   for (let j = 0; j < sv; j++) for (let i = 0; i < su; i++) { const a = j * (su + 1) + i, c = a + su + 1; ix.push(a, c, a + 1, a + 1, c, c + 1); }
-  const govde = p.length; for (const x of [-1, 1]) kulak(b, x, p, uv, C, ix, ince); const dik_ = N => { for (let j = 0; j <= sv; j++) dikis(N, j * (su + 1), j * (su + 1) + su); return N; }, ge = geo(p, uv, ix, C), N = dik_(ge.attributes.normal.array);
+  const govde = p.length; for (const x of [-1, 1]) for (const arka of o.arkadan ? [false, true] : [false]) kulak(b, x, p, uv, C, ix, ince, arka); const dik_ = N => { for (let j = 0; j <= sv; j++) dikis(N, j * (su + 1), j * (su + 1) + su); return N; }, ge = geo(p, uv, ix, C), N = dik_(ge.attributes.normal.array);
   if (!ince) { ge.morphTargetsRelative = true; ge.morphAttributes.position = []; ge.morphAttributes.normal = []; const w = new T.BufferGeometry(); w.setIndex(ge.index); for (const D of [G, A]) { const y = new Float32Array(p.length), d = new Float32Array(p.length); for (let i = 0; i < p.length; i++) y[i] = p[i] + (d[i] = i < govde ? D[i] : 0); w.setAttribute("position", new T.BufferAttribute(y, 3)); w.deleteAttribute("normal"); w.computeVertexNormals(); const n = dik_(w.attributes.normal.array); for (let i = 0; i < n.length; i++) n[i] -= N[i]; ge.morphAttributes.position.push(new T.BufferAttribute(d, 3)); ge.morphAttributes.normal.push(new T.BufferAttribute(n, 3)); } }
   return sekil(ge, m);
 }

@@ -28,3 +28,7 @@ test("haritada gizlenen etiket görünmez ve dokunuş almaz: arkasındaki 'Kur' 
 test("ihtar kartında başlıklar sayıların üstünde durur: başlık satırı da aynı ızgarada", () => { es(kazanan(q => [".satir", ".bas", ".satir.bas", "#dersSatir .satir", "#dersSatir .satir.bas"].includes(q), "display"), "grid"); });
 test("belge satırları aynı sütunlara oturur: uzun yazı sütunu itemez", () => { const k = kazanan(q => ["#evrak>p", ".satir"].includes(q), "grid-template-columns"); es((k.match(/minmax\(0,/g) ?? []).length, 3, k); });
 test("akşam sorusu düğmelerle birlikte durur: uzun hesapta düğmenin altında kalmaz", () => { ok(/<div id="yollar"><p id="cantaYazi">/.test(readFileSync(new URL("../index.html", import.meta.url), "utf8"))); });
+test("şemsiyenin sapı başın arkasında kalır: ne sahibinin ne yandakinin yüzünden geçer", async () => {
+  const kod = readFileSync(new URL("../havalik.js", import.meta.url), "utf8"), [, x, y, z, eg] = kod.match(/koy\(semsiye\([^)]*\]\), y \* ([\d.]+), ([\d.]+), (-[\d.]+), (-[\d.]+)/).map(Number), boy = Number(kod.match(/silindir\(\.035, \.035, ([\d.]+)/)[1]);
+  ok(x < .5, "sap yana taşmaz"); ok(z - boy * Math.sin(eg) < -.55, "sapın ucu yüzün önüne gelmez"); ok(y - boy * Math.cos(eg) > 1.5);
+});

@@ -143,8 +143,10 @@ export const KOSU = {
   },
 };
 // ---- Sokağın üstü ve yeri
-function flama(R, g, z, C = ["#c4473a", "#fbf3e2", "#2f7d5b", "#f2c14e", "#31577a"]) { g.add(kablo([[-2.72, 5.7, z], [0, 5.32, z], [2.72, 5.7, z]], .012, R("#7a5236"))); for (let i = 0; i < 13; i++) { const x = -2.4 + i * .4, f = sekil(new T.ConeGeometry(.15, .3, 3), R(C[i % C.length])); f.scale.z = .12; g.add(koy(f, x, 5.14 + x * x * .052, z, 0, 0, PI)); } }
-function ampulIp(R, g, z) { g.add(kablo([[-2.72, 5.5, z], [0, 5.0, z], [2.72, 5.5, z]], .012, R("#2b3138"))); for (let i = 0; i < 9; i++) { const x = -2.2 + i * .55; g.add(koy(kure(.075, R.IS("#ffe0a0")), x, 4.93 + x * x * .068, z)); } }
+// İp yalnız duvara değil direğe bağlanır: alçak evin üstünde ucu gökte kalmasın
+const direk = (R, g, y, z) => { for (const x of [-2.72, 2.72]) g.add(koy(silindir(.035, .05, y + .06, R("#6d5a48"), 8), x, (y + .06) / 2, z), koy(kure(.07, R("#c98f3c")), x, y + .09, z)); };
+function flama(R, g, z, C = ["#c4473a", "#fbf3e2", "#2f7d5b", "#f2c14e", "#31577a"]) { direk(R, g, 5.7, z); g.add(kablo([[-2.72, 5.7, z], [0, 5.32, z], [2.72, 5.7, z]], .012, R("#7a5236"))); for (let i = 0; i < 13; i++) { const x = -2.4 + i * .4, f = sekil(new T.ConeGeometry(.15, .3, 3), R(C[i % C.length])); f.scale.z = .12; g.add(koy(f, x, 5.14 + x * x * .052, z, 0, 0, PI)); } }
+function ampulIp(R, g, z) { direk(R, g, 5.5, z); g.add(kablo([[-2.72, 5.5, z], [0, 5.0, z], [2.72, 5.5, z]], .012, R("#2b3138"))); for (let i = 0; i < 9; i++) { const x = -2.2 + i * .55; g.add(koy(kure(.075, R.IS("#ffe0a0")), x, 4.93 + x * x * .068, z)); } }
 const meydanLamba = (R, g, x, z) => { const d = R("#2b3138"); g.add(koy(silindir(.12, .16, .3, d, 10), x, .15, z), koy(silindir(.04, .06, 2.5, d, 10), x, 1.4, z), koy(bx(.05, .05, .7, d), x, 2.5, z)); for (const s of [-1, 0, 1]) g.add(koy(silindir(.1, .07, .22, R.IS("#ffe0a0"), 8), x, s ? 2.42 : 2.82, z + s * .33), koy(sekil(new T.ConeGeometry(.14, .12, 8), d), x, s ? 2.59 : 2.99, z + s * .33)); };
 const saksiTas = (R, g, x, z, no) => { g.add(koy(silindir(.32, .24, .46, R("#a3906e"), 14), x, .23, z), koy(silindir(.36, .36, .08, R("#dcc79c"), 14), x, .47, z), koy(kure(.34, R("#4f7a4a")), x, .76, z)); for (let i = 0; i < 7; i++) g.add(koy(kure(.075, R(["#d2453f", "#f2c14e", "#e87fa0"][(i + no) % 3])), x + Math.cos(i * .9) * .27, .84 + (i % 2) * .12, z + Math.sin(i * .9) * .27)); };
 function tas(c, x, y, w, h, f, r = 6) { c.fillStyle = f; c.beginPath(); c.roundRect ? c.roundRect(x + 2, y + 2, w - 4, h - 4, r) : c.rect(x + 2, y + 2, w - 4, h - 4); c.fill(); }

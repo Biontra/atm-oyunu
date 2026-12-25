@@ -200,7 +200,7 @@ export const ODALAR = {
     return [K.oda(),
       // kumaş topları duvarı
       K.raf(.85, .55, AR + .2, 2.6, 2.05, 4, ["kumas"], { der: .36, renk: "#c99a62", arka: "#7a5a3a" }), kb(2.6, .5, .34, "#c99a62", .85, .26, AR + .19),
-      K.levha("TERZİ NİHAT", "#5b3b6b", "#f2d99a", 1.5, .26, .85, 2.73, AR + .3, { cerceve: "#d9a04a" }),
+      K.levha("TERZİ NİHAT", "#5b3b6b", "#f2d99a", 1.4, .25, .56, 2.73, AR + .3, { cerceve: "#d9a04a" }),
       K.tezgah(.92, -1.15, 2.6, { renk: "#8a6a9a", ust: "#e6c48c", on: "kapak", serit: "#f2c14e" }),
       // dikiş makinesi: kara gövde, altın süs, kırmızı kumaş
       K.koy(K.G(yk(.46, .05, .2, "#26201c", 0, .025, 0, .015), yk(.1, .26, .13, "#26201c", .17, .17, 0, .04), yk(.38, .09, .11, "#26201c", 0, .29, 0, .035), yk(.08, .13, .1, "#26201c", -.16, .22, 0, .03), sl(.065, .065, .03, "!#d9a04a", .24, .27, 0, 0, 0, PI / 2, 16), kb(.2, .02, .003, "!#d9a04a", .02, .3, .057), sl(.025, .025, .06, "#c4473a", .06, .37, 0), kb(.5, .012, .24, "#c4473a", -.12, .058, .03)), 1.22, .96, -1.2, 0, -.15),
@@ -245,7 +245,7 @@ export const ODALAR = {
     return [K.oda(),
       // nişler: nargileler ve bakırlar
       [1.22, 2.05].map((x, i) => [K.koy(K.sekil(new K.T.CircleGeometry(.32, 24, 0, PI), "#b98a5a"), x, 2.25, AR + .012), kb(.64, 1.05, .01, "#b98a5a", x, 1.73, AR + .01), hk(.34, .04, "#efe0c4", x, 2.25, AR + .03, 0, 0, PI), [-.34, .34].map(s => kb(.08, 1.05, .08, "#efe0c4", x + s, 1.73, AR + .03)), yk(.78, .06, .22, "#efe0c4", x, 1.2, AR + .1, .02), kb(.62, .03, .16, "#efe0c4", x, 1.75, AR + .09), nargile(x - .12, 1.23, AR + .12, i ? "#3f8fb0" : "#c4473a"), i ? k.tencere(x + .16, 1.23, AR + .12, .07) : k.siseler(x + .1, 1.23, AR + .12, 2, ["#5c8f4f", "#e8a23a"], .12), dizi(3, j => sl(.055, .04, .1, "!#c98a5a", x - .18 + j * .18, 1.82, AR + .1, 0, 0, 0, 12)), K.hale(x, 2.1, AR + .14, .42, "#ffcf8a", .3)]),
-      K.levha("MEYDAN KAHVESİ", "#26433a", "#f2d99a", 1.75, .28, 1.62, 2.95, AR + .06, { cerceve: "#d9a04a" }),
+      K.levha("MEYDAN KAHVESİ", "#26433a", "#f2d99a", 1.6, .26, 1.22, 2.95, AR + .06, { cerceve: "#d9a04a" }),
       K.tezgah(1.5, -1.15, 1.95, { renk: "#26433a", ust: "#fbf6ea", on: "kapak", serit: "#d9a04a" }), K.semaver(.56, .96, -1.32, 1.0), dizi(3, i => k.cay(2.05 + i * .12 - .12, .96, -1.38)),
       // duvar sediri, kilim
       K.koy(K.G(yk(1.2, .36, .5, "#8d5c36", 0, .18, 0, .03), yk(1.18, .12, .5, "#c4473a", 0, .41, 0, .05), dizi(3, i => yk(.36, .34, .14, ["#3f6f8c", "#d9a04a", "#3f6f8c"][i], -.38 + i * .38, .6, -.17, .06, -.25))), -.18, 0, AR + .3), K.golge(-.18, AR + .4, 1.3, .7),

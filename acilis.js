@@ -7,6 +7,7 @@ import { insan } from "./insan.js";
 import { basYap, AGIZ } from "./yuz.js";
 import { kediYap } from "./kedi.js";
 import { akRenk } from "./ten.js";
+import { katlari, kati } from "./pisir.js";
 import { GURULTU, dokuTuru, ustte } from "./gorsel.js";
 import { TIP, KONUSAN } from "./kisiler.js";
 import { BLOK, KOSU, tepeler } from "./sokak.js";
@@ -46,11 +47,11 @@ function dok(kok, eklem = [], ince, yuz, on, sacli) {
   const gez = (o, kem) => {
     if (!o.visible) return; kem = no.get(o) ?? kem; const m = o.material;
     if (o.isMesh && !Array.isArray(m) && !m.transparent && (!m.map || m.userData.uvRenk)) {
-      const ge = o.geometry.clone().applyMatrix4(mx.multiplyMatrices(ters, o.matrixWorld)), A = ge.attributes, t = turu(m), renk = t === TUR.iris ? m.userData.uvRenk(.3) : t === TUR.ak ? akRenk() : m.color.toArray(), V_ = m.vertexColors && A.color, yer = [], sert = /^(Box|Cylinder|Extrude)/.test(o.geometry.type); ge.computeBoundingSphere(); const kare = yuz?.ag === o || o.userData.tam ? 0 : ince?.(t, ge.boundingSphere.radius) ?? 0; if (kare < 0) return ge.dispose();
+      const ge = o.geometry.clone().applyMatrix4(mx.multiplyMatrices(ters, o.matrixWorld)), A = ge.attributes, t = turu(m), renk = t === TUR.iris ? m.userData.uvRenk(.3) : t === TUR.ak ? akRenk() : m.color.toArray(), V_ = m.vertexColors && A.color, yer = [], kl = katlari(o), sert = /^(Box|Cylinder|Extrude)/.test(o.geometry.type); ge.computeBoundingSphere(); const kare = yuz?.ag === o || o.userData.tam ? 0 : ince?.(t, ge.boundingSphere.radius) ?? 0; if (kare < 0) return ge.dispose();
       for (let i = 0; i < A.position.count; i++) {
-        const x = A.position.getX(i), y = A.position.getY(i), z = A.position.getZ(i), a = A.normal.getX(i), b = A.normal.getY(i), c = A.normal.getZ(i), r = V_ ? [renk[0] * V_.getX(i), renk[1] * V_.getY(i), renk[2] * V_.getZ(i)] : renk; let j, ad;
-        if (kare) { ad = [kem, t, Math.round(x / kare), Math.round(y / kare), Math.round(z / kare), kare.toFixed(3), sert ? Math.round(a) * 9 + Math.round(b) * 3 + Math.round(c) : 0, m.color.getHex()].join(); j = hucre.get(ad); }
-        if (j === undefined) { j = h.say++; if (kare) hucre.set(ad, j); kac.push(1); h.p.push(x, y, z); h.n.push(a, b, c); h.c.push(...r); h.u.push(A.uv?.getX(i) ?? 0, A.uv?.getY(i) ?? 0); h.y.push(t); h.k.push(kem); }
+        const x = A.position.getX(i), y = A.position.getY(i), z = A.position.getZ(i), a = A.normal.getX(i), b = A.normal.getY(i), c = A.normal.getZ(i), r = V_ ? [renk[0] * V_.getX(i), renk[1] * V_.getY(i), renk[2] * V_.getZ(i)] : renk; let j, ad; const kt = kati(kl, i);
+        if (kare && kt < 2) { ad = [kem, t, Math.round(x / kare), Math.round(y / kare), Math.round(z / kare), kare.toFixed(3), sert ? Math.round(a) * 9 + Math.round(b) * 3 + Math.round(c) : kt ? "k" + Math.round(b) : 0, m.color.getHex()].join(); j = hucre.get(ad); }
+        if (j === undefined) { j = h.say++; if (ad) hucre.set(ad, j); kac.push(1); h.p.push(x, y, z); h.n.push(a, b, c); h.c.push(...r); h.u.push(A.uv?.getX(i) ?? 0, A.uv?.getY(i) ?? 0); h.y.push(t); h.k.push(kem); }
         else { kac[j]++; h.p[j * 3] += x; h.p[j * 3 + 1] += y; h.p[j * 3 + 2] += z; h.n[j * 3] += a; h.n[j * 3 + 1] += b; h.n[j * 3 + 2] += c; for (let q = 0; q < 3; q++) h.c[j * 3 + q] += r[q]; } yer.push(j);
       }
       if (yuz?.ag === o) { h.mor = []; const m3 = new T.Matrix3().setFromMatrix4(mx); for (const f of yuz.no) { const D = o.geometry.morphAttributes.position[f], l = []; for (let i = 0; i < D.count; i++) { e.fromBufferAttribute(D, i).applyMatrix3(m3); l.push([yer[i], e.x, e.y, e.z]); } h.mor.push(l); } }

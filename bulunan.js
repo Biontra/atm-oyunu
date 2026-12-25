@@ -8,9 +8,10 @@ function yerler(sube, gun) {
   for (let i = 0; i < 4000 && L.length < SAYI; i++) { const x = (r() * 2 - 1) * (KAGIT.x - 1.2), z = KAGIT.z0 + 1.4 + r() * (KAGIT.z1 - KAGIT.z0 - 2.8); if (uygun(B, L, x, z)) L.push({ x, z }); }
   if (bellek.size > 12) bellek.clear(); bellek.set(ad, L); return L;
 }
-const alinan = s => { const y = s.yerde; return y && y.gun === s.gun && y.sube === s.sube && Array.isArray(y.al) ? y.al : []; };
+// al: o gün toplananlar, "bölge/sıra" diye; otobüsle gidip dönmek aynı parayı yeniden çıkarmaz
+const gunluk = s => { const y = s.yerde; return y && y.gun === s.gun && Array.isArray(y.al) ? y.al : []; }, alinan = s => gunluk(s).filter(x => typeof x === "string" && x.startsWith(s.sube + "/")).map(x => +x.slice(2));
 export const yerdeki = s => { const al = alinan(s); return yerler(s.sube, s.gun).map((p, i) => ({ ...p, alindi: al.includes(i) })); };
 export function topla(E, s, i) {
   if (s.evre !== "aksam" && s.evre !== "gece" || !Number.isInteger(i) || i < 0 || i >= yerler(s.sube, s.gun).length || alinan(s).includes(i)) return [];
-  s.yerde = { gun: s.gun, sube: s.sube, al: [...alinan(s), i] }; const tutar = Math.max(2, Math.round(E.subeler[s.sube].atmler[2].fiyat * .015)); s.para += tutar; return [{ tur: "buldu", tutar, i }];
+  s.yerde = { gun: s.gun, al: [...gunluk(s), s.sube + "/" + i] }; const tutar = Math.max(2, Math.round(E.subeler[s.sube].atmler[2].fiyat * .015)); s.para += tutar; return [{ tur: "buldu", tutar, i }];
 }

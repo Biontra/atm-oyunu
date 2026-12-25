@@ -15,6 +15,7 @@ test("müfettişin cezası kendi satırında: 'bedava' yazan satırda para kesil
   const s = koy(); s.kuyruk = [{ no: 3, tur: "mufettis", tutar: 0, sabir: 25, sayim: 1, onde: 0 }]; s.cep = 60; s.hileAcik = true; s.suphe = 3; const d = gec(s, 3).find(x => x.tur === "denetim"); ok(d.ceza > 0); es(s.hesap.denetim, d.ceza);
   const L = cezaSatirlari(s.hesap); des(L.map(x => x[0]), ["İhtar", "Müfettiş cezası"]); for (const [, n, y] of L) if (y === "ilk ihtar bedava") ok(Math.abs(n) < 1e-9, String(n)); ok(Math.abs(L.reduce((t, x) => t + x[1], 0) + s.hesap.kesinti) < 1e-9);
 });
+test("kesilen para yoksa ihtar satırı da öyle yazar", () => { const y = (ihtar, kesinti) => cezaSatirlari({ ihtar, kesinti })[0][2]; des([y(1, 0), y(2, 0), y(2, 5)], ["ilk ihtar bedava", "2 ihtar, kesinti yok", "2 ihtar, ilki bedava"]); });
 test("telefonun saati ileri alınıp düzeltilince banka sayacı donmaz, kaldığı yerden sayar", () => {
   const T0 = 1e12, s = { mudur: true, banka: null, bayrak: ["banka_acik"] }; BK.kur(E, s, Object.keys({ 0: 1 })[0], T0); s.banka ??= { ad: 0, t0: T0, enGec: T0, bolum: 3, sahne: -1, kisalan: 0, kat: 1, boy: 0, krediler: [] }; s.banka.bolum = 7; const k0 = BK.durum(s, T0 + 26 * SA).kalan; ok(k0 > 2 * SA, String(k0 / SA)); const k1 = BK.durum(s, T0).kalan; es(k1, k0, "geri alınca zaman geri gitmez"); es(BK.durum(s, T0 + SA).kalan, k0 - SA, "bir saat sonra bir saat azalır");
 });

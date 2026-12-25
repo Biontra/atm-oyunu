@@ -50,7 +50,9 @@ export const digerGelir = (E, s) => E.subeler.reduce((t, S, i) => t + S.atmler.s
 
 function gelir(s, tur, x) { s.para += x; s.hesap[tur] += x; }
 function gider(s, tur, x) { const o = Math.min(x, s.para); s.para -= o; s.hesap[tur] += o; return o; }
-function ihtar(E, s, o, neden, x, ek) { if (s.hesap.neden.length < 6) s.hesap.neden.push(neden); const n = ++s.hesap.ihtar, kesinti = n <= E.ihtar_bedava ? 0 : gider(s, "kesinti", Math.min(x, cezaTavani(E, s)) * cezaPayi(E, s)); o.push({ tur: "ihtar", neden, n, kesinti, ...ek }); }
+// Ceza ilk gün ilk ATM'nin parasına dokunmaz: eğitim "akşam ikinci ATM'yi kurarsın" diyor, acemi de kurabilsin
+const kes = (E, s, x) => gider(s, "kesinti", s.gun > 1 ? x : Math.min(x, Math.max(0, s.para - E.subeler[0].atmler[1].fiyat)));
+function ihtar(E, s, o, neden, x, ek) { if (s.hesap.neden.length < 6) s.hesap.neden.push(neden); const n = ++s.hesap.ihtar, kesinti = n <= E.ihtar_bedava ? 0 : kes(E, s, Math.min(x, cezaTavani(E, s)) * cezaPayi(E, s)); o.push({ tur: "ihtar", neden, n, kesinti, ...ek }); }
 
 export function yeniOyun(E, tohum = 1) {
   return { tohum, havaTohum: tohum, para: 0, altin: 0, sahip: {}, dolap: {}, giyili: {}, sube: 0, acikBolge: 0, yerler: {}, atm: E.subeler.map((_, i) => i ? 0 : 1), isler: [], isGoster: null, canta: 0, yol: null, reklamGun: 0, gun: 1, subeGun: 1, evre: "gun", gunKalan: E.ilk_gun_sn, gunBoy: E.ilk_gun_sn, sonMusteri: false, genelge: {}, turler: [E.sahte_sirasi[0]], hesap: bosHesap(), rekor: 0, mudur: false, eskiMudur: false, boru: 0, cevrimSaat: 0,
@@ -142,7 +144,7 @@ function cekmeBitir(E, s, m, o) {
     gelir(s, "prim", prim); return { kesinti: kuralda(), sonuc: "hile", prim, tutar, verilen };
   }
   gelir(s, "prim", prim);
-  if (verilen > tutar) { sonuc = "fazla"; kesinti = gider(s, "kesinti", Math.min(verilen - tutar, cezaTavani(E, s))); s.hesap.fazla = (s.hesap.fazla ?? 0) + kesinti; }
+  if (verilen > tutar) { sonuc = "fazla"; kesinti = kes(E, s, Math.min(verilen - tutar, cezaTavani(E, s))); s.hesap.fazla = (s.hesap.fazla ?? 0) + kesinti; }
   else kesinti = kuralda();
   return { sonuc, prim, kesinti, tutar, verilen };
 }
@@ -238,7 +240,7 @@ export function ilerle(E, s, dt) {
   if (s.asama !== "hazir" && (s.kalan -= dt) <= 0) {
     if (s.asama === "gidis") { islemiBitir(E, s, o); s.asama = "donus"; s.kalan += deger(E, s, "yurume_sn") / 2; } else { s.asama = "hazir"; s.kalan = 0; }
   } else if (on?.tur === "mufettis") {
-    if (s.asama !== "gidis" && (on.sayim = (on.sayim ?? E.hile.denetim_sn) - dt) <= 0) { const alinan = s.cep, bulundu = alinan > 0 || s.zula.length > 0; s.cep = 0; s.zula = []; s.suphe = 0; const ceza = gider(s, "kesinti", Math.min(alinan, E.hile.ceza_tavani * bolgeKati(E, s)) * cezaPayi(E, s)); s.hesap.denetim = (s.hesap.denetim ?? 0) + ceza; s.kuyruk.shift(); o.push({ tur: "denetim", alinan, ceza, bulundu, no: on.no }); if (bulundu) ihtar(E, s, o, "mufettis", 0, { alinan, ceza }); }
+    if (s.asama !== "gidis" && (on.sayim = (on.sayim ?? E.hile.denetim_sn) - dt) <= 0) { const alinan = s.cep, bulundu = alinan > 0 || s.zula.length > 0; s.cep = 0; s.zula = []; s.suphe = 0; const ceza = kes(E, s, Math.min(alinan, E.hile.ceza_tavani * bolgeKati(E, s)) * cezaPayi(E, s)); s.hesap.denetim = (s.hesap.denetim ?? 0) + ceza; s.kuyruk.shift(); o.push({ tur: "denetim", alinan, ceza, bulundu, no: on.no }); if (bulundu) ihtar(E, s, o, "mufettis", 0, { alinan, ceza }); }
   } else if (on && s.asama !== "gidis" && !s.ikmal) {
     on.onde += dt; if (!on.ogretici && !SP.surprizMesgul(s.surpriz) && (on.sabir -= dt * E.kisisel.karizma_sabir ** ozellik(E, s).karizma * (on.tur === "yatir" || on.kumbara && !on.kumbara.dizildi ? E.yatirma.bakarken_sabir : 1)) <= 0) if (on.tur === "cocuk") { s.kuyruk.shift(); kasayaKoy(s); o.push({ tur: "cocuk_gitti", no: on.no }); } else { s.kuyruk.shift(); s.kacan++; s.hesap.kacan++; if (s.hesap.giden.length < 6) s.hesap.giden.push(on.is ?? on.tur); s.seri = 0; s.makine = null; kasayaKoy(s); o.push({ tur: "kacti", no: on.no }); if (on.kim) o.push(SZ.bitir(E, s, on, [], false)); if (s.sonMusteri) { const giden = s.kuyruk.filter(m => m.tur !== "mufettis"); s.kuyruk = s.kuyruk.filter(m => m.tur === "mufettis"); for (const m of giden) { o.push({ tur: "vazgecti", no: m.no }); if (m.kim) o.push(SZ.bitir(E, s, m, [], false)); } } } /* kapanışta kimseyle ilgilenmezsen kuyruk da dağılır */
     else if ((on.hal === "uykulu" || on.hal === "telefon") && on.sabir < E.musteri_sabri_sn / 2) { on.hal = ""; o.push({ tur: "uyandi", no: on.no }); }

@@ -11,7 +11,7 @@ const GIDEN = { cek: "Para çekecektim, beklemekten vazgeçtim.", yatir: "Param�
 // Akşam hesabı ekrana tam sayı iner: küsurat en büyük satıra eklenir, satırların toplamı Net'i tutar
 const tam = x => Math.sign(x) * Math.floor(Math.abs(x) + 1e-6) || 0;
 // Akşam hesabında kesilen para: ihtar, müfettişin cezası ve fazla verilen ayrı satırdadır, "bedava" yazan satırda para olmaz
-export function cezaSatirlari(h) { const fazla = h.fazla ?? 0, den = h.denetim ?? 0, ceza = Math.max(0, h.kesinti - fazla - den), L = []; if (h.ihtar || ceza >= 1) L.push(["İhtar", -ceza, h.ihtar > 1 ? `${h.ihtar} ihtar, ilki bedava` : "ilk ihtar bedava"]); if (den >= 1) L.push(["Müfettiş cezası", -den, ""]); if (fazla >= 1) L.push(["Fazla verdiğin", -fazla, ""]); return L; }
+export function cezaSatirlari(h) { const fazla = h.fazla ?? 0, den = h.denetim ?? 0, ceza = Math.max(0, h.kesinti - fazla - den), L = []; if (h.ihtar || ceza >= 1) L.push(["İhtar", -ceza, h.ihtar > 1 ? `${h.ihtar} ihtar, ${ceza < 1 ? "kesinti yok" : "ilki bedava"}` : "ilk ihtar bedava"]); if (den >= 1) L.push(["Müfettiş cezası", -den, ""]); if (fazla >= 1) L.push(["Fazla verdiğin", -fazla, ""]); return L; }
 export function tamSatirlar(sat, net) { const L = sat.map(([a, x, ...k]) => [a, tam(x), ...k]), fark = tam(net) - L.reduce((t, x) => t + x[1], 0), b = sat.reduce((m, x, i) => Math.abs(x[1]) > Math.abs(sat[m][1]) ? i : m, 0); if (L[b]) L[b][1] += fark; return L; }
 const sinif = p => p > 3 ? "iyi" : p > 2 ? "orta" : "kotu";
 // O bölgede kapısı olan tanıdıklar; çaycı zaten altta konuşuyor

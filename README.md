@@ -23,10 +23,10 @@ Takılırsan "Hasan'a sor" sıradaki işi söyler. Kayıt kendi tarayıcında du
 
 | Oyuncu | İlk hedef | Mahalle biter | Beş yer biter |
 |---|---|---|---|
-| Hiç dokunmayan | 5,2 dk | 46 dk | 222 dk |
-| OTO'ya bırakan | 1,0 dk | 18 dk | 121 dk |
-| Makul oynayan | 1,0 dk | 15 dk | 112 dk |
-| Optimum oynayan | 0,7 dk | 8,6 dk | 74 dk |
+| Hiç dokunmayan | 2,6 dk | 39 dk | 206 dk |
+| OTO'ya bırakan | 1,0 dk | 17 dk | 118 dk |
+| Makul oynayan | 1,0 dk | 15 dk | 110 dk |
+| Optimum oynayan | 0,7 dk | 9,4 dk | 76 dk |
 
 Makul oynayan Mahalle'yi 9. günde, beş yeri 62. günde bitirir. İlk akşam tek yeni ATM'ye para yeter.
 
@@ -69,7 +69,7 @@ Sonra tarayıcıda `http://localhost:8862` adresini aç.
 | `oyun-kural.js`, `salon.js` | Üç mini oyun: kuralı ve sahnesi |
 | `hikaye-veri.js`, `anlati.js`, `hoca.js` | Konuşmalar, seçimlerin sonucu, Çaycı Hasan'ın öğüdü |
 | `ses.js`, `ses-yap.js` | Kodla üretilen sesler |
-| `araclar/hesap.js` | Yirmi bir oyuncu tipiyle hedefe kaç dakikada varıldığını ölçer: `npm run hesap` |
+| `araclar/hesap.js` | Yirmi üç oyuncu tipiyle hedefe kaç dakikada varıldığını ölçer: `npm run hesap` |
 | `test/` | Kural testleri: `npm test` |
 
 Belgeler:

@@ -63,13 +63,13 @@ Sayılar `ekonomi.json` "bolge_isi" bölümünde, kurallar `bolge-is.js`te.
 |---|---|---|---|
 | TAMAM | +%25 | batar | batar |
 | YARISI | +%25 | +%25 | batar |
-| YOK | hatır -1 | 0 | 6 Lopa |
+| YOK | hatır -1 | 0 | 4 Lopa |
 
 Para senin cebinden çıkar, sonucu ertesi sabah tek satırdır (`donus`). Şans yok. İlk gelen İsmet izsizdir.
 
 **Para bozma.** Büyük parayı uzatır, şartını söyler (`sart`): istemediği banknot, en az, en çok ya da tam kaç kâğıt. İsteğe bağlı ek, günde bir **dalga**: 20 saniyede 4 müşteri, sabırları 12 saniye, prim 1,5 kat; 3 saniye önce `SOZLER.dalga`dan bir satır.
 
-**Ses.** Üç cevap karışık sırada. İnsanca cevap 18 bahşiş getirir ama şüphe lambası bir artar. 2. günden 7. güne kadar her sabah bir kural eklenir; panelde o sorunun kuralı yazar.
+**Ses.** Üç cevap karışık sırada. İnsanca cevap 13 bahşiş getirir ama şüphe lambası bir artar. 2. günden 7. güne kadar her sabah bir kural eklenir; panelde o sorunun kuralı yazar.
 
 **Bavul.** 6-9 siluet. Yasak olana dokun, halka çıkar; düğmede "GEÇİR" ya da "2 EŞYA AYIR" yazar. İlk yedi sabah birer kural gelir, aynı anda en çok üçü geçerlidir.
 
@@ -77,7 +77,7 @@ Para senin cebinden çıkar, sonucu ertesi sabah tek satırdır (`donus`). Şans
 
 ## 5. Fiyatlar
 
-Mahalle bugünkü gibi kalır, jüri ilk bölgeyi 5 dakikada görür. Gelir ve kira `ekonomi.json`daki gibi, yalnız fiyatlar artar.
+Mahalle bugünkü gibi kalır, jüri ilk bölgeyi 5 dakikada görür. Gelir ve kira `ekonomi.json`daki gibi, yalnız fiyatlar artar. (26 Aralık'ta değişti, güncel tablo: [tasarım](tasarim.md#ekonomi).)
 
 | Bölge | Gün | Yeni ATM | Aletler | Kıyafet | Kaset | Salon ödülü |
 |---|---|---|---|---|---|---|
@@ -150,7 +150,7 @@ Köy bitip müdür olunca `final` sahneleri peş peşe oynar, `kutu` sahnesi `ba
 4. Kredi masası, üç kişi.
 5. İsteyen beş bölgeye döner, normal gün oynar. **Biten her gün sıradaki bölümü yarım saat öne çeker**, bölüm başına en çok 2 saat (`gunKisaltir`, `gunTavan`: `t0` geri alınır). Hiç oynamayan 48, çok oynayan en az 32 saatte bitirir. Böylece iki bölüm arasında gelen boş dönmez.
 
-Paranın gideceği yer: krediler, bölüm seçimleri (150-700), köşk (4200) ve dekoru.
+Paranın gideceği yer: krediler, bölüm seçimleri (150-700), köşk (2600) ve dekoru.
 
 **Kredi masası.** Kartta kişi, istek, tutar, aylık kazancı, borcu, defter notu ve sözü durur.
 - Yük = (tutar + borç) / aylık kazanç. 3'e kadar VER, 6'ya kadar AZ VER (yarısı), üstü OLMAZ.
@@ -165,7 +165,7 @@ Paranın gideceği yer: krediler, bölüm seçimleri (150-700), köşk (4200) ve
 
 Bazı başvurularda doğru karar kalbi kırar (`etki`): ebenin arabası zarar ettirir ama hatır +2 verir. Paran tutara yetmiyorsa VER gri olur.
 
-**Arkada dönen ATM'ler:** saatte, bütün ATM'lerin günlük gelirinin %10'u, yani 88 Lopa (`atmPayi`). Tavan ilk perdede 2, burada 8 saat (`tavanSaat`). %15'te beklemek kredilerden çok kazandırıyordu, seçimlerin fiyatı hissedilmiyordu.
+**Arkada dönen ATM'ler:** saatte, bütün ATM'lerin günlük gelirinin %10'u, yani 43 Lopa (`atmPayi`). Tavan ilk perdede 2, burada 8 saat (`tavanSaat`). %15'te beklemek kredilerden çok kazandırıyordu, seçimlerin fiyatı hissedilmiyordu.
 
 **Saat:** `banka.t0` ile tutulur. Telefon saati geri alınırsa `enGec` geçerlidir. Jüri için `?perde2`: 1 saat = 5 saniye, ayrı kayıt.
 

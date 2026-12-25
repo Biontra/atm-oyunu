@@ -12,11 +12,11 @@ test("çocuğu eve göndermek doğru iştir: küçük teşekkür, ihtar yok, ser
 });
 test("çocuğa para vermek ihtardır, verdiğin para senden kesilir", () => {
   const s = kur(undefined, {}); s.hesap.ihtar = E.ihtar_bedava; K.banknotEkle(E, s, 4); K.banknotEkle(E, s, 4); assert.equal(s.el.length, 2); assert.equal(K.ver(E, s)[0].tur, "gidis");
-  const o = yurut(s, 5), i = o.find(x => x.tur === "ihtar"); assert.equal(i.neden, "cocukVerdi"); assert.ok(Math.abs(i.kesinti - 20) < .01, i.kesinti); assert.equal(o.find(x => x.tur === "islem").sonuc, "kural"); assert.equal(s.seri, 0); assert.equal(s.el.length, 0);
+  const o = yurut(s, 5), i = o.find(x => x.tur === "ihtar"); assert.equal(i.neden, "cocukVerdi"); assert.ok(Math.abs(i.kesinti - Math.min(20, E.ihtar_tavani)) < .01, i.kesinti); assert.equal(o.find(x => x.tur === "islem").sonuc, "kural"); assert.equal(s.seri, 0); assert.equal(s.el.length, 0);
 });
 test("çocuğun harçlığını almak da ihtardır, kasaya para girmez", () => {
   const s = kur(); s.kasa[4] = 2; assert.equal(K.cocukAl(E, s)[0].tur, "gidis"); const o = yurut(s, 5);
-  assert.equal(o.find(x => x.tur === "ihtar").neden, "cocukAldi"); assert.equal(s.kasa[4], 2); assert.ok(mesaisiz(s) <= 100);
+  assert.equal(o.find(x => x.tur === "ihtar").neden, "cocukAldi"); assert.equal(s.kasa[4], 2); assert.ok(mesaisiz(s) < 100 + 1e-6, mesaisiz(s));
 });
 test("elinde para varken eve gönderirsen para destelere döner", () => {
   const s = kur(), once = [...s.kasa]; K.banknotEkle(E, s, 2); K.banknotEkle(E, s, 0); K.cocukGonder(E, s); assert.deepEqual(s.kasa, once); assert.equal(s.el.length, 0);

@@ -7,7 +7,7 @@ const gun = (ek = {}) => { const s = K.yeniOyun(E, 7); K.ilerle(E, s, .01); s.he
 const cek = tutar => ({ no: 99, tur: "cek", tutar, sabir: 90, hal: "", onde: 0 });
 
 test("fazla verilen para ihtar kesintisinden ayrı tutulur, toplam yine tutar", () => {
-  const s = gun(); s.kuyruk = [cek(50)]; K.banknotEkle(E, s, i(50)); K.banknotEkle(E, s, i(20)); K.ver(E, s); gec(s, 6); es(s.hesap.fazla, 20); es(s.hesap.kesinti, 20); es(s.hesap.ihtar, 0);
+  const s = gun(); s.kuyruk = [cek(50)]; K.banknotEkle(E, s, i(50)); K.banknotEkle(E, s, i(20)); K.ver(E, s); gec(s, 6); const f = Math.min(20, E.ihtar_tavani); es(s.hesap.fazla, f); es(s.hesap.kesinti, f); es(s.hesap.ihtar, 0);
 });
 test("sahteyi kasaya koyunca o müşteriden prim gelmez, gerçekleri kabul edince gelir", () => {
   const dene = sahte => { const s = gun(); s.kuyruk = [{ no: 98, tur: "yatir", tutar: 0, sabir: 90, onde: 0, deste: [{ i: i(100) }, { i: i(50), ...(sahte && { sahte: 4 }) }] }]; for (let n = 0; n < 2; n++) { K.ver(E, s); gec(s, 1.5); } gec(s, 5); return s.hesap; };

@@ -23,10 +23,12 @@ Takılırsan "Hasan'a sor" sıradaki işi söyler. Kayıt kendi tarayıcında du
 
 | Oyuncu | İlk hedef | Mahalle biter | Beş yer biter |
 |---|---|---|---|
-| Hiç dokunmayan | 2,6 dk | 21 dk | 136 dk |
-| OTO'ya bırakan | 1,1 dk | 6,6 dk | 64 dk |
-| Makul oynayan | 1,1 dk | 4,8 dk | 63 dk |
-| Optimum oynayan | 0,8 dk | 3,8 dk | 44 dk |
+| Hiç dokunmayan | 5,2 dk | 46 dk | 222 dk |
+| OTO'ya bırakan | 1,0 dk | 18 dk | 121 dk |
+| Makul oynayan | 1,0 dk | 15 dk | 112 dk |
+| Optimum oynayan | 0,7 dk | 8,6 dk | 74 dk |
+
+Makul oynayan Mahalle'yi 9. günde, beş yeri 62. günde bitirir. İlk akşam tek yeni ATM'ye para yeter.
 
 Süreler robot oyuncuyla ölçüldü (`node araclar/strateji.js`), insanla değil. Bütün sayılar `ekonomi.json` içinde, gerekçeleri [tasarım sayfasında](docs/tasarim.md#ekonomi).
 
@@ -67,7 +69,7 @@ Sonra tarayıcıda `http://localhost:8862` adresini aç.
 | `oyun-kural.js`, `salon.js` | Üç mini oyun: kuralı ve sahnesi |
 | `hikaye-veri.js`, `anlati.js`, `hoca.js` | Konuşmalar, seçimlerin sonucu, Çaycı Hasan'ın öğüdü |
 | `ses.js`, `ses-yap.js` | Kodla üretilen sesler |
-| `araclar/hesap.js` | On yedi oyuncu tipiyle hedefe kaç dakikada varıldığını ölçer: `npm run hesap` |
+| `araclar/hesap.js` | Yirmi bir oyuncu tipiyle hedefe kaç dakikada varıldığını ölçer: `npm run hesap` |
 | `test/` | Kural testleri: `npm test` |
 
 Belgeler:

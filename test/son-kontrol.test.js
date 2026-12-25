@@ -63,3 +63,9 @@ test("küçük resimde eşyanın köşesi kesilmez: taşan sığar, sığana dok
   des(sigdirKadraj(...kur(.4, 0)), [0, 0, 1]); for (const [en, y] of [[1, -.7], [1, .6], [3, 0], [4, -1]]) { const [g, c] = kur(en, y); sigdirKadraj(g, c); ok(sinir(g, c) <= .951, `${en} ${y}: ${sinir(g, c)}`); }
 });
 test("halkalı düğmede yazıya halka kadar yer ayrılır", () => { const css = oku("stil.css"), h = css.match(/#basla::after\{[^}]*right:(\d+)px[^}]*width:(\d+)px/), p = css.match(/\.ana:not\(\.sade2\)[^{]*#yarin\{[^}]*padding-right:(\d+)px/); ok(+p[1] >= +h[1] + +h[2] + 4, `${p[1]} < ${h[1]}+${h[2]}`); });
+test("gölgesi kapanan yavaş telefonda yeni sahne gölgesiz hazırlanır: perde açılınca malzemeler baştan derlenmez", async () => {
+  await import("./three-yolu.js"); const T = await import("three"), { gorselKur } = await import("../gorsel.js"); let hedef = null, cizim = 0; const derlenen = [];
+  const r = { render() { cizim++; }, compileAsync: async s => { derlenen.push(s); }, info: { render: { calls: 0, triangles: 0 }, autoReset: true }, shadowMap: { enabled: true, autoUpdate: true }, autoClear: true, clear() {}, getRenderTarget: () => hedef, setRenderTarget: h => { hedef = h; }, getDrawingBufferSize: v => v.set(100, 200), getPixelRatio: () => 1 }, g = gorselKur(r);
+  const s = new T.Scene(), m = new T.MeshStandardMaterial(), l = new T.DirectionalLight(); l.castShadow = true; s.add(new T.Mesh(new T.BoxGeometry(), m), l); s.userData.ortamsiz = true; const cam = new T.PerspectiveCamera();
+  g.koy(0); g.golgeKapat(); g.kapi(true); r.render(s, cam); es(cizim, 0, "hazırlanırken çizilmez"); ok(derlenen.includes(s)); ok(!l.castShadow, "gölge derlemeden önce kapanır"); const surum = m.version; for (let i = 0; i < 9 && g.isiniyor(); i++) await new Promise(c => setTimeout(c, 0)); ok(!g.isiniyor()); r.render(s, cam); es(cizim, 1); es(m.version, surum, "ilk karede yeniden derleme yok");
+});

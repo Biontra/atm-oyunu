@@ -57,3 +57,9 @@ test("gece işi yarıda kapanırsa enerjisi geri gelir, bitmiş işinki gelmez",
 });
 test("ekran koparsa hızlı turun rekoru yazılır; sekme notu her açılışta silinir", () => { const js = oku("oyun.js"); ok(/kopusKur\(\{[^\n]*hizli[^\n]*H\.sonuc\(hizli/.test(js)); ok(js.indexOf('removeItem("atm-sekme")') < js.indexOf("Vardiyan kaldığı yerde duruyor.")); });
 test("ev listesi en kısa ekranda da kayar", () => ok(/#evListe\{[^}]*max-height:[^}]*overflow-y:auto/.test(oku("stil.css"))));
+test("küçük resimde eşyanın köşesi kesilmez: taşan sığar, sığana dokunulmaz", async () => {
+  await import("./three-yolu.js"); const T = await import("three"), { sigdirKadraj } = await import("../sahne.js"); const kur = (en, y) => { const g = new T.Group(), m = new T.Mesh(new T.BoxGeometry(en, 1, 1)); m.position.y = y; g.add(m); const c = new T.PerspectiveCamera(30, 1, .1, 20); c.position.set(1.2, 1.1, 3.6); c.lookAt(0, 0, 0); return [g, c]; };
+  const sinir = (g, c) => { let t = 0; const v = new T.Vector3(), P = g.children[0].geometry.attributes.position; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(g.children[0].matrixWorld).project(c); t = Math.max(t, Math.abs(v.x), Math.abs(v.y)); } return t; };
+  des(sigdirKadraj(...kur(.4, 0)), [0, 0, 1]); for (const [en, y] of [[1, -.7], [1, .6], [3, 0], [4, -1]]) { const [g, c] = kur(en, y); sigdirKadraj(g, c); ok(sinir(g, c) <= .951, `${en} ${y}: ${sinir(g, c)}`); }
+});
+test("halkalı düğmede yazıya halka kadar yer ayrılır", () => { const css = oku("stil.css"), h = css.match(/#basla::after\{[^}]*right:(\d+)px[^}]*width:(\d+)px/), p = css.match(/\.ana:not\(\.sade2\)[^{]*#yarin\{[^}]*padding-right:(\d+)px/); ok(+p[1] >= +h[1] + +h[2] + 4, `${p[1]} < ${h[1]}+${h[2]}`); });

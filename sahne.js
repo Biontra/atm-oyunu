@@ -24,6 +24,13 @@ const yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt));
 // Gişe büyük, tek seferde kurulunca telefonda sayfa saniyelerce donuyor. Bu yüzden dilim dilim kurulur, arada ekran nefes alır.
 // once: gişeden önce çağrılır; kapağı (giriş sahnesi) hemen göstermek için küçük bir arayüz alır
 const nefes = () => new Promise(f => document.hidden ? setTimeout(f) : requestAnimationFrame(() => setTimeout(f)));
+// Küçük resimde eşyanın köşesi kesilmesin: taşıyorsa kadraj kayar, sığmıyorsa açılır; sığan resme dokunulmaz
+export function sigdirKadraj(g, c, pay = .95) {
+  c.updateMatrixWorld(true); c.updateProjectionMatrix(); g.updateMatrixWorld(true); const v = new T.Vector3(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+  g.traverse(m => { const P = m.visible && m.geometry?.attributes.position; if (!P) return; const n = Math.max(1, Math.floor(P.count / 400)); for (let i = 0; i < P.count; i += n) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld).project(c); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } });
+  if (x0 > x1 || Math.max(-x0, x1, -y0, y1) <= pay) return [0, 0, 1]; const k = Math.max(1, (x1 - x0) / 2 / pay, (y1 - y0) / 2 / pay), kay = (a, b) => Math.max(b - pay * k, Math.min(a + pay * k, 0)), X = kay(x0, x1), Y = kay(y0, y1), W = 1000;
+  c.setViewOffset(W, W, (X - k + 1) / 2 * W, (1 - Y - k) / 2 * W, k * W, k * W); return [X, Y, k];
+}
 export async function sahneKur(canvas, E, dokunuldu, once) {
   let mola = performance.now(); const ara = async () => { if (performance.now() - mola > 14) { await nefes(); mola = performance.now(); } };
   const r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); let oran = Math.min(devicePixelRatio, 2);
@@ -276,6 +283,7 @@ export async function sahneKur(canvas, E, dokunuldu, once) {
       if (ornekM) return; ornekM = []; ressamKur(); const sc = new T.Scene(), c = new T.PerspectiveCamera(24, 1, .1, 20), g = new T.Group(); sc.add(g, new T.HemisphereLight("#fff6e4", "#6a4a34", 2.1), new T.DirectionalLight("#fff1d8", 2.6));
       const duz = (renk, a) => new T.MeshStandardMaterial({ color: renk, roughness: .75, ...a }), yap = [() => insan(M, KONUSAN.cayci), () => P.adam(M), () => P.musteri(duz, { ...KISILER[0] }), ...["roket", "boru", "kavanoz", "makine"].map(k => () => P.esya(M, k)), ...["esofman", "pelerin"].map(k => () => P.giysi(M, k)), () => elYap({ eldiven: true }), ...["cay", "atki"].map(k => () => icatlar?.icatModel(M, k)), () => kediMod?.kediYap(M).g];
       if (d?.kedi) await kediYukle(); for (const f of yap) { const x = f(); if (x) g.add(x); await nefes(); } await ressam.compileAsync(sc, c); g.traverse(o => { if (o.isMesh) { ornekM.push(o.material); o.geometry.dispose(); } });
+      await nefes(); api.portre("cayci"); /* haritada hep görünür: resmi kapakta beklerken çekilir */
     },
     isiniyor: () => gorsel.isiniyor(),
     guncelle(d, dt) { gorsel.kapi(true); try { this.ciz(d, dt); } finally { gorsel.kapi(false); } },
@@ -363,7 +371,7 @@ export async function sahneKur(canvas, E, dokunuldu, once) {
     // Yükseltme kartının resmi: odadaki modelin aynısı, ayrı küçük bir sahnede çekilir
     resim(k) { const ad = k === "ekip" ? k + bolum : k; if (resimler[ad]) return resimler[ad]; const g = k === "ekip" ? P.adam(M, CALISAN[bolum]) : k === "eldiven" ? (() => { const e = elYap({ eldiven: true }); e.ten.color.set("#f2b632"); e.kol.color.set("#c4473a"); e.scale.setScalar(.62); e.rotation.set(-.95, .5, 0); return e; })() : P.GIYSI_ADLARI.includes(k) ? P.giysi(M, k) : P.esya(M, k); return resimler[ad] = this.cek(g); },
     cek(g, en = 320) { const sc = new T.Scene(), c = new T.PerspectiveCamera(30, 1, .1, 20);
-      sc.add(g, new T.HemisphereLight("#fff6e4", "#6a4a34", 2.1)); const l = new T.DirectionalLight("#fff1d8", 2.6); l.position.set(2, 4, 4); sc.add(l); const kutuS = new T.Box3().setFromObject(g), o = kutuS.getCenter(new T.Vector3()), b = kutuS.getSize(new T.Vector3()), u = Math.max(b.x, b.y, b.z * .8) / 2 / Math.tan(.262) * 1.22; c.position.set(o.x + u * .32, o.y + u * .3, o.z + u * .92); c.lookAt(o);
+      sc.add(g, new T.HemisphereLight("#fff6e4", "#6a4a34", 2.1)); const l = new T.DirectionalLight("#fff1d8", 2.6); l.position.set(2, 4, 4); sc.add(l); const kutuS = new T.Box3().setFromObject(g), o = kutuS.getCenter(new T.Vector3()), b = kutuS.getSize(new T.Vector3()), u = Math.max(b.x, b.y, b.z * .8) / 2 / Math.tan(.262) * 1.22; c.position.set(o.x + u * .32, o.y + u * .3, o.z + u * .92); c.lookAt(o); sigdirKadraj(g, c);
       ressamKur(); ressam.setSize(en, en, false); ressam.render(sc, c); modelBirak(sc); return ressam.domElement.toDataURL(); },
     icatOynat: (g, t, c) => icatlar?.icatOynat(g, t, c),
     icatModel: k => icatlar?.icatModel(M, k) ?? P.esya(M, "makine"), icatBuyuk(k) { return icatlar ? this.cek(icatlar.icatModel(M, k), 640) : null; }, icatResmi(k) { const ad = "icat-" + k; if (resimler[ad]) return resimler[ad]; if (!icatlar) return this.resim("makine"); return resimler[ad] = this.cek(icatlar.icatModel(M, k)); },

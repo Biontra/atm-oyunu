@@ -262,24 +262,24 @@
  },
  "sonra": {
   "Hiç dokunmayan": {
-   "ilkHedef": 5.2,
-   "ucuncu": 12.1,
+   "ilkHedef": 2.6,
+   "ucuncu": 9.2,
    "bolge": [
-    46.3,
-    85.5,
-    126.1,
-    178.2,
-    221.6
+    39.2,
+    78.7,
+    116.3,
+    163.3,
+    205.7
    ],
-   "gunlukNet": 24,
+   "gunlukNet": 29,
    "kalem": [
     {
      "prim": 1,
      "odul": 1,
      "bahsis": 0,
      "ekip": 9,
-     "sube": 13,
-     "mesai": 15,
+     "sube": 12,
+     "mesai": 17,
      "reklam": 0,
      "icat": 4
     },
@@ -287,21 +287,21 @@
      "prim": 0,
      "odul": 0,
      "bahsis": 0,
-     "ekip": 40,
-     "sube": 46,
-     "mesai": 20,
+     "ekip": 36,
+     "sube": 48,
+     "mesai": 23,
      "reklam": 0,
-     "icat": 13
+     "icat": 11
     },
     {
      "prim": 0,
      "odul": 0,
      "bahsis": 0,
-     "ekip": 44,
-     "sube": 95,
-     "mesai": 26,
-     "reklam": 17,
-     "icat": 19
+     "ekip": 50,
+     "sube": 93,
+     "mesai": 33,
+     "reklam": 19,
+     "icat": 21
     },
     {
      "prim": 1,
@@ -309,7 +309,7 @@
      "bahsis": 0,
      "ekip": 49,
      "sube": 156,
-     "mesai": 33,
+     "mesai": 40,
      "reklam": 0,
      "icat": 17
     },
@@ -317,9 +317,9 @@
      "prim": 1,
      "odul": 0,
      "bahsis": 0,
-     "ekip": 102,
+     "ekip": 104,
      "sube": 229,
-     "mesai": 46,
+     "mesai": 57,
      "reklam": 0,
      "icat": 57
     }
@@ -329,63 +329,63 @@
    "ilkHedef": 1,
    "ucuncu": 2.8,
    "bolge": [
-    18.4,
-    40.4,
-    64,
-    92.2,
-    121.2
+    17,
+    38.6,
+    62.5,
+    89.2,
+    117.9
    ],
-   "gunlukNet": 116,
+   "gunlukNet": 109,
    "kalem": [
     {
      "prim": 29,
-     "odul": 18,
+     "odul": 14,
      "bahsis": 6,
-     "ekip": 23,
-     "sube": 14,
-     "mesai": 16,
+     "ekip": 22,
+     "sube": 12,
+     "mesai": 19,
      "reklam": 0,
      "icat": 8
     },
     {
-     "prim": 54,
+     "prim": 61,
      "odul": 7,
-     "bahsis": 25,
-     "ekip": 53,
-     "sube": 50,
-     "mesai": 23,
+     "bahsis": 24,
+     "ekip": 54,
+     "sube": 51,
+     "mesai": 28,
      "reklam": 0,
-     "icat": 41
+     "icat": 42
     },
     {
-     "prim": 29,
-     "odul": 56,
-     "bahsis": 12,
-     "ekip": 51,
-     "sube": 98,
-     "mesai": 29,
-     "reklam": 44,
-     "icat": 74
-    },
-    {
-     "prim": 78,
-     "odul": 68,
+     "prim": 24,
+     "odul": 53,
      "bahsis": 10,
-     "ekip": 103,
-     "sube": 159,
-     "mesai": 39,
-     "reklam": 0,
-     "icat": 109
+     "ekip": 50,
+     "sube": 97,
+     "mesai": 35,
+     "reklam": 44,
+     "icat": 75
     },
     {
-     "prim": 130,
-     "odul": 13,
-     "bahsis": 33,
-     "ekip": 170,
-     "sube": 233,
+     "prim": 76,
+     "odul": 67,
+     "bahsis": 8,
+     "ekip": 104,
+     "sube": 159,
      "mesai": 47,
      "reklam": 0,
-     "icat": 164
+     "icat": 106
+    },
+    {
+     "prim": 131,
+     "odul": 11,
+     "bahsis": 27,
+     "ekip": 172,
+     "sube": 233,
+     "mesai": 57,
+     "reklam": 0,
+     "icat": 154
     }
    ]
   },
@@ -393,63 +393,63 @@
    "ilkHedef": 1,
    "ucuncu": 2.8,
    "bolge": [
-    15.4,
-    33.4,
-    55.3,
-    80,
-    111.7
+    14.9,
+    33.1,
+    54.2,
+    79.7,
+    110.1
    ],
-   "gunlukNet": 133,
+   "gunlukNet": 135,
    "kalem": [
     {
      "prim": 41,
-     "odul": 21,
-     "bahsis": 10,
+     "odul": 16,
+     "bahsis": 8,
      "ekip": 24,
-     "sube": 14,
-     "mesai": 15,
+     "sube": 12,
+     "mesai": 18,
      "reklam": 0,
-     "icat": 8
+     "icat": 7
     },
     {
-     "prim": 79,
-     "odul": 17,
-     "bahsis": 43,
-     "ekip": 62,
-     "sube": 49,
-     "mesai": 24,
+     "prim": 81,
+     "odul": 13,
+     "bahsis": 36,
+     "ekip": 61,
+     "sube": 50,
+     "mesai": 29,
      "reklam": 0,
-     "icat": 39
+     "icat": 38
     },
     {
-     "prim": 68,
-     "odul": 61,
-     "bahsis": 19,
-     "ekip": 60,
-     "sube": 98,
-     "mesai": 32,
-     "reklam": 42,
-     "icat": 78
+     "prim": 66,
+     "odul": 57,
+     "bahsis": 16,
+     "ekip": 64,
+     "sube": 96,
+     "mesai": 38,
+     "reklam": 43,
+     "icat": 77
     },
     {
-     "prim": 172,
-     "odul": 75,
-     "bahsis": 28,
-     "ekip": 91,
+     "prim": 170,
+     "odul": 69,
+     "bahsis": 22,
+     "ekip": 89,
      "sube": 159,
-     "mesai": 45,
+     "mesai": 54,
      "reklam": 0,
-     "icat": 115
+     "icat": 111
     },
     {
-     "prim": 154,
-     "odul": 41,
-     "bahsis": 62,
+     "prim": 159,
+     "odul": 32,
+     "bahsis": 52,
      "ekip": 131,
      "sube": 232,
-     "mesai": 60,
+     "mesai": 72,
      "reklam": 0,
-     "icat": 155
+     "icat": 149
     }
    ]
   },
@@ -457,63 +457,63 @@
    "ilkHedef": 0.7,
    "ucuncu": 2.2,
    "bolge": [
-    8.6,
-    22.4,
-    36.4,
-    53.2,
-    74.2
+    9.4,
+    22.7,
+    38.2,
+    55.1,
+    75.7
    ],
-   "gunlukNet": 219,
+   "gunlukNet": 206,
    "kalem": [
     {
-     "prim": 65,
-     "odul": 34,
-     "bahsis": 19,
+     "prim": 63,
+     "odul": 28,
+     "bahsis": 15,
      "ekip": 23,
-     "sube": 12,
-     "mesai": 12,
+     "sube": 11,
+     "mesai": 15,
      "reklam": 0,
      "icat": 5
     },
     {
-     "prim": 112,
-     "odul": 28,
-     "bahsis": 69,
+     "prim": 115,
+     "odul": 22,
+     "bahsis": 57,
      "ekip": 58,
-     "sube": 49,
-     "mesai": 21,
+     "sube": 51,
+     "mesai": 25,
      "reklam": 0,
-     "icat": 40
+     "icat": 42
     },
     {
-     "prim": 116,
-     "odul": 110,
-     "bahsis": 39,
-     "ekip": 55,
-     "sube": 98,
-     "mesai": 26,
+     "prim": 112,
+     "odul": 100,
+     "bahsis": 31,
+     "ekip": 57,
+     "sube": 97,
+     "mesai": 32,
      "reklam": 52,
-     "icat": 87
+     "icat": 88
     },
     {
-     "prim": 259,
-     "odul": 127,
-     "bahsis": 46,
-     "ekip": 103,
+     "prim": 256,
+     "odul": 119,
+     "bahsis": 38,
+     "ekip": 96,
      "sube": 160,
-     "mesai": 37,
+     "mesai": 45,
      "reklam": 0,
-     "icat": 143
+     "icat": 140
     },
     {
-     "prim": 248,
-     "odul": 72,
-     "bahsis": 120,
-     "ekip": 138,
+     "prim": 250,
+     "odul": 57,
+     "bahsis": 97,
+     "ekip": 141,
      "sube": 233,
-     "mesai": 49,
+     "mesai": 59,
      "reklam": 0,
-     "icat": 191
+     "icat": 194
     }
    ]
   }

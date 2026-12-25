@@ -133,7 +133,7 @@ Seçimler üç sayaçta birikir: seni sevenler, sırrını bilenler, kirli işle
 | **Şans** | Müşteri arada "üstü kalsın" der, Mahalle'de 5 Lopa |
 | **Dikkat** | Sahte banknot ve tutmayan satır bir süre sonra kendini belli eder |
 
-**Reklam:** Günde bir kez, 5 saniye, uydurma marka. Süre ve ödül düğmede yazıyor, istenirse vazgeçiliyor. Çalınan parayı geri getirir ya da primin yarısı kadar ek para verir. Gerçek reklam ağı ve gerçek ödeme yok.
+**Reklam:** Günde bir kez, 5 saniye, uydurma marka. Süre ve ödül düğmede yazıyor, istenirse vazgeçiliyor. Çalınan parayı geri getirir ya da primin onda üçü kadar ek para verir. Gerçek reklam ağı ve gerçek ödeme yok.
 
 **Kontrol:** Adam kendi yürür, oyuncu dokunur. Eldeki paraya bir dokunuş geri koyar, iki dokunuş verir. İncelenen banknot sürüklenip parçalayıcıya ya da kasetlere bırakılabilir. Aynı işlerin düğmeleri de durur, ikisi de çalışır.
 
@@ -166,13 +166,13 @@ Kazanç bölgenin **katıyla** çarpılır: Mahalle 1, Meydan 1,4, Sahil 1,8, Ha
 | Gelir | Miktar (Mahalle) |
 |---|---|
 | Para çekme | tutarın %5'i |
-| Para yatırma | tutarın %2'si, yakalanan sahte başına 3 Lopa |
+| Para yatırma | tutarın %2'si, yakalanan sahte başına 3 Lopa, gizlisi 6 |
 | Borç, havale | borcun %4'ü, havalenin %2,5'i |
 | Şifre, kontör, bakiye | 4, 4 ve 3 Lopa |
 | Sorunlu kartı geri çevirme | 3 Lopa |
-| Döviz | tutarın %15'i |
-| Üst üste 5 doğru | 5 Lopa bahşiş |
-| Mesai | dakikada 15 Lopa |
+| Döviz | tutarın %7,5'i, Havalimanı'nda katıyla %18 |
+| Üst üste 5 doğru | 4 Lopa bahşiş |
+| Mesai | dakikada 18 Lopa |
 | Stajyerin işi | primin beşte üçü |
 | OTO'nun yaptığı iş | primin onda üçü, bahşiş serisi ilerlemez |
 | Kurulu ATM, her gün | 8 - 14 Lopa, Köy'de 21 - 32 |
@@ -180,13 +180,15 @@ Kazanç bölgenin **katıyla** çarpılır: Mahalle 1, Meydan 1,4, Sahil 1,8, Ha
 
 | Bölge | Yeni ATM fiyatları | Alet fiyatları | Kira (dükkân başına, her akşam) |
 |---|---|---|---|
-| Mahalle | 30, 140, 150, 160 | 35 - 150 | 2 - 4 |
-| Meydan | 330, 340, 350, 380 | 100 - 340 | 3 - 5 |
-| Sahil | 480, 500, 530, 580 | 200 - 530 | 4 - 6 |
-| Havalimanı | 780, 840, 900, 980 | 350 - 920 | 5 - 8 |
-| Köy | 1100, 1200, 1300, 1400 | 480 - 1300 | 8 - 10 |
+| Mahalle | 30, 140, 150, 160 | 35 - 100 | 2 - 4 |
+| Meydan | 340, 350, 370, 400 | 100 - 360 | 3 - 5 |
+| Sahil | 520, 550, 580, 640 | 200 - 560 | 4 - 6 |
+| Havalimanı | 800, 860, 920, 1000 | 350 - 960 | 5 - 8 |
+| Köy | 1100, 1250, 1350, 1450 | 480 - 1350 | 8 - 10 |
 
-Mahalle'nin ilk yeni ATM'si bilerek ucuz: eğitim "akşam ikinci ATM'yi kurarsın" diyor, sözü tutuluyor. Ondan sonra her ATM en az bir buçuk iki günlük iş, araya alet giriyor.
+Mahalle'nin ilk yeni ATM'si bilerek ucuz: eğitim "akşam ikinci ATM'yi kurarsın" diyor, sözü tutuluyor. Acemi de kurabilsin diye ilk gün hiçbir kesinti son 30 Lopa'ya dokunmaz. O akşam reklam ve oyun salonu parası eklense bile bir ATM'ye daha yetmez. Ondan sonra her ATM en az bir buçuk iki günlük iş, araya alet giriyor.
+
+Para yatıran müşterinin destesi yeni yerlerde kalınlaşır: Mahalle'de 2-3, Meydan'da 3-4, Sahil'de 3-5, Havalimanı ve Köy'de 4-6 banknot. Eskiden Mahalle'den sonra her yerde 2-4'tü. Bölge ilerledikçe sahte aramak ağırlaşsın diye böyle; Köy'de bir gün 5 saniye kadar uzuyor, bütün oyun 4 dakika.
 
 Evler 100, 400, 1000 ve 2600 Lopa. Üç akşam üst üste hiçbir şeye parası yetmeyene fiyatlar dörtte bir iner.
 
@@ -196,26 +198,29 @@ Evler 100, 400, 1000 ve 2600 Lopa. Üç akşam üst üste hiçbir şeye parası 
 
 | Oyuncu | İlk satın alma | 3. yükseltme | Mahalle biter | Meydan | Sahil | Havalimanı | Köy, müdür olur |
 |---|---|---|---|---|---|---|---|
-| Hiç dokunmayan | 5,2 dk | 12,1 dk | 46 dk | 86 dk | 126 dk | 178 dk | **222 dk** |
-| OTO'ya bırakan | 1,0 dk | 2,8 dk | 18 dk | 40 dk | 64 dk | 92 dk | **121 dk** |
-| Makul oynayan | 1,0 dk | 2,8 dk | 15 dk | 33 dk | 55 dk | 80 dk | **112 dk** |
-| Optimum oynayan | 0,7 dk | 2,2 dk | 9 dk | 22 dk | 36 dk | 53 dk | **74 dk** |
+| Hiç dokunmayan | 2,6 dk | 9,2 dk | 39 dk | 79 dk | 116 dk | 163 dk | **206 dk** |
+| OTO'ya bırakan | 1,0 dk | 2,8 dk | 17 dk | 39 dk | 63 dk | 89 dk | **118 dk** |
+| Makul oynayan | 1,0 dk | 2,8 dk | 15 dk | 33 dk | 54 dk | 80 dk | **110 dk** |
+| Optimum oynayan | 0,7 dk | 2,2 dk | 9 dk | 23 dk | 38 dk | 55 dk | **76 dk** |
 
-26 Aralık'ta ekonomi yavaşladı, gün içi hız aynı kaldı. Kaçıncı günde bitiyor (24'er oyunun ortancası, `npm run hesap`):
+26 Aralık'ta ekonomi yavaşladı, gün içi hız neredeyse aynı kaldı. Kaçıncı günde bitiyor (24'er oyunun ortancası, `npm run hesap`):
 
 | Oyuncu | Mahalle | Meydan | Sahil | Havalimanı | Köy | Eskiden Mahalle ve Köy |
 |---|---|---|---|---|---|---|
-| Usta | 6 | 15 | 24 | 34 | 47 | 3 ve 28 |
-| Makul | 9 | 20 | 32 | 46 | 62 | 3 ve 35 |
-| Yeni başlayan | 13 | 27 | 42 | 59 | 77 | 5 ve 44 |
-| Reklam izleyen | 7 | 15 | 25 | 35 | 48 | 3 ve 27 |
-| Herkese hile yapan | 11 | 23 | 38 | 54 | 72 | 3 ve 38 |
-| Oyunu kapatıp bekleyen | 9 | 18 | 29 | 41 | 55 | 2 ve 13 |
-| Her yolu deneyen usta | 4 | 9 | 14 | 20 | 27 | 1 ve 10 |
+| Usta | 7 | 15 | 25 | 36 | 48 | 3 ve 28 |
+| Makul | 9 | 19 | 32 | 45 | 62 | 3 ve 35 |
+| Yeni başlayan | 12 | 25 | 40 | 56 | 73 | 5 ve 44 |
+| Reklam izleyen | 7 | 16 | 26 | 37 | 50 | 3 ve 27 |
+| Herkese hile yapan | 10 | 23 | 37 | 52 | 69 | 3 ve 38 |
+| Oyunu kapatıp bekleyen | 8 | 18 | 28 | 40 | 54 | 2 ve 13 |
+| Her yolu deneyen usta | 5 | 10 | 15 | 22 | 28 | 1 ve 10 |
+| Hiç yanılmayan (ustadan da çabuk) | 6 | 14 | 24 | 33 | 46 | ölçülmedi |
 
-Makul oyuncu günde ortalama 129 Lopa kazanıyor, Köy'de 848. Eskiden 234 ve 1335'ti. Kurduğu ATM'ler Mahalle'de günlük kazancın onda birini, Köy'de dörtte birini getiriyor, gerisi gişeden.
+Hiç yanılmayan oyuncu 400 oyunun hiçbirinde Mahalle'yi 5. günden önce bitiremedi; reklam, salon ve hikâye parasını da toplayınca en erken 4. günde bitirdi. Yeni başlayan 400 oyunun hepsinde 14. güne kadar bitirdi.
 
-**Zayıf yer:** Her yolu deneyen usta (reklam, oyun salonu, gece işi, hikâye ve çevrimdışı kazanç bir arada) hâlâ 27 günde bitiriyor. Makul oyuncu Havalimanı ve Köy'de on akşamın dördünde bir şey alamıyor, ama arka arkaya en çok iki akşam. Elle oynayan ilk on günde OTO'ya bırakandan günde yüzde 15 fazla kazanıyor (133 ve 116 Lopa), 11 gün önce bitiriyor.
+Makul oyuncu Mahalle'de günde ortalama 126, Köy'de 846 Lopa kazanıyor. Eskiden 234 ve 1335'ti. Kurduğu ATM'ler Mahalle'de günlük kazancın onda birini, Köy'de dörtte birini getiriyor, gerisi gişeden.
+
+**Zayıf yer:** Bütün oyun için hedef en az 115 dakikaydı, 110'da kaldı: bir gün akşamıyla 108 saniye sürüyor, 62 günde en çok 112 dakika eder. Günü uzatmak oyuncuyu bekletmek olurdu. Her yolu deneyen usta (reklam, oyun salonu, gece işi, hikâye ve çevrimdışı kazanç bir arada) hâlâ 28 günde bitiriyor; gece işi ile sonraki yerlerin hikâye parası eski ekonomiden kaldı. Makul oyuncu Havalimanı ve Köy'de on akşamın dördünde bir şey alamıyor, ama arka arkaya en çok iki akşam. Elle oynayan ilk on günde OTO'ya bırakandan günde yüzde 24 fazla kazanıyor (135 ve 109 Lopa), 9 gün önce bitiriyor.
 
 Hedefler [ekonomi.test.js](../test/ekonomi.test.js) içinde sınır olarak duruyor: ilk akşam tek ATM, bölge başına gün aralığı, ustanın ve kestirmeden gidenin en erken günü, boş akşam payı. "Hiç dokunmayan" ilk dersteki üç müşteriye bakar, sonra gişeye elini sürmez, yalnız akşam alışverişini yapar. "OTO'ya bırakan" makinenin bilmediği işleri kendi yapar.
 
@@ -230,12 +235,14 @@ Hedefler [ekonomi.test.js](../test/ekonomi.test.js) içinde sınır olarak duruy
 | Araçlar çok kolay alınıyordu | İlk akşam 6 alışveriş | İlk akşam 3 alışveriş, araç fiyatları iki üç kat |
 | Makineler oyuncunun önüne atlıyordu | Dedektör alınca sahte zulaya atılamıyordu | OTO kapalıyken karışmaz, açınca hepsini yapar |
 | Hiç oynamamak oynamak kadar kazandırıyordu | 3. gün 223 ve 273 Lopa | 213 ve 282 Lopa |
-| OTO'ya bırakmak oynamaktan hızlıydı | Beş bölge OTO ile 88 dk, makul oynayarak 89 dk | Düzeltince 98 ve 89 dk, şimdi 121 ve 112 dk. Nedeni bir kural hatasıydı: makinenin yaptığı iş tam prim alıyordu. [Denge ajanı](../ajan/README.md) ölçerken çıktı |
+| OTO'ya bırakmak oynamaktan hızlıydı | Beş bölge OTO ile 88 dk, makul oynayarak 89 dk | Düzeltince 98 ve 89 dk, şimdi 118 ve 110 dk. Nedeni bir kural hatasıydı: makinenin yaptığı iş tam prim alıyordu. [Denge ajanı](../ajan/README.md) ölçerken çıktı |
 | Oyunun sonunda para işe yaramıyordu | Robot oyuncu 96. günde 113 bin Lopa ile geziyordu | Kendi bankasını büyütmek 26.500 Lopa istiyor, karşılığını her akşam veriyor |
 | Bir bölge bir iki günde bitiyordu | Makul oyuncu Mahalle'yi 3. günde, ilk akşam üç ATM birden | 9. günde, ilk akşam tek ATM |
-| Kurulan ATM parasını iki üç günde çıkarıyordu | Köy'e gelince 24 ATM oynamadan günde 486 Lopa getiriyordu | 233 Lopa, Mahalle'de 140 Lopa'lık ATM parasını 16 günde çıkarıyor |
+| Kurulan ATM parasını iki üç günde çıkarıyordu | Köy'e gelince 24 ATM oynamadan günde 486 Lopa getiriyordu | 232 Lopa, Mahalle'de 140 Lopa'lık ATM parasını 16 günde çıkarıyor |
 | Oyunu kapatıp açmak kazandırıyordu | Her açışta 200 Lopa, Mahalle bir günde bitebiliyordu | Bir oyun gününde toplam 2 saat sayılıyor, para kurduğun öbür ATM'lerden geliyor |
-| Fazla para vermenin cezası sınırsızdı | Bir dalgınlık günün kazancını siliyordu | Bir hatanın kesintisi en çok 12 Lopa, Köy'de 36 |
+| Fazla para vermenin cezası sınırsızdı | Bir dalgınlık günün kazancını siliyordu | Bir hatanın kesintisi en çok 8 Lopa, Köy'de 24 |
+| Acemi ilk akşam ATM kuramıyordu | 400 oyunun 17'sinde ilk günün kesintisi 30 Lopa'nın altına düşürüyordu | Hepsinde kuruluyor |
+| İyi oynayan ek gelirle Mahalle'yi 3 günde bitiriyordu | 150 oyunun 29'unda; reklam primin yarısını, Hasan'ın listesi 60 Lopa veriyordu | Hiç: reklam onda üçünü, liste 30 Lopa veriyor, çantayı eksiksiz götürmenin payı da azaldı |
 | Kıyafete para harcamak zarardı | Hızına harcayan ortalama 14,2 dk, harcamayan 12,9 dk | 12,8 ve 12,9 dk |
 | Çocuklar gelince oyun uzadı | Makul oyuncu 14,1 dk | 12,9 dk (daha seyrek geliyorlar, göndermenin ödülü o gün 2'den 6 Lopa'ya çıktı, şimdi 3) |
 | Büyüteç her yeni parada yüzün üstünde açılıyordu | Her parada yeniden sürüklemek gerekiyordu | Köşede bekliyor, küçük yazıda bırakılırsa sıradaki parada da orada kalıyor. Sahteye oyuncu karar veriyor |

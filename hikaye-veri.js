@@ -89,7 +89,7 @@ export const SAHNELER = [
   SN("ilk", "mahalle", "acilis", {}, [["faks", "Müşteri tutarı yazar, parayı sen ver. Sesin duyulmasın. Öksürük dâhil."], ["sen", "Anlaşıldı. Yani, bip."]]),
   SN("cayci", "mahalle", "harita", {}, [["cayci", "İlk günü atlattın, aferin evladım!"], ["cayci", "Banka sokağa beş ATM istiyor, her birine bir adam. Paran oldukça kur."]], { etki: { sir: 1 } }),
   SN("m_karar", "mahalle", "harita", { atm: 2, ...KARAR("cayci", "cayci") }, [["faks", "Hasan'ın sildiği borçların listesini bul, yolla."], ["cayci", "Komşuların borcunu sildim, kovdular. Yollarsan kapılarına dayanırlar."]], { kapi: "kahve", secim: [
-    { yazi: "Listeyi yolla (+60)", satirlar: [["cayci", "Bakkal Nuri de o listede. Yüzüne nasıl bakacağım şimdi?"]], etki: { para: 60, kir: 1, bayrak: "zarar_cayci" } },
+    { yazi: "Listeyi yolla (+30)", satirlar: [["cayci", "Bakkal Nuri de o listede. Yüzüne nasıl bakacağım şimdi?"]], etki: { para: 30, kir: 1, bayrak: "zarar_cayci" } },
     { yazi: "\"Liste yok\" yaz", satirlar: [["faks", "Liste yoksa alacak da yok."], ["cayci", "Hay yaşa evladım! Çaylar benden."]], etki: { hatir: 1, bayrak: "yardim_cayci", dost: { cayci: 2 } } }] }),
   SN("m_sonuc_a", "mahalle", "harita", { atm: 3, sonra: ["cayci"], bayrak: ["zarar_cayci"] }, [["cayci", "Kapı kapı dolaşıp borçları topladılar."], ["cayci", "Herkes benden biliyor, bugün topu topu iki çay sattım."]], { kapi: "kahve" }),
   SN("m_sonuc_b", "mahalle", "harita", { atm: 3, sonra: ["cayci"], bayrak: ["yardim_cayci"] }, [["cayci", "Listeyi bulamadılar, çay da vermedim."], ["cayci", "Sana var ama. Otur, soğumasın."]], { kapi: "kahve" }),

@@ -123,6 +123,7 @@ function yatirmaBitir(E, s, m, o) {
   return { sonuc, prim: prim + odul, kesinti: s.hesap.kesinti - once, yatir: true, yakalanan: odullu.length, ...(m.goruldu || m.deste.some(x => x.zulaya) ? { zulali: true } : {}) };
 }
 // İşin primi: çarpanlar hariç. Çalışanın payı da buradan hesaplanır
+const enAzBir = (s, m, x) => otoIsi(s, m) ? x : Math.max(1, x); // kendi yaptığın doğru iş en az 1 Lopa kazandırır
 const isPrimi = (E, m, tutar) => m.tur === "evrak" ? m.evrak.is === "havale" ? tutar * E.isler.havale_primi : E.isler[m.evrak.is + "_primi"] : m.borc ? m.borc.tutar * E.isler.borc_primi : tutar * E.prim_orani;
 // Kartı ya da evrakı geri verdin: gerçekten sorunluysa doğru iş, değilse haksızlık
 function retBitir(E, s, m, o) {
@@ -131,10 +132,10 @@ function retBitir(E, s, m, o) {
   const once = s.hesap.kesinti; ihtar(E, s, o, "haksizRet", kuralCezasi(E, s), { satir: m.evrak.satirlar[m.isaret] }); return { sonuc: "haksiz", ret: true, prim: 0, kesinti: s.hesap.kesinti - once };
 }
 function sorunluGecti(E, s, m, o, ek) { s.el = []; const once = s.hesap.kesinti; ihtar(E, s, o, "evrak", kuralCezasi(E, s), { satir: sorun(m) }); return { sonuc: "kural", prim: 0, kesinti: s.hesap.kesinti - once, ...ek }; }
-function evrakBitir(E, s, m, o) { if (sorun(m)) return sorunluGecti(E, s, m, o); const prim = isPrimi(E, m, m.tutar) * kat(E, s, m); gelir(s, "prim", prim); return { sonuc: "tam", prim, kesinti: 0, evrak: m.evrak.is }; }
+function evrakBitir(E, s, m, o) { if (sorun(m)) return sorunluGecti(E, s, m, o); const prim = enAzBir(s, m, isPrimi(E, m, m.tutar) * kat(E, s, m)); gelir(s, "prim", prim); return { sonuc: "tam", prim, kesinti: 0, evrak: m.evrak.is }; }
 function cekmeBitir(E, s, m, o) {
   if (sorun(m)) return sorunluGecti(E, s, m, o, { tutar: m.tutar });
-  const tutar = istenen(E, s, m), verilen = topla(E, s.el), h = s.yolHile, G = s.genelge, el = s.el; let prim = isPrimi(E, m, tutar) * kat(E, s, m), sonuc = "tam", kesinti = 0; s.el = []; if (m.borc) { const tavan = deger(E, s, "kaset_adedi"); m.borc.verilen.forEach(i => s.kasa[i] = Math.max(s.kasa[i], Math.min(tavan, s.kasa[i] + 1))); }
+  const tutar = istenen(E, s, m), verilen = topla(E, s.el), h = s.yolHile, G = s.genelge, el = s.el; let prim = enAzBir(s, m, isPrimi(E, m, tutar) * kat(E, s, m)), sonuc = "tam", kesinti = 0; s.el = []; if (m.borc) { const tavan = deger(E, s, "kaset_adedi"); m.borc.verilen.forEach(i => s.kasa[i] = Math.max(s.kasa[i], Math.min(tavan, s.kasa[i] + 1))); }
   const kuralda = () => { if (!el.includes(G.yasak) && el.length >= (G.enAz ?? 0)) return 0; const once = s.hesap.kesinti; ihtar(E, s, o, el.includes(G.yasak) ? "yasak" : "enAz", kuralCezasi(E, s), el.includes(G.yasak) ? { i: G.yasak } : {}); sonuc = "kural"; return s.hesap.kesinti - once; };
   if (h) {
     s.hesap.hile++; if (rastgele(s) < hileRiski(E, s, { tur: h.tur, tutar: h.fark }, m)) { o.push({ tur: "yakalandi", neden: h.tur === "cebe" ? "eksik" : "sahte", no: m.no }); lambaYak(E, s, o); return { sonuc: "yakalandi", prim: 0, kesinti: 0, tutar, verilen }; }

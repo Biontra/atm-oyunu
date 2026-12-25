@@ -9,7 +9,7 @@ import { azikYe, gecikecek, geceIade, gorunus, halsiz, kiralar } from "./yasam.j
 import { FIKIRLER, HAVADA, KIME } from "./icat-veri.js"; import { havaResmi } from "./hava-resim.js"; import { HEDIYE } from "./fis.js"; import { dolu as icatDolu, havaKati, ilgi as icatIlgi } from "./icat-kural.js";
 import { CIFT_BEKLE } from "./dokunus.js"; import { depoKur, KAYIT, YEDEK, SES } from "./depo.js"; import { GORULDU, oynasin, onsozEkranKur } from "./onsoz-ekran.js"; import { tanitimEkranKur, tanitimli, ANLATIM } from "./tanitim-ekran.js"; import { egitimKur } from "./egitim-ekran.js"; import { BITTI as EGITIM } from "./egitim-kural.js";
 const $ = i => document.getElementById(i), soru = new URLSearchParams(location.search), DEMO = soru.has("demo"), PERDE2 = soru.has("perde2");
-const yaz = x => Math.floor(x + 1e-6).toLocaleString("tr-TR"), EK = { 200: "lük", 100: "lük", 50: "lik", 20: "lik", 10: "luk" }, lik = i => `${E.banknotlar[i]}'${EK[E.banknotlar[i]]}`;
+const yaz = x => (x > .05 && x < 1 ? Math.round(x * 10) / 10 : Math.floor(x + 1e-6)).toLocaleString("tr-TR"), EK = { 200: "lük", 100: "lük", 50: "lik", 20: "lik", 10: "luk" }, lik = i => `${E.banknotlar[i]}'${EK[E.banknotlar[i]]}`;
 const yukleme = globalThis.yukleme ?? { adim() {}, bitti() {} }; // index.html'deki yükleniyor ekranı
 const [E] = await Promise.all([fetch("ekonomi.json", { cache: "no-cache" }).then(x => x.json()), ...["600 40px", "800 40px"].map(f => document.fonts.load(`${f} 'Lopa'`, "0İş").catch(() => {}))]); yukleme.adim(.5, "Işıklar yanıyor");
 

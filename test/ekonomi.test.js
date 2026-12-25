@@ -54,3 +54,7 @@ test("fiyatlar okunur: ATM, alet, ev ve kıyafet beşin katı, yüzü geçince o
 test("küçük harcama ana hedefi yemez: karnını doyurmak günlük kazancın beşte birini, kira üçte birini geçmez", () => {
   const G = oyun("makul", 7).flatMap(r => r.gunler); E.subeler.forEach((S, b) => { const net = orta(G.filter(g => g.sube === b).map(g => g.net)), s = { sube: b }, ucuz = Math.min(...[...Y.yemekler(E, s, "azik"), ...Y.yemekler(E, s, "sofra")].map(y => y.fiyat)), kira = S.atmler.reduce((t, a) => t + a.kira, 0); ok(ucuz <= net / 5, `${S.ad} yemek ${ucuz}, gün ${net}`); ok(kira <= net / 3, `${S.ad} kira ${kira}, gün ${net}`); ok(kira >= net * .03, `${S.ad} kirası hissedilmiyor: ${kira}, gün ${net}`); S.atmler.forEach(a => ok(a.gelir > a.kira, a.ad)); });
 });
+test("doğru biten iş en az 1 Lopa: ekranda +0 yazmaz, en küçük çekimde de", () => {
+  for (let b = 0; b < 5; b++) { const s = K.yeniOyun(E, 7); K.ilerle(E, s, .01); Object.assign(s, { sube: b, acikBolge: b, para: 1000, gelen: 50, gelecek: 1e9, gunKalan: 1e6, kuyruk: [{ no: 9, tur: "cek", tutar: 10, sabir: 90, hal: "", onde: 0 }] }); K.banknotEkle(E, s, E.banknotlar.indexOf(10)); let L = K.ver(E, s); for (let t = 0; t < 1.5; t += .05) L = [...L, ...K.ilerle(E, s, .05)]; const o = L.find(x => x.tur === "islem"); es(o.sonuc, "tam"); ok(o.prim >= 1, `${E.subeler[b].ad} ${o.prim}`); }
+  for (let i = 1; i < 3; i++) { const s = oyna(OYUNCU.makul, i, 12, E).s; ok(s.para >= 0); }
+});

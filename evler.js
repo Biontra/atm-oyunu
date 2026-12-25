@@ -10,7 +10,7 @@ export function boyaKutusu(M, kagit) { const m = kagit ? renk => M(soluk(renk)) 
 // Evin camları ayrı boyanır: sahibi yoksa karanlık, varsa ışıklı
 export const evKutusu = K => { const m = (renk, o) => K(renk, o); m.IS = K.kagit ? K.IS : c => IS(c, "ev"); m.kagit = K.kagit; m.ev = true; return m; };
 // ---- Pişirme (pisir.js ile aynı iş, tek geçişte): parçalar renkleriyle tek ağda toplanır, birbirine çok yakın köşeler birleşir
-const duz = () => new T.MeshBasicMaterial({ vertexColors: true }); export const BOYA = new T.MeshStandardMaterial({ vertexColors: true, roughness: .78 }), ISIK = { cam: duz(), ev: duz(), lamba: duz() };
+const duz = () => new T.MeshBasicMaterial({ vertexColors: true }); export const BOYA = new T.MeshStandardMaterial({ vertexColors: true, roughness: .78 }), ISIK = { cam: duz(), ev: duz(), lamba: duz() }; BOYA.defines.GV_DUZ = ".35"; // şehirde gravür çizgisi hafif
 export function pisirBina(kok, ince = .03) {
   kok.updateMatrixWorld(true); const g = new T.Group(), ters = kok.matrixWorld.clone().invert(), mx = new T.Matrix4(), top = new Map(), v = new T.Vector3(), nm = new T.Matrix3();
   (function gez(o) { if (!o.visible) return; if (o.isMesh) { const m = o.material; if (m.map || m.transparent) { const k = o.clone(false); mx.multiplyMatrices(ters, o.matrixWorld).decompose(k.position, k.quaternion, k.scale); g.add(k); } else { const s = m.isMeshBasicMaterial ? ISIK[m.sinif ?? "cam"] : BOYA; let t = top.get(s); if (!t) top.set(s, t = { L: [], v: 0, i: 0 }); const ge = o.geometry; t.L.push(o); t.v += ge.attributes.position.count; t.i += ge.index ? ge.index.count : ge.attributes.position.count; } } for (const c of o.children) gez(c); })(kok);

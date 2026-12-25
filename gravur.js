@@ -25,6 +25,9 @@ const TARAMA = `
   #ifdef TEN
   gvK *= .12;
   #endif
+  #ifdef GV_DUZ
+  gvK *= GV_DUZ; // geniş düz yüzey (şehrin zemini) ve uzaktan bakılan binalar: çizgi ekranda parazit gibi durur
+  #endif
   float gc = dot(vGr, vec3(.30, 1., .22)), gf = max(fwidth(gc), 1e-5), go = log2(gf * GV_ARALIK), gi = floor(go), gt = go - gi, gp = exp2(gi);
   float g1 = abs(fract(gc / gp) - .5) * 2., g2 = abs(fract(gc / (gp * 2.)) - .5) * 2., gl = mix(g1, g2, gt), ga = gf / gp * 2.;
   float gn = smoothstep(1. - gvK * .62 - ga, 1. - gvK * .62 + ga, gl) * smoothstep(.02, .2, gvK) * (1. - smoothstep(.5, 1.6, gf / gp * 3.));

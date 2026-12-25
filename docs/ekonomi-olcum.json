@@ -1,54 +1,8 @@
 {
- "tarih": "2026-12-25",
+ "tarih": "2026-12-26",
  "oyun": 24,
  "arac": "N=24 node araclar/strateji.js --json",
  "once": {
-  "Hiç dokunmayan": {
-   "ilkHedef": 1.7,
-   "ucuncu": 7.7,
-   "bolge": [
-    21.1,
-    47.4,
-    83.8,
-    133,
-    175
-   ]
-  },
-  "OTO'ya bırakan": {
-   "ilkHedef": 1.2,
-   "ucuncu": 3.3,
-   "bolge": [
-    8.1,
-    19.2,
-    37.4,
-    58.9,
-    87.6
-   ]
-  },
-  "Makul oynayan": {
-   "ilkHedef": 1.2,
-   "ucuncu": 3.3,
-   "bolge": [
-    7.9,
-    17.3,
-    35.3,
-    59.8,
-    88.9
-   ]
-  },
-  "Optimum oynayan": {
-   "ilkHedef": 1.1,
-   "ucuncu": 1.1,
-   "bolge": [
-    5.5,
-    12.2,
-    25.8,
-    44.1,
-    69.2
-   ]
-  }
- },
- "sonra": {
   "Hiç dokunmayan": {
    "ilkHedef": 2.6,
    "ucuncu": 9.3,
@@ -306,5 +260,262 @@
    ]
   }
  },
- "not": "once: 24 Aralık 05:50, OTO'nun payı düzeltilmeden. sonra: 25 Aralık, tempo hızlandıktan sonra, düzeltme ve eklenenlerle (icatlar, kedi, hava, sürprizler, kendi bankanı büyütme)."
+ "sonra": {
+  "Hiç dokunmayan": {
+   "ilkHedef": 5.2,
+   "ucuncu": 12.1,
+   "bolge": [
+    46.3,
+    85.5,
+    126.1,
+    178.2,
+    221.6
+   ],
+   "gunlukNet": 24,
+   "kalem": [
+    {
+     "prim": 1,
+     "odul": 1,
+     "bahsis": 0,
+     "ekip": 9,
+     "sube": 13,
+     "mesai": 15,
+     "reklam": 0,
+     "icat": 4
+    },
+    {
+     "prim": 0,
+     "odul": 0,
+     "bahsis": 0,
+     "ekip": 40,
+     "sube": 46,
+     "mesai": 20,
+     "reklam": 0,
+     "icat": 13
+    },
+    {
+     "prim": 0,
+     "odul": 0,
+     "bahsis": 0,
+     "ekip": 44,
+     "sube": 95,
+     "mesai": 26,
+     "reklam": 17,
+     "icat": 19
+    },
+    {
+     "prim": 1,
+     "odul": 1,
+     "bahsis": 0,
+     "ekip": 49,
+     "sube": 156,
+     "mesai": 33,
+     "reklam": 0,
+     "icat": 17
+    },
+    {
+     "prim": 1,
+     "odul": 0,
+     "bahsis": 0,
+     "ekip": 102,
+     "sube": 229,
+     "mesai": 46,
+     "reklam": 0,
+     "icat": 57
+    }
+   ]
+  },
+  "OTO'ya bırakan": {
+   "ilkHedef": 1,
+   "ucuncu": 2.8,
+   "bolge": [
+    18.4,
+    40.4,
+    64,
+    92.2,
+    121.2
+   ],
+   "gunlukNet": 116,
+   "kalem": [
+    {
+     "prim": 29,
+     "odul": 18,
+     "bahsis": 6,
+     "ekip": 23,
+     "sube": 14,
+     "mesai": 16,
+     "reklam": 0,
+     "icat": 8
+    },
+    {
+     "prim": 54,
+     "odul": 7,
+     "bahsis": 25,
+     "ekip": 53,
+     "sube": 50,
+     "mesai": 23,
+     "reklam": 0,
+     "icat": 41
+    },
+    {
+     "prim": 29,
+     "odul": 56,
+     "bahsis": 12,
+     "ekip": 51,
+     "sube": 98,
+     "mesai": 29,
+     "reklam": 44,
+     "icat": 74
+    },
+    {
+     "prim": 78,
+     "odul": 68,
+     "bahsis": 10,
+     "ekip": 103,
+     "sube": 159,
+     "mesai": 39,
+     "reklam": 0,
+     "icat": 109
+    },
+    {
+     "prim": 130,
+     "odul": 13,
+     "bahsis": 33,
+     "ekip": 170,
+     "sube": 233,
+     "mesai": 47,
+     "reklam": 0,
+     "icat": 164
+    }
+   ]
+  },
+  "Makul oynayan": {
+   "ilkHedef": 1,
+   "ucuncu": 2.8,
+   "bolge": [
+    15.4,
+    33.4,
+    55.3,
+    80,
+    111.7
+   ],
+   "gunlukNet": 133,
+   "kalem": [
+    {
+     "prim": 41,
+     "odul": 21,
+     "bahsis": 10,
+     "ekip": 24,
+     "sube": 14,
+     "mesai": 15,
+     "reklam": 0,
+     "icat": 8
+    },
+    {
+     "prim": 79,
+     "odul": 17,
+     "bahsis": 43,
+     "ekip": 62,
+     "sube": 49,
+     "mesai": 24,
+     "reklam": 0,
+     "icat": 39
+    },
+    {
+     "prim": 68,
+     "odul": 61,
+     "bahsis": 19,
+     "ekip": 60,
+     "sube": 98,
+     "mesai": 32,
+     "reklam": 42,
+     "icat": 78
+    },
+    {
+     "prim": 172,
+     "odul": 75,
+     "bahsis": 28,
+     "ekip": 91,
+     "sube": 159,
+     "mesai": 45,
+     "reklam": 0,
+     "icat": 115
+    },
+    {
+     "prim": 154,
+     "odul": 41,
+     "bahsis": 62,
+     "ekip": 131,
+     "sube": 232,
+     "mesai": 60,
+     "reklam": 0,
+     "icat": 155
+    }
+   ]
+  },
+  "Optimum oynayan": {
+   "ilkHedef": 0.7,
+   "ucuncu": 2.2,
+   "bolge": [
+    8.6,
+    22.4,
+    36.4,
+    53.2,
+    74.2
+   ],
+   "gunlukNet": 219,
+   "kalem": [
+    {
+     "prim": 65,
+     "odul": 34,
+     "bahsis": 19,
+     "ekip": 23,
+     "sube": 12,
+     "mesai": 12,
+     "reklam": 0,
+     "icat": 5
+    },
+    {
+     "prim": 112,
+     "odul": 28,
+     "bahsis": 69,
+     "ekip": 58,
+     "sube": 49,
+     "mesai": 21,
+     "reklam": 0,
+     "icat": 40
+    },
+    {
+     "prim": 116,
+     "odul": 110,
+     "bahsis": 39,
+     "ekip": 55,
+     "sube": 98,
+     "mesai": 26,
+     "reklam": 52,
+     "icat": 87
+    },
+    {
+     "prim": 259,
+     "odul": 127,
+     "bahsis": 46,
+     "ekip": 103,
+     "sube": 160,
+     "mesai": 37,
+     "reklam": 0,
+     "icat": 143
+    },
+    {
+     "prim": 248,
+     "odul": 72,
+     "bahsis": 120,
+     "ekip": 138,
+     "sube": 233,
+     "mesai": 49,
+     "reklam": 0,
+     "icat": 191
+    }
+   ]
+  }
+ }
 }

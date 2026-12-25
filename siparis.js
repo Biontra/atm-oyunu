@@ -1,6 +1,6 @@
 // Verilen söz: akşam bir esnaf yarın kaç para çekeceğini ve nasıl istediğini söyler. Ertesi gün gişene gelir ama isteğini bir daha söylemez, aklında tutarsın.
 // Kural burada, çizim bilmez. Tutarsan dostluk ve bahşiş gelir, unutursan ceza yok
-import { KAPIDA, KISILER } from "./hikaye-veri.js"; import { deger } from "./kurallar.js";
+import { KAPIDA, KISILER } from "./hikaye-veri.js"; import { bolgeKati, deger } from "./kurallar.js";
 export const ILK_GUN = 6, ARA = 2;
 const lik = i => el => el.length > 0 && el.every(x => x === i), kac = (i, n) => el => el.filter(x => x === i).length >= n;
 // tut(eldeki banknot sıraları). Sıra: 200, 100, 50, 20, 10
@@ -30,8 +30,8 @@ export const eskidi = s => !!s.siparis && s.gun > s.siparis.gun + 2; // gelemedi
 export function uret(s) { const { kim, dilek, tutar } = s.siparis; s.siparis = null; return { tur: "cek", tutar, kim, dilek, benim: true }; } // benim: yardımcın karışmaz, söz senin
 export const KARSILA = "Ben geldim. Konuştuğumuz gibi olsun.";
 // İşlem bitince: { tuttu, kim, soz, bahsis }
-export function bitir(s, m, el, tam) {
-  const tuttu = tam && DILEK[m.dilek].tut(el), bahsis = tuttu ? Math.max(6, Math.round(m.tutar * .12)) : 0; if (tuttu) { s.dost[m.kim] = (s.dost[m.kim] ?? 0) + 2; s.sozTuttu++; }
+export function bitir(E, s, m, el, tam) {
+  const tuttu = tam && DILEK[m.dilek].tut(el), bahsis = tuttu ? Math.round(Math.max(E.siparis.en_az, m.tutar * E.siparis.bahsis) * bolgeKati(E, s)) : 0; if (tuttu) { s.dost[m.kim] = (s.dost[m.kim] ?? 0) + 2; s.sozTuttu++; }
   s.hesap.soz = { kim: m.kim, tuttu }; const dogru = DILEK[m.dilek].tut(el); return { tur: "soz_bitti", kim: m.kim, tuttu, bahsis, soz: tuttu ? "Unutmamışsın! Sana güvenilir." : !el.length ? "Çok bekledim, sonra uğrarım." : dogru ? "Banknotlar istediğim gibi ama hesap tutmadı." : DILEK[m.dilek].sitem };
 }
 export const yeni = () => ({ siparis: null, sozGun: 0, sozTuttu: 0 });

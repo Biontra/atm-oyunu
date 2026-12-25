@@ -12,5 +12,5 @@ const alinan = s => { const y = s.yerde; return y && y.gun === s.gun && y.sube =
 export const yerdeki = s => { const al = alinan(s); return yerler(s.sube, s.gun).map((p, i) => ({ ...p, alindi: al.includes(i) })); };
 export function topla(E, s, i) {
   if (s.evre !== "aksam" && s.evre !== "gece" || !Number.isInteger(i) || i < 0 || i >= yerler(s.sube, s.gun).length || alinan(s).includes(i)) return [];
-  s.yerde = { gun: s.gun, sube: s.sube, al: [...alinan(s), i] }; const tutar = Math.max(1, Math.round((E.subeler[s.sube].atmler.find(a => a.fiyat > 0)?.fiyat ?? 30) * .025)); s.para += tutar; return [{ tur: "buldu", tutar, i }];
+  s.yerde = { gun: s.gun, sube: s.sube, al: [...alinan(s), i] }; const tutar = Math.max(2, Math.round(E.subeler[s.sube].atmler[2].fiyat * .015)); s.para += tutar; return [{ tur: "buldu", tutar, i }];
 }

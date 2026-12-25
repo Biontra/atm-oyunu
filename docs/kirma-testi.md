@@ -20,8 +20,8 @@ Sedat'ın oyunu üstünde deneme **henüz yapılmadı**: 24 Aralık'ta oyununun 
 
 | Deneme | Ne oldu | Karar |
 |---|---|---|
-| Saati 1 gün ya da 1 yıl ileri almak | Çevrimdışı kazanç 2 saatlik tavanda kalıyor: 200 Lopa | Sağlam |
-| Her seferinde bir gün ileri alıp 10 kez açmak | **2.000 Lopa kazandırıyor** | Bilerek kabul. Saati sunucudan sormak oyunu internete bağlar |
+| Saati 1 gün ya da 1 yıl ileri almak | Çevrimdışı kazanç 2 saatlik tavanda kalıyor: öbür ATM'lerin bir günlük gelirinin yarısı | Sağlam |
+| Her seferinde bir gün ileri alıp 10 kez açmak | 2.000 Lopa kazandırıyordu | 26 Aralık'ta düzeltildi: 2 saatlik tavan bir oyun gününün toplamı, yeni güne kadar tekrar açmak para vermiyor |
 | Saati geri almak | Kazanç 0, banka bölümünün sayacı geri gitmiyor | Sağlam |
 | Saati ileri alıp banka bölümlerini açmak | **Açılıyor** | Bilerek kabul, aynı neden |
 

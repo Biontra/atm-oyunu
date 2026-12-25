@@ -177,17 +177,17 @@ function izler(B) { return B.gizli.map(g => { let en = null, uz = 1e9; for (cons
 function susle(B, sira) {
   B.iz = izler(B); const r = tohum(sira * 977 + 41), D = dolular(B), L = lambalar(B), kapilar = Object.keys(B.yer).map(ad => kapiOnu(B, ad)), atmler = Object.entries(B.yer).filter(([ad]) => ad.startsWith("atm")), [ax, az] = B.yer.atm0, konan = [];
   const uygun = (t, x, z) => { const b = SUS_BOY[t], yuk = YUKSEK.includes(t), tas = meydanda(B, x, z), kumda = B.deniz && x > yolX(B.yollar[0], z);
-    return Math.abs(x) < KAGIT.x - .5 && z > KAGIT.z0 + .5 && z < KAGIT.z1 - .5 && !pistte(B, x, z - .3) && x < denizX(B, z) - .3 - b && B.yollar.every(y => yolaUzak(y, x, z) > y.en / 2 + KALDIRIM + b * .7) && !(tas && ["cicek", "cali", "agac", "kaya"].includes(t)) && !(kumda && ["cicek", "cali", "agac", "bank"].includes(t))
+    return Math.abs(x) < KAGIT.x - .5 && z > KAGIT.z0 + .5 && z < KAGIT.z1 - .5 && !pistte(B, x, z - .3) && x < denizX(B, z) - .3 - b && !(tas && ["cicek", "cali", "agac", "kaya"].includes(t)) && !(kumda && ["cicek", "cali", "agac", "bank"].includes(t))
       && !D.some(d => Math.abs(x - d.x) < d.en / 2 + b + .08 && Math.abs(z - d.z) < d.der / 2 + b + .08) && !B.bina.some(k => Math.abs(x - k.x) < k.en / 2 + b + .15 && Math.abs(z - k.z) < k.der / 2 + b + .15 || yuk && k.ozel && Math.abs(x - k.x) < k.en / 2 + .3 && z > k.z && z < k.z + k.der / 2 + 1.6)
       && kapilar.every(([a, c]) => Math.hypot(a - x, c - z) > 1.3 + b * .4) && atmler.every(([, [a, c]]) => Math.abs(a - x) > 1.7 || z < c - .6 - b || z > c + 2) && !(Math.abs(x - ax) < 3 && z > az - 1.4 && z < az + 4.4) && L.every(([a, c]) => Math.hypot(a - x, c - z) > .3 + b) && B.gizli.every(g => Math.hypot(g.x - x, g.z - z) > .95 + b && !(yuk && Math.abs(g.x - x) < .8 && z > g.z && z < g.z + 1.8))
-      && !(B.tarla ?? []).some(({ k: [a, c, d, e] }) => x > a - b - .1 && x < d + b + .1 && z > c - b - .1 && z < e + b + .1) && B.iz.every(n => n.every(([a, c]) => Math.hypot(a - x, c - z) > .22 + b)) && !(B.patika ?? []).some(n => n.slice(1).some((p, i) => parca(n[i], p, x, z) < .3 + b)) && !(B.meydan && Math.hypot(x - B.meydan.merkez[0], z - B.meydan.merkez[1]) < 2.9) && !(B.zirhli && Math.hypot(x - B.zirhli[0], z - B.zirhli[1]) < 1.6) && konan.every(([u, a, c]) => Math.hypot(a - x, c - z) > (SUS_BOY[u] + b) * (u === t ? 1 : .92)); };
+      && !(B.tarla ?? []).some(({ k: [a, c, d, e] }) => x > a - b - .1 && x < d + b + .1 && z > c - b - .1 && z < e + b + .1) && B.yollar.every(y => yolaUzak(y, x, z) > y.en / 2 + KALDIRIM + b * .7) && B.iz.every(n => n.every(([a, c]) => Math.hypot(a - x, c - z) > .22 + b)) && !(B.patika ?? []).some(n => n.slice(1).some((p, i) => parca(n[i], p, x, z) < .3 + b)) && !(B.meydan && Math.hypot(x - B.meydan.merkez[0], z - B.meydan.merkez[1]) < 2.9) && !(B.zirhli && Math.hypot(x - B.zirhli[0], z - B.zirhli[1]) < 1.6) && konan.every(([u, a, c]) => Math.hypot(a - x, c - z) > (SUS_BOY[u] + b) * (u === t ? 1 : .92)); };
   const koy = (t, x, z) => { if (!uygun(t, x, z)) return false; konan.push([t, x, z, adasi(B, x, z)]); return true; };
   // Elle konmuş ağaçlar önce; sığmayan en yakın boş yere kayar
   for (const t of ["agac", "palmiye", "cam"]) for (const [x, z] of B[t] ?? []) for (let h = 0, bitti = false; h < 1.5 && !bitti; h += .3) for (let a = 0; a < (h ? 10 : 1) && !bitti; a++) bitti = koy(t, x + Math.cos(a * .628) * h, z + Math.sin(a * .628) * h);
   const ARA = 2.75; for (let z = KAGIT.z0 + 1; z < KAGIT.z1; z += ARA) for (let x = -KAGIT.x + 1 + (Math.round(z / ARA) % 2) * ARA / 2; x < KAGIT.x; x += ARA) { const X = x + (r() - .5) * 1.5, Z = z + (r() - .5) * 1.5, secim = meydanda(B, X, Z) ? "saksi" : B.deniz && X > yolX(B.yollar[0], Z) ? (r() < .6 ? "kumsal" : "tek") : EKIM[B.kod][Math.floor(r() * EKIM[B.kod].length)], y = r() < .5 ? 1 : -1; for (const [t, a, c] of DEMET[secim]) koy(t, X + a * y + (r() - .5) * .2, Z + c + (r() - .5) * .2); }
   for (const t of SUS_TUR) { const n = konan.filter(k => k[0] === t).map(([, x, z, zone]) => [x, z, zone]); if (n.length) B[t] = n; else delete B[t]; }
 }
-const engebe = B => B._engebe ??= [...dolular(B).map(d => [d.x, d.z, d.en / 2, d.der / 2]), ...lambalar(B).map(([x, z]) => [x, z, .05, .05]), ...SUS_TUR.flatMap(t => GOVDE[t] ? (B[t] ?? []).map(([x, z]) => [x, z, GOVDE[t], GOVDE[t]]) : [])];
+const engebe = B => suslu(B)._engebe ??= [...dolular(B).map(d => [d.x, d.z, d.en / 2, d.der / 2]), ...lambalar(B).map(([x, z]) => [x, z, .05, .05]), ...SUS_TUR.flatMap(t => GOVDE[t] ? (B[t] ?? []).map(([x, z]) => [x, z, GOVDE[t], GOVDE[t]]) : [])];
 const KARE = .22, EN = Math.floor(KAGIT.x * 2 / KARE), BOY = Math.floor((KAGIT.z1 - KAGIT.z0) / KARE), PAY = .14;
 const orta = i => [-KAGIT.x + (i % EN + .5) * KARE, KAGIT.z0 + (Math.floor(i / EN) + .5) * KARE], kareNo = (x, z) => Math.max(0, Math.min(BOY - 1, Math.floor((z - KAGIT.z0) / KARE))) * EN + Math.max(0, Math.min(EN - 1, Math.floor((x + KAGIT.x) / KARE)));
 // Uçağın pisti: kenarına kadar yürünür, üstüne ve arkasına geçilmez
@@ -212,4 +212,5 @@ export function yurumeYolu(B, bas, son, engeller = []) {
   // Kare kare gitmesin: görebildiği en uzak köşeye düz yürür
   const yol = []; let p = bas, i = 0; while (i < iz.length - 1) { let j = iz.length - 1; while (j > i + 1 && !acikMi(B, g, p, iz[j], engeller)) j--; yol.push(p = iz[j]); i = j; } if (!yol.length) yol.push(iz.at(-1)); return yol;
 }
-KROKI.forEach(susle);
+// Süslerin yeri bölgeye ilk girilince bulunur, oyunun açılışı beklemez
+export const suslu = B => { if (!B._suslu) { B._suslu = true; susle(B, KROKI.indexOf(B)); } return B; };

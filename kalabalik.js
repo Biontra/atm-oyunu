@@ -3,7 +3,7 @@
 import * as T from "three";
 import { tuval } from "./parca.js";
 import { isikHavuzu } from "./evler.js";
-import { dolular, lambalar, yolaUzak, kapiOnu, kisiYeri, pistte, yolX, kenaraCekil, OTOBUS, ZIRHLI } from "./kroki.js";
+import { dolular, lambalar, yolaUzak, kapiOnu, kisiYeri, pistte, yolX, kenaraCekil, OTOBUS, ZIRHLI, SUS_TUR, suslu } from "./kroki.js";
 const PI = Math.PI, { sin, cos, abs, max, min, hypot, atan2 } = Math, kis = x => max(0, min(1, x)), yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt)), kabar = u => u >= 1 ? 1 : 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2;
 const don = (a, b, h, dt) => { let d = (b - a) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; return a + d * (1 - Math.exp(-h * dt)); };
 
@@ -28,11 +28,11 @@ const icinde = (x, z, a, b, en, der, pay) => abs(x - a) < en / 2 + pay && abs(z 
 const siraYerleri = B => { const [x, z] = B.yer.atm0, yan = x > 0 ? 1 : -1; return [0, 1, 2].map(j => [x + yan * j * .46, z + .8]); };
 // Kişi durabilir mi: bina, kapı, kuyruk, araba yolu, lamba, ağaç, deniz ve ATM'nin önündeki geçit boş kalır
 export function durulur(B, x, z, engel = [], pay = .17) {
-  const [ax, az] = B.yer.atm0; if (abs(x - ax) < .4 && z > az && z < az + 2.4) return false; if (yolaUzak(B.yollar[0], x, z) < B.yollar[0].en / 2 + .14 || x > yolX(B.yollar[0], z) !== ax > yolX(B.yollar[0], az) /* caddenin öbür yakası */ || x > denizX(B, z) - .2 || pistte(B, x, z)) return false;
+  suslu(B);   const [ax, az] = B.yer.atm0; if (abs(x - ax) < .4 && z > az && z < az + 2.4) return false; if (yolaUzak(B.yollar[0], x, z) < B.yollar[0].en / 2 + .14 || x > yolX(B.yollar[0], z) !== ax > yolX(B.yollar[0], az) /* caddenin öbür yakası */ || x > denizX(B, z) - .2 || pistte(B, x, z)) return false;
   if (dolular(B).some(b => icinde(x, z, b.x, b.z, b.en, b.der, pay)) || B.bina.some(b => b.alcak && icinde(x, z, b.x, b.z, b.en, b.der, pay)) || engel.some(([a, b, en, der]) => icinde(x, z, a, b, en, der, pay))) return false;
   if (icinde(x, z, B.yer.otobus[0], B.yer.otobus[1], ...OTOBUS, .2) || B.zirhli && icinde(x, z, B.zirhli[0], B.zirhli[1], ...ZIRHLI, .2)) return false;
   for (const ad in B.yer) { if (ad !== "atm0") { const [a, b] = kapiOnu(B, ad); if (hypot(a - x, b - z) < .45) return false; } const k = ad !== "atm0" && kisiYeri(B, ad); if (k && hypot(k[0] - x, k[1] - z) < .36) return false; }
-  return siraYerleri(B).every(([a, b]) => hypot(a - x, b - z) > .36) && lambalar(B).every(([a, b]) => hypot(a - x, b - z) > .24) && ["agac", "palmiye", "cam"].every(t => (B[t] ?? []).every(([a, b]) => hypot(a - x, b - z) > .3)) && B.gizli.every(g => hypot(g.x - x, g.z - z) > .5);
+  return siraYerleri(B).every(([a, b]) => hypot(a - x, b - z) > .36) && lambalar(B).every(([a, b]) => hypot(a - x, b - z) > .24) && SUS_TUR.filter(t => t !== "cicek").every(t => (B[t] ?? []).every(([a, b]) => hypot(a - x, b - z) > .3)) && B.gizli.every(g => hypot(g.x - x, g.z - z) > .5);
 }
 const hazirYer = new WeakMap();
 export function yerlestir(B) {

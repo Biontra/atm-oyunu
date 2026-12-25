@@ -1,5 +1,5 @@
 // Şehrin zemini tek resme boyanır: çim, bahçeler, yollar, kaldırımlar, deniz, meydan. Açılmamış adaların rengi sönüktür, açılınca canlanır.
-import { KAGIT, KALDIRIM, yolX, yolZ, tohum } from "./kroki.js";
+import { KAGIT, KALDIRIM, yolX, yolZ, tohum, suslu } from "./kroki.js";
 export const PX = 60, BOYUT = [KAGIT.x * 2, KAGIT.z1 - KAGIT.z0];
 const yaziTipi = b => `800 ${b}px 'Lopa',Helvetica,Arial`;
 // Her bölgenin çimi başka tonda: mahalle taze, sahil sararmış, köy koyu
@@ -9,7 +9,7 @@ const ayir = r => [1, 3, 5].map(i => parseInt(r.slice(i, i + 2), 16)), karis = (
 // Yol türleri: [kaldırımın kenarı, kaldırım, karo çizgisi, yolun kenarı, yol, yazı]
 const TUR = { asfalt: ["#978d78", "#e2d6bc", "#cbbd9f", "#66676b", "#7f8187", "#f4eedf"], tas: ["#978d78", "#e2d6bc", "#cbbd9f", "#a08260", "#c9a67c", "#5a4531"], toprak: ["#74994a", "#a5b86b", null, "#a87f4a", "#cba168", "#5b4022"] };
 export function kagitCiz(tuval, B, acik) {
-  tuval.width = Math.round(BOYUT[0] * PX); tuval.height = Math.round(BOYUT[1] * PX); const c = tuval.getContext("2d"), renkli = z => z === undefined || z === 9 || acik(z), iz = (n, kapa) => { c.beginPath(); n.forEach(([x, z], i) => i ? c.lineTo(x, z) : c.moveTo(x, z)); if (kapa) c.closePath(); }, r = tohum(B.kod.length * 131 + B.kod.charCodeAt(0));
+  suslu(B);   tuval.width = Math.round(BOYUT[0] * PX); tuval.height = Math.round(BOYUT[1] * PX); const c = tuval.getContext("2d"), renkli = z => z === undefined || z === 9 || acik(z), iz = (n, kapa) => { c.beginPath(); n.forEach(([x, z], i) => i ? c.lineTo(x, z) : c.moveTo(x, z)); if (kapa) c.closePath(); }, r = tohum(B.kod.length * 131 + B.kod.charCodeAt(0));
   const cim = CIM[B.kod], leke = (x, z, w, h, a, renk, o) => { c.globalAlpha = o; c.fillStyle = renk; c.beginPath(); c.ellipse(x, z, w, h, a, 0, 7); c.fill(); c.globalAlpha = 1; }, rx = () => (r() * 2 - 1) * KAGIT.x, rz = () => KAGIT.z0 + r() * BOYUT[1];
   c.fillStyle = cim; c.fillRect(0, 0, tuval.width, tuval.height); c.scale(PX, PX); c.translate(KAGIT.x, -KAGIT.z0); c.lineJoin = c.lineCap = "round";
   for (let i = 0; i < 90; i++) leke(rx(), rz(), 1 + r() * 2.2, .6 + r() * 1.3, r() * 3, i % 2 ? "#ffffff" : "#5f8a3c", .055);

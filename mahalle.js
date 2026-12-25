@@ -6,7 +6,7 @@ import * as V from "./evler.js";
 import { insan } from "./insan.js";
 import { TIP } from "./kisiler.js";
 import { pisirHepsi, hafifInsan, hafifAdim } from "./pisir.js";
-import { KROKI, KAGIT, OTOBUS, ZIRHLI, KISI_YER, yolIzleri, acikSeritler, noktaAl, yurumeYolu, kapiOnu, konum, kisiYeri, otobusYeri, lambalar, pistte, kenaraCekil, kenarYonu, yayaYeri, arabadanSiyir, arabaUstunde, denizX, SUS_TUR } from "./kroki.js";
+import { KROKI, KAGIT, OTOBUS, ZIRHLI, KISI_YER, yolIzleri, acikSeritler, noktaAl, yurumeYolu, kapiOnu, konum, kisiYeri, otobusYeri, lambalar, pistte, kenaraCekil, kenarYonu, yayaYeri, arabadanSiyir, arabaUstunde, denizX, suslu, SUS_TUR } from "./kroki.js";
 import { kagitCiz, igneCiz, balonCiz, cimRengi, BOYUT } from "./kagit.js";
 import { kalabalikKur } from "./kalabalik.js"; import { yagisKur } from "./yagis.js";
 const { koy } = P, PI = Math.PI, yaklas = (a, b, hiz, dt) => a + (b - a) * (1 - Math.exp(-hiz * dt)), rast = (a, b) => a + Math.random() * (b - a), sec = a => a[Math.floor(Math.random() * a.length)];
@@ -55,7 +55,7 @@ export function mahalleKur(r, M, veznedar) {
   const BANKAM = KROKI[4].bina.find(b => b.ozel === "banka"); let bankaAd = "";
   function bankaBak(d, taze) { const ad = d.banka ? `${d.banka.ad}/${boy(d)}` : ""; if (ad === bankaAd) return; bankaAd = ad; BANKAM.benim = d.banka ? BANKA.adlar[d.banka.ad] : null; BANKAM.boy = boy(d); if (taze || !B.koy) return; const k = binalar.find(k => k.b === BANKAM), y = yapiYap(BANKAM, k.acik); birak(k.g); s.add(y); k.g = yerler.banka = y; y.tik = 0; y.scale.setScalar(.01); k.kabar = -.5; tabelaKirli = true; engelAd = ""; }
   function bolgeKur(i, ad, renk) {
-    bolge = i; B = KROKI[i]; izler = yolIzleri(B); gunRenk.set(GUNES[i]); for (const b of binalar) { birak(b.g); if (yerler[b.b.ozel] === b.g) delete yerler[b.b.ozel]; } for (const ad in yerler) if (ad.startsWith("gizli")) delete yerler[ad]; binalar.length = 0; birak(canli); s.add(canli = new T.Group()); canli.hareket = [];
+    bolge = i; B = suslu(KROKI[i]); izler = yolIzleri(B); gunRenk.set(GUNES[i]); for (const b of binalar) { birak(b.g); if (yerler[b.b.ozel] === b.g) delete yerler[b.b.ozel]; } for (const ad in yerler) if (ad.startsWith("gizli")) delete yerler[ad]; binalar.length = 0; birak(canli); s.add(canli = new T.Group()); canli.hareket = [];
     const susler = new Map(); for (const tur of SUS_TUR) for (const [x, z] of B[tur] ?? []) { const zone = 9, ad = (x < 0) + "/" + Math.floor(z / 9); if (!susler.has(ad)) susler.set(ad, { sus: [], zone }); susler.get(ad).sus.push([x, z, tur]); } // dokuz birimlik parçalar: ekranda görünmeyen ağaç çizilmez. Doğa hep canlıdır, kapalı bölgede yalnız binalar soluktur
     for (const b of [...B.bina, ...susler.values(), ...(B.tarla ?? []).map(t => ({ zone: t.zone, tarla: { ...t, bos: B.gizli.map(g => [g.x, g.z, .42]) } }))]) { const k = { b, acik: zoneAcik(b) }; k.g = yapiYap(b, k.acik); s.add(k.g); binalar.push(k); if (b.ozel) { yerler[b.ozel] = k.g; k.g.tik = 0; } }
     for (const g of B.gizli) { const y = V.pisirBina(V.gizliYap(renkli, g.ne), .008); koy(y, g.x, 0, g.z); y.tik = 0; y.ust = .5; canli.add(y); yerler[g.ad] = y; }

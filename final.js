@@ -111,7 +111,7 @@ export function finalKur(r, M) {
 
   // ---- İnsan: yüzü canlı, tek çizim. sen ve ekip küçük adam gövdesinden, ötekiler insan gövdesinden çıkar
   const AG = [AGIZ.gulus, AGIZ.uzgun, AGIZ.ac, AGIZ.o], YAKIN = (tur, b) => tur === TUR.ak || tur === TUR.iris ? .017 : tur === TUR.ten ? b < .13 ? .022 : .028 : tur === TUR.sac ? b < .055 ? .037 : Math.min(.046, Math.max(.027, b * .32)) : Math.min(.06, b * .3), INCE = (tur, b) => tur === TUR.duz || tur === TUR.metal ? Math.min(.02, b * .12) : YAKIN(tur, b) * .5; // INCE: oyuncunun kendisi, yakından görünür
-  const SAC = ["kel", "kisa", "dik", "kivircik", "uzun", "topuz"], RENK_SAC = ["#b9b2a6", "#2a1f1c", "#7a5232", "#9c4422", "#d8ac52", "#4f9a63"]; // berberden çıkan hâl, insan.js ile aynı sıra
+  const SAC = ["kel", "kisa", "dik", "kivircik", "uzun", "topuz"], RENK_SAC = ["#8f8b86", "#2a1f1c", "#7a5232", "#9c4422", "#d8ac52", "#4f9a63"]; // berberden çıkan hâl, insan.js ile aynı sıra
   const senYuz = ({ sac = 0, biyik = 0, renk = 0 } = {}, sapkali) => ({ ten: "#eeb994", sac: RENK_SAC[renk], stil: sapkali ? "kel" : SAC[sac], ...(biyik === 0 && { biyik: 1 }), ...(biyik === 2 && { sakal: 1, biyik: 1 }), ...(biyik === 3 && { sakal: 2 }), kiris: 1, goz: "#5c8296", yuzBoy: 1.1 });
   const stajYuz = e => e.renk ? { burun: "kucuk", yuzBoy: 1.1, ...e.renk } : e.kadin ? { ten: "#e8b795", sac: "#8c3f22", stil: "at", toka: "#f2c14e", kirpik: 1, goz: "#4f8f6a", ruj: "#b8504a", burun: "kucuk", cil: 1, yuzBoy: 1.1 } : { ten: "#c98a62", sac: "#2a1f1c", stil: "kisa", burun: "kucuk", yuzBoy: 1.1 };
   // ad: "sen", ekipten biri ya da KONUSAN anahtarı. elde(g, eller): dökülmeden önce ele eşya takar

@@ -32,3 +32,12 @@ test("şemsiyenin sapı başın arkasında kalır: ne sahibinin ne yandakinin y�
   const kod = readFileSync(new URL("../havalik.js", import.meta.url), "utf8"), [, x, y, z, eg] = kod.match(/koy\(semsiye\([^)]*\]\), y \* ([\d.]+), ([\d.]+), (-[\d.]+), (-[\d.]+)/).map(Number), boy = Number(kod.match(/silindir\(\.035, \.035, ([\d.]+)/)[1]);
   ok(x < .5, "sap yana taşmaz"); ok(z - boy * Math.sin(eg) < -.55, "sapın ucu yüzün önüne gelmez"); ok(y - boy * Math.cos(eg) > 1.5);
 });
+const oku = d => readFileSync(new URL("../" + d, import.meta.url), "utf8");
+test("telefon yan duruyorken oyun durur: uyarının ekran koşuluyla döngünün koşulu aynı", () => {
+  const css = oku("stil.css").match(/@media(\(orientation:landscape\) and \(max-height:\d+px\))\{body::after\{content:"Telefonu dik tut"/)[1], js = oku("oyun.js"); ok(js.includes(`matchMedia("${css}")`)); ok(/kopus\.kopuk\(\) \|\| yanda\.matches\) return;/.test(js));
+});
+test("ilk kez çizilen sahne perde arkasında derlenir: saat durur, perde kapalı kalır", () => { const js = oku("oyun.js"); ok(/const isin = sahne\.isiniyor\(\), dt = isin \? 0 :/.test(js)); ok(js.includes('$("gecis").classList.toggle("isin", isin)')); ok(oku("stil.css").includes("#gecis:is(.kapali,.isin){opacity:1;pointer-events:auto}")); });
+test("şapka siperi ve gözlük seyreltilince yırtılmaz: üstü altına yapışmaz", async () => {
+  await import("./three-yolu.js"); const T = await import("three"), { katlari, kati, pisir } = await import("../pisir.js"); const m = new T.Mesh(new T.CylinderGeometry(.4, .4, .012, 24), new T.MeshStandardMaterial()), g = new T.Group(); g.add(m); g.updateMatrixWorld(true);
+  const say = () => pisir(g, undefined, .034).children[0].geometry.index.count / 3; const duz = say(); m.userData.katli = 1; ok(say() > duz, `${duz} üçgenken ${say()}`); ok(kati(katlari(m), 3) === 1); ok(kati(null, 3) === 0);
+});

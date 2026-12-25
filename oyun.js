@@ -97,10 +97,9 @@ function balon(renk, gec = 0, puruz) { const e = document.createElement("i"), [x
 let icatIm = "";
 function icatKutuCiz() { const p = s.icat.proje, ac = !!p && s.evre === "gun" && !disarida() && !dalis && !s.yol; $("icatKutu").hidden = !ac; if (!ac) return; const im = p.fikir + p.dolu + p.puruz; if (im === icatIm) return; icatIm = im; const k = $("icatKutu"); k.children[0].src = sahne.icatResmi(p.fikir); [...k.children[1].children].forEach((u, i) => u.style.width = p.dolu[i] / p.hedef * 100 + "%"); k.children[2].textContent = p.puruz || ""; k.classList.toggle("tamam", icatDolu(p) >= p.hedef && !p.puruz); }
 // Gişe sürprizlerinin görüntüsü: ancak gerekeceği gün yüklenir, gün bitince kapanır
-let surpriz = null, surprizIste = null, surprizGecesi = 0;
+let surpriz = null, surprizIste = null, surprizBugun = "";
 function surprizCiz(dt) {
-  if ((s.evre === "gun" || s.evre === "aksam") && !surprizIste) surprizIste = import("./surpriz.js").then(x => surpriz = x.surprizKur({ kok: $("surpriz"), cal, ucur, kasetKutu: i => sahne.kasetKutu(i), pencereKutu: () => sahne.pencereKutu(), ekranKutu: () => sahne.ekranKutu(), tuval: $("sahne") }), () => {});
-  if (surpriz && s.evre === "aksam" && surprizGecesi !== s.gun) { surprizGecesi = s.gun; surpriz.hazirla(surprizYarin(s.surpriz, s.gun + 1)); }
+  if (calisiyor && !surprizIste) surprizIste = import("./surpriz.js").then(x => surpriz = x.surprizKur({ kok: $("surpriz"), cal, ucur, kasetKutu: i => sahne.kasetKutu(i), pencereKutu: () => sahne.pencereKutu(), ekranKutu: () => sahne.ekranKutu(), tuval: $("sahne") }), () => {});
   surpriz?.ciz(s.surpriz, oynanir() || s.evre !== "gun" ? dt : 0, g => oynanir() && isle(K.surprizGirdi(E, s, g)));
 }
 // Yuvadan çıkan fiş: yazdığın satır kâğıtta görünür
@@ -250,12 +249,12 @@ function ekran() {
 }
 function mahalleye(uzaklas) { gecis(() => { sayfa = "mahalle"; ekran(); if (uzaklas) sahne.mahalle.dal(0, 1); }); }
 // ATM'nin içine dal: kamera yaklaşır, sonra içerisi görünür
-function iceri(sonra) { dalis = true; $("sabah").hidden = true; ana.goster(false); sahne.kip("mahalle"); sahne.mahalle.dal(1); cal("gidis"); setTimeout(() => { $("gecis").classList.add("kapali"); setTimeout(() => { dalis = false; sahne.mahalle.dal(0, 0); ekran(); setTimeout(() => $("gecis").classList.remove("kapali"), 90); sonra?.(); }, 170); }, 620); }
+function iceri(sonra) { dalis = true; $("sabah").hidden = true; ana.goster(false); sahne.kip("mahalle"); sahne.mahalle.dal(1); cal("gidis"); setTimeout(() => { $("gecis").classList.add("kapali"); setTimeout(() => { dalis = false; sahne.mahalle.dal(0, 0); ekran(); surpriz?.hazirla(surprizBugun); surprizBugun = ""; setTimeout(() => $("gecis").classList.remove("kapali"), 90); sonra?.(); }, 170); }, 620); }
 const ana = anaEkranKur({ $, E, sahne, cal, yaz, ucur, al: () => s, isle, kaydet, metin, KART, eylem: { dolap: dolapIs, reklam: () => reklamAc(), terfi, git: yolculuk, mahalleye: () => mahalleye(), sabah: sabahOl } }); sahne.gezilir = () => ana.acikMi() && !ana.konusuyor();
 let uykuSor = 0, kiraSor = -1; $("yarin").onclick = () => { if (ana.konusuyor()) return; const gk = gecikecek(E, s).length; if (gk && kiraSor !== s.gun) { kiraSor = s.gun; cal("bos"); $("yarin").textContent = gk > 1 ? `${gk} kira ödenmedi, yine de uyu` : "Kira ödenmedi, yine de uyu"; clearTimeout(uykuSor); uykuSor = setTimeout(() => $("yarin").textContent = "Uyu", 6000); return; } clearTimeout(uykuSor); $("yarin").textContent = "Uyu"; ana.goster(false); gecis(() => ana.evim.uyu()); }; $("azik").onclick = () => { if (oynanir()) { isle(azikYe(E, s, 0)); kaydet(); } };
 // Bölgenin yeni işini anlatan sahne varsa genelgeden önce oynar
 const sabahAc = () => { ekran(); if (ana.sirada("sabah")) { $("sabah").hidden = true; ana.hikaye("sabah", ekran); } };
-function sabahOl() { gecis(() => { isle(K.sabahGec(E, s)); kaydet(); sabahAc(); }); } $("gisedeAc").onclick = () => { isle(K.gunBasla(E, s)); kaydet(); iceri(); };
+function sabahOl() { gecis(() => { isle(K.sabahGec(E, s)); kaydet(); sabahAc(); }); } $("gisedeAc").onclick = () => { surprizBugun = surprizYarin(s.surpriz, s.gun); isle(K.gunBasla(E, s)); kaydet(); iceri(); };
 // Yeni bölgeye giderken otobüs sahnesi oynar. Kural önce işler ve kaydedilir: sahnenin ortasında kapatan, yeni bölgenin sabahında açar
 function terfi() { const son = s.sube === E.subeler.length - 1, v = son ? null : ana.ara.yolVeri(s.sube, s.sube + 1); ana.goster(false); gecis(() => { const o = K.terfi(E, s); if (v && o.length) ana.ara.yolculuk(v, () => gecis(sabahAc)); isle(o); kaydet(); if (son && o.length) { ana.goster(false); ana.final(mudurPerdesi); } else if (!ana.ara.acik()) sabahAc(); }); }
 // Açılmış bir bölgeye gider, adam otobüsten iner. Gün ilerlemez
@@ -372,12 +371,12 @@ function arayuz() { icatKutuCiz();
   const ov = !!oynanir() && K.otoVar(s), oa = K.otoAcik(s); $("oto").hidden = !ov; if (ov) { s.otoGun ??= s.gun; $("oto").setAttribute("aria-pressed", oa); koyYazi("otoAlt", oa ? `payın %${Math.round(E.oto.prim_payi * 100)}` : "kapalı"); $("oto").style.top = Math.max(78, sahne.ekranAlti() - 100) + "px"; }
   $("doldur").hidden = !oynanir() || !!bakan || cocuk || m?.tur === "ozel" || !!m?.kumbara && !m.kumbara.dizildi || !s.kasa.some(x => x === 0) || !!s.ikmal || s.asama === "gidis"; egitim?.kare(egitimDt); if (tanitim.acikMi() || egitim?.surer()) $("ipucu").hidden = $("laf").hidden = true; else ipucuCiz(); if (!$("doldur").hidden) { const [x, y, w] = sahne.kasetKutu(s.kasa.findIndex(x => x === 0)), G = $("oyun").clientWidth; $("doldur").style.cssText = `left:${Math.max(48, Math.min(G - 48, x + w / 2))}px;top:${y - 46}px`; /* boşalan kasetin tam üstünde durur */ } $("ipucu").classList.toggle("yolda", !!s.yol); $("ipucu").style.top = s.yol ? "auto" : (altIpucu ? Math.round(sahne.incele.yer(.5, -.06)?.[1] ?? sahne.ekranAlti()) : sahne.ekranAlti()) + "px"; /* büyüteci göstermek için balon paranın altına iner */
 }
-let son = performance.now(), sayac = 0, tusBekle = 0;
+let son = performance.now(), sayac = 0, tusBekle = 0; const yanda = matchMedia("(orientation:landscape) and (max-height:480px)");
 // Deneme linki: süre ve bırakılan yer isimsiz sayılır (olcum.js). Normal linkte bu dosya hiç yüklenmez
 let olcum = null; const nerede = () => !calisiyor || hizli ? "acilis" : s.yol ? "yol" : s.evre === "gun" ? "gise" : s.evre === "sabah" ? "sabah" : sayfa === "hesap" ? "aksam" : ana.gorev.acik() ? "gece" : !$("evim").hidden ? "ev" : !$("bankam").hidden ? "banka" : !$("salon").hidden ? "salon" : !$("dukkan").hidden ? "dukkan" : ana.mekan.acik() ? "icerisi" : "mahalle";
 if (!DEMO && (soru.has("deneme") || depo.al("atm-deneme"))) import("./gorus-ekran.js").then(x => olcum = x.kur({ $, soru, cal, eski: s, durum: () => ({ s: asil ?? s, yer: nerede(), oynuyor: calisiyor && !hizli && !document.hidden }) })).catch(() => {});
 function kare(simdi) {
-  requestAnimationFrame(kare); const dt = Math.min(.1, (simdi - son) / 1000); son = simdi; if (kopus.kopuk()) return; // ekran yokken kimse beklemekten kaçmaz
+  requestAnimationFrame(kare); const isin = sahne.isiniyor(), dt = isin ? 0 : Math.min(.1, (simdi - son) / 1000); son = simdi; $("gecis").classList.toggle("isin", isin); if (kopus.kopuk() || yanda.matches) return; /* "Telefonu dik tut" yazarken gün, yol ve oyunlar durur */ // ekran yokken kimse beklemekten kaçmaz
   yazilariCek(); if (!$("ders").hidden) dersSuresi += dt; if (lafSn > 0 && ((lafSn -= dt) <= 0 || s.evre !== "gun")) { lafSn = 0; $("laf").hidden = true; } // gişede söylenen söz yola ve haritaya taşınmaz
   if (oynanir() && !egitim?.durur()) { for (let k = dt; k > 1e-6; k -= .05) { const o = hizli ? H.ilerle(E, hizli, Math.min(k, .05)) : K.ilerle(E, s, Math.min(k, .05)); if (o.some(x => x.tur === "stajyer_bitti")) s.islemTolga = 1; isle(o); if (!oynanir()) break; } if ((sayac += dt) > 5) { sayac = 0; kaydet(); } }
   olcum?.kare(dt);

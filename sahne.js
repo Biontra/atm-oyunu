@@ -145,7 +145,7 @@ export async function sahneKur(canvas, E, dokunuldu, once) {
   // Dekont: pencere pervazında dolaşır, arada kasete atlar. Modeli ancak gelince yüklenir
   let kedi = null, kediIste = null, kediMod = null; const kediYukle = () => kediMod ? Promise.resolve() : import("./kedi.js").then(x => { kediMod = x; }, () => {}); const kediYol = { x0: -1.8, x1: 1.92, y: TEZGAH, z: -2.14, orta: [-1.2, 1.15, .35], kasetler: [] }, kediK = {}, kediD = {};
   function kediOyna(d, dt) {
-    if (!d?.kedi) { if (kedi) kedi.g.visible = false; return; } if (!kedi) { kediIste ??= kediYukle().then(() => { if (!kediMod) return; kedi = kediMod.kediYap(M); kedi.g.scale.setScalar(1.95); golgesiz(kedi.g); s.add(kedi.g); }); return; }
+    if (!d?.kedi) { if (kedi) kedi.g.visible = false; return; } if (!kedi) { kediIste ??= kediYukle().then(async () => { if (!kediMod) return; const k = kediMod.kediYap(M); k.g.scale.setScalar(1.95); golgesiz(k.g); k.g.visible = false; s.add(k.g); await gorsel.isit(s, cam).catch(() => {}); kedi = k; }); return; } /* kürkün programı derlenince görünür, oyun takılmaz */
     kedi.g.visible = true; desteler.forEach((_, i) => { const v = kediYol.kasetler[i] ??= [0, 0, 0], w = tepe(i); v[0] = w.x; v[1] = w.y + .02; v[2] = w.z; }); const p = kediYeri(d.kedi, kediK, kediYol, dt); kedi.g.position.set(p.x, p.y, p.z); kedi.g.rotation.y = p.aci; kedi.g.scale.y = 1.95 * (1 - .17 * p.egil); kediYol.x0 = yaklas(kediYol.x0, d.icat?.canli ? -1.0 : -1.8, 2, dt); kedi.guncelle(dt, kediDurum(d.kedi, kediD, (kediYol.x1 - kediYol.x0) / 1.95));
   }
   await ara();
@@ -239,7 +239,8 @@ export async function sahneKur(canvas, E, dokunuldu, once) {
     const z0 = g.z0 = yaklas(g.z0 ?? Z_ADAM, k.z ?? Z_ADAM, 11, dt); g.position.z = z0 + (Z_YUVA - z0) * e; g.position.x = yaklas(g.position.x, k.x * (1 - e * .62) + (yuru ? Math.sin(q) * .07 : Math.sin(t * .8 + k.faz) * .1), 9, dt); g.position.y = k.sevinc > 0 ? Math.abs(Math.sin(k.sevinc * 9)) * .3 * k.sevinc : 0;
     g.rotation.y = yaklas(g.rotation.y, k.asama === "gidis" ? Math.PI : k.elinde && !yuru ? Math.PI * .82 : k.x > 0 ? -.2 : .12, 11, dt); g.rotation.x = yaklas(g.rotation.x, k.asama === "gidis" ? .16 : 0, 8, dt); g.rotation.z = yuru ? Math.sin(q) * .07 : 0; g.bas.rotation.x = k.elinde ? -.2 : 0;
     g.kollar.forEach((kol, i) => { kol.rotation.x = yaklas(kol.rotation.x, k.cebe && i ? .35 : k.elinde ? ELDE.kol.x : k.sevinc > 0 ? -2.95 : yuru ? -.5 + Math.sin(q + i * 3) * .5 : -.45, 14, dt); kol.rotation.z = yaklas(kol.rotation.z, (i ? 1 : -1) * (k.elinde ? -ELDE.kol.z : .16), 14, dt); kol.scale.y = yaklas(kol.scale.y, k.elinde ? ELDE.kol.uzat : 1, 14, dt); kol.el.scale.y = 1 / kol.scale.y; }); }
-  const resimler = {}; let ressam, aynaS, aynaK, aynaAdam;
+  const resimler = {}; let ressam, aynaS, aynaK, aynaAdam, ornekM = null;
+  const ressamKur = () => { if (ressam) return; ressam = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); ressam.toneMapping = T.ACESFilmicToneMapping; ressam.toneMappingExposure = 1.15; ressam.debug.checkShaderErrors = false; ressam.setSize(320, 320, false); };
   const api = {
     // ekrandaki yer (px): arayüz uçan yazıları buraya koyar
     yer(ad) { gecici.copy(ad === "adam" ? adam.position : ad === "stajyer" ? stajyer.position : ad === "sol" ? SOL : ad === "pencere" ? CAM_ICI : tepe(+ad)); if (isNaN(+ad)) gecici.y += 2.9; gecici.project(cam); return [(gecici.x + 1) / 2 * gen, (1 - gecici.y) / 2 * yuk]; },
@@ -270,7 +271,15 @@ export async function sahneKur(canvas, E, dokunuldu, once) {
       else if (o.tur === "islem") { if (icatG && (o.sonuc === "tam" || o.is)) icatCalis = 2.6; ucan.forEach(b => { if (b.tur === "el" && b.kim === adam) { b.tur = "yuva"; b.t = 0; } }); elAt = 1; const k = havuz.find(x => x.no === o.no); if (k) { k.memnun = o.cocuk ? o.cocuk !== "al" : o.sonuc !== "yakalandi" && o.sonuc !== "haksiz"; if (o.cocuk === "al") k.kizgin = true; }
         if (o.sonuc === "tam") { sevinc = 1; altinSac(o.bahsis ? 30 : 7, 0, 1.7, -2.4); for (let i = 0; i < (o.bahsis ? 14 : 6); i++) { const b = banknotAt(Math.floor(Math.random() * 5), gecici.set((Math.random() - .5) * 2.4, 1.5, -2.6)); b.tur = "firla"; b.hiz.set((Math.random() - .5) * 7, 6 + Math.random() * 5, 2 + Math.random() * 4); } } else if (o.sonuc !== "hile") sars = o.sonuc === "yakalandi" || o.sonuc === "haksiz" ? 1 : .35; }
     },
-    guncelle(d, dt) {
+    // Vesikalık ve dükkân resimlerini çeken ikinci çizici: programları önceden derlenir. Örnek parçaların malzemesi elde kalır, bırakılırsa program da silinir
+    async ressamIsit(d) {
+      if (ornekM) return; ornekM = []; ressamKur(); const sc = new T.Scene(), c = new T.PerspectiveCamera(24, 1, .1, 20), g = new T.Group(); sc.add(g, new T.HemisphereLight("#fff6e4", "#6a4a34", 2.1), new T.DirectionalLight("#fff1d8", 2.6));
+      const duz = (renk, a) => new T.MeshStandardMaterial({ color: renk, roughness: .75, ...a }), yap = [() => insan(M, KONUSAN.cayci), () => P.adam(M), () => P.musteri(duz, { ...KISILER[0] }), ...["roket", "boru", "kavanoz", "makine"].map(k => () => P.esya(M, k)), ...["esofman", "pelerin"].map(k => () => P.giysi(M, k)), () => elYap({ eldiven: true }), ...["cay", "atki"].map(k => () => icatlar?.icatModel(M, k)), () => kediMod?.kediYap(M).g];
+      if (d?.kedi) await kediYukle(); for (const f of yap) { const x = f(); if (x) g.add(x); await nefes(); } await ressam.compileAsync(sc, c); g.traverse(o => { if (o.isMesh) { ornekM.push(o.material); o.geometry.dispose(); } });
+    },
+    isiniyor: () => gorsel.isiniyor(),
+    guncelle(d, dt) { gorsel.kapi(true); try { this.ciz(d, dt); } finally { gorsel.kapi(false); } },
+    ciz(d, dt) {
       if (!isiniyor) bekci.kare(dt, d.yol ? "yol" : kip); yolAcik = !!d.yol; if (d.yol) { boyut(); return yol.guncelle(d.yol, E, yolSuresi(E, d), gorunus(d), d.sube, 1 - d.yol.calinan / d.canta, dt, gen, yuk); }
       if (kip === "oyun") { boyut(); const ol = salon.guncelle(dt, gen, yuk, oyunDonuk); if (ol.length) dokunuldu(ol, "oyun"); return; }
       if (kip === "gorev") { gorevKare(dt); return; }
@@ -355,8 +364,7 @@ export async function sahneKur(canvas, E, dokunuldu, once) {
     resim(k) { const ad = k === "ekip" ? k + bolum : k; if (resimler[ad]) return resimler[ad]; const g = k === "ekip" ? P.adam(M, CALISAN[bolum]) : k === "eldiven" ? (() => { const e = elYap({ eldiven: true }); e.ten.color.set("#f2b632"); e.kol.color.set("#c4473a"); e.scale.setScalar(.62); e.rotation.set(-.95, .5, 0); return e; })() : P.GIYSI_ADLARI.includes(k) ? P.giysi(M, k) : P.esya(M, k); return resimler[ad] = this.cek(g); },
     cek(g, en = 320) { const sc = new T.Scene(), c = new T.PerspectiveCamera(30, 1, .1, 20);
       sc.add(g, new T.HemisphereLight("#fff6e4", "#6a4a34", 2.1)); const l = new T.DirectionalLight("#fff1d8", 2.6); l.position.set(2, 4, 4); sc.add(l); const kutuS = new T.Box3().setFromObject(g), o = kutuS.getCenter(new T.Vector3()), b = kutuS.getSize(new T.Vector3()), u = Math.max(b.x, b.y, b.z * .8) / 2 / Math.tan(.262) * 1.22; c.position.set(o.x + u * .32, o.y + u * .3, o.z + u * .92); c.lookAt(o);
-      if (!ressam) { ressam = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); ressam.toneMapping = T.ACESFilmicToneMapping; ressam.toneMappingExposure = 1.15; }
-      ressam.setSize(en, en, false); ressam.render(sc, c); modelBirak(sc); return ressam.domElement.toDataURL(); },
+      ressamKur(); ressam.setSize(en, en, false); ressam.render(sc, c); modelBirak(sc); return ressam.domElement.toDataURL(); },
     icatOynat: (g, t, c) => icatlar?.icatOynat(g, t, c),
     icatModel: k => icatlar?.icatModel(M, k) ?? P.esya(M, "makine"), icatBuyuk(k) { return icatlar ? this.cek(icatlar.icatModel(M, k), 640) : null; }, icatResmi(k) { const ad = "icat-" + k; if (resimler[ad]) return resimler[ad]; if (!icatlar) return this.resim("makine"); return resimler[ad] = this.cek(icatlar.icatModel(M, k)); },
     kediPortre() { this.resim("roket"); const sc = new T.Scene(), c = new T.PerspectiveCamera(24, 1, .1, 20), k = kediMod.kediYap(M), l = new T.DirectionalLight("#fff1d8", 2.6); for (let i = 0; i < 40; i++) k.guncelle(.05, { poz: "otur", bak: [0, .1], kuyruk: .4 }); l.position.set(-2, 4, 4); k.g.rotation.y = .3; sc.add(k.g, new T.HemisphereLight("#fff6e4", "#6a4a34", 2.1), l); k.g.updateMatrixWorld(true); c.position.set(0, .5, 1.75); c.lookAt(.06, .37, 0); ressam.render(sc, c); return ressam.domElement.toDataURL(); },
@@ -372,7 +380,7 @@ export async function sahneKur(canvas, E, dokunuldu, once) {
       sc.add(g, new T.HemisphereLight("#fff3dc", "#9a6a48", 3.1)); const l = new T.DirectionalLight("#ffe9c4", 3.3); l.position.set(-2, 4, 4); sc.add(l); c.position.set(0, y + .1, 4.9); c.lookAt(0, y - .04, 0); ressam.render(sc, c); modelBirak(sc); return resimler[ad] = ressam.domElement.toDataURL(); },
     // Bölgenin küçük haritası: n kaç ATM kurulduysa o kadarı renkli
     krokiResmi(i, n) { const ad = `kroki-${i}-${n}`; if (resimler[ad]) return resimler[ad]; const b = document.createElement("canvas"), c = document.createElement("canvas"), B = KROKI[i]; kagitCiz(b, B, z => z < n); c.width = 260; c.height = 230; const k = b.width * .8; c.getContext("2d").drawImage(b, b.width * .1, b.height * .36, k, k * 230 / 260, 0, 0, 260, 230); return resimler[ad] = c.toDataURL("image/jpeg", .86); },
-    oyunResmi(tur) { const ad = "oyun-" + tur; if (resimler[ad]) return resimler[ad]; salon ??= salonKur(r, M); const w = canvas.width, h = canvas.height; salon.resim(tur, w, h); const c = document.createElement("canvas"); c.width = c.height = 300; const k = w, y = Math.max(0, h * { yagmur: .68, kule: .52, kasa: .42 }[tur] - k / 2); c.getContext("2d").drawImage(canvas, 0, y, k, k, 0, 0, 300, 300); return resimler[ad] = c.toDataURL("image/jpeg", .86); },
+    oyunResmi(tur) { const ad = "oyun-" + tur; if (resimler[ad]) return resimler[ad]; salon ??= salonKur(r, M); gorsel.kapi(false); /* resmi hemen okunacak, derleme beklenmez */ const w = canvas.width, h = canvas.height; salon.resim(tur, w, h); const c = document.createElement("canvas"); c.width = c.height = 300; const k = w, y = Math.max(0, h * { yagmur: .68, kule: .52, kasa: .42 }[tur] - k / 2); c.getContext("2d").drawImage(canvas, 0, y, k, k, 0, 0, 300, 300); return resimler[ad] = c.toDataURL("image/jpeg", .86); },
     // Dolaptaki ayna: giyinmiş veznedar yavaşça döner, sonucu verilen tuvale çizer
     ayna(tuv, giyili, t) {
       this.resim("roket"); if (!aynaS) { aynaS = new T.Scene(); aynaAdam = P.adam(M); aynaS.add(aynaAdam, new T.HemisphereLight("#fff6e4", "#6a4a34", 2)); const l = new T.DirectionalLight("#fff1d8", 2.7); l.position.set(2, 4, 4); aynaS.add(l); aynaK = new T.PerspectiveCamera(27, 1, .1, 20); aynaK.position.set(0, 1.1, 3.75); aynaK.lookAt(0, .84, 0); }
@@ -386,7 +394,7 @@ export async function sahneKur(canvas, E, dokunuldu, once) {
     elKur: el => el.forEach(i => banknotAt(i, tepe(i))), // kayıttan dönünce eldeki banknotlar
     incele: { alet: inc.alet, gordu: inc.gordu, davet: v => inc.davet(v), yerli: () => inc.yerli(), yer: (u, v) => { if (!inc.acikMi()) return null; inc.notYeri(u, v, gecici).project(cam); return [(gecici.x + 1) / 2 * gen, (1 - gecici.y) / 2 * yuk]; } },
     ekranAlti: () => { gecici.set(0, 6.72, -2.1).project(cam); return (1 - gecici.y) / 2 * yuk; },
-    bilgi: () => ({ oran, golge: r.shadowMap.enabled, cizim: r.info.render.calls, ucgen: r.info.render.triangles, geo: r.info.memory.geometries, doku: r.info.memory.textures, prog: r.info.programs?.length }),
+    bilgi: () => ({ oran, golge: r.shadowMap.enabled, cizim: r.info.render.calls, ucgen: r.info.render.triangles, geo: r.info.memory.geometries, doku: r.info.memory.textures, prog: r.info.programs?.length, resimProg: ressam?.info.programs?.length }),
     // Ağırlık dökümü: hangi grup kaç çizim, kaç üçgen (gölge dahil)
     get cizici() { return r; }, // yalnız ölçüm için
     dokum() { const L = s.children.map(c => { let n = 0, u = 0; c.traverseVisible(x => { if (!x.isMesh) return; const g = x.geometry, a = (g.index?.count ?? g.attributes.position.count) / 3 * (x.isInstancedMesh ? x.count : 1), k = x.castShadow ? 2 : 1; n += k; u += a * k; }); return [Math.round(u), n, c.name || c.type, c.position.toArray().map(q => +q.toFixed(1)).join(",")]; }); return L.filter(x => x[1]).sort((a, b) => b[0] - a[0]).slice(0, 16); },
@@ -394,7 +402,7 @@ export async function sahneKur(canvas, E, dokunuldu, once) {
     async hazirla(d) {
       isiniyor = true; const once = kip; try { boyut(); if (d.evre === "gun") { while (!pen.hazirla(d.sube, 1)) await nefes(); for (const m of d.kuyruk.slice(0, 3)) { yuzluk(m.no, d.sube); await nefes(); } await gorsel.isit(s, cam); await nefes(); if (kip !== once) return; const k = kip; kip = "ic"; api.guncelle(d, .001); kip = k; if (k === "gorev") gorevKare(0); }
         /* kalan yüzler oyuncu kapaktayken tek tek yapılır, vardiyada takılma olmaz */ if (d.evre === "gun") (async () => { for (const o of KISILER) { if (kip === "ic") return; if (o.yer === undefined && !havuz.some(x => x.o === o)) { bul(o); await nefes(); await nefes(); } } })();
-        else { api.mahalleKur(); await nefes(); } } finally { isiniyor = false; }
+        else { api.mahalleKur(); await nefes(); } } finally { isiniyor = false; api.ressamIsit(d).catch(() => {}); }
     },
   };
   return api;

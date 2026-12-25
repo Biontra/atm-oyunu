@@ -77,10 +77,14 @@ export function gorselKur(r) {
     ana.depthTexture = new T.DepthTexture(w, h, T.UnsignedIntType); kat = { ana, ao: hedef(w / 2, h / 2), isi1: hedef(w / 4, h / 4), isi2: hedef(w / 4, h / 4) };
   }
   const gec = (m, nereye) => { levha.material = m; r.setRenderTarget(nereye); asil(ger, kam); };
-  let golgesiz = false;
+  r.ortamVer = s => { if (s.environment === null && !s.userData.ortamsiz) { s.environment = ortam ??= (() => { const e = r.getRenderTarget(), t = ortamKur({ __proto__: r, render: asil }); r.setRenderTarget(e); return t; })(); s.environmentIntensity = s.userData.ortam ?? .30; } }; // önceden derleyen de bunu çağırır, yoksa ışıksız başka bir program derlenir
+  let golgesiz = false, kapida = false, suren = 0;
+  // Oyunun içinde ilk kez çizilecek sahne: ekran kartı programları arkada derlenir, bitene dek kare çizilmez, perde kapalı durur. Yoksa ekran saniyelerce donar
+  const ilkKez = (s, cam) => { const u = s.userData; if (u.isindi) return u.isindi === "sürüyor"; u.isindi = "sürüyor"; suren++; const son = () => { if (u.isindi === "sürüyor") { u.isindi = "bitti"; suren--; } }; isit(s, cam).then(() => isit(s, cam) /* beklerken sahneye gelen müşteri de derlensin */).then(son, son); setTimeout(son, 6e3); return true; };
   r.render = (s, cam) => {
+    if (kapida && !r.getRenderTarget() && ilkKez(s, cam)) return;
     if (golgesiz && !s.userData.golgesiz) { s.userData.golgesiz = true; s.traverse(o => { if (o.isLight) o.castShadow = false; if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); } // sahneler sonradan da kurulur, her biri ilk çizimde kapanır
-    if (s.environment === null && !s.userData.ortamsiz) { s.environment = ortam ??= (() => { const e = r.getRenderTarget(), t = ortamKur({ __proto__: r, render: asil }); r.setRenderTarget(e); return t; })(); s.environmentIntensity = s.userData.ortam ?? .30; }
+    r.ortamVer(s);
     if (!r.getRenderTarget()) cizildi(s, performance.now());
     if (!duzey || r.getRenderTarget() || !r.autoClear) return asil(s, cam); // üstüne çizilen ikinci katman doğrudan ekrana gider
     r.getDrawingBufferSize(boy); if (!kat || boy.x !== w || boy.y !== h) { w = boy.x; h = boy.y; kur(); }
@@ -94,9 +98,9 @@ export function gorselKur(r) {
   };
   // Sahneyi çizmeden önce ekran kartı programlarını arkada derletir: ilk karede ekran donmaz. Ayarlar r.render ile aynı olmalı, yoksa başka program derlenir
   const isit = async (s, cam) => {
-    if (s.environment === null && !s.userData.ortamsiz) { s.environment = ortam ??= (() => { const e = r.getRenderTarget(), t = ortamKur({ __proto__: r, render: asil }); r.setRenderTarget(e); return t; })(); s.environmentIntensity = s.userData.ortam ?? .30; }
+    r.ortamVer(s);
     r.getDrawingBufferSize(boy); if (duzey && (!kat || boy.x !== w || boy.y !== h)) { w = boy.x; h = boy.y; kur(); } const e = r.getRenderTarget(), L = []; r.setRenderTarget(duzey ? kat.ana : null); L.push(r.compileAsync(s, cam));
-    if (duzey) for (const [m, n] of [[aoM, kat.ao], [parlakM, kat.isi1], [yayM, kat.isi2], [sonM, null]]) { levha.material = m; r.setRenderTarget(n); L.push(r.compileAsync(ger, kam)); } r.setRenderTarget(e); await Promise.all(L);
+    if (duzey) for (const [m, n] of [[aoM, kat.ao], [parlakM, kat.isi1], [yayM, kat.isi2], [sonM, null]]) { levha.material = m; r.setRenderTarget(n); L.push(r.compileAsync(ger, kam)); } r.setRenderTarget(e); await Promise.all(L); s.userData.isindi ||= "bitti";
   };
-  return { isit, golgeKapat() { golgesiz = true; r.shadowMap.enabled = false; }, duzey: () => duzey, dus() { duzey = Math.max(0, duzey - 1); if (!duzey) sil(); return duzey; }, ayar: sonM.uniforms, koy(n) { duzey = n; if (!n) sil(); } };
+  return { isit, kapi(v) { kapida = v; }, isiniyor: () => suren > 0, golgeKapat() { golgesiz = true; r.shadowMap.enabled = false; }, duzey: () => duzey, dus() { duzey = Math.max(0, duzey - 1); if (!duzey) sil(); return duzey; }, ayar: sonM.uniforms, koy(n) { duzey = n; if (!n) sil(); } };
 }

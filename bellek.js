@@ -17,7 +17,7 @@ export function uyut(s) {
 }
 // Çok uzun süre açılmayan sahne (gece oyunu, yolculuk) çizim programlarını da bırakır; daha erken dönülürse yeniden derlenmez
 export const DERIN = 240000;
-export function unut(s) { if (s.userData.sicak) return; const L = new Set(); for (const k of [s, ...(s.userData.depo?.() ?? [])]) k.traverse(x => { for (const m of [x.material].flat()) if (m) L.add(m); }); for (const m of L) m.dispose(); }
+export function unut(s) { if (s.userData.sicak) return; const L = new Set(); for (const k of [s, ...(s.userData.depo?.() ?? [])]) k.traverse(x => { for (const m of [x.material].flat()) if (m) L.add(m); }); for (const m of L) m.dispose(); if (s.userData.isindi === "bitti") s.userData.isindi = ""; /* dönünce yine perde arkasında derlenir (gorsel.js) */ }
 export function uykuKur(yap = uyut, derin = unut) {
   const son = new Map(), uyuyan = new Map(); let bakis = 0;
   return (s, t) => { son.set(s, t); uyuyan.delete(s); if (t - bakis < 1000) return; bakis = t; for (const [q, z] of son) if (q !== s && t - z > UYKU) { son.delete(q); uyuyan.set(q, z); yap(q); } for (const [q, z] of uyuyan) if (t - z > DERIN) { uyuyan.delete(q); derin(q); } };

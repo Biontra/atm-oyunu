@@ -12,9 +12,9 @@ export const YARDIMCI = ["tolga", "selim", "ece", "nermin", "zeliha"]; // bölge
 const modelBirak = g => g.traverse(x => x.isMesh && x.geometry.dispose()); // resmi çekilen model ekran kartında kalmaz
 const HAVA = 3;
 import { inceleKur } from "./incele.js"; import { basladi, birakilan, ciftKur, kagittanCikti, tasima } from "./dokunus.js"; import { pencereKur } from "./pencere.js"; import { havayaGiydir } from "./havalik.js"; import { dokula, dokuTuru, gorselKur } from "./gorsel.js";
-import { KROKI } from "./kroki.js"; import { KIMDEN } from "./icat-veri.js";
+import { KROKI, KAGIT } from "./kroki.js"; import { KIMDEN } from "./icat-veri.js";
 import { gorunus } from "./yasam.js";
-import { kagitCiz } from "./kagit.js";
+import { kagitCiz, kucukHarita } from "./kagit.js";
 import { istenen, deger, biliniyor, sorun, digerGelir, yolSuresi, dikkatCeken, hava } from "./kurallar.js";
 const { koy, kutu, kure, kapsul, silindir, sekil, cubuk, kablo, tuval } = P;
 const Z_DUVAR = -3, Z_ADAM = .7, Z_YUVA = -1.75, ADAM_X = -1.25, ST_X = 1.72;
@@ -388,7 +388,7 @@ export async function sahneKur(canvas, E, dokunuldu, once) {
     yuz(i) { const ad = "kisi-" + i; if (resimler[ad]) return resimler[ad]; this.resim("roket"); const sc = new T.Scene(), c = new T.PerspectiveCamera(24, 1, .1, 20), g = P.musteri((renk, a) => new T.MeshStandardMaterial({ color: renk, roughness: .75, ...a }), { ...KISILER[i] }); g.updateMatrixWorld(true); const y = g.bas.getWorldPosition(new T.Vector3()).y;
       sc.add(g, new T.HemisphereLight("#fff3dc", "#9a6a48", 3.1)); const l = new T.DirectionalLight("#ffe9c4", 3.3); l.position.set(-2, 4, 4); sc.add(l); c.position.set(0, y + .1, 4.9); c.lookAt(0, y - .04, 0); ressam.render(sc, c); modelBirak(sc); return resimler[ad] = ressam.domElement.toDataURL(); },
     // Bölgenin küçük haritası: n kaç ATM kurulduysa o kadarı renkli
-    krokiResmi(i, n) { const ad = `kroki-${i}-${n}`; if (resimler[ad]) return resimler[ad]; const b = document.createElement("canvas"), c = document.createElement("canvas"), B = KROKI[i]; kagitCiz(b, B, z => z < n); c.width = 260; c.height = 230; const k = b.width * .8; c.getContext("2d").drawImage(b, b.width * .1, b.height * .36, k, k * 230 / 260, 0, 0, 260, 230); return resimler[ad] = c.toDataURL("image/jpeg", .86); },
+    krokiResmi(i, n) { const ad = `kroki-${i}-${n}`; if (resimler[ad]) return resimler[ad]; const b = document.createElement("canvas"), c = document.createElement("canvas"), B = KROKI[i]; kagitCiz(b, B, z => z < n); c.width = 260; c.height = 230; const [ax, az] = B.yer.atm0, en = 19, x0 = Math.max(-KAGIT.x, Math.min(KAGIT.x - en, ax - en / 2)), z0 = Math.max(KAGIT.z0, Math.min(KAGIT.z1 - en, az - en * .55)); kucukHarita(c, b, B, z => z < n, [x0, z0, en]); return resimler[ad] = c.toDataURL("image/jpeg", .86); },
     oyunResmi(tur) { const ad = "oyun-" + tur; if (resimler[ad]) return resimler[ad]; salon ??= salonKur(r, M); gorsel.kapi(false); /* resmi hemen okunacak, derleme beklenmez */ const w = canvas.width, h = canvas.height; salon.resim(tur, w, h); const c = document.createElement("canvas"); c.width = c.height = 300; const k = w, y = Math.max(0, h * { yagmur: .68, kule: .52, kasa: .42 }[tur] - k / 2); c.getContext("2d").drawImage(canvas, 0, y, k, k, 0, 0, 300, 300); return resimler[ad] = c.toDataURL("image/jpeg", .86); },
     // Dolaptaki ayna: giyinmiş veznedar yavaşça döner, sonucu verilen tuvale çizer
     ayna(tuv, giyili, t) {

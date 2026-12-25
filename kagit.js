@@ -46,6 +46,14 @@ function meydanCiz(c, { k: [x0, z0, x1, z1], merkez: [mx, mz] }, renkli, iz, r) 
   c.beginPath(); c.arc(mx, mz, 2.7, 0, 7); c.fillStyle = T("#ece3cf"); c.fill(); for (const [R, w, renk] of [[2.7, .2, "#c58f68"], [2.3, .05, "#b9a785"], [1.35, .12, "#c58f68"]]) { c.beginPath(); c.arc(mx, mz, R, 0, 7); c.lineWidth = w; c.strokeStyle = T(renk); c.stroke(); } c.restore();
 }
 const PI = k => Math.PI * k;
+// Küçük harita resmi: zeminin üstüne kuşbakışı çatılar ve ağaçlar. [x0, z0, en]: görünen kare
+const CATI = ["#c96f4a", "#d98b5a", "#b85c48", "#8fa3ad", "#c9a15c"];
+export function kucukHarita(hedef, zemin, B, acik, [x0, z0, en]) {
+  const c = hedef.getContext("2d"), P = hedef.width / en, renkli = z => z === undefined || z === 9 || acik(z); c.drawImage(zemin, (x0 + KAGIT.x) * PX, (z0 - KAGIT.z0) * PX, en * PX, en * PX, 0, 0, hedef.width, hedef.width); c.save(); c.scale(P, P); c.translate(-x0, -z0); c.lineWidth = .16; c.lineJoin = "round";
+  for (const t of ["agac", "cam", "palmiye"]) for (const [x, z] of B[t] ?? []) { c.beginPath(); c.arc(x, z, .52, 0, 7); c.fillStyle = "#5f9350"; c.fill(); c.beginPath(); c.arc(x - .12, z - .14, .3, 0, 7); c.fillStyle = "#86a84a"; c.fill(); }
+  B.bina.forEach((b, i) => { if (b.alcak) return; const ac = b.hep || renkli(b.zone); c.beginPath(); c.roundRect(b.x - b.en / 2, b.z - b.der / 2 - .5, b.en, b.der + .5, .18); c.fillStyle = ac ? CATI[i % 5] : "#aab0a2"; c.fill(); c.strokeStyle = "#3a352e"; c.stroke(); c.fillStyle = "#0000001f"; c.fillRect(b.x - b.en / 2, b.z + .1, b.en, b.der / 2 - .1); });
+  for (let i = 0; B.yer["atm" + i]; i++) { const [x, z] = B.yer["atm" + i], ac = acik(i); c.beginPath(); c.arc(x, z, .85, 0, 7); c.fillStyle = ac ? "#2f8650" : "#e6e0cd"; c.fill(); c.lineWidth = .2; c.strokeStyle = ac ? "#fffaf0" : "#8d8677"; c.stroke(); } c.restore();
+}
 // Harita iğnesi: ATM'nin numarası
 export function igneCiz(tuval, no, hal) { tuval.width = 120; tuval.height = 152; const c = tuval.getContext("2d"), renk = { atm: "#2f8650", arsa: "#e0a02c", bos: "#8a7d63" }[hal]; c.beginPath(); c.arc(60, 56, 48, PI(.82), PI(2.18)); c.quadraticCurveTo(82, 104, 60, 146); c.quadraticCurveTo(38, 104, 60 + Math.cos(PI(.82)) * 48, 56 + Math.sin(PI(.82)) * 48); c.closePath(); c.fillStyle = renk; c.fill(); c.lineWidth = 7; c.strokeStyle = "#fffaf0"; c.stroke(); c.fillStyle = "#fffaf0"; c.font = yaziTipi(74); c.textAlign = "center"; c.fillText(no, 60, 82); }
 // Konuşma balonu

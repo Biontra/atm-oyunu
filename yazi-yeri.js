@@ -6,7 +6,7 @@ export function bosYer(k, dolu, ust = 90, alt = 780) {
   return k.y;
 }
 // Canlandırma yazıyı 1,12 katına büyütür: kenara o boyla sığar, sığmıyorsa küçülür
-export function sigdir(x, en, G) { const olcek = Math.min(1, (G - 16) / (en * 1.12)), yari = en * olcek * .56 + 8; return { x: Math.max(yari, Math.min(G - yari, x)), olcek }; }
+export function sigdir(x, en, G) { if (!(en > 0) || !(G > 16)) return { x, olcek: 1 }; /* sayfa henüz ölçülmedi */ const olcek = Math.min(1, (G - 16) / (en * 1.12)), yari = en * olcek * .56 + 8; return { x: Math.max(yari, Math.min(G - yari, x)), olcek }; }
 // Yazının havadaki yolu (stil.css "uc"): yas 0..1, dönen sayı yazı boyu cinsinden ortasının yeri. Doğarken aşağıda, sonra yukarı süzülür
 export const OMUR = 1350, SONU = .88; // sonunda zaten görünmez
 const egri = p => { let a = 0, b = 1, t = p; for (let i = 0; i < 18; i++) { t = (a + b) / 2; 3 * (1 - t) ** 2 * t * .2 + 3 * (1 - t) * t * t * .4 + t ** 3 < p ? a = t : b = t; } return 3 * (1 - t) ** 2 * t * .8 + 3 * (1 - t) * t * t + t ** 3; };

@@ -10,7 +10,7 @@ test("yer kalmadıysa yazı yine de istendiği yerde çıkar", () => { const L =
 test("ekranın üçte birini kaplayan kâğıttan da kurtulur", () => { const L = [kutu(195, 470, 360, 340)], y = bosYer(kutu(195, 440), L, 90, 780); assert.ok(!carpar(L[0], kutu(195, y)), y); });
 test("uzun yazı büyürken de ekrandan taşmaz: önce ortaya kayar, sığmıyorsa küçülür", () => {
   for (const [x, en, G] of [[60, 300, 390], [330, 340, 390], [20, 80, 390], [195, 420, 390], [100, 360, 320]]) { const { x: X, olcek } = sigdir(x, en, G), yari = en * olcek * 1.12 / 2; assert.ok(X - yari >= 4 && X + yari <= G - 4, JSON.stringify([x, en, G, X, olcek])); assert.ok(olcek > .6 && olcek <= 1); }
-  assert.deepEqual(sigdir(200, 100, 390), { x: 200, olcek: 1 });
+  assert.deepEqual(sigdir(200, 100, 390), { x: 200, olcek: 1 }); for (const [en, G] of [[0, 390], [100, 0], [0, 0], [NaN, 390]]) assert.deepEqual(sigdir(50, en, G), { x: 50, olcek: 1 });
 });
 // Yazılar süzülürken izlenir: görünür oldukları sürece birbirlerine ve kâğıda değmezler
 const yazi = (x, y, en, h, yas = 0) => ({ x, y, en, h, boy: h * .86, yas }), sonra = (k, u) => ({ ...k, y: k.y + (ucus(k.yas + u) - ucus(k.yas)) * k.h, yas: k.yas + u });

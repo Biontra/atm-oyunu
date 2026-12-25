@@ -1,5 +1,5 @@
 // Kuralları (kurallar.js), sahneyi (sahne.js) ve ekranları birbirine bağlar.
-import { KARSILA } from "./siparis.js"; import { ayir, OMUR, sigdir, yerBul } from "./yazi-yeri.js"; import { kacPara, paraUcur, yaklas } from "./para-ucus.js"; import * as K from "./kurallar.js"; import { yarinki as surprizYarin } from "./surpriz-kural.js";
+import { KARSILA } from "./siparis.js"; import { ayir, OMUR, sigdir, ucus, yerBul } from "./yazi-yeri.js"; import { kacPara, paraUcur, yaklas } from "./para-ucus.js"; import * as K from "./kurallar.js"; import { yarinki as surprizYarin } from "./surpriz-kural.js";
 import { sahneKur } from "./sahne.js";
 import { banknotDoku, KUSUR, aletliCiz } from "./parca.js";
 import { sesAc, sesUyu, sesDurumu, cal } from "./ses.js"; import { kopusKur } from "./kopus.js"; import * as H from "./hizli-tur.js"; import { gonder, turCiz, turYazi } from "./paylas.js";
@@ -57,7 +57,7 @@ let kapan = null; function kapti(tutar, yer) { const t = performance.now(); if (
 // Okunan kâğıtlar ve düğmeler: uçan yazı doğarken de süzülürken de altlarına girmez
 const kagitlar = () => { const o = $("oyun").getBoundingClientRect(); return ["#evrak", "#is", "#laf", "#ipucu", "#oto", "#azik", "#surpriz .s-kagit"].map(q => document.querySelector(q)).filter(e => e && !e.hidden && e.offsetWidth && !e.classList.contains("yok")).map(e => { const r = e.getBoundingClientRect(); return { left: r.left, width: r.width, height: r.height, top: r.top - (e.getAnimations().length ? new DOMMatrix(getComputedStyle(e).transform).m42 : 0) }; /* kayarak açılan kâğıdın duracağı yer */ }).filter(r => r.height > 8 && r.height < o.height * .45).map(r => ({ x: r.left - o.left + r.width / 2, y: r.top - o.top + r.height / 2, en: r.width, boy: r.height })); };
 // Havadaki yazı: ortası şu an nerede, kaçta kaçını yaşadı
-const havada = e => { const r = e.getBoundingClientRect(); return { x: e.yer.x, en: e.yer.en, h: e.yer.h, boy: e.yer.boy, y: r.top - $("oyun").getBoundingClientRect().top + r.height / 2, yas: (performance.now() - e.yer.an) / OMUR }; };
+const havada = e => { const yas = (performance.now() - e.yer.an) / OMUR; return { x: e.yer.x, en: e.yer.en, h: e.yer.h, boy: e.yer.boy, y: e.yer.y + ucus(yas) * e.yer.h, yas }; }; /* ekrandan ölçülmez: kaymanın ortasında yanlış okunurdu */
 // Yazı havadayken altına kâğıt açılırsa yazı kâğıdın kenarına kayar
 let kagitIm = ""; function yazilariCek() {
   const im = ["evrak", "is", "laf", "ipucu"].map(k => $(k).hidden ? "" : k + Math.round(parseFloat($(k).style.top) / 6 || 0)).join(""), yeni = im !== kagitIm && im; kagitIm = im; if (!yeni) return;
@@ -280,7 +280,7 @@ function ipucu() {
     if (x && m.ogretici) {
       if (x.i === s.genelge.yasak) return ["Bugün yasak, geri ver", "parcala"]; if (!alet || x.sahte === undefined && E.banknotlar[x.i] < E.yatirma.gizli_en_az) return x.sahte === undefined ? [alet ? "Küçük paranın sahtesi olmaz. Kasaya koy" : s.surukleOgrendi?.kasa ? "Bu gerçek para. Kasaya koy" : "Bu gerçek para. Kasaya sürükle ya da KASAYA'ya bas", s.surukleOgrendi?.kasa ? "ver" : { surukle: "kasa" }] : [s.surukleOgrendi?.parcala ? "Gerçeğine benzemiyor, sahte! Parçala" : "Bu para sahte! Parçalayıcıya sürükle ya da PARÇALA'ya bas", s.surukleOgrendi?.parcala ? "parcala" : { surukle: "parcala" }];
       if (elAleti() !== alet) return [`${KART[alet][0]} al`, { alet }]; const [u, v] = alet === "buyutec" ? [.7, .13] : [.7, .62];
-      if (!sahne.incele.gordu()) return [alet === "buyutec" ? "Büyüteci alttaki küçük yazıya sürükle" : "Mor ışığı paranın üstünde gezdir", { not: [u, v], altta: true }];
+      if (!sahne.incele.gordu()) return [alet === "buyutec" ? "Büyüteci alttaki küçük yazıya sürükle" : "Mor ışığı paranın üstünde gezdir", { not: [u, v], altta: alet === "buyutec" }];
       return x.sahte === undefined ? [alet === "buyutec" ? "LOPA yazıyor, gerçek. Kasaya koy" : "Gizli yüz parladı, gerçek. Kasaya koy", "ver"] : [alet === "buyutec" ? "LAPO yazıyor, sahte! Parçala" : "Yüz çıkmadı, sahte! Parçala", "parcala"]; }
     return x && !s.zulaOgrendi && x.sahte !== undefined && K.hileDurum(E, s) ? ["İstersen sahteyi kendine sakla", "hile"] : []; }
   const biliniyor = K.biliniyor(s, m), tutar = K.istenen(E, s, m);

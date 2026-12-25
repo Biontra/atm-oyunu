@@ -4,7 +4,7 @@ ATM kendi kendine çalışmıyor. İçindeki adam sensin.
 
 **[Oyna](https://biontra.github.io/atm-oyunu/)** (telefonda dik tut, kurulum yok) · **[60 saniyelik sessiz demo](docs/demo.mp4)**
 
-<img src="docs/oyun-ekrani.jpg" width="820" alt="Soldan sağa: müşterinin istediği 130 Lopa'yı denkleştirmek, el yazısıyla yapılmış sahte 200'lük, ATM kuruldukça renklenen Mahalle haritası, kendi bankanda kredi masası">
+<img src="docs/oyun-ekrani.jpg" width="820" alt="Soldan sağa: müşterinin istediği 130 Lopa'yı denkleştirmek, el yazısıyla yapılmış sahte 20'lik, avlulu evleriyle parmakla gezilen Mahalle haritası, alınca ne değişeceğini yazan dükkân">
 
 Müşteri tutarı yazar, sen banknotları elle denkleştirip yuvadan itersin. Kartın şifresini, havalenin IBAN'ını kontrol eder, sahte banknotu ayırırsın. Akşam parayı hırsızlara kaptırmadan bankaya götürür, sokağa çıkarsın: dükkânların kirası, yemek, berber, kıyafet, ev. Gece ya birinin işine koşarsın ya uyursun.
 

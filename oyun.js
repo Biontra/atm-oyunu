@@ -140,7 +140,7 @@ $("ders").onclick = () => { if (dersSuresi < .6 || $("ders").className) return; 
 
 const YENI_BOLGE_ISI = { veresiye: ["Küçük avans başladı", "Hesap geçmişine bak. Borcunu ödemeyene, yalan söyleyene verme. Dürüst olan sabah fazlasıyla getirir."], boz: ["Para bozdurma başladı", "Büyük parayı al, aynı tutarı küçük parayla ver. Kâğıttaki isteğe uy."], ses: ["Derya'nın sesi kısıldı", "Müşterinin sorusuna sen cevap ver. Makine gibi konuş, içeride adam var demesinler."], kart: ["Makine kart yutuyor", "Yutulan kartlar yanına düşer. Kimliğe bakıp müşterinin kartını ver."], kumbara: ["Köylü kumbarasını getiriyor", "Tepside para olmayana dokunup ayır, SAYDIR'a bas. Toplamı bul, kâğıt parayla öde."] };
 const YENI_IS = { kart: ["Artık kart ve şifre var", "Şifre bankadakiyle aynı mı, bakiye yetiyor mu, bak. Uymayan satıra dokun, kartı geri ver."], borc: ["Borç ve fatura ödeniyor", "Müşterinin parasından borcunu düş, üstünü geri ver."], havale: ["IBAN'a havale başladı", "Para saymak yok. Bankadakiyle müşterininki aynıysa gönder, uymayan satır varsa ona dokun."], kontor: ["Kontör yükleme başladı", "Para saymak yok. İki numara aynıysa, bakiye de yetiyorsa yükle."], sifre: ["Şifre değiştirme başladı", "Eski şifre bankadakiyle, yeni şifre tekrarıyla aynı olmalı."] };
-function satirCiz(kutu, satirlar, sinif, dokun) { kutu.replaceChildren(...satirlar.map((x, j) => { const b = document.createElement(dokun ? "button" : "div"); for (const y of [x.ad, x.kayit, x.girilen]) { const e = document.createElement("span"); e.textContent = y; b.append(e); } b.className = `satir ${sinif(j)}`; if (dokun) b.onclick = () => dokun(j); return b; })); }
+function satirCiz(kutu, satirlar, sinif, dokun) { kutu.replaceChildren(...satirlar.map((x, j) => { const b = document.createElement(dokun ? "button" : "div"); for (const y of [x.ad, x.kayit, x.girilen]) { const e = document.createElement("span"); e.textContent = y; b.append(e); } b.className = `satir ${sinif(j)}${[x.kayit, x.girilen].some(y => String(y).length > 10) ? " uzun" : ""}`; if (dokun) b.onclick = () => dokun(j); return b; })); }
 // ---- Sabah genelgesi
 function madde(baslik, yazi, ek) { const d = document.createElement("div"); d.innerHTML = `<h3></h3><p></p>`; d.children[0].textContent = baslik; d.children[1].textContent = yazi; if (ek) d.append(ek); $("maddeler").append(d); return d; }
 function resimli(...x) { const k = document.createElement("div"); k.className = "ikili"; for (const [d, kusur, alt, sinif, alet] of x) { const f = document.createElement("figure"), c = document.createElement("canvas"), a = document.createElement("figcaption"); c.width = 512; c.height = 256; ciz(c, d, kusur, alet); a.textContent = alt; f.className = sinif ?? ""; f.append(c, a); k.append(f); } return k; }
@@ -180,6 +180,9 @@ const KART = {
   kavanoz: ["Bahşiş kavanozu", () => `${K.deger(E, { ...s, takili: { ...s.takili, kavanoz: true } }, "seri_adedi")} doğru işlem yapınca bahşiş iki kat gelir`], dil: ["Dil kursu", () => `${S().calisan} turistlere de bakar`], boru: ["Hızlı para borusu", () => `Para daha hızlı gider. Primin %${hizArti("boru")} artar`],
 };
 const metin = x => typeof x === "function" ? x() : x;
+// Çok satırlı akşam hesabı ekrana sığmıyorsa önce sıklaşır, yetmezse Hasan'ın sözü, en küçük telefonda müşteri notları da çekilir
+function aksamSigdir() { const a = $("aksam"); if (a.hidden) return; a.classList.remove("sik", "dar", "notsuz"); for (const k of ["sik", "dar", "notsuz"]) if (a.scrollHeight > a.clientHeight + 1) a.classList.add(k); }
+addEventListener("resize", aksamSigdir);
 let sayfa = "hesap", dalis = false;
 function hesapCiz() {
   const h = s.hesap, sat = [["Sen", h.prim + h.odul + h.bahsis + h.mesai, h.bahsis >= 1 ? `bahşiş ${yaz(h.bahsis)}` : ""]];
@@ -241,7 +244,7 @@ const disarida = () => !calisiyor || s.evre === "sabah" || s.evre === "aksam" &&
 function ekran() {
   $("doldur").textContent = `Doldurt\n${K.ikmalUcreti(E, s)} Lopa`;
   if (s.canta && !s.yol) sayfa = "hesap"; const ak = calisiyor && s.evre === "aksam" && !s.yol; $("sabah").hidden = !calisiyor || s.evre !== "sabah" || dalis || ana.ara.acik(); $("aksam").hidden = !(ak && sayfa === "hesap"); ana.goster(ak && sayfa === "mahalle" && !ana.oyunda()); if (!ana.oyunda() && !dalis) sahne.kip(disarida() ? "mahalle" : "ic");
-  if (!$("sabah").hidden) sabahCiz(); if (!$("aksam").hidden) hesapCiz(); kenar();
+  if (!$("sabah").hidden) sabahCiz(); if (!$("aksam").hidden) { hesapCiz(); aksamSigdir(); } kenar();
 }
 function mahalleye(uzaklas) { gecis(() => { sayfa = "mahalle"; ekran(); if (uzaklas) sahne.mahalle.dal(0, 1); }); }
 // ATM'nin içine dal: kamera yaklaşır, sonra içerisi görünür

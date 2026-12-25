@@ -26,3 +26,5 @@ test("haritada gizlenen etiket görünmez ve dokunuş almaz: arkasındaki 'Kur' 
   es(kazanan(uyar, "opacity"), "0"); es(kazanan(uyar, "pointer-events"), "none");
 });
 test("ihtar kartında başlıklar sayıların üstünde durur: başlık satırı da aynı ızgarada", () => { es(kazanan(q => [".satir", ".bas", ".satir.bas", "#dersSatir .satir", "#dersSatir .satir.bas"].includes(q), "display"), "grid"); });
+test("belge satırları aynı sütunlara oturur: uzun yazı sütunu itemez", () => { const k = kazanan(q => ["#evrak>p", ".satir"].includes(q), "grid-template-columns"); es((k.match(/minmax\(0,/g) ?? []).length, 3, k); });
+test("akşam sorusu düğmelerle birlikte durur: uzun hesapta düğmenin altında kalmaz", () => { ok(/<div id="yollar"><p id="cantaYazi">/.test(readFileSync(new URL("../index.html", import.meta.url), "utf8"))); });

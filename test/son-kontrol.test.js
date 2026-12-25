@@ -50,3 +50,10 @@ test("günün sürprizi gün ortasında da sorulabilir, sorulunca değişmez", a
 });
 test("uyku bekçisi sahne perde arkasında hazırlanırken saymaz", () => { const js = oku("evim.js"); ok(!/bekci = setTimeout\(kalk/.test(js)); ok(js.includes("sahne.isiniyor?.()")); });
 test("sürprizin görüntüsü üç yoldan da önceden hazırlanır: gişeyi aç, sonraki gün, kaldığı yerden devam", () => { const js = oku("oyun.js"); ok(/\$\("sonraki"\)\.onclick = .*surprizHazirla/.test(js)); ok(/\$\("gisedeAc"\)\.onclick = .*surprizBugun = /.test(js)); ok(/import\("\.\/surpriz\.js"\).*surprizHazirla/.test(js)); });
+test("gece işi yarıda kapanırsa enerjisi geri gelir, bitmiş işinki gelmez", async () => {
+  const Y = await import("../yasam.js"), ac = f => { const s = K.yeniOyun(E, 3); Object.assign(s, { gun: 9, evre: "aksam", enerji: 80 }); ok(Y.geceCik(E, s).length); f(s); const y = K.ac(E, K.paketle(s, 0), 0).s, n = Y.geceIade(E, y); return [n, y.enerji, Y.geceCikabilir(E, y), Y.geceIade(E, y)]; };
+  des(ac(() => {}), [true, 80, true, false]); des(ac(s => { s.geceYarim = false; }), [false, 80 - E.yasam.enerji.gece, false, false]);
+  ok(/geceYarim = false;[^\n]*kaydet\(\)/.test(oku("gorev.js")), "iş bitince işaret kalkar ve kaydedilir"); ok(oku("oyun.js").includes("geceIade(E, s)"));
+});
+test("ekran koparsa hızlı turun rekoru yazılır; sekme notu her açılışta silinir", () => { const js = oku("oyun.js"); ok(/kopusKur\(\{[^\n]*hizli[^\n]*H\.sonuc\(hizli/.test(js)); ok(js.indexOf('removeItem("atm-sekme")') < js.indexOf("Vardiyan kaldığı yerde duruyor.")); });
+test("ev listesi en kısa ekranda da kayar", () => ok(/#evListe\{[^}]*max-height:[^}]*overflow-y:auto/.test(oku("stil.css"))));

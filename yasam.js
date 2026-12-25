@@ -1,6 +1,6 @@
 // Akşam ve gece hayatı: kira, dostluk, enerji, yemek, uyku, ev, dekor. Çizim bilmez; sayılar ekonomi.json "yasam" bölümünde
 const nesne = x => x && typeof x === "object" && !Array.isArray(x), sayi = x => Number.isFinite(x) && x >= 0, kucuk = (a, b) => Math.min(a, b);
-export const yeni = E => ({ enerji: 100, kira: {}, dost: {}, azik: [], ev: 0, evler: E.yasam.evler.map((_, i) => !i), dekor: {}, geceGun: 0, berber: { sac: 0, biyik: 0, renk: 0 } });
+export const yeni = E => ({ enerji: 100, kira: {}, dost: {}, azik: [], ev: 0, evler: E.yasam.evler.map((_, i) => !i), dekor: {}, geceGun: 0, geceYarim: false, berber: { sac: 0, biyik: 0, renk: 0 } });
 const serbest = s => s.evre === "aksam" && !s.canta; // akşam işleri: gün bitti, çanta bankaya gitti
 
 // ---- Kira: çalıştığın bölgedeki her ATM'nin yeri bir esnafın. Akşam borç yazılır, dükkânında ödenir
@@ -44,7 +44,9 @@ export function azikYe(E, s, i) { const y = s.evre === "gun" && E.yasam.yemekler
 
 // ---- Gece: ya bir iş ya uyku
 export const geceCikabilir = (E, s) => serbest(s) && s.gun >= E.yasam.enerji.gece_ilk_gun && s.geceGun !== s.gun && s.enerji >= E.yasam.enerji.gece;
-export function geceCik(E, s) { if (!geceCikabilir(E, s)) return []; s.geceGun = s.gun; enerji(s, -E.yasam.enerji.gece); return [{ tur: "gece" }]; }
+export function geceCik(E, s) { if (!geceCikabilir(E, s)) return []; s.geceGun = s.gun; s.geceYarim = true; enerji(s, -E.yasam.enerji.gece); return [{ tur: "gece" }]; }
+// Sayfa işin ortasında kapandıysa (telefon ekranı geri aldı, sekme atıldı) iş sayılmaz: enerji döner, o gece yeniden gidilir
+export function geceIade(E, s) { const y = s.geceYarim && s.evre === "aksam" && s.geceGun === s.gun; s.geceYarim = false; if (y) { s.geceGun = 0; enerji(s, E.yasam.enerji.gece); } return y; }
 export const geceBitti = s => s.evre === "aksam" && s.geceGun === s.gun; // işten döndü: dükkânlar kapalı, geriye uyku kaldı
 export const uykuKazanci = (E, s) => E.yasam.enerji.uyku + E.yasam.enerji.rahat * rahat(E, s);
 export const uykuEtkisi = (E, s) => enerji(s, uykuKazanci(E, s));
@@ -71,7 +73,7 @@ export const gorunus = s => ({ ...s.giyili, berber: s.berber }); // sahnedeki ad
 
 // ---- Kayıt: bilinmeyen ve bozuk olan ne varsa atılır
 export function dogrula(E, s, ham) {
-  s.enerji = sayi(ham.enerji) ? kucuk(100, ham.enerji) : 100; s.geceGun = sayi(ham.geceGun) ? ham.geceGun : 0; const al = (k, f) => nesne(ham[k]) ? Object.fromEntries(Object.entries(ham[k]).flatMap(f)) : {};
+  s.enerji = sayi(ham.enerji) ? kucuk(100, ham.enerji) : 100; s.geceGun = sayi(ham.geceGun) ? ham.geceGun : 0; s.geceYarim = ham.geceYarim === true; const al = (k, f) => nesne(ham[k]) ? Object.fromEntries(Object.entries(ham[k]).flatMap(f)) : {};
   s.kira = al("kira", ([k, x]) => { const [b, i] = k.split(":").map(Number); return E.subeler[b]?.atmler[i] && nesne(x) && sayi(x.borc) && sayi(x.gecik) ? [[k, { borc: x.borc, gecik: Math.floor(x.gecik) }]] : []; });
   s.dost = al("dost", ([k, x]) => sayi(x) && k !== "__proto__" ? [[k, kucuk(10, x)]] : []); s.azik = Array.isArray(ham.azik) ? ham.azik.map(x => x === "Dürüm sandviç" ? "Tavuk dürüm" : x).filter(x => E.yasam.yemekler.some(y => y.ad === x && y.tur === "azik")).slice(0, E.yasam.torba) : [];
   s.berber = Object.fromEntries(["sac", "biyik", "renk"].map(a => [a, Number.isInteger(ham.berber?.[a]) && E.yasam.berber[a][ham.berber[a]] ? ham.berber[a] : 0]));

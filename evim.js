@@ -4,7 +4,7 @@ const YER = { yatak: "Yatak", duvar: "Duvar", zemin: "Zemin", pencere: "Pencere"
 // Evin tek kazancı uyku: şimdiki eşyasıyla ve en iyi eşyayla sabaha kaç enerji geleceği
 const uyku = (E, s, i, secim) => Math.round(Y.uykuKazanci(E, { ...s, ev: i, ...(secim && { dekor: { [i]: { secim } } }) }));
 export const evler = (E, s) => E.yasam.evler.map((e, i) => {
-  const simdi = uyku(E, s, i), tam = uyku(E, s, i, Object.fromEntries(e.yerler.map(y => [y, 3]))), ne = `Uyuyunca +${simdi} enerji${tam > simdi ? `, eşyayla en çok +${tam}` : ""}. ${e.yerler.length} eşya yeri.`;
+  const simdi = uyku(E, s, i), tam = uyku(E, s, i, Object.fromEntries(e.yerler.map(y => [y, 3]))), ne = `${e.yerler.length} eşya sığar. Uyuyunca +${simdi} enerji${tam > simdi ? `, eşyayla +${tam} olur` : ""}.`;
   if (i === s.ev) return { i, ad: e.ad, alt: `Burada yaşıyorsun. ${ne}`, simdi, hal: "burada" }; if (s.evler[i]) return { i, ad: e.ad, alt: ne, hal: "tasin", yap: () => Y.evTasin(E, s, i) };
   if (s.acikBolge < e.bolge) return { i, ad: e.ad, alt: `Önce ${E.subeler[e.bolge].ad} açılmalı. ${ne}`, hal: "kilitli" }; const eksik = Math.ceil(e.fiyat - s.para); if (eksik > 0) return { i, ad: e.ad, alt: `${eksik.toLocaleString("tr-TR")} Lopa eksik. ${ne}`, fiyat: e.fiyat, hal: "pahali" };
   return { i, ad: e.ad, alt: ne, fiyat: e.fiyat, hal: "al", yap: () => Y.evAl(E, s, i) };

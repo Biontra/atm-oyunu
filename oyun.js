@@ -204,7 +204,7 @@ function hesapCiz() {
 }
 // Dolap: kazandığın parayla kendine eşya alırsın, giydiğin hız ya da zekâ verir
 const YER = { bas: "Baş", goz: "Göz", ust: "Üst", ayak: "Ayak", yan: "Yanında" }, OZ = { hiz: "Hız", zeka: "Zekâ", guc: "Güç", karizma: "Karizma", sans: "Şans", dikkat: "Dikkat" };
-const ESYA = { bere: "Uğurlu bere", fotr: "Fötr şapka", siperlik: "Altın siperli şapka", gunes: "Güneş gözlüğü", kalin: "Kalın gözlük", monokl: "Tek gözlük", esofman: "Eşofman", smokin: "Smokin", pelerin: "Pelerin", kosu: "Koşu ayakkabısı", postal: "Postal", paten: "Işıklı paten", radyo: "Radyo", kitap: "Kitap yığını", kedi: "Kedi" };
+const ESYA = Object.fromEntries(Object.entries(E.kisisel.esyalar).map(([k, x]) => [k, x.ad]));
 const Q = E.kisisel, yuzde = x => Math.round((1 - x) * 100), ETKI = { hiz: n => `Müşteriye daha hızlı gidersin, primin %${Math.round(E.hiz_primi * (1 - Q.hiz_yurume ** n) * 100)} artar`, zeka: n => `${s.hileAcik ? "Yakalanma ve ceza" : "Ceza"} %${yuzde(Q.zeka_risk ** n)} azalır`, guc: n => `Hırsızlar %${yuzde(Q.guc_pay ** n)} daha az para kapar`, karizma: n => `Müşteri daha sabırlı olur, bahşiş %${Math.round(n * Q.karizma_bahsis * 100)} artar`, sans: n => `Müşteri %${Math.round(n * Q.sans_olasilik * 100)} ihtimalle "üstü kalsın" der`, dikkat: n => `Hatalar ${String(Q.dikkat_sn[n]).replace(".", ",")} saniyede kendini belli eder` };
 let dolapYer = "bas"; const alinir = (k, x) => !s.dolap[k] && (x.altin ? s.altin >= x.altin : s.para >= x.fiyat);
 function dolapCiz() {

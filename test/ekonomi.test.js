@@ -28,6 +28,10 @@ test("makul oyuncuda boş akşam en çok üçte bir, arka arkaya en çok iki", (
   const G = oyun("makul", 7).flatMap(r => r.gunler); ok(G.filter(g => !g.alis).length * 3 <= G.length, "boş akşam üçte biri geçti");
   for (const r of oyun("makul", 7)) { let ust = 0, enCok = 0; for (const g of r.gunler) enCok = Math.max(enCok, ust = g.alis ? 0 : ust + 1); ok(enCok <= 2, `arka arkaya ${enCok}`); }
 });
+test("Hasan'ın gösterdiğini alan oyuncu ilk üç yerde hiçbir akşam eli boş dönmez, son ikisinde en çok üçte bir", () => {
+  const R = [1, 2, 3, 4].map(i => oyna({ ...OYUNCU.makul, kucuk: true }, i)), G = R.flatMap(r => r.gunler), pay = b => { const g = G.filter(x => x.sube === b); return g.filter(x => !x.alis && !x.kucuk).length / g.length; };
+  for (const b of [0, 1, 2]) ok(pay(b) <= .05, `${E.subeler[b].ad} ${pay(b).toFixed(2)}`); for (const b of [3, 4]) ok(pay(b) <= 1 / 3, `${E.subeler[b].ad} ${pay(b).toFixed(2)}`);
+});
 test("usta Mahalle'yi 5 günden, reklam izleyen, hile yapan, kapatıp bekleyen ve her yolu deneyen 4 günden önce bitiremez", () => {
   const erken = (ad, n, gun) => { const kotu = mahalle(ad, n).flatMap((r, i) => gunu(r, 0) >= gun ? [] : [`tohum ${i + 1}: ${gunu(r, 0)}. gün`]); es(kotu.length, 0, `${ad} ${kotu.slice(0, 6).join(", ")}`); };
   for (const ad of ["usta", "yalnız ATM alan usta", "hiç yanılmayan"]) erken(ad, 80, 5);

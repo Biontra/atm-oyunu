@@ -2,7 +2,7 @@
 // Oyuncu hızları VARSAYIM, gerçek oyuncuyla ölçülünce güncellenecek.
 // Kullanım: node araclar/hesap.js [ekonomi.json] [--parca 1/3] | N=20
 import { readFileSync } from "node:fs";
-import * as K from "../kurallar.js"; import * as B from "../bolge-is.js"; import * as Y from "../yasam.js"; import * as I from "../icat-kural.js"; import { FIKIRLER, KIME } from "../icat-veri.js"; import * as H from "../hikaye.js"; import { VERESIYE } from "../is-veri.js";
+import * as K from "../kurallar.js"; import * as B from "../bolge-is.js"; import * as Y from "../yasam.js"; import * as I from "../icat-kural.js"; import { FIKIRLER, KIME } from "../icat-veri.js"; import * as H from "../hikaye.js"; import { kucukIs } from "../hoca.js"; import { VERESIYE } from "../is-veri.js";
 const arg = process.argv.slice(2), E0 = JSON.parse(readFileSync(arg.find(x => x.endsWith(".json")) ?? new URL("../ekonomi.json", import.meta.url)));
 const M = { icat: .6, evrak: .5, evrakKacir: .12, yol: .9, oku: 2, dokunus: .5, hata: .08, incele: .9, alet: 1.6, kacir: .15, cevir: 3, unut: .1 };
 const U = { icat: 1, evrak: .25, evrakKacir: 0, yol: 1, oku: .8, dokunus: .25, hata: 0, incele: .5, alet: .9, kacir: 0, cevir: 1, unut: 0 };
@@ -61,6 +61,7 @@ export function oyna(o, tohum, enCokGun = 120, E = E0) {
       for (;;) { const a = K.atmSirada(E, s), k = K.kartlar(E, s); if (k && o.yalniz && !k.secenek.some(x => o.yalniz.includes(x))) { s.basamak++; continue; }
         if ((o.atmci || o.acele && E.subeler[s.sube].atmler.slice(s.atm[s.sube]).reduce((t, x) => t + x.fiyat, 0) <= s.para) && a) { if (!K.atmKur(E, s).length) break; gunler.at(-1).alis++; (c.alis ??= []).push(t / 60); continue; } // önce beş ATM, aletler sonra
         const kartOnce = k && (!a || k.fiyat <= a.fiyat); if (kartOnce ? !K.kartAl(E, s, k.secenek[o.sag ? k.secenek.length - 1 : 0]).length : !a || !K.atmKur(E, s).length) break; gunler.at(-1).alis++; (c.alis ??= []).push(t / 60); }
+      if (o.kucuk && !gunler.at(-1).alis && kucukIs(E, s)?.al().length) { gunler.at(-1).kucuk = 1; t += 4; } // büyük işe para yetmediyse Hasan'ın gösterdiğini alır
       Object.assign(gunler.at(-1), { atm: s.atm[s.sube], kalan: s.para }); // akşam alışverişi bitti: kaç ATM var, cepte ne kaldı
       icatYap(E, s, o, z, c); if (o.gece) geceYap(E, s); if (K.kediGelir(s)) K.kediAl(s);
       if (K.terfiDurumu(E, s) === "hazir") { K.terfi(E, s); (c.bolge ??= []).push([gunler.length, t / 60]); if (s.mudur || c.bolge.length >= o.bolge) break; } else K.sabahGec(E, s);

@@ -1,6 +1,6 @@
 // Akıl hocası Çaycı Hasan. O makinede on bir yıl oturmuş: sıradaki işi söyler, yerini gösterir, hikâyeyi özetler, akşam güne yorum yapar
 import { boy, siradaki as siradakiBoy } from "./banka-boy.js"; import * as K from "./kurallar.js";
-import { kiralar } from "./yasam.js";
+import { evAl, evTasin, kiralar } from "./yasam.js"; import { esyalar } from "./evim.js";
 import { hal } from "./anlati.js"; import * as I from "./icat-kural.js"; import { KIME } from "./icat-veri.js";
 import { bekleyen as hikayede } from "./hikaye.js";
 import { BOLUMLER, GOREVLER, KAPIDA, KISILER, SONLAR, TEMEL } from "./hikaye-veri.js";
@@ -8,6 +8,16 @@ const yaz = x => Math.floor(x + 1e-6).toLocaleString("tr-TR"), kucuk = (a, b) =>
 // Kapıdaki kişinin adı: gece işini veren, hikâyede konuşacak olan ya da binanın sahibi
 function kisi(E, s, yer, gorev) { const kod = E.subeler[s.sube].kod, g = gorev && GOREVLER.find(g => g.bolge === kod && g.kapi === yer && !s.gorevler.includes(g.kod)), h = gorev ? null : hikayede(E, s); return KISILER[g?.veren ?? (h?.yer === yer ? h.kim : null) ?? KAPIDA[kod]?.[yer] ?? yer] ?? "Biri"; }
 const yemekYeri = (E, s) => { const h = E.yasam.hizmet[E.subeler[s.sube].kod]; return Object.keys(h).find(y => h[y].includes("sofra")) ?? Object.keys(h).find(y => h[y].includes("azik")) ?? null; };
+// ATM'ye de alete de para yetmeyen akşamın küçük işi: işe yarar, paranın yarısını geçmez. Önce giysi, sonra ev, sonra evin eşyası
+const RAF = ["Pazarda", "Giyimcide", "Butikte"],
+  FAYDA = { hiz: "Müşteriye daha çabuk gidersin.", zeka: "Ceza yersen hafif atlatırsın.", guc: "Hırsız daha az kapar.", karizma: "Müşteri daha sabırlı bekler.", sans: "Arada üstü kalsın diyen çıkar.", dikkat: "Yanlışını daha çabuk görürsün." }, OZ = Object.keys(FAYDA);
+export function kucukIs(E, s) {
+  const Q = E.kisisel, S = E.subeler[s.sube], cep = s.para * .5, top = x => OZ.reduce((t, o) => t + (x?.[o] ?? 0), 0), ucuz = L => L.sort((a, b) => a.fiyat - b.fiyat)[0], don = (kod, yer, fiyat, al, ...satirlar) => ({ kod, yer, fiyat, al, satirlar });
+  const g = ucuz(Object.entries(Q.esyalar).filter(([k, x]) => x.raf === Q.raflar[S.kod] && x.fiyat && x.fiyat <= cep && !s.dolap[k] && top(x) > top(Q.esyalar[s.giyili[x.yer]])).map(([k, x]) => ({ ...x, k }))); if (g) return don("giyim" + g.raf, "dolap", g.fiyat, () => K.esyaAl(E, s, g.k), "Büyük işe para birikiyor. Bu akşam kendine bir şey al.", `${RAF[g.raf]} ${g.ad} ${yaz(g.fiyat)} Lopa. ${FAYDA[OZ.find(o => g[o])]}`);
+  const i = E.yasam.evler.findIndex((e, n) => n > s.ev && e.bolge === s.sube && !s.evler[n] && e.fiyat <= cep), e = E.yasam.evler[i]; if (e) return don("ev_al" + i, "ev", e.fiyat, () => [...evAl(E, s, i), ...evTasin(E, s, i)], "Büyük işe para birikiyor. Bu akşam emlakçıya uğra.", `${e.ad} ${yaz(e.fiyat)} Lopa. Yatakta uyuyan sabah daha dinç kalkar.`);
+  if (s.ev > 0 && E.yasam.evler[s.ev].bolge === s.sube) { const q = ucuz(E.yasam.evler[s.ev].yerler.flatMap(y => esyalar(E, s, y)).filter(q => q.fiyat > 0 && q.fiyat <= cep && !q.secili && q.etki[0] === "+")); if (q) return don("evesya", "ev", q.fiyat, q.yap, "Büyük işe para birikiyor. Bu akşam evine bir şey al.", `${q.ad} ${yaz(q.fiyat)} Lopa. Rahat uyursan sabah daha dinç kalkarsın.`); }
+  return null;
+}
 // i: kapılardaki işaretler { yer: "hikaye" | "gorev" }, b: kendi bankasının durumu. Dönen: { kod, yer, satirlar }
 export function ogut(E, s, i = {}, b = null) {
   const S = E.subeler[s.sube], son = s.sube === E.subeler.length - 1, L = kiralar(E, s), gec = L.filter(k => k.gecik).sort((a, b) => b.gecik - a.gecik)[0], bekleyen = Object.keys(i).filter(y => i[y] === "hikaye"), ver = (kod, yer, ...satirlar) => ({ kod, yer, satirlar }), benMi = yer => kisi(E, s, yer) === KISILER.cayci;
@@ -25,8 +35,9 @@ export function ogut(E, s, i = {}, b = null) {
   const g = s.geceGun !== s.gun && s.enerji >= E.yasam.enerji.gece && Object.keys(i).find(y => i[y] === "gorev"); if (g) return ver("gorev", g, `${kisi(E, s, g, true)} bu gece yardım arıyor.`, "Yorulursun ama parası iyi.");
   if (s.jeton > 0) return ver("jeton", "salon", "Jetonun var, oyun salonuna git de bir el oyna.");
   const hedef = [a && [a.fiyat, `${a.ad} için ATM`], k?.secenek.length && [k.fiyat, "yeni alet"]].filter(Boolean).sort((x, y) => x[0] - y[0])[0];
-  const n = K.terfiDurumu(E, s) === "alet" ? K.aletEksik(E, s) : 0; if (n) return ver("eksik" + s.sube, null, `Beş ATM tamam. Otobüse binmek için ${n} alet daha al.`, `Sıradaki alet ${yaz(k.fiyat)} Lopa, ${yaz(Math.ceil(k.fiyat - s.para))} eksiğin var. Uyu sen, para birikir.`);
+  const n = K.terfiDurumu(E, s) === "alet" ? K.aletEksik(E, s) : 0, kc = hedef && kucukIs(E, s); if (n) return ver("eksik" + s.sube, kc?.yer ?? null, `Beş ATM tamam. Otobüse binmek için ${n} alet daha al.`, kc ? kc.satirlar[1] : `Sıradaki alet ${yaz(k.fiyat)} Lopa, ${yaz(Math.ceil(k.fiyat - s.para))} eksiğin var. Uyu sen, para birikir.`);
   if (I.acikMi(E, s) && !s.icat.proje && s.para >= I.malzeme(E, s)) return ver("icat", "atm0", s.icat.sayi ? "Defterin boş kaldı, yeni bir icada başlasana." : "O makine hep para mı sayacak? ATM'ye git, bir icat yapalım.", s.icat.moda ? `Bu ara herkes ${KIME[s.icat.moda].toLocaleLowerCase("tr")} için bir şey istiyor.` : "Akşamları da para getirir.");
+  if (kc) return ver(kc.kod, kc.yer, ...kc.satirlar);
   return ver("uyku", null, hedef ? `Bugünlük bu kadar. ${yaz(Math.ceil(hedef[0] - s.para))} Lopa daha topla, ${hedef[1]} senin.` : `Burada işin kalmadı. Rekorun ${yaz(s.rekor)} Lopa, yarın kırarsın belki.`, "Git uyu, sabah erken açacaksın.");
 }
 // İlk kez karşılaştığın şeyde beklemeden seslenir

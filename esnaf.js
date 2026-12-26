@@ -29,8 +29,11 @@ export function esnafKur({ $, E, el, sahne, cal, yaz, al, isle, kaydet, kisi, la
   const oku = (ad = yer) => ad === "ev" ? evRafi(E, al()) : satirlar(E, al(), ad, gece(ad)); // ev kapısı: emlakçının evleri
   let yer = null, dene = null, rizaNo = 0; // dene: berberde henüz ödenmemiş seçim
   const ALAN = { sac: "Saç", biyik: "Bıyık", renk: "Renk" }, fark = s => Object.keys(ALAN).filter(a => dene[a] !== s.berber[a]);
+  // Satırın resmi odadaki modelin kendisi. Tek tek çekilir ki sayfa açılırken takılmasın
+  const resimler = {}, sira = []; let ceker = false; const cek = () => { const x = sira.shift(); ceker = !!x; if (!x) return; const [im, k, q] = x, r = resimler[k] ||= mekan?.resim?.(q) ?? ""; if (r) im.src = r; setTimeout(cek, 24); };
+  const resimli = x => { const k = `${x.tur}-${x.kod ?? (x.tur === "yemek" ? x.ad : "")}`, im = el("img", "resim"); im.alt = ""; if (resimler[k]) im.src = resimler[k]; else { sira.push([im, k, x]); if (!ceker) { ceker = true; setTimeout(cek, 24); } } return im; };
   function satirYap(x, i) {
-    const b = el("button", "urun " + x.tur), sp = el("span"); sp.append(el("h3", "", x.ad), el("p", "", x.alt)); const f = el("b", "fiyat", x.etiket ?? `${yaz(Math.ceil(x.fiyat))} Lopa`); b.append(sp, f); b.disabled = !x.yeter;
+    const b = el("button", "urun " + x.tur), sp = el("span"); sp.append(el("h3", "", x.ad), el("p", "", x.alt)); const f = el("b", "fiyat", x.etiket ?? `${yaz(Math.ceil(x.fiyat))} Lopa`); b.append(resimli(x), sp, f); b.disabled = !x.yeter;
     b.onclick = () => { if (x.tur === "ev" && x.hal === "al" && !eminMi(b, f, `Emin misin? ${yaz(x.fiyat)} Lopa`)) { b.scrollIntoView?.({ block: "nearest" }); return cal("dokun"); } if (x.g || x.git) { $("esnaf").hidden = true; mekan?.tazele(); cal("dokun"); return x.g ? geceAc(x.g) : evGit(); } if (!x.yap) { dene = { ...al().berber }; cal("dokun"); return ciz(); } const [o] = x.yap(); if (!o) return; isle([o]); if (o.tur === "kira") $("esnafSoz").textContent = o.acildi ? soz("tekrar_acildi", al().gun) : ["Teşekkür ederim.", "Tamam, hepsi burada.", "Bereket versin.", "Sağ ol, borcun kalmadı."][al().gun % 4]; else if (o.tur === "ev") $("esnafSoz").textContent = "Hayırlı olsun, al anahtarı."; else if (o.tur === "soz_verildi") $("esnafSoz").textContent = "Anlaştık. Yarın görüşürüz."; else if (o.tur === "tasindi") $("esnafSoz").textContent = "Taşındın. Güle güle otur."; kaydet(); ciz(); mekan?.verdi(x.tur === "yemek" ? i : -1); }; return b;
   }
   function koltuk(s) { // berber: aynada kendini görürsün, beğenince ödersin

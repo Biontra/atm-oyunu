@@ -35,3 +35,17 @@ for (const son of K.SON) test(`${son}: parça parça hazırlanır, oynar, ölç�
 test("donukken saat durur ama kare çizilir; dokunuş hazir verir; ikinci başlangıç baştan oynar", () => { x.basla(V("sandik"), 0, {}); const k = kare; x.guncelle(.05, 390, 844, true); ok(kare > k); es(x.durum().t, 0); x.guncelle(.05, 390, 844, false); des(x.isaret("in", 1, 1).map(o => o.tur), ["hazir"]); des(x.isaret("kalk", 1, 1), []); des(x.isaret("in", 1, 1), []); for (let i = 0; i < 20; i++) x.guncelle(.05, 390, 844, false); es(x.durum().evre, "son"); x.basla(V("sandik"), 0, {}); es(x.durum().evre, "giris"); });
 test("son değişince eskisi bırakılır: bellek birikmez", () => { const atilan = new Set(); x.basla(V("koltuk"), 0, {}); const g = []; x.S.s.traverse(n => { if (n.geometry) { g.push(n.geometry); n.geometry.addEventListener("dispose", () => atilan.add(n.geometry)); } }); x.basla(V("tekne"), 0, {}); const kalan = new Set(); x.S.s.traverse(n => n.geometry && kalan.add(n.geometry)); for (const q of new Set(g)) ok(atilan.has(q) || kalan.has(q), "bırakılmayan geometri"); });
 test("eksik bilgiyle ve çıplak giysiyle de açılır", () => { for (const v of [undefined, { son: "kapak" }, { son: "sandik", tanidik: ["yokboyle"], icat: "yokboyle" }]) { x.basla(v, undefined, undefined); for (let i = 0; i < 10; i++) x.guncelle(.1, 320, 568, false); saglam("eksik"); } });
+// Birbirine dönük iki yüz seyrelirken üst üste düşünce köşe yönsüz kalıyor, ekran kartı orayı bembeyaz boyuyordu
+test("seyrelen hiçbir köşe yönsüz kalmaz: dört sonda da beyaz leke yok", () => {
+  for (const son of K.SON) { while (!x.hazirla(V(son), {})); x.basla(V(son), 0, {}); x.guncelle(.05, 390, 844, false); let bakilan = 0, yonsuz = 0; x.S.s.traverse(n => { const N = n.isSkinnedMesh && n.geometry.attributes.normal; if (!N) return; for (const i of new Set(n.geometry.index.array)) { bakilan++; if (!(Math.hypot(N.getX(i), N.getY(i), N.getZ(i)) > .5)) yonsuz++; } }); ok(bakilan > 1000, son); es(yonsuz, 0, `${son}: ${yonsuz} yönsüz köşe`); }
+});
+// Çizgi film boyası sırtı dönük yüze de sabit ışık verir; parlama orada sıfıra bölünüp bembeyaz oluyordu
+test("insan boyasında parlamanın tavanı var: açılış, final ve yolculuk", () => {
+  for (const f of ["acilis.js", "final.js", "yolculuk.js"]) { const s = readFileSync(new URL("../" + f, import.meta.url), "utf8"); ok(/lights_fragment_end[\s\S]{0,260}directSpecular = min\(reflectedLight\.directSpecular/.test(s), f); }
+});
+test("seyirci yere basar: ne zemine batar ne havada durur", () => {
+  while (!x.hazirla(V("kapak"), {})); x.basla(V("kapak"), 0, {}); for (let i = 0; i < 180; i++) x.guncelle(.05, 390, 844, false); x.S.s.updateMatrixWorld(true);
+  const kati = [], isin = new T.Raycaster(), p = new T.Vector3(); let kisi = 0; x.S.s.traverse(n => { if (n.isMesh && !n.isSkinnedMesh && !n.isInstancedMesh) kati.push(n); });
+  x.S.s.traverse(n => { if (!n.isSkinnedMesh) return; for (const b of n.skeleton.bones) { if (b.parent?.isBone) continue; b.getWorldPosition(p); if (p.z < 3) continue; const y = p.y; kisi++; isin.set(p.setY(y + 2), new T.Vector3(0, -1, 0)); const h = isin.intersectObjects(kati, false)[0]; ok(h && Math.abs(h.point.y - y) < .02, `ayak ${y.toFixed(2)}, zemin ${h?.point.y.toFixed(2)}`); } });
+  ok(kisi >= 9, "seyirci bulunamadı " + kisi);
+});

@@ -34,6 +34,8 @@ float tn = tr(1.), ks = tr(2.), sc = tr(3.), ys = tr(6.), mt = tr(7.), ah = tr(8
 float au = gn(vT * vec3(7., 7., 1.3)), a1 = .5 + .5 * sin((vT.x * 11. + vT.y * 9. + au * 5.) * 3.2); dc *= mix(1., .76 + .24 * a1 + .14 * gn(vT * vec3(70., 70., 5.)), ah); diffuseColor.rgb = dc;`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (tn + ks + sc) * .26 - mt * .42, .08, 1.);")
       .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor = mt * .5;")
+      .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
+{ float in_ = saturate(tn + ks + sc); vec3 tavan = mix(vec3(6.), diffuseColor.rgb * .5 + .014, in_); reflectedLight.directSpecular = min(reflectedLight.directSpecular, tavan); reflectedLight.indirectSpecular = min(reflectedLight.indirectSpecular, tavan); } /* insanın kenarına değen eğik ışık beyaz nokta bırakmasın */`)
       .replace("#include <opaque_fragment>", "outgoingLight = mix(outgoingLight, diffuseColor.rgb, ys);\n#include <opaque_fragment>");
   }; m.customProgramCacheKey = () => "acilis-boya"; return m;
 }
@@ -58,9 +60,9 @@ function dok(kok, eklem = [], ince, yuz, on, sacli) {
       const I = ge.index?.array, n = I ? I.length : yer.length; for (let i = 0; i < n; i += 3) { const a = yer[I ? I[i] : i], b = yer[I ? I[i + 1] : i + 1], c = yer[I ? I[i + 2] : i + 2]; if (a === b || b === c || a === c || arka(a, b, c, kem, yuz?.ag === o)) continue; if (kare) { const s = Math.min(a, b, c), l = Math.max(a, b, c), k = (s * 131072 + a + b + c - s - l) * 131072 + l; if (gor.has(k)) continue; gor.add(k); } h.ix.push(a, b, c); } ge.dispose();
     } o.children.forEach(x => gez(x, kem));
   }; gez(kok, 0);
-  const bozuk = new Set(); for (let j = 0; j < h.say; j++) if (kac[j] > 1) { const i = j * 3, u = Math.hypot(h.n[i], h.n[i + 1], h.n[i + 2]) || 1; if (u < kac[j] * .8) bozuk.add(j); for (let q = 0; q < 3; q++) { h.p[i + q] /= kac[j]; h.c[i + q] /= kac[j]; h.n[i + q] /= u; } }
+  const bozuk = new Set(); for (let j = 0; j < h.say; j++) if (kac[j] === 1) { if (!(Math.hypot(h.n[j * 3], h.n[j * 3 + 1], h.n[j * 3 + 2]) > .5)) bozuk.add(j); } else { const i = j * 3, u = Math.hypot(h.n[i], h.n[i + 1], h.n[i + 2]) || 1; if (u < kac[j] * .8) bozuk.add(j); for (let q = 0; q < 3; q++) { h.p[i + q] /= kac[j]; h.c[i + q] /= kac[j]; h.n[i + q] /= u; } }
   // birleşince yönü dağılan köşe, yönünü çevresindeki üçgenlerden alır
-  if (bozuk.size) { const N = new Map([...bozuk].map(j => [j, new T.Vector3()])), a = new T.Vector3(), b = new T.Vector3(); for (let i = 0; i < h.ix.length; i += 3) { const l = [h.ix[i], h.ix[i + 1], h.ix[i + 2]]; if (!l.some(j => bozuk.has(j))) continue; e.fromArray(h.p, l[0] * 3); a.fromArray(h.p, l[1] * 3).sub(e); b.fromArray(h.p, l[2] * 3).sub(e); a.cross(b); for (const j of l) N.get(j)?.add(a); } for (const [j, n] of N) if (n.lengthSq() > 1e-12) n.normalize().toArray(h.n, j * 3); }
+  if (bozuk.size) { const N = new Map([...bozuk].map(j => [j, new T.Vector3()])), ilk = new Map(), a = new T.Vector3(), b = new T.Vector3(); for (let i = 0; i < h.ix.length; i += 3) { const l = [h.ix[i], h.ix[i + 1], h.ix[i + 2]]; if (!l.some(j => bozuk.has(j))) continue; e.fromArray(h.p, l[0] * 3); a.fromArray(h.p, l[1] * 3).sub(e); b.fromArray(h.p, l[2] * 3).sub(e); a.cross(b); for (const j of l) { N.get(j)?.add(a); if (N.has(j) && !(ilk.get(j)?.lengthSq() >= a.lengthSq())) ilk.set(j, a.clone()); } } for (const [j, n] of N) { if (n.lengthSq() < 1e-12) n.copy(ilk.get(j) ?? n); /* yüzler birbirini götürdüyse en büyüğünün yönü */ if (n.lengthSq() > 1e-16) n.normalize().toArray(h.n, j * 3); else h.n[j * 3 + 1] = 1; } }
   h.kem = sira.map((o, i) => { let u = o.parent; while (i && !no.has(u)) u = u.parent; const ust = i ? no.get(u) : -1; return { o, ust, m: i ? sira[ust].matrixWorld.clone().invert().multiply(o.matrixWorld) : new T.Matrix4() }; }); return h;
 }
 function geoYap(l) { // l: dökülmüş gövdeler; boya: [eski renk, yeni renk]

@@ -52,7 +52,7 @@ Masanın üstünde duran küçük bir şehir maketi: evler bahçe içinde ve bir
 
 **Yerdeki para:** Her akşam şehrin üç köşesine birkaç Lopa düşer. Gezen bulur, bulmayan bir şey kaybetmez. Üçü bir araya gelince bölgenin üçüncü ATM'sinin yirmide birini geçmez (Mahalle'de 6, Köy'de 57 Lopa), yani gişenin yerini tutmaz.
 
-Sokağa basınca adam ATM'den çıkar ve oraya yürür. İnsanlar laf atar, arabalar durup korna çalar. Binaya basarsan kapısından içeri girer: her dükkânın kendi odası, tezgâhın arkasında sahibi, üstünde satılanlar vardır. Ürüne ya da alttaki satıra basınca aynı şey olur, kapıya basınca çıkılır. Aceleci olan etiketlere basıp yürümeden de açabilir.
+Sokağa basınca adam ATM'den çıkar ve oraya yürür. İnsanlar laf atar, arabalar durup korna çalar. Binaya basarsan kapısından içeri girer: her dükkânın kendi odası, tezgâhın arkasında sahibi, üstünde satılanlar vardır. Ürüne ya da alttaki satıra basınca aynı şey olur, kapıya basınca çıkılır. Aceleci olan etiketlere basıp yürümeden de açabilir. Gişe koyu renkli makine içidir; dışarıdaki bütün pencereler kâğıt tezgâhtır: beyaz kart, solda ürünün odadaki modelinden çekilmiş resmi, sağda fiyatı.
 
 | Yer | Ne var |
 |---|---|

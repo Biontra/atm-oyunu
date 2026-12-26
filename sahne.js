@@ -4,7 +4,7 @@ import { eldeYer, ELDE } from "./elde.js"; import * as T from "three";
 import { kagitGeo, katYuksek, kenarMalzeme, yiginUst, yuzMalzeme } from "./banknot.js"; import * as P from "./parca.js";
 import { el as elYap } from "./el.js"; import { canKur } from "./can.js";
 import { TEZGAH, susKur } from "./gise-susu.js"; import { GOVDE, agiz, govdeKur } from "./govde.js"; import { resimUyut, uyut } from "./bellek.js"; import { yolKur } from "./yol.js";
-import { mahalleKur } from "./mahalle.js"; import { haritaEli } from "./harita-eli.js";
+import { mahalleKur } from "./mahalle.js"; import { haritaEli, etikettenCek } from "./harita-eli.js";
 import { salonKur } from "./salon.js";
 import { insan, birles } from "./insan.js";
 import { CALISAN, COCUK, KISILER, KONUSAN, MUFETTIS, YERLI, camdaki } from "./kisiler.js";
@@ -395,7 +395,7 @@ export async function sahneKur(canvas, E, dokunuldu, once) {
       this.resim("roket"); if (!aynaS) { aynaS = new T.Scene(); aynaAdam = P.adam(M); aynaS.add(aynaAdam, new T.HemisphereLight("#fff6e4", "#6a4a34", 2)); const l = new T.DirectionalLight("#fff1d8", 2.7); l.position.set(2, 4, 4); aynaS.add(l); aynaK = new T.PerspectiveCamera(27, 1, .1, 20); aynaK.position.set(0, 1.1, 3.75); aynaK.lookAt(0, .84, 0); }
       aynaAdam.giydir(giyili); aynaAdam.rotation.y = Math.sin(t * .7) * .55; aynaAdam.kollar.forEach((k, i) => k.rotation.x = -.12 + Math.sin(t * 1.4 + i * 3) * .08); aynaAdam.position.y = Math.abs(Math.sin(t * 1.4)) * .012; ressam.render(aynaS, aynaK); const c = tuv.getContext("2d"); c.clearRect(0, 0, tuv.width, tuv.height); c.drawImage(ressam.domElement, 0, 0, tuv.width, tuv.height);
     },
-    mahalleKur() { mahalle ??= mahalleKur(r, M, () => P.adam(M)); }, kip(ad) { if (ad === "mahalle") api.mahalleKur(); kip = ad; }, kipAdi: () => kip, get mahalle() { return mahalle; }, set gezilir(f) { gezilir = f; }, get salon() { return salon; }, oyunBasla(tur, giyili, seviye) { salon ??= salonKur(r, M); kip = "oyun"; return salon.basla(tur, giyili, seviye); }, oyunDondur(v) { oyunDonuk = v; },
+    mahalleKur() { mahalle ??= mahalleKur(r, M, () => P.adam(M)); }, kip(ad) { if (ad === "mahalle") api.mahalleKur(); kip = ad; }, kipAdi: () => kip, get mahalle() { return mahalle; }, set gezilir(f) { gezilir = f; }, etiketEli(kap) { etikettenCek(kap, { el: harEl, yeri, yakala: id => { try { canvas.setPointerCapture(id); } catch {} } }); }, get salon() { return salon; }, oyunBasla(tur, giyili, seviye) { salon ??= salonKur(r, M); kip = "oyun"; return salon.basla(tur, giyili, seviye); }, oyunDondur(v) { oyunDonuk = v; },
     ...gorevler,
     yolYeri: no => yol.yer(no, gen, yuk),
     evrakYeri: (y = 4.55) => { gecici.set(0, y, .2).project(cam); return (1 - gecici.y) / 2 * yuk; },

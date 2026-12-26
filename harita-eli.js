@@ -16,3 +16,11 @@ export function haritaEli({ acik, harita, dokun, simdi = () => performance.now()
     teker(dy, kistir, x, y) { if (!acik()) return; harita().buyut(Math.exp(-Math.max(-140, Math.min(140, dy)) * (kistir ? .011 : .0017)), x, y); },
   };
 }
+// Etiketler haritanın üstünde duran düğmelerdir. Oradan başlayan çekiş de haritayı gezdirir, kıpırdamayan dokunuş düğmenin kendisine kalır.
+export function etikettenCek(kap, { el, yeri, yakala }) {
+  const P = new Map(); let cekti = false;
+  kap.addEventListener("pointerdown", e => { cekti = false; if (el.in(e.pointerId, ...yeri(e), e.isPrimary)) P.set(e.pointerId, [e.clientX, e.clientY]); });
+  kap.addEventListener("pointermove", e => { const p = P.get(e.pointerId); if (!p) return; el.kay(e.pointerId, ...yeri(e)); if (Math.hypot(e.clientX - p[0], e.clientY - p[1]) < ESIK) return; P.delete(e.pointerId); cekti = true; yakala(e.pointerId); });
+  for (const x of ["pointerup", "pointercancel"]) kap.addEventListener(x, e => { if (P.delete(e.pointerId)) el.kalk(e.pointerId, true); });
+  kap.addEventListener("click", e => { if (!cekti || !e.detail) return; cekti = false; e.stopImmediatePropagation(); e.preventDefault(); }, true); // çekişin sonunda etikete basılmış sayılmaz
+}

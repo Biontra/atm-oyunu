@@ -11,7 +11,7 @@ const OYUN = {
 };
 // Üst şerit. Akşam: parası yeten şeyi fiyatıyla söyler. Gündüz alışveriş olmadığı için sıradakine kaç kaldığını yazar
 export function serit(q, aksam, yaz, ad) {
-  const bas = x => x.replace(/^./, c => c.toLocaleUpperCase("tr")); if (q.hazir && aksam) return { etiket: q.hazir > 1 ? `${q.hazir} şeye paran yetti` : "Paran yetti", yazi: bas(ad(q.ilk)), sayi: `${yaz(q.ilk.gerek)} Lopa`, pay: 1 };
+  const bas = x => x.replace(/^./, c => c.toLocaleUpperCase("tr")); if (q.hazir && aksam) return { etiket: q.hazir > 1 ? `${q.hazir} şeye yeter` : "Paran yetti", yazi: bas(ad(q.ilk)), sayi: `${yaz(q.ilk.gerek)} Lopa`, pay: 1 };
   if (q.hazir) return { etiket: q.hazir > 1 ? `${q.hazir} hazır` : "Paran yetti", yazi: "Sonra: " + ad(q), sayi: `${yaz(Math.ceil(q.gerek - q.var))} daha`, pay: q.var / q.gerek };
   return { etiket: "", yazi: q.tur === "atm" ? "Yeni ATM: " + q.ad : bas(ad(q)), sayi: `${yaz(q.var)} / ${yaz(q.gerek)}`, pay: q.var / q.gerek };
 }

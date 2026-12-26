@@ -15,3 +15,8 @@ export function birakilan(y, px, py) {
 export const kagittanCikti = (y, px, py, kay) => py - Math.max(0, kay) > y.para[1] + y.para[3] + 62;
 // u: 0 yerinde, 1 parmakta. olcek: paranın büyüklüğü, yukari: parmağın kaç piksel üstünde durduğu
 export const tasima = u => ({ olcek: 1 - .52 * u, yukari: 34 * u });
+// Konuşmayı ya da mini oyunu hızlı hızlı dokunarak geçen parmağın altında pencere açılır ya da kapanırsa, o dokunuşlar alttan çıkan düğmeye basmış sayılmaz.
+// Parmak durana kadar yutar ama pencere değiştikten enCok sonra bırakır. Klavye ve robot (detail 0) beklemez
+export function kapiKur({ ara = 500, enCok = 1600 } = {}) { let ilk = -1e9, son = -1e9; return { degisti(t) { ilk = son = t; }, yut(t, detail) { if (!(detail > 0) || t - son >= ara || t - ilk >= enCok) return false; son = t; return true; } }; }
+// Basılı tutulan oyunlarda söz ilk parmağındır: o kalkana kadar öbür parmak ne basar ne bırakır
+export function ilkParmak() { const B = new Set(); return (tip, id, birincil) => { if (tip === "in" && birincil) B.clear(); const ilk = B.size ? B.values().next().value : id; if (tip === "in") B.add(id); else if (tip === "kalk") B.delete(id); return ilk === id; }; }

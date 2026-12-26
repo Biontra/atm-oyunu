@@ -504,3 +504,5 @@ export function ac(E, yazi, simdi) {
   const sa = Math.min(Math.max(0, (simdi - k.simdi) / 3600e3 || 0), s.banka ? BANKA.tavanSaat : Math.max(0, E.cevrimdisi.tavan_saat - s.cevrimSaat)), cevrimdisi = s.banka ? Math.round(sa * saatlik(E)) : sa * E.cevrimdisi.saat_payi * Math.max(0, digerGelir(E, s)); if (!s.banka) s.cevrimSaat += sa;
   s.para += cevrimdisi; return { s, cevrimdisi };
 }
+// Oyun kapanmadan arka planda beklediyse: kazanç kaydı yeniden açmakla aynıdır ama durum nesnesi değişmez. Açık kart, kumbara ve masa ona bağlıdır
+export function donus(E, s, gizlendi, simdi) { const y = ac(E, paketle(s, gizlendi), simdi); if (!y.s) return 0; s.para = y.s.para; s.cevrimSaat = y.s.cevrimSaat; return y.cevrimdisi; }

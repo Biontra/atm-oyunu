@@ -10,7 +10,7 @@ export const evler = (E, s) => E.yasam.evler.map((e, i) => {
   return { i, ad: e.ad, alt: ne, fiyat: e.fiyat, hal: "al", yap: () => Y.evAl(E, s, i) };
 });
 // Büyük alışveriş iki dokunuş ister: ilkinde etiket soruya döner, üç saniye sonra eski hâline
-export function eminMi(b, etiket, soru) { if (b.dataset.emin) return true; const eski = etiket.textContent; b.dataset.emin = "1"; etiket.textContent = soru; setTimeout(() => { delete b.dataset.emin; etiket.textContent = eski; }, 3000); return false; }
+export function eminMi(b, etiket, soru) { if (b.dataset.emin) return Date.now() - b.dataset.emin > 500; /* çift dokunuşun ikincisi soruyu okumuş sayılmaz */ const eski = etiket.textContent; b.dataset.emin = Date.now(); etiket.textContent = soru; setTimeout(() => { delete b.dataset.emin; etiket.textContent = eski; }, 3000); return false; }
 const katki = (E, s, yer, no) => { const r = n => Y.rahat(E, { ...s, dekor: { [s.ev]: { secim: { ...Y.secim(s), [yer]: n } } } }), f = r(no) - r(0); return f >= .05 ? `+${f.toFixed(1).replace(".", ",")} rahatlık` : "yalnız süs"; };
 export const esyalar = (E, s, yer) => DEKOR[E.yasam.evler[s.ev].kod][yer].map((x, no) => { const fiyat = Y.dekorFiyat(E, s, yer, no); return { no, ad: x.ad, alt: x.aciklama, etki: katki(E, s, yer, no), fiyat, secili: (Y.secim(s)[yer] ?? 0) === no, yeter: s.para >= fiyat, yap: () => Y.dekorKoy(E, s, yer, no) }; });
 export const uykuYazi = (E, s) => `Uyu, sabah enerjin ${Math.round(Math.min(100, s.enerji + Y.uykuKazanci(E, s)))}`;

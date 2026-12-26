@@ -14,3 +14,9 @@ const etiketli = (acik = true) => { const k = kur(acik), kap = new EventTarget()
 test("etiketin üstünden çekmek haritayı gezdirir ve etikete basmaz", () => { const k = etiketli(); k.at("pointerdown", 100, 200); k.at("pointermove", 104, 200); des(k.yakalanan, []); k.at("pointermove", 140, 200); des(k.adlar(), ["kaydir"]); des(k.yakalanan, [1], "çekişin gerisi haritaya geçer"); k.at("click"); es(k.basildi(), 0); });
 test("etikete kısa dokunuş yalnız etikete basar, haritaya basmaz; sonraki dokunuş da çalışır", () => { const k = etiketli(); for (let i = 1; i < 3; i++) { k.at("pointerdown", 100, 200); k.at("pointermove", 103, 202); k.at("pointerup", 103, 202); k.at("click"); es(k.basildi(), i); } des(k.adlar(), []); k.at("pointerdown", 100, 200); k.at("pointermove", 160, 200); k.at("click"); k.at("pointerdown", 100, 200); k.at("pointerup", 100, 200); k.at("click"); es(k.basildi(), 3, "çekişten sonraki dokunuş yutulmaz"); });
 test("klavyeyle ya da koddan basılan etiket yutulmaz; harita kapalıyken etiket yine basılır", () => { const k = etiketli(); k.at("pointerdown", 100, 200); k.at("pointermove", 160, 200); k.at("click", 0, 0, { detail: 0 }); es(k.basildi(), 1); const m = etiketli(false); m.at("pointerdown", 5, 5); m.at("pointermove", 90, 90); m.at("pointerup", 90, 90); m.at("click"); des(m.adlar(), []); es(m.basildi(), 1); });
+/* iki parmak yalnız haritayı büyütür: konuşma, dükkân ya da başka bir pencere açıkken tarayıcı sayfanın kendisini büyütürse oyuncu büyümüş ekranda kalır, haritadan geri küçültemez */
+test("sayfanın kendisi iki parmakla büyümez, listeler yine kayar", async () => {
+  const { readFileSync } = await import("node:fs"), css = readFileSync(new URL("../stil.css", import.meta.url), "utf8");
+  const kok = [...css.matchAll(/(?:^|\})\s*html(?:,body)?\{([^}]*)\}/g)].map(m => m[1]).join(";"), izin = [...kok.matchAll(/touch-action:([^;]+)/g)].at(-1)?.[1].trim().split(/\s+/).sort().join(" ");
+  assert.equal(izin, "pan-x pan-y");
+});

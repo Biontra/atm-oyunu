@@ -1,5 +1,5 @@
 // Tezgâhta duran satırlar: her satırın kendi küçük modeli ve fiyat etiketi
-import * as T from "three"; import * as P from "./parca.js"; import { yazi } from "./mekan-doku.js";
+import * as T from "three"; import * as P from "./parca.js"; import { yazi } from "./mekan-doku.js"; import * as V from "./evler.js"; import { KROKI } from "./kroki.js"; import { CALISAN } from "./kisiler.js";
 const PI = Math.PI;
 // Yemekler tabanı y=0'da, 0.4 metre kadar. Bilinmeyen yemek kâğıda sarılı gelir
 const YEMEK = K => { const { kb, yk, sl, kr, hk, dizi, kp, dondur } = K, tepsi = c => [yk(.46, .025, .32, c, 0, .012, 0, .012), yk(.42, .012, .28, "#fbf6ea", 0, .026, 0, .01)], cay = (x, z) => [sl(.05, .044, .01, "#fbf6ea", x, .04, z, 0, 0, 0, 12), sl(.028, .021, .08, "#b5441f", x, .085, z, 0, 0, 0, 9)]; return {
@@ -20,6 +20,9 @@ const ALET = K => { const { kb, yk, sl, kr, hk, kp, dizi, koy, G } = K, el = (x,
   sigorta: () => [yk(.36, .24, .16, "#8c5a34", 0, .13, 0, .035), yk(.37, .07, .17, "#6d4227", 0, .225, 0, .02), hk(.075, .014, "#5b3823", 0, .27, 0), kb(.05, .05, .012, "!#d9a04a", 0, .2, .088), sl(.092, .092, .02, "#2f9e62", 0, .13, .088, Math.PI / 2, 0, 0, 20), hk(.092, .01, "#fffaf0", 0, .13, .096), kb(.022, .055, .012, "#fffaf0", -.03, .115, .1, 0, 0, .7), kb(.022, .1, .012, "#fffaf0", .018, .132, .1, 0, 0, -.65)],
   reklamsiz: () => [yk(.36, .27, .18, "#c9772c", 0, .165, 0, .035), yk(.25, .19, .02, "#26323a", -.035, .17, .088, .02), kb(.23, .17, .006, "*#4f93a8", -.035, .17, .099), dizi(2, i => sl(.017, .017, .015, "#fbf3e2", .135, .21 - i * .06, .094, Math.PI / 2, 0, 0, 10)), dizi(2, i => sl(.006, .006, .16, "!#c9ced0", (i ? .05 : -.05), .37, 0, 0, 0, i ? -.5 : .5, 6)), dizi(2, i => sl(.018, .012, .03, "#5b3823", i ? .12 : -.12, .015, 0, 0, 0, 0, 8)), hk(.075, .014, "#e2453a", -.035, .17, .108), kb(.15, .022, .012, "#e2453a", -.035, .17, .11, 0, 0, .75)],
 }; };
+// Bölgenin uzaktan tanınan yapısı ve önünde oranın çalışanı. Dükkânın "sırada" kartında durur
+const YAPI = ["bakkal", "saatkulesi", "fener", "ucak", "degirmen"], olcekle = (g, boy, x, z, a = 0) => { const b = new T.Box3().setFromObject(g), s = b.getSize(new T.Vector3()), q = new T.Group(); q.add(g); q.scale.setScalar(boy / Math.max(s.y, s.x * .8)); q.position.set(x, -b.min.y * q.scale.x, z); q.rotation.y = a; return q; };
+const bolgeYap = (M, i) => { const g = new T.Group(), K = V.boyaKutusu(M, false), ad = YAPI[i] ?? YAPI[0]; g.add(olcekle(V[ad](K, KROKI[i]?.bina.find(b => b.tip === ad) ?? { en: 2, der: 1.45, o: {} }), 2.9, -.35, -.7, ad === "ucak" ? .35 : 0), olcekle(P.adam(M, CALISAN[i]), 1.45, ad === "ucak" ? 1.8 : .75, .5, -.1)); return g; };
 const EVCIK = { karton: ["#2f7d5b", "#d9a04a"], oda: ["#c9b28a", "#8c4a2a"], daire: ["#d98f6b", "#5b6b77"], sahil: ["#fbf6ea", "#3f8fb0"], kosk: ["#efe0c4", "#8c3b46"] };
 // satır -> model. Hazır modeller (giysi, alet) kutuya sığdırılır. boy: aletin tezgâhtaki büyüklüğü, metre
 export function urunYap(K, M, x, boy = .42) {
@@ -28,6 +31,7 @@ export function urunYap(K, M, x, boy = .42) {
   if (x.tur === "giysi" && P.GIYSI_ADLARI.includes(x.kod)) return sigdir(P.giysi(M, x.kod), .35);
   if (x.tur === "alet") { const oz = ALET(K); if (Object.hasOwn(oz, x.kod)) return sigdir(G(oz[x.kod]()), boy); try { return sigdir(P.esya(M, x.kod), boy); } catch { /* resmi olmayan kart kutuda durur */ } return G(yk(.3, .24, .26, "#c9a06a", 0, .12, 0, .02), kb(.05, .245, .265, "#e6d3a0", 0, .12, 0)); }
   if (x.tur === "ev") { const [a, b] = EVCIK[x.kod] ?? EVCIK.daire, kosk = x.kod === "kosk", kat = kosk || x.kod === "daire" ? .28 : .19; return G(yk(.4, .025, .34, "#6fa84f", 0, .012, 0, .01), kb(.28, kat, .22, a, 0, .025 + kat / 2, 0), x.kod === "karton" ? kb(.2, .1, .01, "*#9fe8b0", 0, .15, .112) : K.kn(.235, .13, b, 0, .09 + kat, 0, 0, PI / 4, 0, 4), kb(.06, .1, .01, "#5b3823", 0, .075, .112), dizi(x.kod === "karton" ? 0 : kat > .2 ? 4 : 2, i => kb(.05, .05, .01, "*#ffe2a8", -.085 + (i % 2) * .17, .13 + Math.floor(i / 2) * .09, .112)), kr(.05, "#5a9445", .16, .08, .12, 1, 1.2, 1, 7)); }
+  if (x.tur === "bolge") return bolgeYap(M, x.i); if (x.tur === "calisan") return P.adam(M, CALISAN[x.i]);
   if (x.tur === "gorev") return G(sl(.085, .1, .05, "#26323a", 0, .025, 0, 0, 0, 0, 12), sl(.07, .08, .17, "*#ffcf6a", 0, .135, 0, 0, 0, 0, 10), dizi(4, i => kb(.012, .19, .012, "#26323a", Math.cos(i * PI / 2 + .6) * .085, .135, Math.sin(i * PI / 2 + .6) * .085)), K.kn(.1, .08, "#26323a", 0, .26, 0, 0, 0, 0, 10), K.hk(.05, .008, "#26323a", 0, .32, 0), K.hale(0, .14, .1, .34, "#ffcf6a", .6));
   if (x.tur === "soz") return G(yk(.3, .03, .24, "#fbf3e2", 0, .02, 0, .01, .4), K.levha("SÖZ", "#fbf3e2", "#2f7d5b", .2, .1, 0, .04, .02, { a: .4 - PI / 2 }), sl(.012, .012, .24, "#2f7d5b", .1, .055, .05, PI / 2 + .5, 0, .4, 7));
   // kira: hesap defteri, üstünde kalem ve bozukluk
